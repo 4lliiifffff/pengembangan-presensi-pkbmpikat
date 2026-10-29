@@ -547,7 +547,8 @@
                                     $tgl = \Carbon\Carbon::parse($presensi->tgl_presensi)->format('d/m/y');
                                     $jamMasuk = $presensi->jam_mulai ? \Carbon\Carbon::parse($presensi->jam_mulai)->format('H:i') : '-';
                                     $jamSelesai = $presensi->jam_selesai ? \Carbon\Carbon::parse($presensi->jam_selesai)->format('H:i') : '-';
-                                    $lokasi = $presensi->lokasi_mulai ?? '-';
+                                    $lokasiMulai = ($presensi->lokasi_mulai && $presensi->lokasi_mulai !== '-') ? $presensi->lokasi_mulai : null;
+                                    $lokasiSelesai = ($presensi->lokasi_selesai && $presensi->lokasi_selesai !== '-') ? $presensi->lokasi_selesai : null;
                                     $durasiMenit = ($presensi->jam_mulai && $presensi->jam_selesai) 
                                         ? \Carbon\Carbon::parse($presensi->jam_mulai)->diffInMinutes(\Carbon\Carbon::parse($presensi->jam_selesai)) 
                                         : 0;
@@ -577,30 +578,39 @@
                                             @if ($presensi->foto_mulai)
                                                 <img src="{{ $presensi->foto_mulai_url }}" class="fotoThumbnail cursor-pointer" title="Foto Masuk" onclick="openPhotoModal('{{ $presensi->foto_mulai_url }}', 'Foto Masuk - {{ $tutorName }}')">
                                             @else
-                                                <div class="fotoPlaceholder">M -</div>
+                                                <div class="fotoPlaceholder" title="Tidak ada foto masuk">M -</div>
                                             @endif
                                             @if ($presensi->foto_selesai)
-                                                <img src="{{ $presensi->foto_selesai_url }}" class="fotoThumbnail cursor-pointer" title="Foto Selesai" onclick="openPhotoModal('{{ $presensi->foto_selesai_url }}', 'Foto Pulang - {{ $tutorName }}')">
+                                                <img src="{{ $presensi->foto_selesai_url }}" class="fotoThumbnail cursor-pointer" title="Foto Pulang" onclick="openPhotoModal('{{ $presensi->foto_selesai_url }}', 'Foto Pulang - {{ $tutorName }}')">
                                             @else
-                                                <div class="fotoPlaceholder">S -</div>
+                                                <div class="fotoPlaceholder" title="Belum ada foto pulang">P -</div>
                                             @endif
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        @if ($lokasi !== '-')
-                                            @php
-                                                $titikLok = $presensi->lokasiPresensi;
-                                                $tNama = $titikLok?->nama_lokasi ?? '';
-                                                $tLat = $titikLok?->latitude ?? '';
-                                                $tLng = $titikLok?->longitude ?? '';
-                                                $tRad = $titikLok?->radius_meter ?? '';
-                                            @endphp
-                                            <button type="button" class="mapBtn" title="Lihat Peta" onclick="openMapModal('{{ $lokasi }}', '{{ addslashes($tutorName) }}', '{{ $presensi->moda_label ?? 'Tatap Muka' }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
-                                                <ion-icon name="map-outline"></ion-icon>
-                                            </button>
-                                        @else
-                                            <span class="text-muted">-</span>
-                                        @endif
+                                        @php
+                                            $titikLok = $presensi->lokasiPresensi;
+                                            $tNama = $titikLok?->nama_lokasi ?? '';
+                                            $tLat = $titikLok?->latitude ?? '';
+                                            $tLng = $titikLok?->longitude ?? '';
+                                            $tRad = $titikLok?->radius_meter ?? '';
+                                        @endphp
+                                        <div class="fotoStack justify-center">
+                                            @if ($lokasiMulai)
+                                                <button type="button" class="mapBtn mapBtnMasuk" title="Lihat Lokasi Masuk (Check-In)" onclick="openMapModal('{{ $lokasiMulai }}', 'Lokasi Masuk - {{ addslashes($tutorName) }}', '{{ $presensi->moda_label ?? 'Tatap Muka' }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                                    <ion-icon name="location-outline"></ion-icon><span>M</span>
+                                                </button>
+                                            @else
+                                                <div class="fotoPlaceholder" title="Tidak ada lokasi masuk">M -</div>
+                                            @endif
+                                            @if ($lokasiSelesai)
+                                                <button type="button" class="mapBtn mapBtnPulang" title="Lihat Lokasi Pulang (Check-Out)" onclick="openMapModal('{{ $lokasiSelesai }}', 'Lokasi Pulang - {{ addslashes($tutorName) }}', '{{ $presensi->moda_label ?? 'Tatap Muka' }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                                    <ion-icon name="location-outline"></ion-icon><span>P</span>
+                                                </button>
+                                            @else
+                                                <div class="fotoPlaceholder" title="Belum ada lokasi pulang">P -</div>
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
@@ -629,7 +639,13 @@
                         $tgl = \Carbon\Carbon::parse($presensi->tgl_presensi)->format('d/m/Y');
                         $jamMasuk = $presensi->jam_mulai ? \Carbon\Carbon::parse($presensi->jam_mulai)->format('H:i') : '-';
                         $jamSelesai = $presensi->jam_selesai ? \Carbon\Carbon::parse($presensi->jam_selesai)->format('H:i') : '-';
-                        $lokasi = $presensi->lokasi_mulai ?? '-';
+                        $lokasiMulai = ($presensi->lokasi_mulai && $presensi->lokasi_mulai !== '-') ? $presensi->lokasi_mulai : null;
+                        $lokasiSelesai = ($presensi->lokasi_selesai && $presensi->lokasi_selesai !== '-') ? $presensi->lokasi_selesai : null;
+                        $titikLok = $presensi->lokasiPresensi;
+                        $tNama = $titikLok?->nama_lokasi ?? '';
+                        $tLat = $titikLok?->latitude ?? '';
+                        $tLng = $titikLok?->longitude ?? '';
+                        $tRad = $titikLok?->radius_meter ?? '';
                     @endphp
                     <div class="data-mobile-card">
                         <div class="dmc-header">
@@ -657,24 +673,35 @@
                                 <div class="fotoStack">
                                     @if ($presensi->foto_mulai)
                                         <img src="{{ $presensi->foto_mulai_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $presensi->foto_mulai_url }}', 'Foto Masuk - {{ $tutorName }}')">
+                                    @else
+                                        <div class="fotoPlaceholder">M -</div>
                                     @endif
                                     @if ($presensi->foto_selesai)
-                                        <img src="{{ $presensi->foto_selesai_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $presensi->foto_selesai_url }}', 'Foto Selesai - {{ $tutorName }}')">
+                                        <img src="{{ $presensi->foto_selesai_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $presensi->foto_selesai_url }}', 'Foto Pulang - {{ $tutorName }}')">
+                                    @else
+                                        <div class="fotoPlaceholder">P -</div>
                                     @endif
                                 </div>
                             </div>
-                            @if ($lokasi !== '-')
-                                @php
-                                    $titikLok = $presensi->lokasiPresensi;
-                                    $tNama = $titikLok?->nama_lokasi ?? '';
-                                    $tLat = $titikLok?->latitude ?? '';
-                                    $tLng = $titikLok?->longitude ?? '';
-                                    $tRad = $titikLok?->radius_meter ?? '';
-                                @endphp
-                                <button type="button" class="mapBtn" onclick="openMapModal('{{ $lokasi }}', '{{ addslashes($tutorName) }}', '{{ $presensi->moda_label ?? 'Tatap Muka' }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
-                                    <ion-icon name="map-outline"></ion-icon>
-                                </button>
-                            @endif
+                            <div class="d-flex items-center gap-1">
+                                <span class="dmc-label mb-0">GPS:</span>
+                                <div class="fotoStack">
+                                    @if ($lokasiMulai)
+                                        <button type="button" class="mapBtn mapBtnMasuk" title="Lokasi Masuk" onclick="openMapModal('{{ $lokasiMulai }}', 'Lokasi Masuk - {{ addslashes($tutorName) }}', '{{ $presensi->moda_label ?? 'Tatap Muka' }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                            <ion-icon name="location-outline"></ion-icon><span>M</span>
+                                        </button>
+                                    @else
+                                        <div class="fotoPlaceholder">M -</div>
+                                    @endif
+                                    @if ($lokasiSelesai)
+                                        <button type="button" class="mapBtn mapBtnPulang" title="Lokasi Pulang" onclick="openMapModal('{{ $lokasiSelesai }}', 'Lokasi Pulang - {{ addslashes($tutorName) }}', '{{ $presensi->moda_label ?? 'Tatap Muka' }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                            <ion-icon name="location-outline"></ion-icon><span>P</span>
+                                        </button>
+                                    @else
+                                        <div class="fotoPlaceholder">P -</div>
+                                    @endif
+                                </div>
+                            </div>
                         </div>
                     </div>
                 @empty
@@ -752,8 +779,8 @@
                                                 $tLng = $titikLok?->longitude ?? '';
                                                 $tRad = $titikLok?->radius_meter ?? '';
                                             @endphp
-                                            <button type="button" class="mapBtn" onclick="openMapModal('{{ $lokasi }}', '{{ addslashes($sName) }}', 'Presensi Murid Mandiri', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
-                                                <ion-icon name="map-outline"></ion-icon>
+                                            <button type="button" class="mapBtn mapBtnMasuk" title="Lihat Lokasi Check-In" onclick="openMapModal('{{ $lokasi }}', 'Lokasi Check-In - {{ addslashes($sName) }}', 'Presensi Murid Mandiri', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                                <ion-icon name="location-outline"></ion-icon><span>M</span>
                                             </button>
                                         @else
                                             <span class="text-muted">-</span>
@@ -785,6 +812,12 @@
                         $sKelas = $sMurid->relKelas->nama_kelas ?? '-';
                         $tgl = \Carbon\Carbon::parse($ps->tgl_presensi)->format('d/m/Y');
                         $jamMasuk = $ps->jam_masuk ? \Carbon\Carbon::parse($ps->jam_masuk)->format('H:i') : '-';
+                        $lokasi = ($ps->lokasi_masuk && $ps->lokasi_masuk !== '-') ? $ps->lokasi_masuk : null;
+                        $titikLok = $ps->lokasiPresensi;
+                        $tNama = $titikLok?->nama_lokasi ?? '';
+                        $tLat = $titikLok?->latitude ?? '';
+                        $tLng = $titikLok?->longitude ?? '';
+                        $tRad = $titikLok?->radius_meter ?? '';
                     @endphp
                     <div class="data-mobile-card">
                         <div class="dmc-header">
@@ -802,12 +835,19 @@
                                 <div class="dmc-value text-success">{{ $jamMasuk }}</div>
                             </div>
                             <div class="dmc-field">
-                                <div class="dmc-label">Foto Selfie</div>
-                                @if ($ps->foto_masuk)
-                                    <img src="{{ $ps->foto_masuk_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $ps->foto_masuk_url }}', 'Presensi Murid - {{ $sName }}')">
-                                @else
-                                    <span class="text-muted">-</span>
-                                @endif
+                                <div class="dmc-label">Foto &amp; Lokasi GPS</div>
+                                <div class="fotoStack">
+                                    @if ($ps->foto_masuk)
+                                        <img src="{{ $ps->foto_masuk_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $ps->foto_masuk_url }}', 'Presensi Murid - {{ $sName }}')">
+                                    @else
+                                        <div class="fotoPlaceholder">M -</div>
+                                    @endif
+                                    @if ($lokasi)
+                                        <button type="button" class="mapBtn mapBtnMasuk" title="Lihat Lokasi Check-In" onclick="openMapModal('{{ $lokasi }}', 'Lokasi Check-In - {{ addslashes($sName) }}', 'Presensi Murid Mandiri', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                            <ion-icon name="location-outline"></ion-icon><span>M</span>
+                                        </button>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -852,7 +892,8 @@
                                     $kpJamSelesai = $kp->jam_selesai ? \Carbon\Carbon::parse($kp->jam_selesai)->format('H:i') : '-';
                                     $kpName = $kp->user->nama_lengkap ?? '-';
                                     $kpRole = ucfirst($kp->user->role ?? '-');
-                                    $lokasi = $kp->lokasi_mulai;
+                                    $lokasiMulai = ($kp->lokasi_mulai && $kp->lokasi_mulai !== '-') ? $kp->lokasi_mulai : null;
+                                    $lokasiSelesai = ($kp->lokasi_selesai && $kp->lokasi_selesai !== '-') ? $kp->lokasi_selesai : null;
                                 @endphp
                                 <tr>
                                     <td class="p-3 font-bold text-muted">{{ $index + 1 }}</td>
@@ -868,28 +909,41 @@
                                     <td>
                                         <div class="fotoStack">
                                             @if ($kp->foto_mulai)
-                                                <img src="{{ $kp->foto_mulai_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $kp->foto_mulai_url }}', 'Foto Masuk - {{ $kpName }}')">
+                                                <img src="{{ $kp->foto_mulai_url }}" class="fotoThumbnail cursor-pointer" title="Foto Masuk" onclick="openPhotoModal('{{ $kp->foto_mulai_url }}', 'Foto Masuk - {{ $kpName }}')">
+                                            @else
+                                                <div class="fotoPlaceholder" title="Tidak ada foto masuk">M -</div>
                                             @endif
                                             @if ($kp->foto_selesai)
-                                                <img src="{{ $kp->foto_selesai_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $kp->foto_selesai_url }}', 'Foto Pulang - {{ $kpName }}')">
+                                                <img src="{{ $kp->foto_selesai_url }}" class="fotoThumbnail cursor-pointer" title="Foto Pulang" onclick="openPhotoModal('{{ $kp->foto_selesai_url }}', 'Foto Pulang - {{ $kpName }}')">
+                                            @else
+                                                <div class="fotoPlaceholder" title="Belum ada foto pulang">P -</div>
                                             @endif
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        @if ($lokasi && $lokasi !== '-')
-                                            @php
-                                                $titikLok = $kp->lokasiPresensi;
-                                                $tNama = $titikLok?->nama_lokasi ?? '';
-                                                $tLat = $titikLok?->latitude ?? '';
-                                                $tLng = $titikLok?->longitude ?? '';
-                                                $tRad = $titikLok?->radius_meter ?? '';
-                                            @endphp
-                                            <button type="button" class="mapBtn" onclick="openMapModal('{{ $lokasi }}', '{{ addslashes($kpName) }}', 'Staf / {{ $kpRole }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
-                                                <ion-icon name="map-outline"></ion-icon>
-                                            </button>
-                                        @else
-                                            <span class="text-muted">-</span>
-                                        @endif
+                                        @php
+                                            $titikLok = $kp->lokasiPresensi;
+                                            $tNama = $titikLok?->nama_lokasi ?? '';
+                                            $tLat = $titikLok?->latitude ?? '';
+                                            $tLng = $titikLok?->longitude ?? '';
+                                            $tRad = $titikLok?->radius_meter ?? '';
+                                        @endphp
+                                        <div class="fotoStack justify-center">
+                                            @if ($lokasiMulai)
+                                                <button type="button" class="mapBtn mapBtnMasuk" title="Lihat Lokasi Masuk (Check-In)" onclick="openMapModal('{{ $lokasiMulai }}', 'Lokasi Masuk - {{ addslashes($kpName) }}', 'Staf / {{ $kpRole }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                                    <ion-icon name="location-outline"></ion-icon><span>M</span>
+                                                </button>
+                                            @else
+                                                <div class="fotoPlaceholder" title="Tidak ada lokasi masuk">M -</div>
+                                            @endif
+                                            @if ($lokasiSelesai)
+                                                <button type="button" class="mapBtn mapBtnPulang" title="Lihat Lokasi Pulang (Check-Out)" onclick="openMapModal('{{ $lokasiSelesai }}', 'Lokasi Pulang - {{ addslashes($kpName) }}', 'Staf / {{ $kpRole }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                                    <ion-icon name="location-outline"></ion-icon><span>P</span>
+                                                </button>
+                                            @else
+                                                <div class="fotoPlaceholder" title="Belum ada lokasi pulang">P -</div>
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
@@ -916,7 +970,13 @@
                         $kpJamSelesai = $kp->jam_selesai ? \Carbon\Carbon::parse($kp->jam_selesai)->format('H:i') : '-';
                         $kpName = $kp->user->nama_lengkap ?? '-';
                         $kpRole = ucfirst($kp->user->role ?? '-');
-                        $lokasi = $kp->lokasi_mulai;
+                        $lokasiMulai = ($kp->lokasi_mulai && $kp->lokasi_mulai !== '-') ? $kp->lokasi_mulai : null;
+                        $lokasiSelesai = ($kp->lokasi_selesai && $kp->lokasi_selesai !== '-') ? $kp->lokasi_selesai : null;
+                        $titikLok = $kp->lokasiPresensi;
+                        $tNama = $titikLok?->nama_lokasi ?? '';
+                        $tLat = $titikLok?->latitude ?? '';
+                        $tLng = $titikLok?->longitude ?? '';
+                        $tRad = $titikLok?->radius_meter ?? '';
                     @endphp
                     <div class="data-mobile-card">
                         <div class="dmc-header">
@@ -954,18 +1014,25 @@
                                     @endif
                                 </div>
                             </div>
-                            @if ($lokasi && $lokasi !== '-')
-                                @php
-                                    $titikLok = $kp->lokasiPresensi;
-                                    $tNama = $titikLok?->nama_lokasi ?? '';
-                                    $tLat = $titikLok?->latitude ?? '';
-                                    $tLng = $titikLok?->longitude ?? '';
-                                    $tRad = $titikLok?->radius_meter ?? '';
-                                @endphp
-                                <button type="button" class="mapBtn" onclick="openMapModal('{{ $lokasi }}', '{{ addslashes($kpName) }}', 'Staf / {{ $kpRole }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
-                                    <ion-icon name="map-outline"></ion-icon>
-                                </button>
-                            @endif
+                            <div class="d-flex items-center gap-1">
+                                <span class="dmc-label mb-0">GPS:</span>
+                                <div class="fotoStack">
+                                    @if ($lokasiMulai)
+                                        <button type="button" class="mapBtn mapBtnMasuk" title="Lokasi Masuk" onclick="openMapModal('{{ $lokasiMulai }}', 'Lokasi Masuk - {{ addslashes($kpName) }}', 'Staf / {{ $kpRole }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                            <ion-icon name="location-outline"></ion-icon><span>M</span>
+                                        </button>
+                                    @else
+                                        <div class="fotoPlaceholder">M -</div>
+                                    @endif
+                                    @if ($lokasiSelesai)
+                                        <button type="button" class="mapBtn mapBtnPulang" title="Lokasi Pulang" onclick="openMapModal('{{ $lokasiSelesai }}', 'Lokasi Pulang - {{ addslashes($kpName) }}', 'Staf / {{ $kpRole }}', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                            <ion-icon name="location-outline"></ion-icon><span>P</span>
+                                        </button>
+                                    @else
+                                        <div class="fotoPlaceholder">P -</div>
+                                    @endif
+                                </div>
+                            </div>
                         </div>
                     </div>
                 @empty
@@ -1016,7 +1083,8 @@
                                     $mpJamSelesai = $mp->jam_selesai ? \Carbon\Carbon::parse($mp->jam_selesai)->format('H:i') : '-';
                                     $mpName = $mp->user->nama_lengkap ?? '-';
                                     $mpInstansi = $mp->user->magang?->asal_instansi ?? 'Magang PKBM';
-                                    $lokasi = $mp->lokasi_mulai;
+                                    $lokasiMulai = ($mp->lokasi_mulai && $mp->lokasi_mulai !== '-') ? $mp->lokasi_mulai : null;
+                                    $lokasiSelesai = ($mp->lokasi_selesai && $mp->lokasi_selesai !== '-') ? $mp->lokasi_selesai : null;
                                     $durasiMenit = ($mp->jam_mulai && $mp->jam_selesai) 
                                         ? \Carbon\Carbon::parse($mp->jam_mulai)->diffInMinutes(\Carbon\Carbon::parse($mp->jam_selesai)) 
                                         : 0;
@@ -1032,28 +1100,41 @@
                                     <td>
                                         <div class="fotoStack">
                                             @if ($mp->foto_mulai)
-                                                <img src="{{ $mp->foto_mulai_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $mp->foto_mulai_url }}', 'Foto Masuk - {{ $mpName }}')">
+                                                <img src="{{ $mp->foto_mulai_url }}" class="fotoThumbnail cursor-pointer" title="Foto Masuk" onclick="openPhotoModal('{{ $mp->foto_mulai_url }}', 'Foto Masuk - {{ $mpName }}')">
+                                            @else
+                                                <div class="fotoPlaceholder" title="Tidak ada foto masuk">M -</div>
                                             @endif
                                             @if ($mp->foto_selesai)
-                                                <img src="{{ $mp->foto_selesai_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $mp->foto_selesai_url }}', 'Foto Pulang - {{ $mpName }}')">
+                                                <img src="{{ $mp->foto_selesai_url }}" class="fotoThumbnail cursor-pointer" title="Foto Pulang" onclick="openPhotoModal('{{ $mp->foto_selesai_url }}', 'Foto Pulang - {{ $mpName }}')">
+                                            @else
+                                                <div class="fotoPlaceholder" title="Belum ada foto pulang">P -</div>
                                             @endif
                                         </div>
                                     </td>
                                     <td class="text-center">
-                                        @if ($lokasi && $lokasi !== '-')
-                                            @php
-                                                $titikLok = $mp->lokasiPresensi;
-                                                $tNama = $titikLok?->nama_lokasi ?? '';
-                                                $tLat = $titikLok?->latitude ?? '';
-                                                $tLng = $titikLok?->longitude ?? '';
-                                                $tRad = $titikLok?->radius_meter ?? '';
-                                            @endphp
-                                            <button type="button" class="mapBtn" onclick="openMapModal('{{ $lokasi }}', '{{ addslashes($mpName) }}', 'Mahasiswa Magang', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
-                                                <ion-icon name="map-outline"></ion-icon>
-                                            </button>
-                                        @else
-                                            <span class="text-muted">-</span>
-                                        @endif
+                                        @php
+                                            $titikLok = $mp->lokasiPresensi;
+                                            $tNama = $titikLok?->nama_lokasi ?? '';
+                                            $tLat = $titikLok?->latitude ?? '';
+                                            $tLng = $titikLok?->longitude ?? '';
+                                            $tRad = $titikLok?->radius_meter ?? '';
+                                        @endphp
+                                        <div class="fotoStack justify-center">
+                                            @if ($lokasiMulai)
+                                                <button type="button" class="mapBtn mapBtnMasuk" title="Lihat Lokasi Masuk (Check-In)" onclick="openMapModal('{{ $lokasiMulai }}', 'Lokasi Masuk - {{ addslashes($mpName) }}', 'Mahasiswa Magang', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                                    <ion-icon name="location-outline"></ion-icon><span>M</span>
+                                                </button>
+                                            @else
+                                                <div class="fotoPlaceholder" title="Tidak ada lokasi masuk">M -</div>
+                                            @endif
+                                            @if ($lokasiSelesai)
+                                                <button type="button" class="mapBtn mapBtnPulang" title="Lihat Lokasi Pulang (Check-Out)" onclick="openMapModal('{{ $lokasiSelesai }}', 'Lokasi Pulang - {{ addslashes($mpName) }}', 'Mahasiswa Magang', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                                    <ion-icon name="location-outline"></ion-icon><span>P</span>
+                                                </button>
+                                            @else
+                                                <div class="fotoPlaceholder" title="Belum ada lokasi pulang">P -</div>
+                                            @endif
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
@@ -1080,7 +1161,13 @@
                         $mpJamSelesai = $mp->jam_selesai ? \Carbon\Carbon::parse($mp->jam_selesai)->format('H:i') : '-';
                         $mpName = $mp->user->nama_lengkap ?? '-';
                         $mpInstansi = $mp->user->magang?->asal_instansi ?? 'Magang PKBM';
-                        $lokasi = $mp->lokasi_mulai;
+                        $lokasiMulai = ($mp->lokasi_mulai && $mp->lokasi_mulai !== '-') ? $mp->lokasi_mulai : null;
+                        $lokasiSelesai = ($mp->lokasi_selesai && $mp->lokasi_selesai !== '-') ? $mp->lokasi_selesai : null;
+                        $titikLok = $mp->lokasiPresensi;
+                        $tNama = $titikLok?->nama_lokasi ?? '';
+                        $tLat = $titikLok?->latitude ?? '';
+                        $tLng = $titikLok?->longitude ?? '';
+                        $tRad = $titikLok?->radius_meter ?? '';
                         $durasiMenit = ($mp->jam_mulai && $mp->jam_selesai) 
                             ? \Carbon\Carbon::parse($mp->jam_mulai)->diffInMinutes(\Carbon\Carbon::parse($mp->jam_selesai)) 
                             : 0;
@@ -1121,18 +1208,25 @@
                                     @endif
                                 </div>
                             </div>
-                            @if ($lokasi && $lokasi !== '-')
-                                @php
-                                    $titikLok = $mp->lokasiPresensi;
-                                    $tNama = $titikLok?->nama_lokasi ?? '';
-                                    $tLat = $titikLok?->latitude ?? '';
-                                    $tLng = $titikLok?->longitude ?? '';
-                                    $tRad = $titikLok?->radius_meter ?? '';
-                                @endphp
-                                <button type="button" class="mapBtn" onclick="openMapModal('{{ $lokasi }}', '{{ addslashes($mpName) }}', 'Mahasiswa Magang', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
-                                    <ion-icon name="map-outline"></ion-icon>
-                                </button>
-                            @endif
+                            <div class="d-flex items-center gap-1">
+                                <span class="dmc-label mb-0">GPS:</span>
+                                <div class="fotoStack">
+                                    @if ($lokasiMulai)
+                                        <button type="button" class="mapBtn mapBtnMasuk" title="Lokasi Masuk" onclick="openMapModal('{{ $lokasiMulai }}', 'Lokasi Masuk - {{ addslashes($mpName) }}', 'Mahasiswa Magang', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                            <ion-icon name="location-outline"></ion-icon><span>M</span>
+                                        </button>
+                                    @else
+                                        <div class="fotoPlaceholder">M -</div>
+                                    @endif
+                                    @if ($lokasiSelesai)
+                                        <button type="button" class="mapBtn mapBtnPulang" title="Lokasi Pulang" onclick="openMapModal('{{ $lokasiSelesai }}', 'Lokasi Pulang - {{ addslashes($mpName) }}', 'Mahasiswa Magang', '{{ addslashes($tNama) }}', '{{ $tLat }}', '{{ $tLng }}', '{{ $tRad }}')">
+                                            <ion-icon name="location-outline"></ion-icon><span>P</span>
+                                        </button>
+                                    @else
+                                        <div class="fotoPlaceholder">P -</div>
+                                    @endif
+                                </div>
+                            </div>
                         </div>
                     </div>
                 @empty

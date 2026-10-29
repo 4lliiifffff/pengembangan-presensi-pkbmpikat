@@ -41,6 +41,20 @@ class JadwalKerjaSeeder extends Seeder
                 'urutan' => 2,
                 'keterangan' => 'Jadwal alternatif sesi siang mahasiswa magang/PKL jika diperlukan.',
             ],
+            [
+                'nama_shift' => 'Shift Operasional Kantor (08:00 - 16:00)',
+                'kode_shift' => 'kantor_reguler',
+                'jenis_shift' => 'umum',
+                'kategori_tutorial_id' => null,
+                'jam_masuk' => '08:00:00',
+                'jam_pulang' => '16:00:00',
+                'durasi_jam' => 8.00,
+                'earliest_minutes' => 30,
+                'tolerance_minutes' => 30,
+                'is_aktif' => true,
+                'urutan' => 3,
+                'keterangan' => 'Jadwal kerja reguler staf administrasi dan pegawai tetap PKBM Pikat.',
+            ],
         ];
 
         foreach ($shifts as $shift) {

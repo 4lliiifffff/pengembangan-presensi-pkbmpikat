@@ -116,6 +116,14 @@
                                         class="riwayatPhotoThumb" alt="Foto Masuk" title="Klik untuk perbesar">
                                 @endif
                             </div>
+                            @if($p->lokasi_masuk && $p->lokasi_masuk !== '-')
+                                <a href="https://www.google.com/maps?q={{ urlencode(trim($p->lokasi_masuk)) }}"
+                                    target="_blank" rel="noopener"
+                                    class="table-phone-link text-xs mt-1">
+                                    <ion-icon name="location-outline"></ion-icon>
+                                    <span>Lokasi Check-In</span>
+                                </a>
+                            @endif
                         </div>
 
                         @if($p->foto_pulang || $p->jam_pulang)
@@ -129,6 +137,14 @@
                                             class="riwayatPhotoThumb" alt="Foto Pulang" title="Klik untuk perbesar">
                                     @endif
                                 </div>
+                                @if($p->lokasi_pulang && $p->lokasi_pulang !== '-')
+                                    <a href="https://www.google.com/maps?q={{ urlencode(trim($p->lokasi_pulang)) }}"
+                                        target="_blank" rel="noopener"
+                                        class="table-phone-link text-success text-xs mt-1">
+                                        <ion-icon name="location-outline"></ion-icon>
+                                        <span>Lokasi Pulang</span>
+                                    </a>
+                                @endif
                             </div>
                         @endif
                     </div>

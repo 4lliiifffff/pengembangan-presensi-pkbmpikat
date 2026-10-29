@@ -7,9 +7,9 @@
     <div class="laporanHeader">
         <div class="laporanHeaderCard">
             <div class="laporanHeaderInfo">
-                <div class="laporanHeaderLabel">PERBARUI DATA</div>
-                <h1 class="laporanHeaderTitle">Edit Karyawan &amp; Tutor</h1>
-                <div class="laporanHeaderSub">Perbarui profil, hak akses, dan informasi kontak akun</div>
+                <div class="laporanHeaderLabel">PERBARUI DATA AKUN</div>
+                <h1 class="laporanHeaderTitle">Edit Akun Pengguna</h1>
+                <div class="laporanHeaderSub">Perbarui profil, hak akses peran, dan informasi kontak akun</div>
             </div>
             <div class="laporanHeaderActions">
                 <a href="{{ route('admin.karyawan.index') }}" class="btnOutline">
@@ -30,6 +30,38 @@
         </div>
     @endif
 
+    {{-- ── Banner Hubungan Modul Khusus (Murid / Magang) ── --}}
+    @php
+        $linkedMurid = $karyawan->murid ?? $karyawan->siswa;
+    @endphp
+    @if(in_array($karyawan->role, ['murid', 'siswa']) && $linkedMurid)
+        <div class="card p-3 mb-4 rounded-xl border border-blue-200 bg-blue-50 text-blue-900 d-flex align-items-center justify-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <ion-icon name="school-outline" class="text-xl text-primary"></ion-icon>
+                <div class="text-sm">
+                    <strong>Akun Murid Terhubung:</strong> Terdaftar di modul akademik sebagai <strong>{{ $linkedMurid->nama_murid }}</strong> 
+                    (Kelas: {{ $linkedMurid->relKelas?->nama_kelas ?? 'Belum Ada Kelas' }}, No Absen: {{ $linkedMurid->no_absen }}).
+                </div>
+            </div>
+            <a href="{{ route('admin.murid.edit', $linkedMurid->id) }}" class="btnOutline text-xs font-bold py-1 px-3">
+                <ion-icon name="create-outline"></ion-icon> Buka Data Akademik Murid &rarr;
+            </a>
+        </div>
+    @elseif($karyawan->role === 'magang' && $karyawan->magang)
+        <div class="card p-3 mb-4 rounded-xl border border-teal-200 bg-teal-50 text-teal-900 d-flex align-items-center justify-between flex-wrap gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <ion-icon name="briefcase-outline" class="text-xl text-teal-600"></ion-icon>
+                <div class="text-sm">
+                    <strong>Akun Magang Terhubung:</strong> Terdaftar sebagai peserta PKL <strong>{{ $karyawan->magang->nama_lengkap }}</strong> 
+                    (Instansi: {{ $karyawan->magang->asal_instansi ?? '-' }}).
+                </div>
+            </div>
+            <a href="{{ route('admin.magang.edit', $karyawan->magang->id) }}" class="btnOutline text-xs font-bold py-1 px-3">
+                <ion-icon name="create-outline"></ion-icon> Buka Data Magang &rarr;
+            </a>
+        </div>
+    @endif
+
     <div class="form-card-container">
         <form method="POST" action="{{ route('admin.karyawan.update', $karyawan->id) }}" enctype="multipart/form-data">
             @csrf
@@ -42,7 +74,7 @@
                 </div>
 
                 <div class="form-field-wrapper">
-                    <label class="filterFieldLabel">NIK (Nomor Induk Karyawan) <span class="text-danger">*</span></label>
+                    <label class="filterFieldLabel">NIK / NIS / Username <span class="text-danger">*</span></label>
                     <input class="profileInput" type="text" name="nik" value="{{ old('nik', $karyawan->nik) }}" required />
                 </div>
 
@@ -53,6 +85,8 @@
                         <option value="tutor" {{ old('role', $karyawan->role) == 'tutor' ? 'selected' : '' }}>Tutor / Pengajar</option>
                         <option value="admin" {{ old('role', $karyawan->role) == 'admin' ? 'selected' : '' }}>Administrator</option>
                         <option value="kepala_sekolah" {{ old('role', $karyawan->role) == 'kepala_sekolah' ? 'selected' : '' }}>Kepala Sekolah</option>
+                        <option value="magang" {{ old('role', $karyawan->role) == 'magang' ? 'selected' : '' }}>Mahasiswa Magang</option>
+                        <option value="murid" {{ in_array(old('role', $karyawan->role), ['murid', 'siswa']) ? 'selected' : '' }}>Murid / Peserta Didik</option>
                     </select>
                 </div>
 

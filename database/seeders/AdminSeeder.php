@@ -16,14 +16,13 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         $user = User::updateOrCreate(
-            ['nik' => '12345'],
+            ['nik' => 'KRY002'],
             [
-                'nama_lengkap' => 'Admin PKBM',
-                'email' => 'admin@admin.com',
-                'password' => Hash::make('admin123'),
+                'nama_lengkap' => 'Natasya Dwi Putri',
+                'email' => 'natasya.putri@pkbmpikat.com',
+                'password' => Hash::make('password123'),
                 'role' => 'admin',
-                'no_hp' => '081511112222',
-                'foto' => 'foto_karyawan/foto_1779208529_6a0c9151299c1.jpg',
+                'no_hp' => '081234567802',
                 'is_active' => 1,
             ]
         );
@@ -40,5 +39,18 @@ class AdminSeeder extends Seeder
                 ]
             );
         }
+
+        // Akun fallback kompatibilitas admin lama
+        User::updateOrCreate(
+            ['nik' => '12345'],
+            [
+                'nama_lengkap' => 'Admin PKBM Pikat',
+                'email' => 'admin@pkbmpikat.com',
+                'password' => Hash::make('password123'),
+                'role' => 'admin',
+                'no_hp' => '081511112222',
+                'is_active' => 1,
+            ]
+        );
     }
 }

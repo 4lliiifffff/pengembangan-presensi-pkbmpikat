@@ -6,20 +6,33 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
+    /**
+     * Seed the application's database in strict topological dependency order.
+     */
     public function run(): void
     {
         $this->call([
-            // 1. Fondasi Master Data Sistem
+            // Fase 1: Master Akademik, Tarif SK, Geofencing, & Shift Kerja
             JenjangPaketSeeder::class,
             KategoriTutorialSeeder::class,
             LokasiPresensiSeeder::class,
             JadwalKerjaSeeder::class,
 
-            // 2. Akun Karyawan & Tutor Resmi (Termasuk Admin & Kepsek)
+            // Fase 2: Akun Pengguna, SDM, Magang, Murid, & Kebijakan Presensi
+            AdminSeeder::class,
             KaryawanSeeder::class,
-
-            // 3. Data Murid / Peserta Didik
+            PengaturanPresensiSeeder::class,
+            MagangSeeder::class,
             MuridSeeder::class,
+
+            // Fase 3: Penjadwalan KBM (Pola Rutin Mingguan & Realisasi Sesi Harian)
+            JadwalRutinDanSesiSeeder::class,
+
+            // Fase 4: Transaksi Presensi & Verifikasi Berjenjang
+            PresensiKbmSeeder::class,
+            PresensiMandiriMuridSeeder::class,
+            PresensiKaryawanSeeder::class,
+            PengajuanIzinDanLupaLaporSeeder::class,
         ]);
     }
 }

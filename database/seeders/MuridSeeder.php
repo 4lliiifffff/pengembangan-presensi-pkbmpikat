@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Kelas;
 use App\Models\Murid;
 use App\Models\Tutor;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class MuridSeeder extends Seeder
@@ -36,9 +37,9 @@ class MuridSeeder extends Seeder
                 'nama_murid' => 'Ari Tri Agusta',
                 'tingkat' => '1',
                 'tutor_id' => $tutorSendi,
-                'nis' => null,
-                'nisn' => null,
-                'is_abk' => false,
+                'nis' => '26010101',
+                'nisn' => '3191000001',
+                'is_abk' => true,
             ],
             [
                 'no_absen' => 2,
@@ -129,8 +130,8 @@ class MuridSeeder extends Seeder
                 'tingkat' => '8',
                 'tutor_id' => $tutorTary,
                 'nis' => '26010104',
-                'nisn' => null,
-                'is_abk' => false,
+                'nisn' => '0124567890',
+                'is_abk' => true,
             ],
             [
                 'no_absen' => 12,
@@ -261,93 +262,65 @@ class MuridSeeder extends Seeder
                 'is_abk' => false,
             ],
 
-            // --- 67 PESERTA DIDIK ROMBEL BIMBINGAN KAK MAURA ---
-            // Rombel Kelas 4 (Paket A)
-            ['no_absen' => 26, 'nama_murid' => 'Yasir Bazaz', 'tingkat' => '4', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            // --- DAFTAR MURID PROGRAM PEMBELAJARAN MASYARAKAT KECAMATAN REGOL ---
+            // 1. Paket A (Jumlah: 2 Orang)
+            ['no_absen' => 26, 'nama_murid' => 'Mia Angelina', 'tingkat' => '6', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 27, 'nama_murid' => 'Muhamad Arsyakara', 'tingkat' => '6', 'tutor_id' => $tutorMaura, 'is_abk' => false],
 
-            // Rombel Kelas 6 (Paket A)
-            ['no_absen' => 27, 'nama_murid' => 'Helena Clarisa', 'tingkat' => '6', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 28, 'nama_murid' => 'Mia Angelina', 'tingkat' => '6', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 29, 'nama_murid' => 'Mochamad Hafidz Erdiansyah', 'tingkat' => '6', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 30, 'nama_murid' => 'Muhamad Arsyakara', 'tingkat' => '6', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            // 2. Paket B (Jumlah: 8 Orang)
+            ['no_absen' => 28, 'nama_murid' => 'Anne Denia Agustina', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 29, 'nama_murid' => 'Faisal Azhar', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 30, 'nama_murid' => 'Fitria Putri Hidayanti', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 31, 'nama_murid' => 'Fitriani Aulianisa', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 32, 'nama_murid' => 'Hendru Gunawan Septian', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 33, 'nama_murid' => 'Maman Sulaeman', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 34, 'nama_murid' => 'Meriska Tri Aulia', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 35, 'nama_murid' => 'Patimah', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
 
-            // Rombel Kelas 7 (Paket B)
-            ['no_absen' => 31, 'nama_murid' => 'Christopher', 'tingkat' => '7', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 32, 'nama_murid' => 'Ferdi Wisnu', 'tingkat' => '7', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 33, 'nama_murid' => 'Muhamad Bagja Permana', 'tingkat' => '7', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 34, 'nama_murid' => 'Muhamad Najib Fauzan', 'tingkat' => '7', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-
-            // Rombel Kelas 8 (Paket B)
-            ['no_absen' => 35, 'nama_murid' => 'Angga Saputra', 'tingkat' => '8', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 36, 'nama_murid' => 'Enan Jaka Suhara', 'tingkat' => '8', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 37, 'nama_murid' => 'Ilwa Adam Assyauri', 'tingkat' => '8', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 38, 'nama_murid' => 'Jeni Melani', 'tingkat' => '8', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 39, 'nama_murid' => 'Muhamad Fazri', 'tingkat' => '8', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-
-            // Rombel Kelas 9 (Paket B)
-            ['no_absen' => 40, 'nama_murid' => 'Anne Denia Agustina', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 41, 'nama_murid' => 'Ardli Hidayat', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 42, 'nama_murid' => 'Faisal Azhar', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 43, 'nama_murid' => 'Fitriani Aulianisa', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 44, 'nama_murid' => 'Fitria Putri Hidayanti', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 45, 'nama_murid' => 'Maman Sulaeman', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 46, 'nama_murid' => 'Muhammad Khadafi', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 47, 'nama_murid' => 'Patimah', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 48, 'nama_murid' => 'Rasya Chandra Putra', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-
-            // Rombel Kelas 10 (Paket C)
-            ['no_absen' => 49, 'nama_murid' => 'Ade Mulyani', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 50, 'nama_murid' => 'Aliza Rizki Chrissanti', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 51, 'nama_murid' => 'Anah', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 52, 'nama_murid' => 'Ardhan Syafutra', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 53, 'nama_murid' => 'Hendru Gunawan Septian', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 54, 'nama_murid' => 'Kenny Destiana Nugraha', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 55, 'nama_murid' => 'Keyza Pratama', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 56, 'nama_murid' => 'Mochmad Restu Maulana', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 57, 'nama_murid' => 'Nabila Putri Patarani', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 58, 'nama_murid' => 'Nendi Nurzaman', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 59, 'nama_murid' => 'Ridho Aliansyah', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 60, 'nama_murid' => 'Rizky Ardiansah', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 61, 'nama_murid' => 'Sifa Indra Pratama Putri', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 62, 'nama_murid' => 'Sundafa Ashar Alkatiri', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 63, 'nama_murid' => 'Supriadin', 'tingkat' => '10', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-
-            // Rombel Kelas 11 (Paket C)
-            ['no_absen' => 64, 'nama_murid' => 'Agung Rizki Nurrahman', 'tingkat' => '11', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 65, 'nama_murid' => 'Ardhi Annizah', 'tingkat' => '11', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 66, 'nama_murid' => 'Elsa Oktaviani Ramadhan', 'tingkat' => '11', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 67, 'nama_murid' => 'Evi Kurniawati', 'tingkat' => '11', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 68, 'nama_murid' => 'Faqih Sendo Maulana', 'tingkat' => '11', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 69, 'nama_murid' => 'Muhammad Nur Rizki', 'tingkat' => '11', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 70, 'nama_murid' => 'Putra Azis Satriani', 'tingkat' => '11', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 71, 'nama_murid' => 'Syalwa Nur Fithria', 'tingkat' => '11', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 72, 'nama_murid' => 'Suherlan', 'tingkat' => '11', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 73, 'nama_murid' => 'Taufik', 'tingkat' => '11', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-
-            // Rombel Kelas 12 (Paket C)
-            ['no_absen' => 74, 'nama_murid' => 'Am Ridwan', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 75, 'nama_murid' => 'Asep Ugan Suhara', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 76, 'nama_murid' => 'Azidjah Noer Djannah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 77, 'nama_murid' => 'Christina Winata Suryanata', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 78, 'nama_murid' => 'Dhea Putri Rahmawati', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 79, 'nama_murid' => 'Fizky Bilqist Azzahra', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 80, 'nama_murid' => 'Ghaida Khansa Nabalah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 81, 'nama_murid' => 'Halimah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 82, 'nama_murid' => 'Hasanah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 83, 'nama_murid' => 'Lilis Kurniawati', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 84, 'nama_murid' => 'Mochammad Guntur Merinda S', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 85, 'nama_murid' => 'Nuri Kartini', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 86, 'nama_murid' => 'Risma Yanti Apriella', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 87, 'nama_murid' => 'Riyanti', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 88, 'nama_murid' => 'Rizky Ruskandi', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 89, 'nama_murid' => 'Salma Nurhaerani', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 90, 'nama_murid' => 'Sumarni', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 91, 'nama_murid' => 'Suningsih', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 92, 'nama_murid' => 'Viky Rizkyaldy', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            // 3. Paket C (Jumlah: 35 Orang)
+            ['no_absen' => 36, 'nama_murid' => 'Am Ridwan', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 37, 'nama_murid' => 'Angga Rizki Maulana', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 38, 'nama_murid' => 'Anwar Haryanto', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 39, 'nama_murid' => 'Ardiyansah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 40, 'nama_murid' => 'Ari Kurnia', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 41, 'nama_murid' => 'Asep Ugan Suhara', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 42, 'nama_murid' => 'Azidjah Noer Djannah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 43, 'nama_murid' => 'Christina Winata Suryanata', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 44, 'nama_murid' => 'Dhea Putri Rahmawati', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 45, 'nama_murid' => 'Fahriz Febriansyah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 46, 'nama_murid' => 'Felmy Febrian Alpiko', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 47, 'nama_murid' => 'Fizky Bilqist Azzahra', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 48, 'nama_murid' => 'Ghaida Khansa Nabalah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 49, 'nama_murid' => 'Halimah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 50, 'nama_murid' => 'Hasanah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 51, 'nama_murid' => 'Indra Nurdiansyah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 52, 'nama_murid' => 'Iyus Yusilah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 53, 'nama_murid' => 'Kelvin Hidayat', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 54, 'nama_murid' => 'Lilis Kurniawati', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 55, 'nama_murid' => 'Muhamad Baihaqi Faridz', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 56, 'nama_murid' => 'Nuri Kartini', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 57, 'nama_murid' => 'Raimadhan Ibrahim', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 58, 'nama_murid' => 'Reza Aditya Rachman', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 59, 'nama_murid' => 'Risma Yanti Apriella', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 60, 'nama_murid' => 'Rizki Kustiana', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 61, 'nama_murid' => 'Rizki Ruskandi', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 62, 'nama_murid' => 'Rizky Ardiansah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 63, 'nama_murid' => 'Rizky Muhammad Ikbar', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 64, 'nama_murid' => 'Salma Nurhaerani', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 65, 'nama_murid' => 'Sri Maryani', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 66, 'nama_murid' => 'Sri Suminarsih', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 67, 'nama_murid' => 'Sumarni', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 68, 'nama_murid' => 'Suningsih', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 69, 'nama_murid' => 'Taufan Krisna Rizyansyah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 70, 'nama_murid' => 'Viky Rizkyaldy', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
         ];
 
         foreach ($muridList as $data) {
             $kelasId = $kelasMap[$data['tingkat']] ?? null;
+            $noAbsen = (int) $data['no_absen'];
+            $defaultHp = '0813'.str_pad((string) (20000000 + $noAbsen), 8, '0', STR_PAD_LEFT);
+            $namaDepan = explode(' ', trim($data['nama_murid']))[0];
+            $defaultWali = 'Bpk/Ibu Wali '.$namaDepan;
 
             Murid::updateOrCreate(
                 ['no_absen' => $data['no_absen']],
@@ -358,11 +331,21 @@ class MuridSeeder extends Seeder
                     'kelas_id' => $kelasId,
                     'tutor_id' => $data['tutor_id'],
                     'is_abk' => $data['is_abk'],
-                    'no_hp' => $data['no_hp'] ?? '-',
-                    'nama_wali' => $data['nama_wali'] ?? '-',
+                    'no_hp' => $data['no_hp'] ?? $defaultHp,
+                    'nama_wali' => $data['nama_wali'] ?? $defaultWali,
                     'status_murid' => 'aktif',
                 ]
             );
+        }
+
+        // Hapus murid & user yang tidak lagi terdaftar dalam 70 peserta didik resmi
+        $validAbsen = array_column($muridList, 'no_absen');
+        $obsoleteMurids = Murid::whereNotIn('no_absen', $validAbsen)->get();
+        foreach ($obsoleteMurids as $obsolete) {
+            if ($obsolete->user_id) {
+                User::where('id', $obsolete->user_id)->delete();
+            }
+            $obsolete->forceDelete();
         }
     }
 }

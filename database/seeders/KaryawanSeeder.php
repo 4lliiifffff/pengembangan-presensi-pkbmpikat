@@ -108,7 +108,19 @@ class KaryawanSeeder extends Seeder
                 'jabatan' => 'Tutor / Pegawai Kontrak',
                 'alamat' => 'Bandung, Jawa Barat',
             ],
+            // 10. Dani Ramdhani, S.Pd. (Kak Dani - Tutor Pendamping Khusus)
+            [
+                'nik' => 'TTR008',
+                'nama_lengkap' => 'Dani Ramdhani, S.Pd.',
+                'email' => 'dani.ramdhani@pkbmpikat.com',
+                'role' => 'tutor',
+                'no_hp' => '081234567810',
+                'jabatan' => 'Tutor Pendamping / Pegawai Kontrak',
+                'alamat' => 'Bandung, Jawa Barat',
+            ],
         ];
+
+        $hashedPassword = Hash::make('password123');
 
         foreach ($karyawanList as $item) {
             // 1. Buat / Perbarui Akun User Login
@@ -117,7 +129,7 @@ class KaryawanSeeder extends Seeder
                 [
                     'nama_lengkap' => $item['nama_lengkap'],
                     'email' => $item['email'],
-                    'password' => Hash::make('password123'),
+                    'password' => $hashedPassword,
                     'role' => $item['role'],
                     'no_hp' => $item['no_hp'],
                     'is_active' => 1,

@@ -316,10 +316,27 @@ class AuthWebController extends Controller
             default => [$role],
         };
 
-        $user = User::whereIn('role', $targetRoles)
-            ->where('is_active', 1)
-            ->oldest('id')
-            ->first();
+        // Prioritaskan akun representatif dari seeder resmi sistem
+        $user = match ($role) {
+            'admin' => User::where('role', 'admin')->where('nik', 'KRY002')->first()
+                ?? User::where('role', 'admin')->where('email', 'natasya.putri@pkbmpikat.com')->first(),
+            'kepala_sekolah' => User::where('role', 'kepala_sekolah')->where('nik', 'KRY001')->first()
+                ?? User::where('role', 'kepala_sekolah')->where('email', 'dara.agstiana@pkbmpikat.com')->first(),
+            'tutor' => User::where('role', 'tutor')->where('nik', 'TTR001')->first()
+                ?? User::where('role', 'tutor')->where('email', 'sendi.lestari@pkbmpikat.com')->first(),
+            'magang' => User::where('role', 'magang')->where('nik', 'MGG001')->first()
+                ?? User::where('role', 'magang')->where('email', 'alif.magang@pkbmpikat.com')->first(),
+            'murid', 'siswa' => User::whereIn('role', ['murid', 'siswa'])->where('email', 'murid1@pkbmpikat.com')->first()
+                ?? User::whereIn('role', ['murid', 'siswa'])->where('nik', 'MRD0001')->first(),
+            default => null,
+        };
+
+        if (! $user) {
+            $user = User::whereIn('role', $targetRoles)
+                ->where('is_active', 1)
+                ->oldest('id')
+                ->first();
+        }
 
         if (! $user) {
             $user = User::whereIn('role', $targetRoles)->oldest('id')->first();
@@ -369,7 +386,7 @@ class AuthWebController extends Controller
                 $user = User::create([
                     'nik' => 'KRY002',
                     'nama_lengkap' => 'Natasya Dwi Putri',
-                    'email' => 'admin@pkbmpikat.com',
+                    'email' => 'natasya.putri@pkbmpikat.com',
                     'password' => $passwordHash,
                     'role' => 'admin',
                     'is_active' => 1,
@@ -425,19 +442,24 @@ class AuthWebController extends Controller
 
             case 'magang':
                 $user = User::create([
-                    'nik' => 'MG202601',
-                    'nama_lengkap' => 'Rizky Pratama',
-                    'email' => 'magang@pkbmpikat.com',
+                    'nik' => 'MGG001',
+                    'nama_lengkap' => 'Muhamad Alif Nur Rohman',
+                    'email' => 'alif.magang@pkbmpikat.com',
                     'password' => $passwordHash,
                     'role' => 'magang',
                     'is_active' => 1,
                 ]);
                 if (class_exists(Magang::class) && Schema::hasTable((new Magang)->getTable())) {
                     Magang::firstOrCreate(['user_id' => $user->id], [
-                        'nim_nisn' => '22050974001',
+                        'nim_nisn' => '10111033',
                         'nama_lengkap' => $user->nama_lengkap,
-                        'asal_instansi' => 'UNESA',
-                        'jurusan_prodi' => 'Pendidikan Luar Sekolah',
+                        'asal_instansi' => 'Politeknik Negeri Subang',
+                        'jurusan_prodi' => 'Manajemen Informatika',
+                        'tgl_mulai' => '2026-08-03',
+                        'tgl_selesai' => '2027-01-08',
+                        'tgl_mulai_magang' => '2026-08-03',
+                        'tgl_selesai_magang' => '2027-01-08',
+                        'status' => 'aktif',
                     ]);
                 }
 

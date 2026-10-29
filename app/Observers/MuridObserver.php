@@ -134,11 +134,14 @@ class MuridObserver
                 $email = 'murid'.$cleanNo.'_'.$uniqueSuffix.'@pkbmpikat.com';
             }
 
+            static $defaultPasswordHash = null;
+            $defaultPasswordHash ??= Hash::make('password123');
+
             $user = User::create([
                 'nik' => $nik,
                 'nama_lengkap' => $murid->nama_murid,
                 'email' => $email,
-                'password' => Hash::make('password123'),
+                'password' => $defaultPasswordHash,
                 'role' => 'murid',
                 'no_hp' => $murid->no_hp,
                 'is_active' => $isActive,

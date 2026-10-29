@@ -6,6 +6,12 @@ use App\Exports\TutorExport;
 use App\Exports\TutorTemplateExport;
 use App\Http\Controllers\Controller;
 use App\Imports\TutorImport;
+use App\Models\Admin;
+use App\Models\Kelas;
+use App\Models\KepalaSekolah;
+use App\Models\Magang;
+use App\Models\Murid;
+use App\Models\Tutor;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -101,7 +107,7 @@ class KaryawanController extends Controller
             'nik' => 'required|string|max:50|unique:users,nik',
             'email' => 'nullable|email|max:255|unique:users,email',
             'password' => 'required|min:6',
-            'role' => 'required|in:admin,tutor,kepala_sekolah',
+            'role' => 'required|in:admin,tutor,kepala_sekolah,murid,siswa,magang',
             'no_hp' => 'nullable|string|max:25',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
@@ -137,14 +143,15 @@ class KaryawanController extends Controller
             }
         }
 
-        User::create($data);
+        $user = User::create($data);
+        $this->syncProfileRole($user, $data);
 
-        return redirect()->route('admin.karyawan.index')->with('success', 'Karyawan berhasil ditambahkan.');
+        return redirect()->route('admin.karyawan.index')->with('success', 'Akun pengguna berhasil ditambahkan.');
     }
 
     public function edit($id)
     {
-        $data = User::findOrFail($id);
+        $data = User::with(['murid.relKelas', 'magang', 'tutor'])->findOrFail($id);
 
         return view('admin.karyawan.edit', ['karyawan' => $data]);
     }
@@ -157,7 +164,7 @@ class KaryawanController extends Controller
             'nama_lengkap' => 'required|string|max:255',
             'nik' => 'required|string|max:50|unique:users,nik,'.$karyawan->id,
             'email' => 'nullable|email|max:255|unique:users,email,'.$karyawan->id,
-            'role' => 'required|in:admin,tutor,kepala_sekolah',
+            'role' => 'required|in:admin,tutor,kepala_sekolah,murid,siswa,magang',
             'no_hp' => 'nullable|string|max:25',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
@@ -197,8 +204,93 @@ class KaryawanController extends Controller
         }
 
         $karyawan->update($payload);
+        $this->syncProfileRole($karyawan, $payload);
 
-        return redirect()->route('admin.karyawan.index')->with('success', 'Data karyawan berhasil diperbarui.');
+        return redirect()->route('admin.karyawan.index')->with('success', 'Data akun pengguna berhasil diperbarui.');
+    }
+
+    /**
+     * Sinkronisasi profil tabel domain turunan berdasarkan role akun pengguna.
+     */
+    protected function syncProfileRole(User $user, array $data): void
+    {
+        $role = $user->role;
+
+        if ($role === 'tutor') {
+            if (Schema::hasTable('tutor') || Schema::hasTable('tutors')) {
+                Tutor::updateOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'nik' => $user->nik,
+                        'nama_lengkap' => $user->nama_lengkap,
+                        'email' => $user->email,
+                        'no_hp' => $user->no_hp,
+                    ]
+                );
+            }
+        } elseif ($role === 'kepala_sekolah') {
+            if (Schema::hasTable('kepala_sekolah') || Schema::hasTable('kepala__sekolahs')) {
+                KepalaSekolah::updateOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'nik' => $user->nik,
+                        'nama_lengkap' => $user->nama_lengkap,
+                        'email' => $user->email,
+                        'no_hp' => $user->no_hp,
+                    ]
+                );
+            }
+        } elseif ($role === 'admin') {
+            if (Schema::hasTable('admin') || Schema::hasTable('admins')) {
+                Admin::updateOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'nik' => $user->nik,
+                        'nama_lengkap' => $user->nama_lengkap,
+                        'email' => $user->email,
+                        'no_hp' => $user->no_hp,
+                    ]
+                );
+            }
+        } elseif ($role === 'magang') {
+            if (Schema::hasTable('magang') || Schema::hasTable('magangs')) {
+                Magang::updateOrCreate(
+                    ['user_id' => $user->id],
+                    [
+                        'nama_lengkap' => $user->nama_lengkap,
+                        'no_hp' => $user->no_hp,
+                        'nim_nisn' => $user->nik,
+                        'status' => 'aktif',
+                    ]
+                );
+            }
+        } elseif (in_array($role, ['murid', 'siswa'])) {
+            if (Schema::hasTable('murid') || Schema::hasTable('siswas')) {
+                $murid = $user->murid ?? $user->siswa;
+                if ($murid) {
+                    $murid->updateQuietly([
+                        'nama_murid' => $user->nama_lengkap,
+                        'no_hp' => $user->no_hp,
+                        'nis' => $user->nik,
+                        'status_murid' => 'aktif',
+                    ]);
+                } else {
+                    $maxAbsen = (int) (Murid::max('no_absen') ?? 0);
+                    $namaDepan = explode(' ', trim($user->nama_lengkap))[0] ?? 'Murid';
+                    $kelasId = Kelas::first()?->id ?? (Schema::hasTable('kelas') ? Kelas::create(['nama_kelas' => 'Umum', 'tingkat' => '1'])->id : null);
+                    Murid::create([
+                        'user_id' => $user->id,
+                        'no_absen' => (string) ($maxAbsen + 1),
+                        'nama_murid' => $user->nama_lengkap,
+                        'nama_wali' => 'Bpk/Ibu Wali '.$namaDepan,
+                        'no_hp' => $user->no_hp ?: '081234567890',
+                        'kelas_id' => $kelasId,
+                        'nis' => $user->nik,
+                        'status_murid' => 'aktif',
+                    ]);
+                }
+            }
+        }
     }
 
     public function destroy($id)

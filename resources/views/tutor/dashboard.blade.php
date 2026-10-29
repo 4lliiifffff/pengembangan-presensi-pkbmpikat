@@ -137,6 +137,9 @@
                     <h2>
                         <ion-icon name="calendar-outline" class="text-primary"></ion-icon>
                         <span>Jadwal KBM Saya Hari Ini</span>
+                        @if($todaySessions->isNotEmpty())
+                            <span class="badgeCount">{{ $todaySessions->count() }} Sesi</span>
+                        @endif
                     </h2>
                     <a href="{{ route('tutor.jadwal.index') }}" class="mutedLink">Kalender ›</a>
                 </div>
@@ -155,6 +158,7 @@
                             $jenjangLabel = $sesi->jenjang_label ?? ($siswaObj?->relKelas?->nama_kelas ?? ($siswaObj?->masterJenjang?->nama_jenjang ?? ($siswaObj?->jenjang_paket_label ?? 'Bimbingan KBM')));
                             $lokasiLabel = $sesi->lokasiPresensi?->nama_lokasi ?? 'Lokasi Terdaftar';
                             $kategoriLabel = $sesi->kategoriTutorial?->nama_kategori ?? null;
+                            $jumlahMurid = $sesi->jumlah_murid ?? (isset($sesi->sesi_ids) ? count($sesi->sesi_ids) : 1);
                         @endphp
                         <div class="tutorSessionItem {{ $isDone ? 'done' : '' }}">
                             <div class="tutorSessionLeft">
@@ -163,15 +167,29 @@
                                     <div class="tutorSessionTimeEnd">{{ $jamSelesaiRencana }}</div>
                                 </div>
                                 <div class="tutorSessionInfo">
-                                    <div class="tutorSessionStudent">{{ $siswaName }}</div>
-                                    <div class="tutorSessionMeta">
-                                        <span>{{ $jenjangLabel }}</span>
-                                        @if($kategoriLabel)
-                                            <span>•</span>
-                                            <span>{{ $kategoriLabel }}{{ !empty($sesi->is_flat_pertemuan) ? ' (Flat Pertemuan)' : '' }}</span>
+                                    <div class="tutorSessionHeaderRow">
+                                        <div class="tutorSessionStudent" title="{{ $siswaName }}">{{ $siswaName }}</div>
+                                        @if($jumlahMurid > 1)
+                                            <span class="badgeMuridCount" title="{{ $jumlahMurid }} Murid terdaftar dalam sesi ini">
+                                                <ion-icon name="people-outline"></ion-icon> {{ $jumlahMurid }} Murid
+                                            </span>
                                         @endif
-                                        <span>•</span>
-                                        <span><ion-icon name="location-outline" class="align-middle"></ion-icon> {{ $lokasiLabel }}</span>
+                                    </div>
+                                    <div class="tutorSessionMeta">
+                                        <span class="sessionChip sessionChipJenjang" title="Jenjang / Kelas: {{ $jenjangLabel }}">
+                                            <ion-icon name="school-outline"></ion-icon>
+                                            <span class="chipText">{{ $jenjangLabel }}</span>
+                                        </span>
+                                        @if($kategoriLabel)
+                                            <span class="sessionChip sessionChipKategori" title="Layanan: {{ $kategoriLabel }}{{ !empty($sesi->is_flat_pertemuan) ? ' (Flat Pertemuan)' : '' }}">
+                                                <ion-icon name="book-outline"></ion-icon>
+                                                <span class="chipText">{{ $kategoriLabel }}{{ !empty($sesi->is_flat_pertemuan) ? ' (Flat)' : '' }}</span>
+                                            </span>
+                                        @endif
+                                        <span class="sessionChip sessionChipLokasi" title="Lokasi: {{ $lokasiLabel }}">
+                                            <ion-icon name="location-outline"></ion-icon>
+                                            <span class="chipText">{{ $lokasiLabel }}</span>
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -185,7 +203,7 @@
                                         <ion-icon name="pulse-outline"></ion-icon> Berlangsung
                                     </span>
                                 @else
-                                    <a href="{{ route('tutor.presensi', ['jadwal_sesi_id' => $sesi->id]) }}" class="btnPresensiCepat masuk" style="padding: 4px 10px; font-size: 11px;">
+                                    <a href="{{ route('tutor.presensi', ['jadwal_sesi_id' => $sesi->id]) }}" class="btnPresensiCepat masuk" style="padding: 5px 12px; font-size: 11px;">
                                         <ion-icon name="camera-outline"></ion-icon> Absen
                                     </a>
                                 @endif

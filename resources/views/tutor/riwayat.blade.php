@@ -122,6 +122,14 @@
                                         class="riwayatPhotoThumb" alt="Foto Masuk" title="Klik untuk perbesar">
                                 @endif
                             </div>
+                            @if($p->lokasi_mulai && $p->lokasi_mulai !== '-')
+                                <a href="https://www.google.com/maps?q={{ urlencode(trim($p->lokasi_mulai)) }}"
+                                    target="_blank" rel="noopener"
+                                    class="table-phone-link text-xs mt-1">
+                                    <ion-icon name="location-outline"></ion-icon>
+                                    <span>Lokasi Masuk</span>
+                                </a>
+                            @endif
                         </div>
 
                         <div class="riwayatTimeBox">
@@ -135,6 +143,14 @@
                                         class="riwayatPhotoThumb" alt="Foto Pulang" title="Klik untuk perbesar">
                                 @endif
                             </div>
+                            @if($p->lokasi_selesai && $p->lokasi_selesai !== '-')
+                                <a href="https://www.google.com/maps?q={{ urlencode(trim($p->lokasi_selesai)) }}"
+                                    target="_blank" rel="noopener"
+                                    class="table-phone-link text-success text-xs mt-1">
+                                    <ion-icon name="location-outline"></ion-icon>
+                                    <span>Lokasi Pulang</span>
+                                </a>
+                            @endif
                         </div>
                     </div>
                 </div>

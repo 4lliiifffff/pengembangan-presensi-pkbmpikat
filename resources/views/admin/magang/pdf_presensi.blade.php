@@ -131,11 +131,12 @@
                 @if(!$selectedUser)
                     <th width="22%">Nama Magang & Instansi</th>
                 @endif
-                <th width="12%">Jam Masuk</th>
-                <th width="12%">Jam Pulang</th>
-                <th width="14%">Durasi</th>
-                <th width="12%">Foto (M/P)</th>
-                <th width="12%">Status</th>
+                <th width="10%">Jam Masuk</th>
+                <th width="10%">Jam Pulang</th>
+                <th width="10%">Durasi</th>
+                <th width="10%">Foto (M/P)</th>
+                <th width="18%">Lokasi GPS (M/P)</th>
+                <th width="10%">Status</th>
             </tr>
         </thead>
         <tbody>
@@ -171,6 +172,10 @@
                     <td class="text-center">
                         {{ $p->foto_mulai ? '[Ada]' : '[-]' }} / {{ $p->foto_selesai ? '[Ada]' : '[-]' }}
                     </td>
+                    <td>
+                        <small>M: {{ $p->lokasi_mulai ?: '-' }}</small><br>
+                        <small>P: {{ $p->lokasi_selesai ?: '-' }}</small>
+                    </td>
                     <td class="text-center">
                         @if($p->jam_selesai)
                             <strong>Hadir</strong>
@@ -181,7 +186,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="{{ $selectedUser ? 7 : 8 }}" class="text-center">Tidak ada catatan presensi pada periode
+                    <td colspan="{{ $selectedUser ? 8 : 9 }}" class="text-center">Tidak ada catatan presensi pada periode
                         ini.</td>
                 </tr>
             @endforelse

@@ -209,27 +209,49 @@
                                 </td>
                                 <td>
                                     <div class="font-bold text-sm text-primary">{{ $masuk }} WIB</div>
-                                    @if($p->foto_mulai)
-                                        <a href="javascript:void(0)"
-                                            onclick="openPreviewModal('{{ $p->foto_mulai_url }}', 'Foto Masuk: {{ $displayName }}')"
-                                            class="table-phone-link mt-1">
-                                            <ion-icon name="image-outline"></ion-icon>
-                                            <span>Lihat Foto</span>
-                                        </a>
-                                    @endif
+                                    <div class="d-flex items-center gap-2 flex-wrap mt-1">
+                                        @if($p->foto_mulai)
+                                            <a href="javascript:void(0)"
+                                                onclick="openPreviewModal('{{ $p->foto_mulai_url }}', 'Foto Masuk: {{ $displayName }}')"
+                                                class="table-phone-link">
+                                                <ion-icon name="image-outline"></ion-icon>
+                                                <span>Foto Masuk</span>
+                                            </a>
+                                        @endif
+                                        @if($p->lokasi_mulai && $p->lokasi_mulai !== '-')
+                                            <a href="https://www.google.com/maps?q={{ urlencode(trim($p->lokasi_mulai)) }}"
+                                                target="_blank" rel="noopener"
+                                                title="Koordinat Masuk: {{ $p->lokasi_mulai }}"
+                                                class="table-phone-link text-success">
+                                                <ion-icon name="location-outline"></ion-icon>
+                                                <span>GPS Masuk</span>
+                                            </a>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td>
                                     <div class="font-bold text-sm {{ $p->jam_selesai ? 'text-success' : 'text-muted' }}">
                                         {{ $pulang }} {{ $p->jam_selesai ? 'WIB' : '' }}
                                     </div>
-                                    @if($p->foto_selesai)
-                                        <a href="javascript:void(0)"
-                                            onclick="openPreviewModal('{{ $p->foto_selesai_url }}', 'Foto Pulang: {{ $displayName }}')"
-                                            class="table-phone-link text-success mt-1">
-                                            <ion-icon name="image-outline"></ion-icon>
-                                            <span>Lihat Foto</span>
-                                        </a>
-                                    @endif
+                                    <div class="d-flex items-center gap-2 flex-wrap mt-1">
+                                        @if($p->foto_selesai)
+                                            <a href="javascript:void(0)"
+                                                onclick="openPreviewModal('{{ $p->foto_selesai_url }}', 'Foto Pulang: {{ $displayName }}')"
+                                                class="table-phone-link text-success">
+                                                <ion-icon name="image-outline"></ion-icon>
+                                                <span>Foto Pulang</span>
+                                            </a>
+                                        @endif
+                                        @if($p->lokasi_selesai && $p->lokasi_selesai !== '-')
+                                            <a href="https://www.google.com/maps?q={{ urlencode(trim($p->lokasi_selesai)) }}"
+                                                target="_blank" rel="noopener"
+                                                title="Koordinat Pulang: {{ $p->lokasi_selesai }}"
+                                                class="table-phone-link text-primary">
+                                                <ion-icon name="location-outline"></ion-icon>
+                                                <span>GPS Pulang</span>
+                                            </a>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td>
                                     <div class="font-bold text-sm text-dark">{{ $durasi }}</div>
@@ -321,14 +343,24 @@
                         <div class="dmc-field">
                             <div class="dmc-label">Jam Masuk</div>
                             <div class="dmc-value text-primary font-bold">{{ $masuk }} WIB</div>
-                            @if($p->foto_mulai)
-                                <a href="javascript:void(0)"
-                                    onclick="openPreviewModal('{{ $p->foto_mulai_url }}', 'Foto Masuk: {{ $displayName }}')"
-                                    class="table-phone-link mt-1">
-                                    <ion-icon name="image-outline"></ion-icon>
-                                    <span>Foto Masuk</span>
-                                </a>
-                            @endif
+                            <div class="d-flex items-center gap-2 flex-wrap mt-1">
+                                @if($p->foto_mulai)
+                                    <a href="javascript:void(0)"
+                                        onclick="openPreviewModal('{{ $p->foto_mulai_url }}', 'Foto Masuk: {{ $displayName }}')"
+                                        class="table-phone-link">
+                                        <ion-icon name="image-outline"></ion-icon>
+                                        <span>Foto Masuk</span>
+                                    </a>
+                                @endif
+                                @if($p->lokasi_mulai && $p->lokasi_mulai !== '-')
+                                    <a href="https://www.google.com/maps?q={{ urlencode(trim($p->lokasi_mulai)) }}"
+                                        target="_blank" rel="noopener"
+                                        class="table-phone-link text-success">
+                                        <ion-icon name="location-outline"></ion-icon>
+                                        <span>GPS Masuk</span>
+                                    </a>
+                                @endif
+                            </div>
                         </div>
 
                         <div class="dmc-field">
@@ -336,14 +368,24 @@
                             <div class="dmc-value font-bold {{ $p->jam_selesai ? 'text-success' : 'text-muted' }}">
                                 {{ $pulang }} {{ $p->jam_selesai ? 'WIB' : '' }}
                             </div>
-                            @if($p->foto_selesai)
-                                <a href="javascript:void(0)"
-                                    onclick="openPreviewModal('{{ $p->foto_selesai_url }}', 'Foto Pulang: {{ $displayName }}')"
-                                    class="table-phone-link text-success mt-1">
-                                    <ion-icon name="image-outline"></ion-icon>
-                                    <span>Foto Pulang</span>
-                                </a>
-                            @endif
+                            <div class="d-flex items-center gap-2 flex-wrap mt-1">
+                                @if($p->foto_selesai)
+                                    <a href="javascript:void(0)"
+                                        onclick="openPreviewModal('{{ $p->foto_selesai_url }}', 'Foto Pulang: {{ $displayName }}')"
+                                        class="table-phone-link text-success">
+                                        <ion-icon name="image-outline"></ion-icon>
+                                        <span>Foto Pulang</span>
+                                    </a>
+                                @endif
+                                @if($p->lokasi_selesai && $p->lokasi_selesai !== '-')
+                                    <a href="https://www.google.com/maps?q={{ urlencode(trim($p->lokasi_selesai)) }}"
+                                        target="_blank" rel="noopener"
+                                        class="table-phone-link text-primary">
+                                        <ion-icon name="location-outline"></ion-icon>
+                                        <span>GPS Pulang</span>
+                                    </a>
+                                @endif
+                            </div>
                         </div>
 
                         <div class="dmc-field">

@@ -60,7 +60,7 @@
                             <span class="qsd-badge magang"><ion-icon name="id-card-outline"></ion-icon></span>
                             <span class="qsd-meta">
                                 <span class="qsd-role">Magang</span>
-                                <span class="qsd-name">Rizky Pratama</span>
+                                <span class="qsd-name">Muhamad Alif Nur Rohman</span>
                             </span>
                         </a>
                         <a href="{{ route('login.quick.get', ['role' => 'murid']) }}" class="qsd-item {{ auth()->check() && in_array(auth()->user()->role, ['murid', 'siswa']) ? 'active' : '' }}">

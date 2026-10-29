@@ -259,7 +259,10 @@
                         <td class="text-right font-bold">
                             {{ $p->nominal_honor_snapshot ? 'Rp '.number_format($p->nominal_honor_snapshot, 0, ',', '.') : '-' }}
                         </td>
-                        <td>{{ $p->lokasiPresensi?->nama_lokasi ?? 'Pusat PKBM' }}</td>
+                        <td>
+                            <div class="font-bold">{{ $p->lokasiPresensi?->nama_lokasi ?? 'Pusat PKBM' }}</div>
+                            <div class="text-muted" style="font-size: 7.5px;">M: {{ $p->lokasi_mulai ?: '-' }} | P: {{ $p->lokasi_selesai ?: '-' }}</div>
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="9" class="text-center text-muted">Tidak ada data presensi tutor.</td></tr>
@@ -291,7 +294,10 @@
                         <td>{{ $m->relKelas->nama_kelas ?? '-' }} ({{ $m->jenjang_paket_label ?? '-' }})</td>
                         <td class="text-center font-bold text-success">{{ $ps->jam_masuk ? \Carbon\Carbon::parse($ps->jam_masuk)->format('H:i') : '-' }}</td>
                         <td class="text-center">{{ $ps->status_label }}</td>
-                        <td>{{ $ps->lokasiPresensi?->nama_lokasi ?? 'Sekolah PKBM' }}</td>
+                        <td>
+                            <div class="font-bold">{{ $ps->lokasiPresensi?->nama_lokasi ?? 'Sekolah PKBM' }}</div>
+                            <div class="text-muted" style="font-size: 7.5px;">GPS: {{ $ps->lokasi_masuk ?: '-' }}</div>
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="text-center text-muted">Tidak ada data presensi murid.</td></tr>
@@ -321,7 +327,10 @@
                         <td class="text-center font-bold">{{ ucfirst($kp->user->role ?? '-') }}</td>
                         <td class="text-center text-success font-bold">{{ $kp->jam_mulai ? \Carbon\Carbon::parse($kp->jam_mulai)->format('H:i') : '-' }}</td>
                         <td class="text-center text-primary font-bold">{{ $kp->jam_selesai ? \Carbon\Carbon::parse($kp->jam_selesai)->format('H:i') : '-' }}</td>
-                        <td>{{ $kp->lokasiPresensi?->nama_lokasi ?? 'Kantor PKBM' }}</td>
+                        <td>
+                            <div class="font-bold">{{ $kp->lokasiPresensi?->nama_lokasi ?? 'Kantor PKBM' }}</div>
+                            <div class="text-muted" style="font-size: 7.5px;">M: {{ $kp->lokasi_mulai ?: '-' }} | P: {{ $kp->lokasi_selesai ?: '-' }}</div>
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="text-center text-muted">Tidak ada data presensi pegawai.</td></tr>
@@ -356,7 +365,10 @@
                         <td class="text-center text-success font-bold">{{ $mp->jam_mulai ? \Carbon\Carbon::parse($mp->jam_mulai)->format('H:i') : '-' }}</td>
                         <td class="text-center text-primary font-bold">{{ $mp->jam_selesai ? \Carbon\Carbon::parse($mp->jam_selesai)->format('H:i') : '-' }}</td>
                         <td class="text-center">{{ $durasiMenit > 0 ? round($durasiMenit/60, 1).' Jam' : '-' }}</td>
-                        <td>{{ $mp->lokasiPresensi?->nama_lokasi ?? 'Gedung PKBM' }}</td>
+                        <td>
+                            <div class="font-bold">{{ $mp->lokasiPresensi?->nama_lokasi ?? 'Gedung PKBM' }}</div>
+                            <div class="text-muted" style="font-size: 7.5px;">M: {{ $mp->lokasi_mulai ?: '-' }} | P: {{ $mp->lokasi_selesai ?: '-' }}</div>
+                        </td>
                     </tr>
                 @empty
                     <tr><td colspan="8" class="text-center text-muted">Tidak ada data presensi mahasiswa magang.</td></tr>

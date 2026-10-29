@@ -201,11 +201,25 @@
                 {{-- ── Panel Pengujian: Quick Login Multi-Role (Testing & Dev Mode) ── --}}
                 @if(\App\Models\User::isQuickLoginEnabled())
                     @php
-                        $adminUser = \App\Models\User::where('role', 'admin')->first();
-                        $kepsekUser = \App\Models\User::where('role', 'kepala_sekolah')->first();
-                        $tutorUser = \App\Models\User::where('role', 'tutor')->first();
-                        $magangUser = \App\Models\User::where('role', 'magang')->first();
-                        $muridUser = \App\Models\User::whereIn('role', ['murid', 'siswa'])->first();
+                        $adminUser = \App\Models\User::where('role', 'admin')->where('nik', 'KRY002')->first()
+                            ?? \App\Models\User::where('role', 'admin')->where('email', 'natasya.putri@pkbmpikat.com')->first()
+                            ?? \App\Models\User::where('role', 'admin')->first();
+
+                        $kepsekUser = \App\Models\User::where('role', 'kepala_sekolah')->where('nik', 'KRY001')->first()
+                            ?? \App\Models\User::where('role', 'kepala_sekolah')->where('email', 'dara.agstiana@pkbmpikat.com')->first()
+                            ?? \App\Models\User::where('role', 'kepala_sekolah')->first();
+
+                        $tutorUser = \App\Models\User::where('role', 'tutor')->where('nik', 'TTR001')->first()
+                            ?? \App\Models\User::where('role', 'tutor')->where('email', 'sendi.lestari@pkbmpikat.com')->first()
+                            ?? \App\Models\User::where('role', 'tutor')->first();
+
+                        $magangUser = \App\Models\User::where('role', 'magang')->where('nik', 'MGG001')->first()
+                            ?? \App\Models\User::where('role', 'magang')->where('email', 'alif.magang@pkbmpikat.com')->first()
+                            ?? \App\Models\User::where('role', 'magang')->first();
+
+                        $muridUser = \App\Models\User::whereIn('role', ['murid', 'siswa'])->where('email', 'murid1@pkbmpikat.com')->first()
+                            ?? \App\Models\User::whereIn('role', ['murid', 'siswa'])->where('nik', 'MRD0001')->first()
+                            ?? \App\Models\User::whereIn('role', ['murid', 'siswa'])->first();
 
                         $quickRoles = [
                             [
@@ -214,7 +228,7 @@
                                 'icon' => 'shield-checkmark-outline',
                                 'tag' => 'ADMINISTRATOR',
                                 'name' => $adminUser->nama_lengkap ?? 'Natasya Dwi Putri',
-                                'account' => $adminUser->email ?? 'admin@pkbmpikat.com',
+                                'account' => $adminUser->email ?? 'natasya.putri@pkbmpikat.com',
                                 'fillRole' => 'Admin',
                             ],
                             [
@@ -223,7 +237,7 @@
                                 'icon' => 'ribbon-outline',
                                 'tag' => 'KEPALA SEKOLAH',
                                 'name' => $kepsekUser->nama_lengkap ?? 'Dara Agstiana, M.Pd.',
-                                'account' => $kepsekUser->email ?? 'kepsek@pkbmpikat.com',
+                                'account' => $kepsekUser->email ?? 'dara.agstiana@pkbmpikat.com',
                                 'fillRole' => 'Kepala Sekolah',
                             ],
                             [
@@ -240,8 +254,8 @@
                                 'class' => 'role-magang',
                                 'icon' => 'id-card-outline',
                                 'tag' => 'MAHASISWA MAGANG',
-                                'name' => $magangUser->nama_lengkap ?? 'Rizky Pratama',
-                                'account' => $magangUser->email ?? 'magang@pkbmpikat.com',
+                                'name' => $magangUser->nama_lengkap ?? 'Muhamad Alif Nur Rohman',
+                                'account' => $magangUser->email ?? 'alif.magang@pkbmpikat.com',
                                 'fillRole' => 'Magang',
                             ],
                             [

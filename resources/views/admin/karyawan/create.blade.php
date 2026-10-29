@@ -7,9 +7,9 @@
     <div class="laporanHeader">
         <div class="laporanHeaderCard">
             <div class="laporanHeaderInfo">
-                <div class="laporanHeaderLabel">FORMULIR PENDAFTARAN</div>
-                <h1 class="laporanHeaderTitle">Tambah Karyawan &amp; Tutor</h1>
-                <div class="laporanHeaderSub">Daftarkan staf pengajar atau administrator baru ke dalam sistem</div>
+                <div class="laporanHeaderLabel">FORMULIR PENDAFTARAN AKUN</div>
+                <h1 class="laporanHeaderTitle">Tambah Akun Pengguna</h1>
+                <div class="laporanHeaderSub">Daftarkan akun pengguna baru ke dalam sistem</div>
             </div>
             <div class="laporanHeaderActions">
                 <a href="{{ route('admin.karyawan.index') }}" class="btnOutline">
@@ -41,8 +41,8 @@
                 </div>
 
                 <div class="form-field-wrapper">
-                    <label class="filterFieldLabel">NIK (Nomor Induk Karyawan) <span class="text-danger">*</span></label>
-                    <input class="profileInput" type="text" name="nik" value="{{ old('nik') }}" placeholder="Contoh: 3201234567890001" required />
+                    <label class="filterFieldLabel">NIK / NIS / Username <span class="text-danger">*</span></label>
+                    <input class="profileInput" type="text" name="nik" value="{{ old('nik') }}" placeholder="Contoh: 3201234567890001 atau NIS Murid" required />
                 </div>
 
                 <div class="form-field-wrapper">
@@ -52,6 +52,8 @@
                         <option value="tutor" {{ old('role') === 'tutor' ? 'selected' : '' }}>Tutor / Pengajar</option>
                         <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Administrator</option>
                         <option value="kepala_sekolah" {{ old('role') === 'kepala_sekolah' ? 'selected' : '' }}>Kepala Sekolah</option>
+                        <option value="magang" {{ old('role') === 'magang' ? 'selected' : '' }}>Mahasiswa Magang</option>
+                        <option value="murid" {{ old('role') === 'murid' || old('role') === 'siswa' ? 'selected' : '' }}>Murid / Peserta Didik</option>
                     </select>
                 </div>
 
