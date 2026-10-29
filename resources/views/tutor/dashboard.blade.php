@@ -145,15 +145,16 @@
                     @forelse($todaySessions as $sesi)
                         @php
                             $siswaObj = $sesi->murid ?? ($sesi->siswa ?? null);
-                            $siswaName = $siswaObj->nama_lengkap ?? ($siswaObj->nama_murid ?? ($siswaObj->nama_siswa ?? 'Murid PKBM'));
+                            $siswaName = $sesi->nama_murid_display ?? ($siswaObj->nama_lengkap ?? ($siswaObj->nama_murid ?? ($siswaObj->nama_siswa ?? 'Murid PKBM')));
                             $rawJamMulai = $sesi->jam_masuk_rencana ?? ($sesi->jam_mulai_rencana ?? ($sesi->jam_mulai ?? null));
                             $rawJamSelesai = $sesi->jam_pulang_rencana ?? ($sesi->jam_selesai_rencana ?? ($sesi->jam_selesai ?? null));
                             $jamMulaiRencana = $rawJamMulai ? substr((string) $rawJamMulai, 0, 5) : '-';
                             $jamSelesaiRencana = $rawJamSelesai ? substr((string) $rawJamSelesai, 0, 5) : '-';
-                            $isDone = ($sesi->status === 'selesai' || ($sesi->presensi && $sesi->presensi->foto_selesai));
-                            $isInProgress = (!$isDone && $sesi->presensi && $sesi->presensi->foto_mulai);
-                            $jenjangLabel = $siswaObj?->relKelas?->nama_kelas ?? ($siswaObj?->masterJenjang?->nama_jenjang ?? ($siswaObj?->jenjang_paket_label ?? 'Bimbingan KBM'));
+                            $isDone = $sesi->is_done ?? ($sesi->status === 'selesai' || ($sesi->presensi && $sesi->presensi->foto_selesai));
+                            $isInProgress = $sesi->is_in_progress ?? (!$isDone && $sesi->presensi && $sesi->presensi->foto_mulai);
+                            $jenjangLabel = $sesi->jenjang_label ?? ($siswaObj?->relKelas?->nama_kelas ?? ($siswaObj?->masterJenjang?->nama_jenjang ?? ($siswaObj?->jenjang_paket_label ?? 'Bimbingan KBM')));
                             $lokasiLabel = $sesi->lokasiPresensi?->nama_lokasi ?? 'Lokasi Terdaftar';
+                            $kategoriLabel = $sesi->kategoriTutorial?->nama_kategori ?? null;
                         @endphp
                         <div class="tutorSessionItem {{ $isDone ? 'done' : '' }}">
                             <div class="tutorSessionLeft">
@@ -165,6 +166,10 @@
                                     <div class="tutorSessionStudent">{{ $siswaName }}</div>
                                     <div class="tutorSessionMeta">
                                         <span>{{ $jenjangLabel }}</span>
+                                        @if($kategoriLabel)
+                                            <span>•</span>
+                                            <span>{{ $kategoriLabel }}{{ !empty($sesi->is_flat_pertemuan) ? ' (Flat Pertemuan)' : '' }}</span>
+                                        @endif
                                         <span>•</span>
                                         <span><ion-icon name="location-outline" class="align-middle"></ion-icon> {{ $lokasiLabel }}</span>
                                     </div>
@@ -180,7 +185,7 @@
                                         <ion-icon name="pulse-outline"></ion-icon> Berlangsung
                                     </span>
                                 @else
-                                    <a href="{{ route('tutor.presensi') }}" class="btnPresensiCepat masuk" style="padding: 4px 10px; font-size: 11px;">
+                                    <a href="{{ route('tutor.presensi', ['jadwal_sesi_id' => $sesi->id]) }}" class="btnPresensiCepat masuk" style="padding: 4px 10px; font-size: 11px;">
                                         <ion-icon name="camera-outline"></ion-icon> Absen
                                     </a>
                                 @endif
@@ -257,7 +262,7 @@
                 <div class="recentWrap">
                     @forelse($recentPresensi as $p)
                         @php
-                            $siswaLabel = $p->murid?->nama_murid ?? ($p->siswa?->nama_murid ?? ($p->siswa?->nama_siswa ?? 'Murid #' . ($p->murid_id ?? $p->siswa_id)));
+                            $siswaLabel = $p->siswa_label_group ?? ($p->murid?->nama_murid ?? ($p->siswa?->nama_murid ?? ($p->siswa?->nama_siswa ?? 'Murid #' . ($p->murid_id ?? $p->siswa_id))));
                             $hari = \Carbon\Carbon::parse($p->tgl_presensi)->locale('id')->translatedFormat('l, d F Y');
                             $jamMulai = $p->jam_mulai ? substr((string) $p->jam_mulai, 0, 5) : '-';
                             $jamSelesai = $p->jam_selesai ? substr((string) $p->jam_selesai, 0, 5) : '-';

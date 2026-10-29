@@ -70,12 +70,38 @@ class KepsekDashboardController extends Controller
             $max = max($max, $count);
         }
 
-        $latest = Presensi::with(['siswa', 'tutor'])
+        $latest = Presensi::with(['murid', 'siswa', 'tutor'])
             ->orderByDesc('tgl_presensi')
             ->orderByDesc('id')
-            ->limit(5)
+            ->limit(25)
             ->get()
-            ->map(fn (Presensi $p) => $this->mapStatus($p));
+            ->groupBy(function (Presensi $p) {
+                if (! empty($p->kode_pertemuan)) {
+                    return 'PRT:'.$p->kode_pertemuan;
+                }
+                if ($p->foto_mulai) {
+                    return 'FOTO:'.$p->foto_mulai;
+                }
+
+                return 'ROW:'.$p->id;
+            })
+            ->map(function ($items) {
+                /** @var Presensi $first */
+                $first = $this->mapStatus($items->first());
+                $names = $items->map(function ($item) {
+                    $m = $item->murid ?? $item->siswa;
+
+                    return $m?->nama_murid ?? ($m?->nama_siswa ?? ('Murid #'.($item->murid_id ?? $item->siswa_id)));
+                })->unique()->sort()->values();
+
+                $first->siswa_display = $names->count() > 1
+                    ? $names->implode(', ').' ('.$names->count().' Murid)'
+                    : ($names->first() ?? 'Murid');
+
+                return $first;
+            })
+            ->take(5)
+            ->values();
 
         $monthlyTrend = $this->analyticsService->getMonthlyAttendanceTrend(6);
         $kpiRanking = $this->analyticsService->getTutorKpiRanking();
@@ -447,9 +473,17 @@ class KepsekDashboardController extends Controller
      ───────────────────────────────────────────── */
     private function countHadir(string $date): int
     {
-        return Presensi::whereDate('tgl_presensi', $date)
+        $rows = Presensi::whereDate('tgl_presensi', $date)
             ->whereNotNull('jam_selesai')
-            ->count();
+            ->get(['id', 'kode_pertemuan', 'is_flat_pertemuan_snapshot', 'foto_mulai']);
+
+        return $rows->groupBy(function (Presensi $p) {
+            if ($p->is_flat_pertemuan_snapshot || ! empty($p->kode_pertemuan)) {
+                return 'PRT:'.($p->kode_pertemuan ?: ($p->foto_mulai ?: $p->id));
+            }
+
+            return 'ROW:'.$p->id;
+        })->count();
     }
 
     private function mapStatus(Presensi $p): Presensi

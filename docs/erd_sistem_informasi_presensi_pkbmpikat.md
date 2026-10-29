@@ -105,26 +105,50 @@ erDiagram
     direction TB
 
     %% =========================================================================
-    %% RELASI DOMAIN 1: AUTENTIKASI, PERAN, & PUSH NOTIFIKASI
+    %% RELASI DOMAIN 1: AUTENTIKASI AKUN & SPESIALISASI PERAN (ISA)
     %% =========================================================================
     users ||--o| admin : "memiliki_profil"
-    users ||--o| tutor : "memiliki_profil"
     users ||--o| kepala_sekolah : "memiliki_profil"
-    users ||--o| magang : "memiliki_profil"
+    users ||--o| tutor : "memiliki_profil"
     users ||--o| murid : "memiliki_akun_login"
+    users ||--o| magang : "memiliki_profil"
     users ||--o{ push_subscriptions : "mendaftarkan_device"
-    users ||--o{ presensi_karyawan : "melakukan_absensi"
-    users ||--o{ pengajuan_izin_sakit : "memverifikasi"
 
     %% =========================================================================
-    %% RELASI DOMAIN 2: STRUKTUR AKADEMIK & MASTER PENDIDIKAN
+    %% RELASI DOMAIN 2: TATA KELOLA & MASTER OLEH SUPER ADMIN
+    %% =========================================================================
+    admin ||--o{ users : "mengelola_akun_pengguna"
+    admin ||--o{ pengaturan_presensi : "mengonfigurasi_kebijakan"
+    admin ||--o{ lokasi_presensi : "menetapkan_titik_geofence"
+    admin ||--o{ kategori_tutorial : "menetapkan_skema_sk"
+    admin ||--o{ jadwal_kerja : "mengatur_master_shift"
+    admin ||--o{ jenjang_paket : "mengelola_jenjang"
+    admin ||--o{ kelas : "mengorganisasi_rombel"
+    admin ||--o{ presensi_karyawan : "mencatat_presensi_pegawai"
+
+    %% =========================================================================
+    %% RELASI DOMAIN 3: PENGAWASAN, VERIFIKASI, & PRESENSI KEPALA SEKOLAH
+    %% =========================================================================
+    kepala_sekolah ||--o{ presensi_karyawan : "mencatat_presensi_pimpinan"
+    kepala_sekolah ||--o{ pengajuan_lupa_lapor : "memverifikasi_lupa_lapor"
+    kepala_sekolah ||--o{ pengajuan_izin_sakit : "memvalidasi_izin_sakit"
+
+    %% =========================================================================
+    %% RELASI DOMAIN 4: OPERASIONAL & PRESENSI SHIFT MAHASISWA MAGANG (PKL)
+    %% =========================================================================
+    magang ||--o{ presensi_karyawan : "mencatat_presensi_magang"
+    magang ||--o{ jadwal_kerja : "mengikuti_shift_pkl"
+    lokasi_presensi ||--o{ magang : "memvalidasi_radius_magang"
+
+    %% =========================================================================
+    %% RELASI DOMAIN 5: STRUKTUR AKADEMIK & ROMBONGAN BELAJAR MURID
     %% =========================================================================
     jenjang_paket ||--o{ kelas : "mengelompokkan"
     kelas ||--o{ murid : "memiliki_anggota"
     tutor ||--o{ murid : "sebagai_wali_tutor"
 
     %% =========================================================================
-    %% RELASI DOMAIN 3: OPERASIONAL MASTER & SHIFT
+    %% RELASI DOMAIN 6: OPERASIONAL MASTER TARIF SK, SHIFT, & GEOFENCE
     %% =========================================================================
     kategori_tutorial ||--o{ presensi : "menentukan_tarif_sk"
     kategori_tutorial ||--o{ jadwal_kerja : "menentukan_jam_shift"
@@ -132,7 +156,7 @@ erDiagram
     kategori_tutorial ||--o{ jadwal_sesi : "basis_skema_sk"
 
     lokasi_presensi ||--o{ presensi : "geofence_kbm_tutor"
-    lokasi_presensi ||--o{ presensi_karyawan : "geofence_staf_magang"
+    lokasi_presensi ||--o{ presensi_karyawan : "geofence_kantor"
     lokasi_presensi ||--o{ presensi_mandiri_murid : "geofence_kehadiran_murid"
     lokasi_presensi ||--o{ jadwal_rutin : "lokasi_rutin_kbm"
     lokasi_presensi ||--o{ jadwal_sesi : "lokasi_sesi_kbm"
@@ -143,7 +167,7 @@ erDiagram
     jadwal_kerja ||--o{ jadwal_sesi : "pola_shift"
 
     %% =========================================================================
-    %% RELASI DOMAIN 4: PENJADWALAN KBM (RUTIN & SESI)
+    %% RELASI DOMAIN 7: PENJADWALAN & PELAKSANAAN KBM (TUTOR & MURID)
     %% =========================================================================
     tutor ||--o{ jadwal_rutin : "mengampu_mingguan"
     murid ||--o{ jadwal_rutin : "menerima_mingguan"
@@ -152,20 +176,14 @@ erDiagram
     tutor ||--o{ jadwal_sesi : "mengampu_sesi"
     murid ||--o{ jadwal_sesi : "menghadiri_sesi"
 
-    tutor ||--o{ jadwal : "legacy_agenda"
-    murid ||--o{ jadwal : "legacy_agenda"
-
-    %% =========================================================================
-    %% RELASI DOMAIN 5: REKAM PRESENSI TERPADU
-    %% =========================================================================
-    tutor ||--o{ presensi : "mencatat_kehadiran"
+    tutor ||--o{ presensi : "mencatat_kehadiran_kbm"
     murid ||--o{ presensi : "menghadiri_kbm"
     jadwal_sesi ||--o| presensi : "direalisasikan_oleh"
 
     murid ||--o{ presensi_mandiri_murid : "mencatat_absensi_harian"
 
     %% =========================================================================
-    %% RELASI DOMAIN 6: PERIZINAN & RETROAKTIF
+    %% RELASI DOMAIN 8: PERIZINAN & RETROAKTIF
     %% =========================================================================
     tutor ||--o{ pengajuan_lupa_lapor : "mengajukan_susulan"
     murid ||--o{ pengajuan_lupa_lapor : "sebagai_subjek"
@@ -300,6 +318,7 @@ erDiagram
         decimal durasi_jam "Durasi Default Sesi (misal: 1.5, 2.0)"
         boolean is_abk "Tarif Khusus Murid ABK"
         boolean is_gabungan "Indikator Pembelajaran Gabungan"
+        boolean is_flat_pertemuan "Indikator Tarif Flat per Pertemuan (Tidak Dikali Murid)"
         decimal nominal_honor "Nominal Honor SK per Sesi (Rp)"
         boolean is_aktif "Status Penawaran Tarif"
         int urutan "Urutan Tampilan Form"
@@ -404,10 +423,12 @@ erDiagram
         bigint kategori_tutorial_id FK "Kategori Tutorial SK"
         bigint jadwal_kerja_id FK "Shift SK Terkait (Nullable)"
         bigint jadwal_sesi_id FK "Sesi Rencana Terkait (Nullable)"
+        string kode_pertemuan "Kode Unik Pengelompokan Pertemuan Multi-Murid (Nullable)"
         string moda_pembelajaran "sekolah | kunjungan_rumah | online"
         string link_daring "Link Zoom / GMeet jika Online"
         decimal durasi_pilihan "Durasi Sesi Mengajar (Jam)"
         decimal nominal_honor_snapshot "Snapshot Tarif Honor SK saat Clock-In"
+        boolean is_flat_pertemuan_snapshot "Snapshot Status Tarif Flat Pertemuan saat Clock-In"
         date tgl_presensi "Tanggal Sesi Berlangsung"
         time jam_mulai "Jam Mulai Mengajar (Clock-In)"
         time jam_selesai "Jam Selesai Mengajar (Clock-Out, Nullable)"
@@ -494,6 +515,19 @@ erDiagram
         timestamp created_at
         timestamp updated_at
     }
+
+    pengaturan_presensi {
+        bigint id PK
+        smallint earliest_minutes "Batas Buka Absen Masuk (Menit)"
+        smallint tolerance_minutes "Toleransi Keterlambatan Masuk (Menit)"
+        smallint early_checkout_minutes "Batas Buka Pulang Sebelum Jam Selesai (Menit)"
+        smallint min_duration_minutes "Durasi Minimal Kehadiran/Mengajar (Menit)"
+        boolean strict_schedule_gating "Kunci Presensi Mandiri Murid Sesuai Jadwal"
+        text keterangan "Catatan Kebijakan"
+        bigint updated_by FK "User Admin Terakhir Memperbarui (Nullable)"
+        timestamp created_at
+        timestamp updated_at
+    }
 ```
 
 ---
@@ -574,10 +608,12 @@ Menyimpan riwayat catatan sesi KBM kehadiran tutor pengajar dengan murid.
 | `kategori_tutorial_id` | `BIGINT UNSIGNED` | YA | FK | `NULL` | Kategori tutorial SK penentu honorarium. |
 | `jadwal_kerja_id` | `BIGINT UNSIGNED` | YA | FK | `NULL` | Shift kerja yang diikuti (Nullable). |
 | `jadwal_sesi_id` | `BIGINT UNSIGNED` | YA | FK | `NULL` | Tautan ke sesi jadwal yang direalisasikan. |
+| `kode_pertemuan` | `VARCHAR(64)` | YA | Indeks | `NULL` | Identitas pengelompokan sesi mengajar multi-murid dalam 1 kali pertemuan. |
 | `moda_pembelajaran` | `VARCHAR(255)` | YA | - | `'sekolah'` | Moda: `'sekolah'`, `'kunjungan_rumah'`, `'online'`. |
 | `link_daring` | `TEXT` | YA | - | `NULL` | Tautan ruang virtual jika moda `'online'`. |
 | `durasi_pilihan` | `DECIMAL(4,2)` | YA | - | `NULL` | Durasi sesi disepakati dalam satuan jam (misal 1.50, 2.00). |
 | `nominal_honor_snapshot` | `DECIMAL(12,2)` | YA | - | `NULL` | **Snapshot Historis**: Nominal honor SK saat transaksi. |
+| `is_flat_pertemuan_snapshot` | `BOOLEAN` | YA | - | `NULL` | **Snapshot Historis**: Penanda apakah sesi menggunakan tarif flat per pertemuan (`1`) atau per murid (`0`). |
 | `tgl_presensi` | `DATE` | TIDAK | Indeks | - | Tanggal sesi berlangsung. |
 | `jam_mulai` | `TIME` | YA | - | `NULL` | Waktu clock-in tutor (WIB). |
 | `jam_selesai` | `TIME` | YA | - | `NULL` | Waktu clock-out tutor (WIB, minimal 60 menit setelah mulai). |
@@ -636,6 +672,7 @@ Menyimpan tabel acuan tarif honorarium mengajar berdasarkan Surat Keputusan (SK)
 | `durasi_jam` | `DECIMAL(4,2)` | TIDAK | - | `1.50` | Durasi standar per sesi pembelajaran. |
 | `is_abk` | `BOOLEAN` | TIDAK | Indeks | `0` | Indikator peruntukan khusus murid ABK. |
 | `is_gabungan` | `BOOLEAN` | TIDAK | - | `0` | Indikator kelompok rombel gabungan. |
+| `is_flat_pertemuan` | `BOOLEAN` | TIDAK | Indeks | `1` | Indikator skema tarif flat per pertemuan (`1` = 1x tarif per sesi pertemuan berapapun jumlah murid; `0` = dikali jumlah murid). |
 | `nominal_honor` | `DECIMAL(12,2)` | TIDAK | - | `0.00` | Besaran honorarium per sesi sesuai SK Kepala PKBM. |
 | `is_aktif` | `BOOLEAN` | TIDAK | Indeks | `1` | Status aktif penawaran kategori ini. |
 | `urutan` | `INT` | TIDAK | - | `0` | Urutan penataan pada antarmuka input presensi. |
@@ -663,6 +700,24 @@ Menyimpan koordinat geofencing validasi kehadiran digital.
 
 ---
 
+#### 5.8. Entitas Pengaturan Kebijakan Presensi (`pengaturan_presensi`)
+Menyimpan parameter toleransi waktu dan kebijakan pembatasan presensi terpusat tingkat lembaga.
+
+| Nama Kolom | Tipe Fisik Database | Nullable? | Key / Indeks | Default Value | Deskripsi Bisnis & Batasan Nilai |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| `id` | `BIGINT UNSIGNED` | TIDAK | PK | *Auto Increment* | ID konfigurasi kebijakan. |
+| `earliest_minutes` | `SMALLINT UNSIGNED` | TIDAK | - | `30` | Batas awal buka absen masuk sebelum jam mulai (menit). |
+| `tolerance_minutes` | `SMALLINT UNSIGNED` | TIDAK | - | `30` | Toleransi keterlambatan masuk sebagai Tepat Waktu (menit). |
+| `early_checkout_minutes` | `SMALLINT UNSIGNED` | TIDAK | - | `10` | Batas buka presensi pulang sebelum jam selesai (menit). |
+| `min_duration_minutes` | `SMALLINT UNSIGNED` | TIDAK | - | `60` | Durasi minimal kehadiran/mengajar sesi mandiri (menit). |
+| `strict_schedule_gating` | `BOOLEAN` | TIDAK | - | `1` | Kunci presensi mandiri murid hanya pada hari ada sesi aktif. |
+| `keterangan` | `TEXT` | YA | - | `NULL` | Catatan penjelasan SK kebijakan presensi. |
+| `updated_by` | `BIGINT UNSIGNED` | YA | FK | `NULL` | ID User administrator yang terakhir mengubah. |
+| `created_at` | `TIMESTAMP` | YA | - | `CURRENT_TIMESTAMP` | Waktu konfigurasi dibuat. |
+| `updated_at` | `TIMESTAMP` | YA | - | `CURRENT_TIMESTAMP` | Waktu konfigurasi dimodifikasi. |
+
+---
+
 ### 6. MATRIKS KARDINALITAS & INTEGRITAS REFERENSIAL (*REFERENTIAL INTEGRITY*)
 
 Matriks ini merangkum aturan integritas referensial dan aksi pemicu (*Foreign Key Constraints*) pada level basis data:
@@ -686,6 +741,7 @@ Matriks ini merangkum aturan integritas referensial dan aksi pemicu (*Foreign Ke
 | `jadwal_rutin` | `1 : N` | `jadwal_sesi` | `jadwal_sesi.jadwal_rutin_id` | **SET NULL** | Sesi KBM yang telah diagendakan tetap bertahan meski pola diubah. |
 | `tutor` | `1 : N` | `pengajuan_lupa_lapor` | `pengajuan_lupa_lapor.tutor_id` | **RESTRICT** | Menjaga histori permohonan retroaktif tutor. |
 | `tutor` | `1 : N` | `pengajuan_izin_sakit` | `pengajuan_izin_sakit.tutor_id` | **RESTRICT** | Menjaga arsip surat dokter dan perizinan tutor. |
+| `users` | `1 : N` | `pengaturan_presensi` | `pengaturan_presensi.updated_by` | **SET NULL** | Jejak administrator pengubah kebijakan; jika akun admin dihapus data kebijakan tetap aman. |
 
 ---
 

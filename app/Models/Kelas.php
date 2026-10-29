@@ -105,4 +105,3 @@ class Kelas extends Model
 if (! class_exists('App\Models\kelas', false)) {
     class_alias(Kelas::class, 'App\Models\kelas');
 }
-

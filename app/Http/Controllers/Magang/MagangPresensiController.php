@@ -53,6 +53,9 @@ class MagangPresensiController extends Controller
         $kantorLng = (float) config('lokasi.sekolah_lng', 107.60746330217363);
         $radius = (int) config('lokasi.radius_meter', 100);
         $shiftEval = $shiftService->evaluateCheckIn(Carbon::now('Asia/Jakarta'), null, null, null, $user);
+        $checkOutEligibility = $activeSesi
+            ? $shiftService->calculateMagangCheckOutEligibility($activeSesi)
+            : null;
 
         $unclosedPastSession = PresensiKaryawan::with('lokasiPresensi')
             ->where('user_id', $user->id)
@@ -69,6 +72,7 @@ class MagangPresensiController extends Controller
             'today' => $today,
             'activeSesi' => $activeSesi,
             'globalActiveSesi' => $activeSesi,
+            'checkOutEligibility' => $checkOutEligibility,
             'todayPresensi' => $todayPresensi,
             'lokasiPresensis' => $lokasiPresensis,
             'kantorLat' => $kantorLat,
@@ -145,6 +149,7 @@ class MagangPresensiController extends Controller
 
             PresensiKaryawan::create([
                 'user_id' => $user->id,
+                'jadwal_kerja_id' => $shiftEval['jadwal_kerja_id'] ?? null,
                 'lokasi_presensi_id' => $lokasiPresensiId,
                 'tgl_presensi' => $today,
                 'jam_mulai' => $waktuServer,
@@ -179,18 +184,10 @@ class MagangPresensiController extends Controller
             return back()->with('warning', 'Presensi pulang hari ini sudah tercatat.');
         }
 
-        // Validasi jeda minimal 1 jam antara masuk dan pulang
-        $jamMulai = Carbon::parse($today.' '.$existingSesi->jam_mulai, 'Asia/Jakarta');
-        if ($jamMulai->greaterThan($now)) {
-            $jamMulai->subDay();
-        }
-        $detikJalan = (int) $jamMulai->diffInSeconds($now, false);
-
-        if ($detikJalan < 3600) {
-            $sisaDetik = max(0, 3600 - $detikJalan);
-            $sisaMenit = ceil($sisaDetik / 60);
-
-            return back()->with('warning', "Tunggu {$sisaMenit} menit lagi. Presensi pulang harus berjarak minimal 1 jam setelah presensi masuk.");
+        // Validasi waktu kepulangan magang sesuai kebijakan toleransi waktu presensi
+        $checkOutEval = $shiftService->calculateMagangCheckOutEligibility($existingSesi, $now);
+        if (! $checkOutEval['bisa_pulang']) {
+            return back()->with('warning', $checkOutEval['pesan']);
         }
 
         $file = $request->file('foto');

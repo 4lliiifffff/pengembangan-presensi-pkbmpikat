@@ -48,6 +48,7 @@ class KategoriTutorialController extends Controller
             'nominal_honor' => ['required', 'numeric', 'min:0'],
             'is_abk' => ['nullable', 'boolean'],
             'is_gabungan' => ['nullable', 'boolean'],
+            'is_flat_pertemuan' => ['nullable', 'boolean'],
             'is_aktif' => ['nullable', 'boolean'],
             'urutan' => ['nullable', 'integer', 'min:0'],
         ]);
@@ -55,6 +56,7 @@ class KategoriTutorialController extends Controller
         $validated['jenis_layanan'] = strtolower(trim($validated['jenis_layanan']));
         $validated['is_abk'] = $request->boolean('is_abk');
         $validated['is_gabungan'] = $request->boolean('is_gabungan');
+        $validated['is_flat_pertemuan'] = $request->boolean('is_flat_pertemuan');
         $validated['is_aktif'] = $request->boolean('is_aktif', true);
         $validated['urutan'] = $validated['urutan'] ?? 0;
 
@@ -100,6 +102,7 @@ class KategoriTutorialController extends Controller
             'nominal_honor' => ['required', 'numeric', 'min:0'],
             'is_abk' => ['nullable', 'boolean'],
             'is_gabungan' => ['nullable', 'boolean'],
+            'is_flat_pertemuan' => ['nullable', 'boolean'],
             'is_aktif' => ['nullable', 'boolean'],
             'urutan' => ['nullable', 'integer', 'min:0'],
         ]);
@@ -107,6 +110,7 @@ class KategoriTutorialController extends Controller
         $validated['jenis_layanan'] = strtolower(trim($validated['jenis_layanan']));
         $validated['is_abk'] = $request->boolean('is_abk');
         $validated['is_gabungan'] = $request->boolean('is_gabungan');
+        $validated['is_flat_pertemuan'] = $request->boolean('is_flat_pertemuan');
         $validated['is_aktif'] = $request->boolean('is_aktif');
         $validated['urutan'] = $validated['urutan'] ?? $kategoriTutorial->urutan;
 

@@ -40,6 +40,7 @@
                                request()->routeIs('admin.jadwal-rutin.*') ||
                                request()->routeIs('admin.jadwal-sesi-kbm.*') ||
                                request()->routeIs('admin.jadwal-kerja.*') ||
+                               request()->routeIs('admin.pengaturan-presensi.*') ||
                                request()->routeIs('admin.izin.*') ||
                                request()->routeIs('admin.lokasi-presensi.*') ||
                                request()->routeIs('admin.jenjang-paket.*') ||
@@ -117,6 +118,16 @@
                         <div class="navCardMeta">
                             <div class="navCardTitle">Shift Kerja Magang</div>
                             <div class="navCardDesc">Master Jam Piket Magang</div>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('admin.pengaturan-presensi.index') }}" class="navDrawerCard {{ request()->routeIs('admin.pengaturan-presensi.*') ? 'active' : '' }}">
+                        <div class="navCardIcon rose">
+                            <ion-icon name="options-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Toleransi Waktu</div>
+                            <div class="navCardDesc">Standar Waktu Presensi</div>
                         </div>
                     </a>
 

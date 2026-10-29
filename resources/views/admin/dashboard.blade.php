@@ -274,7 +274,7 @@
                     @forelse($latest as $item)
                         @php
                             $tutorName = $item->tutor->nama_lengkap ?? 'Tutor';
-                            $siswaName = $item->siswa->nama_siswa ?? ($item->siswa_id ?? 'Siswa');
+                            $siswaName = $item->siswa_display ?? ($item->murid?->nama_murid ?? ($item->siswa?->nama_siswa ?? ($item->siswa_id ?? 'Murid')));
                             $initial = strtoupper(substr((string) $tutorName, 0, 1));
                             $pillClass = $item->status_class ?? 'pending';
                             $statusLabel = $item->status_label ?? strtoupper((string) $item->status);

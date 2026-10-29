@@ -63,11 +63,15 @@
                                         @if($k->is_gabungan)
                                             <span class="app-badge badge-layanan-gabungan">Rombel Gabungan</span>
                                         @endif
+
+                                        @if($k->is_flat_pertemuan)
+                                            <span class="app-badge badge-layanan-custom">Flat Pertemuan</span>
+                                        @endif
                                     </div>
                                 </td>
                                 <td class="table-col-action p-3">
                                     <span class="font-extrabold text-success text-md">{{ $k->formatted_nominal_honor }}</span>
-                                    <span class="text-xs text-muted d-block">/ pertemuan</span>
+                                    <span class="text-xs text-muted d-block">{{ $k->is_flat_pertemuan ? '/ pertemuan (flat multi-murid)' : '/ pertemuan' }}</span>
                                 </td>
                                 <td class="p-3 text-center">
                                     <form method="POST" action="{{ route('admin.kategori-tutorial.toggleStatus', $k) }}" class="d-inline">
@@ -165,11 +169,15 @@
                             @if($k->is_gabungan)
                                 <span class="app-badge badge-layanan-gabungan">Gabungan</span>
                             @endif
+
+                            @if($k->is_flat_pertemuan)
+                                <span class="app-badge badge-layanan-custom">Flat Pertemuan</span>
+                            @endif
                         </div>
                     </div>
 
                     <div class="dmc-field full">
-                        <div class="dmc-label">Nominal Honor / Pertemuan</div>
+                        <div class="dmc-label">Nominal Honor / Pertemuan {{ $k->is_flat_pertemuan ? '(Flat Multi-Murid)' : '' }}</div>
                         <div class="dmc-value font-extrabold text-success text-md">
                             {{ $k->formatted_nominal_honor }}
                         </div>

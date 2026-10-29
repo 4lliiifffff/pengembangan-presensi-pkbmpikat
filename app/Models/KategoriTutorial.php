@@ -19,6 +19,7 @@ class KategoriTutorial extends Model
         'durasi_jam',
         'is_abk',
         'is_gabungan',
+        'is_flat_pertemuan',
         'nominal_honor',
         'is_aktif',
         'urutan',
@@ -30,6 +31,7 @@ class KategoriTutorial extends Model
             'durasi_jam' => 'float',
             'is_abk' => 'boolean',
             'is_gabungan' => 'boolean',
+            'is_flat_pertemuan' => 'boolean',
             'nominal_honor' => 'float',
             'is_aktif' => 'boolean',
             'urutan' => 'integer',
@@ -121,8 +123,9 @@ class KategoriTutorial extends Model
     {
         $abkLabel = $this->is_abk ? ' (ABK)' : '';
         $durasiLabel = $this->durasi_jam > 0 ? " - {$this->durasi_jam} Jam" : '';
+        $skemaLabel = $this->is_flat_pertemuan ? ' • Flat Pertemuan' : '';
 
-        return "{$this->nama_kategori}{$abkLabel}{$durasiLabel} [{$this->formatted_nominal_honor}]";
+        return "{$this->nama_kategori}{$abkLabel}{$durasiLabel} [{$this->formatted_nominal_honor}{$skemaLabel}]";
     }
 
     /**

@@ -12,7 +12,7 @@
 
 ```mermaid
 pie title Status Fitur & Pengkondisian Sistem
-    "Selesai (Completed)" : 55
+    "Selesai (Completed)" : 56
     "Dalam Proses (In Progress)" : 0
     "Belum Dimulai / Backlog (Pending)" : 6
 ```
@@ -20,7 +20,7 @@ pie title Status Fitur & Pengkondisian Sistem
 | Kategori | Jumlah Item Roadmap | Selesai (🟢) | Dalam Proses (🟡) | Belum Dimulai (⚪) |
 |---|---|---|---|---|
 | 1. Keamanan, Infrastruktur & Performa | 8 | 7 | 0 | 1 |
-| 2. Core Presensi & Validasi Lokasi | 12 | 11 | 0 | 1 |
+| 2. Core Presensi & Validasi Lokasi | 13 | 12 | 0 | 1 |
 | 3. Payroll & Master Honorarium SK | 7 | 7 | 0 | 0 |
 | 4. Penjadwalan Sesi Belajar, Reschedule & Jadwal Rutin Siswa (*New*) | 7 | 7 | 0 | 0 |
 | 5. Master Data Relasional & Siklus Siswa | 4 | 4 | 0 | 0 |
@@ -29,7 +29,7 @@ pie title Status Fitur & Pengkondisian Sistem
 | 8. UI/UX Excellence & Responsive Layout | 9 | 9 | 0 | 0 |
 | 9. Codebase, Standardisasi & QA | 6 | 6 | 0 | 0 |
 | **Tambahan (Infrastruktur Teknis & VCS)** | **3** | **3** | **0** | **0** |
-| **TOTAL** | **60** | **54** | **0** | **6** |
+| **TOTAL** | **61** | **55** | **0** | **6** |
 
 
 
@@ -259,6 +259,16 @@ pie title Status Fitur & Pengkondisian Sistem
     - **Pewarisan Kategori Langsung ke Presensi:** `PresensiFotoController` memprioritaskan kategori SK yang melekat pada sesi terjadwal (`jadwalSesi->kategori_tutorial_id`) saat tutor absen masuk, sehingga layanan baru apa pun langsung terhitung akurat pada payroll.
     - **Design System Badge:** Penambahan kelas CSS `.badge-layanan-custom` dan accessor model `$kategori->jenis_layanan_badge_class` serta `$kategori->jenis_layanan_label`.
     - **Testing Suite:** Feature test `test_admin_can_create_custom_dynamic_jenis_layanan_and_delete_protection` lulus di `DynamicKategoriTutorialPayrollTest.php`.
+
+#### 3.5 Interoperabilitas & Ekspor Rekonsiliasi Penggajian SIMPIKAT
+- 🟢 **Ekspor Rekonsiliasi Presensi Mengajar ke SIMPIKAT (JSON & CSV)**
+  - **Status:** **SELESAI**
+  - **Rincian Implementasi:**
+    - Penambahan method `formatForSimpikat` pada `PayrollService` yang menyusun payload sesi mengajar terpadu: `tanggal`, `jenis` (`komunitas`/`dl`), `durasi_menit`, `durasi_jam`, `is_abk`, `jumlah_rombel`, `jumlah_murid`, `nominal_honor`, `kategori_nama`, dan `keterangan` (daftar murid hadir).
+    - Penambahan controller endpoint `exportSimpikatJson` dan `exportSimpikatCsv` pada `PayrollController` untuk peran Admin dan Kepala Sekolah.
+    - Integrasi tombol aksi 'Ekspor SIMPIKAT (JSON)' dan 'Ekspor SIMPIKAT (CSV)' pada antarmuka rincian slip gaji tutor (`admin/payroll/show.blade.php`) dan tabel rekapitulasi penggajian (`admin/payroll/index.blade.php`).
+    - Penyelarasan parser dan service di sistem SIMPIKAT (`PenggajianAdminController@importPresensi` & `PenggajianTutorService@importDurasiMengajarPresensi`) sehingga SIMPIKAT membaca dan memprioritaskan kolom `nominal_honor` riil dari presensi, menjamin nominal penggajian di SIMPIKAT 100% identik dan konsisten tanpa terpengaruh disparitas SK lokal SIMPIKAT.
+    - Automated test suite `PayrollSimpikatExportTest` (2 tests, 13 assertions) lulus 100%.
 
 ---
 
@@ -888,6 +898,9 @@ pie title Status Fitur & Pengkondisian Sistem
 | 50 | **Pusat Laporan &amp; Rekapitulasi Terpadu (All-in-One Reporting &amp; Analytics Hub)** | Reporting &amp; Analytics Hub | Integrasi menyeluruh pelaporan 4 entitas pengguna (Tutor, Siswa, Pegawai, Magang), rekapitulasi perizinan/lupa lapor, generator matriks buku induk bulanan (tanggal 1–31) berstandar Dapodik &amp; Akreditasi BAN PDM, visual analytics Chart.js (tren harian, komposisi moda, jenjang), ekspor PDF A4 Landscape resmi ber-KOP &amp; tanda tangan pimpinan, ekspor Excel terpadu, dan automated test suite (`LaporanPresensiTerpaduTest` 7 passed, 47 assertions). | 🟢 Selesai |
 | 51 | **Standardisasi Dropdown Searchable &amp; Suite Antarmuka Mobile Responsif (Searchable Dropdown System)** | UI/UX &amp; Mobile Ergonomics | Engine murni Vanilla JS berkecepatan tinggi (`searchable-select.js`), sinkronisasi dua arah ke native `<select>`, pencarian instan dengan highlight teks cocok, navigasi keyboard lengkap, styling CSS Design System &amp; Dark Mode (`searchable-select.css`), serta transformasi mobile khusus menjadi **Bottom Sheet Drawer** layar sentuh ($\le 640$px) dengan font 16px anti-zoom iOS dan touch target min 48px. | 🟢 Selesai |
 | 53 | **Standardisasi Entitas Murid & Refaktorisasi Arsitektur Multi-Peran (Routes, Models, Views, Controllers, Seeders, Observers)** | Entity Standardization & Architecture | Standardisasi komprehensif istilah & entitas `Murid` menggantikan `Siswa` pada seluruh lapisan sistem: model kanonikal `Murid.php`, relasi `Presensi`, `Tutor`, `Kelas`, controller `MuridController`, `MuridPresensiController`, `AdminMuridController`, rute `/murid/*` dengan backward-compatibility layer `/siswa/*`, seeders (`MuridSeeder`, `MuridUserSeeder`), observer `MuridObserver`, Blade views terkompilasi bersih (0 error), navigasi terpadu, dan test suite 212 tests lulus 100% (1023 assertions). | 🟢 Selesai |
+| 54 | **Skema Dinamis Tarif Flat Per Pertemuan (`is_flat_pertemuan`) pada Payroll SK & Pengelompokan Pertemuan Multi-Murid (`kode_pertemuan` - Opsi A)** | Payroll SK & Database Architecture | Migrasi kolom `is_flat_pertemuan` pada `kategori_tutorial` serta `kode_pertemuan` dan `is_flat_pertemuan_snapshot` pada `presensi`. Admin dapat mengatur secara dinamis apakah suatu jenis layanan dihitung **Flat Per Pertemuan (Rp 75.000/sesi tanpa dikali jumlah murid)** atau **Per Murid**. `PayrollService` mengonsolidasikan sesi multi-murid menjadi 1 baris rincian pertemuan yang memuat daftar nama murid hadir dengan 1 subtotal flat di seluruh tampilan Payroll (Admin, Kepsek, Tutor, Slip Gaji PDF, & Rekap Anggaran). | 🟢 Selesai |
+| 55 | **Perbaikan Pemilihan Otomatis Sesi Terjadwal Multi-Murid pada Kamera Presensi & Sinkronisasi Dashboard Lintas Peran** | Schedule Sync & Multi-Role Dashboard | Mengelompokkan `$scheduledSessionsToday` menjadi `$scheduledSessionGroups` dengan array `siswa_ids` pada `PresensiFotoController` & `tutor/presensi_foto.blade.php` sehingga jadwal dengan $>1$ murid otomatis memilih seluruh murid terjadwal, memfilter murid lain dengan banner interaktif `#scheduledSiswaFilterBanner` (*"Tampilkan Semua Murid"*), menautkan seluruh `JadwalSesi` saat clock-in/clock-out, serta menyelaraskan pengelompokan sesi/pertemuan di Dashboard Tutor, Admin, Kepala Sekolah, dan `AnalyticsService`. Dilengkapi pengujian otomatis `DynamicKategoriTutorialPayrollTest` (22 passed, 130 assertions). | 🟢 Selesai |
+| 56 | **Pengaturan Kebijakan Toleransi Waktu Presensi Terpusat & Eliminasi Redundansi Shift Magang** | Attendance Policy & Architecture | Penambahan entitas `pengaturan_presensi` dan panel admin `/admin/pengaturan-presensi` untuk mengonfigurasi batas awal buka masuk (`earliest_minutes`), toleransi keterlambatan (`tolerance_minutes`), dan batas kepulangan menit sebelum jam selesai (`early_checkout_minutes`) secara seragam untuk Tutor, Murid, dan Magang. Menghapus input redundan per-shift pada master `jadwal_kerja`, menyelaraskan evaluasi waktu checkout pada `ShiftPresensiService`, serta memperbaiki bug fallback durasi piket magang 0 jam di `JadwalKerjaController`. Terverifikasi 27 feature tests lulus 100% (139 assertions). | 🟢 Selesai |
 
 ---
 

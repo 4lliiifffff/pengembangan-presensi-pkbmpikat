@@ -7,6 +7,7 @@ use App\Models\JadwalRutin;
 use App\Models\JadwalSesi;
 use App\Models\LokasiPresensi;
 use App\Models\Murid;
+use App\Models\PengaturanPresensi;
 use App\Models\PresensiMandiriMurid;
 use App\Services\GeofencingService;
 use App\Services\WebPushService;
@@ -69,7 +70,9 @@ class MuridPresensiController extends Controller
                 ->first() ?? (clone $todaySesiQuery)->orderBy('jam_masuk_rencana')->first();
         }
 
-        $strictGating = (bool) config('presensi_sk.strict_schedule_gating', true);
+        $policy = PengaturanPresensi::getSettings();
+        $strictGating = (bool) $policy['strict_schedule_gating'];
+        $earliestMinutes = (int) $policy['earliest_minutes'];
         $hasConfiguredSchedule = JadwalRutin::where('murid_id', $murid->id)->exists()
             || JadwalSesi::where('murid_id', $murid->id)->exists();
 
@@ -87,14 +90,14 @@ class MuridPresensiController extends Controller
             } elseif ($todaySesi) {
                 $jamMasukStr = substr((string) $todaySesi->jam_masuk_rencana, 0, 5);
                 $jamMasukCarbon = Carbon::createFromFormat('Y-m-d H:i', $today.' '.$jamMasukStr, 'Asia/Jakarta');
-                $waktuBuka = $jamMasukCarbon->copy()->subMinutes(30);
+                $waktuBuka = $jamMasukCarbon->copy()->subMinutes($earliestMinutes);
                 $waktuBukaStr = $waktuBuka->format('H:i');
 
                 $now = Carbon::now('Asia/Jakarta');
                 if ($now->lt($waktuBuka)) {
                     $canCheckIn = false;
                     $gatingReason = 'too_early';
-                    $gatingMessage = "Presensi belum dibuka. Absen dibuka mulai pukul {$waktuBukaStr} WIB (30 menit sebelum sesi KBM dimulai).";
+                    $gatingMessage = "Presensi belum dibuka. Absen dibuka mulai pukul {$waktuBukaStr} WIB ({$earliestMinutes} menit sebelum sesi KBM dimulai).";
                 }
             }
         }
@@ -102,15 +105,11 @@ class MuridPresensiController extends Controller
         if ($todaySesi) {
             $jamMasukStr = substr((string) $todaySesi->jam_masuk_rencana, 0, 5);
             $jamMasukCarbon = Carbon::createFromFormat('Y-m-d H:i', $today.' '.$jamMasukStr, 'Asia/Jakarta');
-            $waktuBuka = $jamMasukCarbon->copy()->subMinutes(30);
+            $waktuBuka = $jamMasukCarbon->copy()->subMinutes($earliestMinutes);
             $waktuBukaStr = $waktuBuka->format('H:i');
             $now = Carbon::now('Asia/Jakarta');
 
-            $defaultTolerance = (int) ($todaySesi->jadwalKerja->tolerance_minutes ?? config('presensi_sk.tolerance_minutes', 30));
-            $durasiSesiMenit = (float) $todaySesi->durasi_jam * 60;
-            $toleranceMinutes = ($durasiSesiMenit < 90)
-                ? min($defaultTolerance, max(10, (int) round($durasiSesiMenit * 0.3)))
-                : $defaultTolerance;
+            $toleranceMinutes = (int) $policy['tolerance_minutes'];
 
             $batasToleransi = $jamMasukCarbon->copy()->addMinutes($toleranceMinutes);
 
@@ -227,7 +226,9 @@ class MuridPresensiController extends Controller
                 ->first() ?? (clone $todaySesiQuery)->orderBy('jam_masuk_rencana')->first();
         }
 
-        $strictGating = (bool) config('presensi_sk.strict_schedule_gating', true);
+        $policy = PengaturanPresensi::getSettings();
+        $strictGating = (bool) $policy['strict_schedule_gating'];
+        $earliestMinutes = (int) $policy['earliest_minutes'];
         $hasConfiguredSchedule = JadwalRutin::where('murid_id', $murid->id)->exists()
             || JadwalSesi::where('murid_id', $murid->id)->exists();
 
@@ -240,7 +241,7 @@ class MuridPresensiController extends Controller
         if ($todaySesi) {
             $jamMasukStr = substr((string) $todaySesi->jam_masuk_rencana, 0, 5);
             $jamMasukCarbon = Carbon::createFromFormat('Y-m-d H:i', $today.' '.$jamMasukStr, 'Asia/Jakarta');
-            $waktuBuka = $jamMasukCarbon->copy()->subMinutes(30);
+            $waktuBuka = $jamMasukCarbon->copy()->subMinutes($earliestMinutes);
 
             if ($now->lt($waktuBuka)) {
                 $waktuBukaStr = $waktuBuka->format('H:i');
@@ -295,11 +296,7 @@ class MuridPresensiController extends Controller
 
         if ($todaySesi) {
             $jamMasukStr = substr((string) $todaySesi->jam_masuk_rencana, 0, 5);
-            $defaultTolerance = (int) ($todaySesi->jadwalKerja->tolerance_minutes ?? config('presensi_sk.tolerance_minutes', 30));
-            $durasiSesiMenit = (float) $todaySesi->durasi_jam * 60;
-            $toleranceMinutes = ($durasiSesiMenit < 90)
-                ? min($defaultTolerance, max(10, (int) round($durasiSesiMenit * 0.3)))
-                : $defaultTolerance;
+            $toleranceMinutes = (int) $policy['tolerance_minutes'];
 
             $batasToleransi = $jamMasukCarbon->copy()->addMinutes($toleranceMinutes);
 

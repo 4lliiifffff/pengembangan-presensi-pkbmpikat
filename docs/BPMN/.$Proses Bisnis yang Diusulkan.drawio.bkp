@@ -1,0 +1,1572 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) draw.io/29.5.2" version="29.5.2" pages="20">
+  <diagram id="diag-PB-01" name="PB-01 Autentikasi &amp; Login Multi-Role">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-01-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Autentikasi &amp; Login Multi-Role" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="800" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-lane-actor" parent="PB-01-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Pengguna (Admin / Kepsek / Tutor / Murid / Magang)" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="775" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.actor.start" parent="PB-01-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.actor.input_cred" parent="PB-01-lane-actor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Halaman Login &amp;&amp;lt;br&amp;gt;Input NIK/Email + Password" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.actor.show_dash" parent="PB-01-lane-actor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Masuk ke Dashboard Sesuai&amp;lt;br&amp;gt;Hak Akses / Peran" vertex="1">
+          <mxGeometry x="132" y="560" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.actor.show_err" parent="PB-01-lane-actor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Pesan Peringatan&amp;lt;br&amp;gt;Kredensial / Akun Nonaktif" vertex="1">
+          <mxGeometry x="132" y="380" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.actor.end_ok" parent="PB-01-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Sesi Aktif" vertex="1">
+          <mxGeometry x="165" y="660" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.actor.end_fail" parent="PB-01-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Login Ditolak" vertex="1">
+          <mxGeometry x="165" y="480" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-lane-system" parent="PB-01-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Laravel &amp; Database)" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="775" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.system.rate_limit" parent="PB-01-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Terkena&amp;lt;br&amp;gt;Rate Limit?" vertex="1">
+          <mxGeometry x="172" y="140" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.system.chk_user" parent="PB-01-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah User Ditemukan &amp;&amp;lt;br&amp;gt;Password Valid?" vertex="1">
+          <mxGeometry x="172" y="240" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.system.chk_status" parent="PB-01-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Status Akun&amp;lt;br&amp;gt;Aktif?" vertex="1">
+          <mxGeometry x="172" y="340" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.system.db_sess" parent="PB-01-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Regenerasi Sesi &amp;&amp;lt;br&amp;gt;Catat Login History" vertex="1">
+          <mxGeometry x="167" y="450" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01.system.redirect" parent="PB-01-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Arahkan Route ke&amp;lt;br&amp;gt;Dashboard Sesuai Role" vertex="1">
+          <mxGeometry x="162" y="560" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-1" parent="PB-01-pool" source="PB-01.actor.start" target="PB-01.actor.input_cred" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-2" parent="PB-01-pool" source="PB-01.actor.input_cred" target="PB-01.system.rate_limit" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Form POST">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-3" parent="PB-01-pool" source="PB-01.system.rate_limit" target="PB-01.actor.show_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Terblokir Rate Limit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-4" parent="PB-01-pool" source="PB-01.system.rate_limit" target="PB-01.system.chk_user" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Aman">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-5" parent="PB-01-pool" source="PB-01.system.chk_user" target="PB-01.actor.show_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Kredensial Salah">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-6" parent="PB-01-pool" source="PB-01.system.chk_user" target="PB-01.system.chk_status" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Kredensial Cocok">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-7" parent="PB-01-pool" source="PB-01.system.chk_status" target="PB-01.actor.show_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Akun Dinonaktifkan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-8" parent="PB-01-pool" source="PB-01.system.chk_status" target="PB-01.system.db_sess" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Akun Aktif">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-9" parent="PB-01-pool" source="PB-01.system.db_sess" target="PB-01.system.redirect" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Sesi Diterbitkan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-10" parent="PB-01-pool" source="PB-01.system.redirect" target="PB-01.actor.show_dash" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Respons Redirect 302">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-11" parent="PB-01-pool" source="PB-01.actor.show_dash" target="PB-01.actor.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-01-edge-12" parent="PB-01-pool" source="PB-01.actor.show_err" target="PB-01.actor.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-02" name="PB-02 Integrasi Single Sign-On (SSO) SIMPIKAT">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-02-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Integrasi SSO SIMPIKAT" vertex="1">
+          <mxGeometry x="20" y="20" width="1120" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-lane-actor" parent="PB-02-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Pengguna Portal SIMPIKAT" vertex="1">
+          <mxGeometry x="0" y="25" width="360" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.actor.start" parent="PB-02-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="155" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.actor.click_sso" parent="PB-02-lane-actor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Klik Tautan 'Presensi'&amp;lt;br&amp;gt;di Portal SIMPIKAT" vertex="1">
+          <mxGeometry x="122" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.actor.access_pikat" parent="PB-02-lane-actor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terbuka Aplikasi Presensi&amp;lt;br&amp;gt;dalam Status Terotentikasi" vertex="1">
+          <mxGeometry x="122" y="520" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.actor.show_sso_err" parent="PB-02-lane-actor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Pesan Error&amp;lt;br&amp;gt;Token SSO Tidak Sah / Expired" vertex="1">
+          <mxGeometry x="122" y="340" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.actor.end_ok" parent="PB-02-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;SSO Berhasil" vertex="1">
+          <mxGeometry x="155" y="620" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.actor.end_fail" parent="PB-02-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;SSO Ditolak" vertex="1">
+          <mxGeometry x="155" y="440" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-lane-simpikat" parent="PB-02-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Platform SIMPIKAT Pusat" vertex="1">
+          <mxGeometry x="360" y="25" width="360" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.simpikat.gen_token" parent="PB-02-lane-simpikat" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Generate SSO Token &amp;&amp;lt;br&amp;gt;Signature HMAC / JWT" vertex="1">
+          <mxGeometry x="122" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.simpikat.redirect_pikat" parent="PB-02-lane-simpikat" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Redirect Browser ke&amp;lt;br&amp;gt;/sso/simpikat?token=..." vertex="1">
+          <mxGeometry x="122" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-lane-system" parent="PB-02-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi PKBM Pikat" vertex="1">
+          <mxGeometry x="720" y="25" width="400" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.system.val_token" parent="PB-02-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Token Valid &amp;&amp;lt;br&amp;gt;Belum Kadaluarsa?" vertex="1">
+          <mxGeometry x="152" y="240" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.system.sync_user" parent="PB-02-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Sinkronkan / Cari User&amp;lt;br&amp;gt;Berdasarkan NIK/Email" vertex="1">
+          <mxGeometry x="147" y="360" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02.system.auth_login" parent="PB-02-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Login User Otomatis &amp;&amp;lt;br&amp;gt;Buat Sesi Lokal" vertex="1">
+          <mxGeometry x="142" y="470" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-edge-1" parent="PB-02-pool" source="PB-02.actor.start" target="PB-02.actor.click_sso" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-edge-2" parent="PB-02-pool" source="PB-02.actor.click_sso" target="PB-02.simpikat.gen_token" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Permintaan Akses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-edge-3" parent="PB-02-pool" source="PB-02.simpikat.gen_token" target="PB-02.simpikat.redirect_pikat" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Token Dibuat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-edge-4" parent="PB-02-pool" source="PB-02.simpikat.redirect_pikat" target="PB-02.system.val_token" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Token SSO">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-edge-5" parent="PB-02-pool" source="PB-02.system.val_token" target="PB-02.actor.show_sso_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Token Tidak Sah">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-edge-6" parent="PB-02-pool" source="PB-02.system.val_token" target="PB-02.system.sync_user" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Token Sah">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-edge-7" parent="PB-02-pool" source="PB-02.system.sync_user" target="PB-02.system.auth_login" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Data User Ditemukan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-edge-8" parent="PB-02-pool" source="PB-02.system.auth_login" target="PB-02.actor.access_pikat" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Akses Diberikan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-edge-9" parent="PB-02-pool" source="PB-02.actor.access_pikat" target="PB-02.actor.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-02-edge-10" parent="PB-02-pool" source="PB-02.actor.show_sso_err" target="PB-02.actor.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-03" name="PB-03 Profil &amp; Web Push Notification (VAPID)">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-03-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Profil &amp; Langganan Notifikasi Push (VAPID)" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-lane-actor" parent="PB-03-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Pengguna (Semua Peran)" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.actor.start" parent="PB-03-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.actor.open_profile" parent="PB-03-lane-actor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Menu Profil &amp;&amp;lt;br&amp;gt;Klik 'Aktifkan Notifikasi'" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.actor.grant_perm" parent="PB-03-lane-actor" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Izinkan Notifikasi&amp;lt;br&amp;gt;di Browser?" vertex="1">
+          <mxGeometry x="142" y="240" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.actor.recv_welcome" parent="PB-03-lane-actor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Push Notifikasi&amp;lt;br&amp;gt;Uji Coba Berhasil" vertex="1">
+          <mxGeometry x="132" y="520" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.actor.cancel_push" parent="PB-03-lane-actor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Notifikasi Browser&amp;lt;br&amp;gt;Tetap Nonaktif" vertex="1">
+          <mxGeometry x="132" y="350" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.actor.end_ok" parent="PB-03-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Push Aktif" vertex="1">
+          <mxGeometry x="165" y="620" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.actor.end_fail" parent="PB-03-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Izin Ditolak" vertex="1">
+          <mxGeometry x="165" y="450" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-lane-system" parent="PB-03-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi &amp; Push Engine (VAPID)" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.system.get_vapid" parent="PB-03-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Kirim Public VAPID Key&amp;lt;br&amp;gt;ke Service Worker Browser" vertex="1">
+          <mxGeometry x="162" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.system.create_sub" parent="PB-03-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Tangkap Endpoint &amp;&amp;lt;br&amp;gt;Kunci Enkripsi Browser" vertex="1">
+          <mxGeometry x="162" y="320" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.system.db_sub" parent="PB-03-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan Subscription ke&amp;lt;br&amp;gt;Tabel push_subscriptions" vertex="1">
+          <mxGeometry x="167" y="420" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03.system.send_test" parent="PB-03-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Kirim Paket Push Melalui&amp;lt;br&amp;gt;WebPush Protocol" vertex="1">
+          <mxGeometry x="162" y="520" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-edge-1" parent="PB-03-pool" source="PB-03.actor.start" target="PB-03.actor.open_profile" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-edge-2" parent="PB-03-pool" source="PB-03.actor.open_profile" target="PB-03.system.get_vapid" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Minta Kunci VAPID">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-edge-3" parent="PB-03-pool" source="PB-03.system.get_vapid" target="PB-03.actor.grant_perm" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Dialog Izin Browser">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-edge-4" parent="PB-03-pool" source="PB-03.actor.grant_perm" target="PB-03.actor.cancel_push" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Izin Ditolak (Blocked)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-edge-5" parent="PB-03-pool" source="PB-03.actor.grant_perm" target="PB-03.system.create_sub" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Izin Diberikan (Granted)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-edge-6" parent="PB-03-pool" source="PB-03.system.create_sub" target="PB-03.system.db_sub" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Payload Subscription">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-edge-7" parent="PB-03-pool" source="PB-03.system.db_sub" target="PB-03.system.send_test" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Data Tersimpan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-edge-8" parent="PB-03-pool" source="PB-03.system.send_test" target="PB-03.actor.recv_welcome" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Push Notification Masuk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-edge-9" parent="PB-03-pool" source="PB-03.actor.recv_welcome" target="PB-03.actor.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-03-edge-10" parent="PB-03-pool" source="PB-03.actor.cancel_push" target="PB-03.actor.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-04" name="PB-04 Pengelolaan Data Master Pengguna">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-04-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Pengelolaan Data Master Pengguna" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="780" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-lane-admin" parent="PB-04-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Super Admin" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="755" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.admin.start" parent="PB-04-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.admin.choose_role" parent="PB-04-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Pilih Menu Master User &amp;&amp;lt;br&amp;gt;Tentukan Kategori Peran" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.admin.input_form" parent="PB-04-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Isi Form Data Pengguna&amp;lt;br&amp;gt;(NIK, Nama, Email, Status)" vertex="1">
+          <mxGeometry x="132" y="230" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.admin.show_msg" parent="PB-04-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Pesan Hasil:&amp;lt;br&amp;gt;Data Berhasil Disimpan" vertex="1">
+          <mxGeometry x="132" y="540" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.admin.show_val_err" parent="PB-04-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Pesan Validasi:&amp;lt;br&amp;gt;NIK atau Email Telah Terdaftar" vertex="1">
+          <mxGeometry x="132" y="340" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.admin.end_ok" parent="PB-04-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;User Tersimpan" vertex="1">
+          <mxGeometry x="165" y="640" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.admin.end_fail" parent="PB-04-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Input Ditolak" vertex="1">
+          <mxGeometry x="165" y="440" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-lane-system" parent="PB-04-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Database)" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="755" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.system.val_unique" parent="PB-04-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah NIK &amp; Email&amp;lt;br&amp;gt;Unik &amp; Format Benar?" vertex="1">
+          <mxGeometry x="172" y="230" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.system.hash_pwd" parent="PB-04-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Hash Password Menggunakan&amp;lt;br&amp;gt;Algoritma Bcrypt" vertex="1">
+          <mxGeometry x="162" y="340" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.system.db_insert" parent="PB-04-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Insert Data ke Tabel users&amp;lt;br&amp;gt;&amp; Tabel Peran Terkait" vertex="1">
+          <mxGeometry x="167" y="440" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04.system.ret_success" parent="PB-04-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buat Flash Alert Sukses &amp;&amp;lt;br&amp;gt;Refresh Tabel Pengguna" vertex="1">
+          <mxGeometry x="162" y="540" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-edge-1" parent="PB-04-pool" source="PB-04.admin.start" target="PB-04.admin.choose_role" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-edge-2" parent="PB-04-pool" source="PB-04.admin.choose_role" target="PB-04.admin.input_form" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-edge-3" parent="PB-04-pool" source="PB-04.admin.input_form" target="PB-04.system.val_unique" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Form Tambah User">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-edge-4" parent="PB-04-pool" source="PB-04.system.val_unique" target="PB-04.admin.show_val_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Data Tidak Valid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-edge-5" parent="PB-04-pool" source="PB-04.system.val_unique" target="PB-04.system.hash_pwd" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Valid &amp; Unik">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-edge-6" parent="PB-04-pool" source="PB-04.system.hash_pwd" target="PB-04.system.db_insert" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Password Terenkripsi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-edge-7" parent="PB-04-pool" source="PB-04.system.db_insert" target="PB-04.system.ret_success" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Commit Transaksi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-edge-8" parent="PB-04-pool" source="PB-04.system.ret_success" target="PB-04.admin.show_msg" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Notifikasi Sukses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-edge-9" parent="PB-04-pool" source="PB-04.admin.show_msg" target="PB-04.admin.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-04-edge-10" parent="PB-04-pool" source="PB-04.admin.show_val_err" target="PB-04.admin.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-05" name="PB-05 Pengelolaan Data Akademik">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-05-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Pengelolaan Struktur Data Akademik" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-lane-admin" parent="PB-05-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Super Admin" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05.admin.start" parent="PB-05-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05.admin.open_menu" parent="PB-05-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Menu Data Akademik&amp;lt;br&amp;gt;(Jenjang, Kelas, Tutorial)" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05.admin.crud_act" parent="PB-05-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Input / Perbarui Data&amp;lt;br&amp;gt;Nama, Kode &amp; Keterangan" vertex="1">
+          <mxGeometry x="132" y="230" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05.admin.show_res" parent="PB-05-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Lihat Daftar Akademik&amp;lt;br&amp;gt;Terbaru yang Aktif" vertex="1">
+          <mxGeometry x="132" y="500" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05.admin.show_err" parent="PB-05-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Pesan Error:&amp;lt;br&amp;gt;Kode Akademik Sudah Digunakan" vertex="1">
+          <mxGeometry x="132" y="330" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05.admin.end_ok" parent="PB-05-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Data Dimutakhirkan" vertex="1">
+          <mxGeometry x="165" y="600" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05.admin.end_fail" parent="PB-05-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Operasi Gagal" vertex="1">
+          <mxGeometry x="165" y="430" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-lane-system" parent="PB-05-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Database)" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05.system.val_rel" parent="PB-05-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Kode Unik &amp;&amp;lt;br&amp;gt;Relasi Valid?" vertex="1">
+          <mxGeometry x="172" y="230" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05.system.db_upsert" parent="PB-05-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan ke jenjang_paket,&amp;lt;br&amp;gt;kelas, atau kategori_tutorial" vertex="1">
+          <mxGeometry x="167" y="360" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05.system.notify_ok" parent="PB-05-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Perbarui Cache Katalog &amp;&amp;lt;br&amp;gt;Kirim Status Berhasil" vertex="1">
+          <mxGeometry x="162" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-edge-1" parent="PB-05-pool" source="PB-05.admin.start" target="PB-05.admin.open_menu" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-edge-2" parent="PB-05-pool" source="PB-05.admin.open_menu" target="PB-05.admin.crud_act" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-edge-3" parent="PB-05-pool" source="PB-05.admin.crud_act" target="PB-05.system.val_rel" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Parameter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-edge-4" parent="PB-05-pool" source="PB-05.system.val_rel" target="PB-05.admin.show_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Kode Telah Dipakai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-edge-5" parent="PB-05-pool" source="PB-05.system.val_rel" target="PB-05.system.db_upsert" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Valid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-edge-6" parent="PB-05-pool" source="PB-05.system.db_upsert" target="PB-05.system.notify_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Data Tersimpan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-edge-7" parent="PB-05-pool" source="PB-05.system.notify_ok" target="PB-05.admin.show_res" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Katalog Terupdate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-edge-8" parent="PB-05-pool" source="PB-05.admin.show_res" target="PB-05.admin.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-05-edge-9" parent="PB-05-pool" source="PB-05.admin.show_err" target="PB-05.admin.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-06" name="PB-06 Konfigurasi Lokasi Presensi &amp; Geofence">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-06-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Konfigurasi Titik Lokasi Presensi &amp; Geofence" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-lane-admin" parent="PB-06-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Super Admin" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06.admin.start" parent="PB-06-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06.admin.open_loc" parent="PB-06-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Menu Lokasi Presensi&amp;lt;br&amp;gt;&amp; Tampilkan Peta Leaflet" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06.admin.set_pin" parent="PB-06-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Geser Pin Peta / Input Titik&amp;lt;br&amp;gt;Lat, Long &amp; Radius (m)" vertex="1">
+          <mxGeometry x="132" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06.admin.view_active" parent="PB-06-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Peta Menampilkan Lingkaran&amp;lt;br&amp;gt;Radius Geofence Baru" vertex="1">
+          <mxGeometry x="132" y="520" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06.admin.show_loc_err" parent="PB-06-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Pesan Error:&amp;lt;br&amp;gt;Koordinat / Radius Tidak Logis" vertex="1">
+          <mxGeometry x="132" y="350" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06.admin.end_ok" parent="PB-06-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Geofence Diterapkan" vertex="1">
+          <mxGeometry x="165" y="620" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06.admin.end_fail" parent="PB-06-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Konfigurasi Ditolak" vertex="1">
+          <mxGeometry x="165" y="450" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-lane-system" parent="PB-06-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi &amp; Peta Digital" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06.system.chk_coord" parent="PB-06-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Format Koordinat&amp;lt;br&amp;gt;&amp; Radius Valid?" vertex="1">
+          <mxGeometry x="172" y="240" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06.system.db_loc" parent="PB-06-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan Titik ke Tabel&amp;lt;br&amp;gt;lokasi_presensi (Status: Aktif)" vertex="1">
+          <mxGeometry x="167" y="360" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06.system.render_circ" parent="PB-06-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Kalkulasi Poligon Lingkaran &amp;&amp;lt;br&amp;gt;Perbarui Konfigurasi Geofence" vertex="1">
+          <mxGeometry x="162" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-edge-1" parent="PB-06-pool" source="PB-06.admin.start" target="PB-06.admin.open_loc" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-edge-2" parent="PB-06-pool" source="PB-06.admin.open_loc" target="PB-06.admin.set_pin" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Interaksi Peta">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-edge-3" parent="PB-06-pool" source="PB-06.admin.set_pin" target="PB-06.system.chk_coord" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Koordinat &amp; Radius">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-edge-4" parent="PB-06-pool" source="PB-06.system.chk_coord" target="PB-06.admin.show_loc_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Nilai di Luar Batas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-edge-5" parent="PB-06-pool" source="PB-06.system.chk_coord" target="PB-06.system.db_loc" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Koordinat Valid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-edge-6" parent="PB-06-pool" source="PB-06.system.db_loc" target="PB-06.system.render_circ" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Simpan ke Database">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-edge-7" parent="PB-06-pool" source="PB-06.system.render_circ" target="PB-06.admin.view_active" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Render Poligon Geofence">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-edge-8" parent="PB-06-pool" source="PB-06.admin.view_active" target="PB-06.admin.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-06-edge-9" parent="PB-06-pool" source="PB-06.admin.show_loc_err" target="PB-06.admin.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-07" name="PB-07 Pengelolaan Jadwal Rutin KBM &amp; Penugasan">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-07-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Pengelolaan Jadwal Rutin KBM &amp; Penugasan Tutor" vertex="1">
+          <mxGeometry x="20" y="20" width="1120" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-lane-admin" parent="PB-07-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Super Admin" vertex="1">
+          <mxGeometry x="0" y="25" width="360" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07.admin.start" parent="PB-07-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="155" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07.admin.select_sch" parent="PB-07-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Pilih Hari, Jam, Mapel,&amp;lt;br&amp;gt;Kelas &amp; Tutor Pengajar" vertex="1">
+          <mxGeometry x="122" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07.admin.show_conflict" parent="PB-07-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Peringatan Bentrok:&amp;lt;br&amp;gt;Tutor / Kelas Memiliki Jadwal Sama" vertex="1">
+          <mxGeometry x="122" y="260" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07.admin.publish_sch" parent="PB-07-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terbitkan Jadwal Rutin&amp;lt;br&amp;gt;ke Kalender Akademik" vertex="1">
+          <mxGeometry x="122" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07.admin.end_ok" parent="PB-07-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Jadwal Terbit" vertex="1">
+          <mxGeometry x="155" y="600" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07.admin.end_fail" parent="PB-07-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Jadwal Bentrok" vertex="1">
+          <mxGeometry x="155" y="360" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-lane-tutor" parent="PB-07-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Tutor Pengajar" vertex="1">
+          <mxGeometry x="360" y="25" width="340" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07.tutor.recv_notice" parent="PB-07-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Notifikasi Penugasan&amp;lt;br&amp;gt;&amp; Jadwal Muncul di Dashboard" vertex="1">
+          <mxGeometry x="112" y="540" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-lane-system" parent="PB-07-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Database)" vertex="1">
+          <mxGeometry x="700" y="25" width="420" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07.system.chk_clash" parent="PB-07-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Ada Bentrok&amp;lt;br&amp;gt;Jam &amp; Pengajar?" vertex="1">
+          <mxGeometry x="162" y="140" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07.system.db_sch" parent="PB-07-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan Jadwal ke Tabel&amp;lt;br&amp;gt;jadwal_rutin (Status: Aktif)" vertex="1">
+          <mxGeometry x="157" y="380" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07.system.push_assign" parent="PB-07-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Kirim Notifikasi Push /&amp;lt;br&amp;gt;Trigger Pembaruan Sesi" vertex="1">
+          <mxGeometry x="152" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-edge-1" parent="PB-07-pool" source="PB-07.admin.start" target="PB-07.admin.select_sch" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-edge-2" parent="PB-07-pool" source="PB-07.admin.select_sch" target="PB-07.system.chk_clash" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Cek Ketersediaan Waktu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-edge-3" parent="PB-07-pool" source="PB-07.system.chk_clash" target="PB-07.admin.show_conflict" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Terdeteksi Tabrakan Jadwal">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-edge-4" parent="PB-07-pool" source="PB-07.system.chk_clash" target="PB-07.system.db_sch" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Bebas Bentrok">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-edge-5" parent="PB-07-pool" source="PB-07.system.db_sch" target="PB-07.admin.publish_sch" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Data Tersimpan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-edge-6" parent="PB-07-pool" source="PB-07.admin.publish_sch" target="PB-07.system.push_assign" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Konfirmasi Penerbitan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-edge-7" parent="PB-07-pool" source="PB-07.system.push_assign" target="PB-07.tutor.recv_notice" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Notifikasi Tugas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-edge-8" parent="PB-07-pool" source="PB-07.admin.publish_sch" target="PB-07.admin.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-07-edge-9" parent="PB-07-pool" source="PB-07.admin.show_conflict" target="PB-07.admin.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-08" name="PB-08 Pengelolaan Jadwal Sesi Khusus &amp; Reschedule">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-08-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Pengelolaan Jadwal Sesi Khusus &amp; Reschedule" vertex="1">
+          <mxGeometry x="20" y="20" width="1120" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-lane-tutor" parent="PB-08-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Tutor Pengajar" vertex="1">
+          <mxGeometry x="0" y="25" width="360" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.tutor.start" parent="PB-08-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="155" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.tutor.req_reschedule" parent="PB-08-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Pilih Sesi KBM Terkait &amp;&amp;lt;br&amp;gt;Ajukan Tanggal/Jam Pengganti" vertex="1">
+          <mxGeometry x="122" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.tutor.recv_res_ok" parent="PB-08-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Konfirmasi Persetujuan:&amp;lt;br&amp;gt;Jadwal Sesi Baru Diterapkan" vertex="1">
+          <mxGeometry x="122" y="520" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.tutor.recv_res_no" parent="PB-08-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Pemberitahuan Penolakan:&amp;lt;br&amp;gt;Jadwal Semula Tetap Berlaku" vertex="1">
+          <mxGeometry x="122" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.tutor.end_ok" parent="PB-08-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Reschedule Disetujui" vertex="1">
+          <mxGeometry x="155" y="620" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.tutor.end_fail" parent="PB-08-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Reschedule Ditolak" vertex="1">
+          <mxGeometry x="155" y="580" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-lane-kepsek" parent="PB-08-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Super Admin / Kepala Sekolah" vertex="1">
+          <mxGeometry x="360" y="25" width="360" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.kepsek.review_sesi" parent="PB-08-lane-kepsek" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Tinjau Alasan Reschedule &amp;&amp;lt;br&amp;gt;Ketersediaan Murid" vertex="1">
+          <mxGeometry x="122" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.kepsek.decide_sesi" parent="PB-08-lane-kepsek" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Reschedule&amp;lt;br&amp;gt;Disetujui?" vertex="1">
+          <mxGeometry x="132" y="340" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-lane-system" parent="PB-08-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Database)" vertex="1">
+          <mxGeometry x="720" y="25" width="400" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.system.db_sesi_pending" parent="PB-08-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan Permohonan ke&amp;lt;br&amp;gt;Tabel jadwal_sesi (Pending)" vertex="1">
+          <mxGeometry x="147" y="140" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.system.db_update_sesi" parent="PB-08-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Mutasi Tanggal KBM Baru &amp;&amp;lt;br&amp;gt;Kirim Notifikasi ke Murid" vertex="1">
+          <mxGeometry x="147" y="440" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08.system.db_reject_sesi" parent="PB-08-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Set Status: Ditolak &amp;&amp;lt;br&amp;gt;Kembalikan Jadwal Semula" vertex="1">
+          <mxGeometry x="142" y="380" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-edge-1" parent="PB-08-pool" source="PB-08.tutor.start" target="PB-08.tutor.req_reschedule" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-edge-2" parent="PB-08-pool" source="PB-08.tutor.req_reschedule" target="PB-08.system.db_sesi_pending" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Pengajuan Form">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-edge-3" parent="PB-08-pool" source="PB-08.system.db_sesi_pending" target="PB-08.kepsek.review_sesi" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Notifikasi Pengajuan Masuk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-edge-4" parent="PB-08-pool" source="PB-08.kepsek.review_sesi" target="PB-08.kepsek.decide_sesi" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Evaluasi Keputusan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-edge-5" parent="PB-08-pool" source="PB-08.kepsek.decide_sesi" target="PB-08.system.db_reject_sesi" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Ditolak">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-edge-6" parent="PB-08-pool" source="PB-08.kepsek.decide_sesi" target="PB-08.system.db_update_sesi" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Disetujui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-edge-7" parent="PB-08-pool" source="PB-08.system.db_update_sesi" target="PB-08.tutor.recv_res_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Perbarui Kalender Sesi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-edge-8" parent="PB-08-pool" source="PB-08.system.db_reject_sesi" target="PB-08.tutor.recv_res_no" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Alasan Penolakan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-edge-9" parent="PB-08-pool" source="PB-08.tutor.recv_res_ok" target="PB-08.tutor.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-08-edge-10" parent="PB-08-pool" source="PB-08.tutor.recv_res_no" target="PB-08.tutor.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-09" name="PB-09 Pengelolaan Jadwal Shift Kerja Magang">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-09-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Pengelolaan Jadwal Shift Kerja Karyawan Magang" vertex="1">
+          <mxGeometry x="20" y="20" width="1120" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-lane-admin" parent="PB-09-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Super Admin" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09.admin.start" parent="PB-09-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09.admin.set_shift" parent="PB-09-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Tentukan Jam Masuk, Jam Pulang&amp;lt;br&amp;gt;&amp; Menit Toleransi Telat" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09.admin.show_shift_err" parent="PB-09-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Pesan Validasi:&amp;lt;br&amp;gt;Jam Pulang Harus Setelah Jam Masuk" vertex="1">
+          <mxGeometry x="132" y="250" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09.admin.save_shift" parent="PB-09-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Simpan Jadwal Shift Aktif&amp;lt;br&amp;gt;untuk Kelompok Magang" vertex="1">
+          <mxGeometry x="132" y="380" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09.admin.end_ok" parent="PB-09-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Shift Diterapkan" vertex="1">
+          <mxGeometry x="165" y="580" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09.admin.end_fail" parent="PB-09-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Input Ditolak" vertex="1">
+          <mxGeometry x="165" y="350" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-lane-magang" parent="PB-09-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Karyawan Magang" vertex="1">
+          <mxGeometry x="380" y="25" width="340" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09.magang.view_shift" parent="PB-09-lane-magang" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Melihat Ketetapan Jam Kerja&amp;lt;br&amp;gt;Harian pada Dashboard" vertex="1">
+          <mxGeometry x="112" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-lane-system" parent="PB-09-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Database)" vertex="1">
+          <mxGeometry x="720" y="25" width="400" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09.system.val_shift" parent="PB-09-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Rentang Waktu&amp;lt;br&amp;gt;Logis (Mulai &lt; Selesai)?" vertex="1">
+          <mxGeometry x="152" y="140" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09.system.db_shift" parent="PB-09-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan Template ke Tabel&amp;lt;br&amp;gt;jadwal_kerja" vertex="1">
+          <mxGeometry x="147" y="280" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09.system.sync_shift" parent="PB-09-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Tautkan Template ke Seluruh&amp;lt;br&amp;gt;Akun Magang Terdaftar" vertex="1">
+          <mxGeometry x="142" y="420" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-edge-1" parent="PB-09-pool" source="PB-09.admin.start" target="PB-09.admin.set_shift" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-edge-2" parent="PB-09-pool" source="PB-09.admin.set_shift" target="PB-09.system.val_shift" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Validasi Parameter Shift">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-edge-3" parent="PB-09-pool" source="PB-09.system.val_shift" target="PB-09.admin.show_shift_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Rentang Waktu Tak Valid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-edge-4" parent="PB-09-pool" source="PB-09.system.val_shift" target="PB-09.system.db_shift" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Valid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-edge-5" parent="PB-09-pool" source="PB-09.system.db_shift" target="PB-09.admin.save_shift" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Data Tersimpan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-edge-6" parent="PB-09-pool" source="PB-09.admin.save_shift" target="PB-09.system.sync_shift" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Terapkan Shift">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-edge-7" parent="PB-09-pool" source="PB-09.system.sync_shift" target="PB-09.magang.view_shift" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Publikasikan ke Dashboard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-edge-8" parent="PB-09-pool" source="PB-09.admin.save_shift" target="PB-09.admin.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-09-edge-9" parent="PB-09-pool" source="PB-09.admin.show_shift_err" target="PB-09.admin.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-10" name="PB-10 Presensi Masuk Tutor dan Murid">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-10-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Presensi Masuk Pembelajaran Tutor dan Murid" vertex="1">
+          <mxGeometry x="20" y="20" width="1120" height="960" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-lane-tutor" parent="PB-10-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Tutor Pengajar" vertex="1">
+          <mxGeometry x="0" y="25" width="360" height="935" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.tutor.start" parent="PB-10-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="155" y="40" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.tutor.open_app" parent="PB-10-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Aplikasi Presensi &amp;&amp;lt;br&amp;gt;Izinkan Akses GPS &amp; Kamera" vertex="1">
+          <mxGeometry x="122" y="120" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.tutor.select_mode" parent="PB-10-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Pilih Sesi Jadwal KBM &amp;&amp;lt;br&amp;gt;Tentukan Moda Presensi" vertex="1">
+          <mxGeometry x="122" y="210" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.tutor.take_selfie" parent="PB-10-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Ambil Swafoto Bersama Murid&amp;lt;br&amp;gt;&amp; Kirim Absensi Masuk" vertex="1">
+          <mxGeometry x="122" y="300" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.tutor.recv_success" parent="PB-10-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Notifikasi Sukses &amp;&amp;lt;br&amp;gt;Sesi Bimbingan Dimulai" vertex="1">
+          <mxGeometry x="122" y="720" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.tutor.recv_fail_sensor" parent="PB-10-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Peringatan:&amp;lt;br&amp;gt;Izin Kamera / GPS Tidak Lengkap" vertex="1">
+          <mxGeometry x="122" y="400" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.tutor.recv_fail_radius" parent="PB-10-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Peringatan:&amp;lt;br&amp;gt;Posisi di Luar Radius Titik KBM" vertex="1">
+          <mxGeometry x="122" y="570" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.tutor.end_ok" parent="PB-10-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Presensi Tercatat" vertex="1">
+          <mxGeometry x="155" y="820" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.tutor.end_fail" parent="PB-10-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Presensi Ditolak" vertex="1">
+          <mxGeometry x="155" y="670" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-lane-murid" parent="PB-10-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Murid (Peserta Didik)" vertex="1">
+          <mxGeometry x="360" y="25" width="340" height="935" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.murid.self_presence" parent="PB-10-lane-murid" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Jika Moda Mandiri: Buka Portal&amp;lt;br&amp;gt;&amp; Konfirmasi Kehadiran" vertex="1">
+          <mxGeometry x="112" y="300" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.murid.murid_verified" parent="PB-10-lane-murid" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Melihat Status Terdaftar&amp;lt;br&amp;gt;Hadir dalam Sesi KBM" vertex="1">
+          <mxGeometry x="112" y="720" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-lane-system" parent="PB-10-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Sensor, Backend &amp; DB)" vertex="1">
+          <mxGeometry x="700" y="25" width="420" height="935" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.system.val_sensor" parent="PB-10-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Sensor Lengkap &amp;&amp;lt;br&amp;gt;Sinyal GPS Akurat (&lt;200m)?" vertex="1">
+          <mxGeometry x="162" y="300" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.system.calc_dist" parent="PB-10-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Hitung Jarak Haversine ke&amp;lt;br&amp;gt;Titik Lokasi Pembelajaran" vertex="1">
+          <mxGeometry x="152" y="420" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.system.chk_radius" parent="PB-10-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Berada Dalam&amp;lt;br&amp;gt;Radius Geofence?" vertex="1">
+          <mxGeometry x="162" y="500" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.system.db_presensi" parent="PB-10-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan Foto &amp; Jam Mulai ke&amp;lt;br&amp;gt;Tabel presensi &amp; presensi_mandiri" vertex="1">
+          <mxGeometry x="157" y="610" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10.system.lock_sk" parent="PB-10-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Kunci Nominal Tarif SK Honor&amp;lt;br&amp;gt;&amp; Set Status Sesi: Berlangsung" vertex="1">
+          <mxGeometry x="152" y="720" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-1" parent="PB-10-pool" source="PB-10.tutor.start" target="PB-10.tutor.open_app" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-2" parent="PB-10-pool" source="PB-10.tutor.open_app" target="PB-10.tutor.select_mode" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-3" parent="PB-10-pool" source="PB-10.tutor.select_mode" target="PB-10.tutor.take_selfie" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-4" parent="PB-10-pool" source="PB-10.tutor.select_mode" target="PB-10.murid.self_presence" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Jika Moda Mandiri">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-5" parent="PB-10-pool" source="PB-10.tutor.take_selfie" target="PB-10.system.val_sensor" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Koordinat &amp; Swafoto">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-6" parent="PB-10-pool" source="PB-10.murid.self_presence" target="PB-10.system.val_sensor" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Presensi Mandiri">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-7" parent="PB-10-pool" source="PB-10.system.val_sensor" target="PB-10.tutor.recv_fail_sensor" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Sensor Tidak Valid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-8" parent="PB-10-pool" source="PB-10.system.val_sensor" target="PB-10.system.calc_dist" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Sensor &amp; GPS Valid">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-9" parent="PB-10-pool" source="PB-10.system.calc_dist" target="PB-10.system.chk_radius" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-10" parent="PB-10-pool" source="PB-10.system.chk_radius" target="PB-10.tutor.recv_fail_radius" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Di Luar Perimeter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-11" parent="PB-10-pool" source="PB-10.system.chk_radius" target="PB-10.system.db_presensi" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Dalam Radius">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-12" parent="PB-10-pool" source="PB-10.system.db_presensi" target="PB-10.system.lock_sk" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Catat Timestamp WIB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-13" parent="PB-10-pool" source="PB-10.system.lock_sk" target="PB-10.tutor.recv_success" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Konfirmasi Sukses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-14" parent="PB-10-pool" source="PB-10.system.lock_sk" target="PB-10.murid.murid_verified" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Perbarui Status Kehadiran">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-15" parent="PB-10-pool" source="PB-10.tutor.recv_success" target="PB-10.tutor.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-16" parent="PB-10-pool" source="PB-10.tutor.recv_fail_sensor" target="PB-10.tutor.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-10-edge-17" parent="PB-10-pool" source="PB-10.tutor.recv_fail_radius" target="PB-10.tutor.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-11" name="PB-11 Presensi Masuk Karyawan Magang">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-11-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Presensi Masuk Karyawan Magang" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="820" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-lane-magang" parent="PB-11-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Karyawan Magang" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="795" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.magang.start" parent="PB-11-lane-magang" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.magang.open_cam" parent="PB-11-lane-magang" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Presensi Magang &amp;&amp;lt;br&amp;gt;Izinkan Kamera + Lokasi" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.magang.take_photo" parent="PB-11-lane-magang" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Ambil Swafoto Wajah &amp;&amp;lt;br&amp;gt;Kirim Permintaan Clock-In" vertex="1">
+          <mxGeometry x="132" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.magang.recv_ok" parent="PB-11-lane-magang" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Konfirmasi Sukses&amp;lt;br&amp;gt;(Tepat Waktu / Terlambat)" vertex="1">
+          <mxGeometry x="132" y="580" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.magang.recv_out" parent="PB-11-lane-magang" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Peringatan:&amp;lt;br&amp;gt;Di Luar Radius 100m Kampus" vertex="1">
+          <mxGeometry x="132" y="380" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.magang.end_ok" parent="PB-11-lane-magang" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Masuk Kerja" vertex="1">
+          <mxGeometry x="165" y="680" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.magang.end_fail" parent="PB-11-lane-magang" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Clock-In Ditolak" vertex="1">
+          <mxGeometry x="165" y="480" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-lane-system" parent="PB-11-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Basis Data)" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="795" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.system.calc_radius" parent="PB-11-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Hitung Jarak ke Kampus Pikat&amp;lt;br&amp;gt;Menggunakan Formula Haversine" vertex="1">
+          <mxGeometry x="162" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.system.chk_100m" parent="PB-11-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Jarak &lt;= 100m&amp;lt;br&amp;gt;dari Titik Kampus?" vertex="1">
+          <mxGeometry x="172" y="340" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.system.chk_late" parent="PB-11-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Bandingkan Jam Hadir vs Jam Shift&amp;lt;br&amp;gt;(Tentukan Flag Terlambat)" vertex="1">
+          <mxGeometry x="162" y="460" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11.system.db_magang" parent="PB-11-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan ke presensi_karyawan&amp;lt;br&amp;gt;(jam_masuk, foto_masuk, status)" vertex="1">
+          <mxGeometry x="167" y="570" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-edge-1" parent="PB-11-pool" source="PB-11.magang.start" target="PB-11.magang.open_cam" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-edge-2" parent="PB-11-pool" source="PB-11.magang.open_cam" target="PB-11.magang.take_photo" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-edge-3" parent="PB-11-pool" source="PB-11.magang.take_photo" target="PB-11.system.calc_radius" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Koordinat &amp; Foto">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-edge-4" parent="PB-11-pool" source="PB-11.system.calc_radius" target="PB-11.system.chk_100m" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-edge-5" parent="PB-11-pool" source="PB-11.system.chk_100m" target="PB-11.magang.recv_out" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Jarak &gt; 100 Meter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-edge-6" parent="PB-11-pool" source="PB-11.system.chk_100m" target="PB-11.system.chk_late" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Dalam Radius &lt;= 100m">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-edge-7" parent="PB-11-pool" source="PB-11.system.chk_late" target="PB-11.system.db_magang" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Evaluasi Toleransi Terlambat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-edge-8" parent="PB-11-pool" source="PB-11.system.db_magang" target="PB-11.magang.recv_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Rekam Kehadiran Resmi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-edge-9" parent="PB-11-pool" source="PB-11.magang.recv_ok" target="PB-11.magang.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-11-edge-10" parent="PB-11-pool" source="PB-11.magang.recv_out" target="PB-11.magang.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-12" name="PB-12 Presensi Masuk Admin dan Kepsek">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-12-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Presensi Masuk Admin dan Kepala Sekolah" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-lane-pimpinan" parent="PB-12-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Super Admin &amp; Kepala Sekolah" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12.pimpinan.start" parent="PB-12-lane-pimpinan" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12.pimpinan.open_lead_pres" parent="PB-12-lane-pimpinan" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Modul Presensi Pimpinan&amp;lt;br&amp;gt;&amp; Ambil Swafoto Kehadiran" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12.pimpinan.send_lead_pres" parent="PB-12-lane-pimpinan" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Kirim Absen Masuk (Kantor&amp;lt;br&amp;gt;atau Tugas Dinas Luar)" vertex="1">
+          <mxGeometry x="132" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12.pimpinan.recv_lead_ok" parent="PB-12-lane-pimpinan" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Konfirmasi Kehadiran&amp;lt;br&amp;gt;Pimpinan Berhasil Tercatat" vertex="1">
+          <mxGeometry x="132" y="500" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12.pimpinan.recv_lead_denied" parent="PB-12-lane-pimpinan" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Pesan Penolakan:&amp;lt;br&amp;gt;Bukan Peran Pimpinan" vertex="1">
+          <mxGeometry x="132" y="350" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12.pimpinan.end_ok" parent="PB-12-lane-pimpinan" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Kehadiran Tercatat" vertex="1">
+          <mxGeometry x="165" y="600" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12.pimpinan.end_fail" parent="PB-12-lane-pimpinan" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Akses Ditolak" vertex="1">
+          <mxGeometry x="165" y="450" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-lane-system" parent="PB-12-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Basis Data)" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12.system.chk_role_lead" parent="PB-12-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Peran Admin /&amp;lt;br&amp;gt;Kepala Sekolah?" vertex="1">
+          <mxGeometry x="172" y="240" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12.system.bypass_radius" parent="PB-12-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terapkan Kebijakan Bebas Radius&amp;lt;br&amp;gt;&amp; Catat Latitude/Longitude Riil" vertex="1">
+          <mxGeometry x="162" y="350" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12.system.db_lead" parent="PB-12-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan ke presensi_karyawan&amp;lt;br&amp;gt;(jam_masuk, koordinat, foto)" vertex="1">
+          <mxGeometry x="167" y="470" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-edge-1" parent="PB-12-pool" source="PB-12.pimpinan.start" target="PB-12.pimpinan.open_lead_pres" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-edge-2" parent="PB-12-pool" source="PB-12.pimpinan.open_lead_pres" target="PB-12.pimpinan.send_lead_pres" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-edge-3" parent="PB-12-pool" source="PB-12.pimpinan.send_lead_pres" target="PB-12.system.chk_role_lead" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Verifikasi Otoritas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-edge-4" parent="PB-12-pool" source="PB-12.system.chk_role_lead" target="PB-12.pimpinan.recv_lead_denied" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Akses Manajerial Ditolak">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-edge-5" parent="PB-12-pool" source="PB-12.system.chk_role_lead" target="PB-12.system.bypass_radius" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Terverifikasi Pimpinan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-edge-6" parent="PB-12-pool" source="PB-12.system.bypass_radius" target="PB-12.system.db_lead" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Catat Lokasi Dinas Riil">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-edge-7" parent="PB-12-pool" source="PB-12.system.db_lead" target="PB-12.pimpinan.recv_lead_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Status Kehadiran Tercatat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-edge-8" parent="PB-12-pool" source="PB-12.pimpinan.recv_lead_ok" target="PB-12.pimpinan.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-12-edge-9" parent="PB-12-pool" source="PB-12.pimpinan.recv_lead_denied" target="PB-12.pimpinan.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-13" name="PB-13 Presensi Keluar Pembelajaran Tutor">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-13-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Presensi Keluar Pembelajaran Tutor (Clock-Out)" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="900" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-lane-tutor" parent="PB-13-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Tutor Pengajar" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="875" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13.tutor.start" parent="PB-13-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai: KBM Berjalan" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13.tutor.open_out" parent="PB-13-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Formulir Presensi Keluar&amp;lt;br&amp;gt;untuk Mengakhiri KBM" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13.tutor.wait_time" parent="PB-13-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Form Terkunci: Tutor Menunggu&amp;lt;br&amp;gt;Hingga Syarat Durasi Tercapai" vertex="1">
+          <mxGeometry x="132" y="300" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13.tutor.take_photo_out" parent="PB-13-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Ambil Swafoto Penutupan KBM&amp;lt;br&amp;gt;&amp; Kirim Absen Keluar" vertex="1">
+          <mxGeometry x="132" y="420" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13.tutor.recv_done" parent="PB-13-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Notifikasi KBM Selesai &amp;&amp;lt;br&amp;gt;Rekap Jam Mengajar Bertambah" vertex="1">
+          <mxGeometry x="132" y="660" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13.tutor.end_ok" parent="PB-13-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Sesi KBM Tuntas" vertex="1">
+          <mxGeometry x="165" y="760" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-lane-system" parent="PB-13-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi &amp; Payroll Engine" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="875" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13.system.eval_kbm" parent="PB-13-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Waktu &gt;= 80% Durasi&amp;lt;br&amp;gt;atau &lt;= 10 Menit Selesai?" vertex="1">
+          <mxGeometry x="172" y="210" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13.system.db_out" parent="PB-13-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan Foto &amp; Jam Selesai ke&amp;lt;br&amp;gt;Tabel presensi (status=hadir)" vertex="1">
+          <mxGeometry x="167" y="480" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13.system.finalize_sk" parent="PB-13-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Kunci Akumulasi Honor SK &amp;&amp;lt;br&amp;gt;Tutup Sesi Pembelajaran" vertex="1">
+          <mxGeometry x="162" y="590" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-edge-1" parent="PB-13-pool" source="PB-13.tutor.start" target="PB-13.tutor.open_out" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-edge-2" parent="PB-13-pool" source="PB-13.tutor.open_out" target="PB-13.system.eval_kbm" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Evaluasi Syarat Keluar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-edge-3" parent="PB-13-pool" source="PB-13.system.eval_kbm" target="PB-13.tutor.wait_time" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Durasi Masih Kurang (&lt;80%)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-edge-4" parent="PB-13-pool" source="PB-13.tutor.wait_time" target="PB-13.tutor.open_out" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Countdown Timer Selesai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-edge-5" parent="PB-13-pool" source="PB-13.system.eval_kbm" target="PB-13.tutor.take_photo_out" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Memenuhi Syarat Waktu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-edge-6" parent="PB-13-pool" source="PB-13.tutor.take_photo_out" target="PB-13.system.db_out" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Bukti Penutupan KBM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-edge-7" parent="PB-13-pool" source="PB-13.system.db_out" target="PB-13.system.finalize_sk" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Hitung Durasi Efektif">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-edge-8" parent="PB-13-pool" source="PB-13.system.finalize_sk" target="PB-13.tutor.recv_done" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Konfirmasi Kehadiran Penuh">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-13-edge-9" parent="PB-13-pool" source="PB-13.tutor.recv_done" target="PB-13.tutor.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-14" name="PB-14 Presensi Keluar Karyawan Magang">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-14-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Presensi Keluar Karyawan Magang" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14-lane-magang" parent="PB-14-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Karyawan Magang" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14.magang.start" parent="PB-14-lane-magang" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai: Selesai Tugas" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14.magang.open_out_magang" parent="PB-14-lane-magang" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Menu Clock-Out Magang &amp;&amp;lt;br&amp;gt;Ambil Swafoto Kepulangan" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14.magang.warn_early" parent="PB-14-lane-magang" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Peringatan:&amp;lt;br&amp;gt;Belum Mencapai Jam Selesai Shift" vertex="1">
+          <mxGeometry x="132" y="260" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14.magang.recv_out_ok" parent="PB-14-lane-magang" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Konfirmasi Pulang Kerja &amp;&amp;lt;br&amp;gt;Statistik Durasi Jam Kerja Hari Ini" vertex="1">
+          <mxGeometry x="132" y="520" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14.magang.end_ok" parent="PB-14-lane-magang" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Shift Tuntas" vertex="1">
+          <mxGeometry x="165" y="620" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14-lane-system" parent="PB-14-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Basis Data)" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14.system.chk_shift_end" parent="PB-14-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Jam Sekarang &gt;=&amp;lt;br&amp;gt;Jam Selesai Shift Kerja?" vertex="1">
+          <mxGeometry x="172" y="140" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14.system.db_magang_out" parent="PB-14-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Update jam_keluar &amp; foto_keluar&amp;lt;br&amp;gt;di Tabel presensi_karyawan" vertex="1">
+          <mxGeometry x="167" y="380" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14.system.calc_work_hours" parent="PB-14-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Hitung Selisih Jam Kerja Harian&amp;lt;br&amp;gt;&amp; Catat Status Selesai" vertex="1">
+          <mxGeometry x="162" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14-edge-1" parent="PB-14-pool" source="PB-14.magang.start" target="PB-14.magang.open_out_magang" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14-edge-2" parent="PB-14-pool" source="PB-14.magang.open_out_magang" target="PB-14.system.chk_shift_end" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Cek Ketetapan Jam Shift">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14-edge-3" parent="PB-14-pool" source="PB-14.system.chk_shift_end" target="PB-14.magang.warn_early" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Terlalu Cepat (Early Clock-Out)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14-edge-4" parent="PB-14-pool" source="PB-14.magang.warn_early" target="PB-14.magang.open_out_magang" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Tunggu Waktu Pulang">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14-edge-5" parent="PB-14-pool" source="PB-14.system.chk_shift_end" target="PB-14.system.db_magang_out" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Memenuhi Jam Shift">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14-edge-6" parent="PB-14-pool" source="PB-14.system.db_magang_out" target="PB-14.system.calc_work_hours" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Simpan Waktu Keluar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14-edge-7" parent="PB-14-pool" source="PB-14.system.calc_work_hours" target="PB-14.magang.recv_out_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Rekapitulasi Jam Kerja">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-14-edge-8" parent="PB-14-pool" source="PB-14.magang.recv_out_ok" target="PB-14.magang.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-15" name="PB-15 Presensi Keluar Admin dan Kepsek">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-15-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Presensi Keluar Admin dan Kepala Sekolah" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15-lane-pimpinan" parent="PB-15-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Super Admin &amp; Kepala Sekolah" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15.pimpinan.start" parent="PB-15-lane-pimpinan" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15.pimpinan.open_chkout" parent="PB-15-lane-pimpinan" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Modul Checkout Pimpinan&amp;lt;br&amp;gt;&amp; Ambil Swafoto Penutup" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15.pimpinan.send_chkout" parent="PB-15-lane-pimpinan" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Kirim Permintaan Checkout&amp;lt;br&amp;gt;(Instant Checkout)" vertex="1">
+          <mxGeometry x="132" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15.pimpinan.recv_chkout_ok" parent="PB-15-lane-pimpinan" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Konfirmasi Selesai Tugas&amp;lt;br&amp;gt;Harian Pimpinan" vertex="1">
+          <mxGeometry x="132" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15.pimpinan.end_ok" parent="PB-15-lane-pimpinan" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Checkout Berhasil" vertex="1">
+          <mxGeometry x="165" y="580" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15-lane-system" parent="PB-15-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Basis Data)" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15.system.instant_val" parent="PB-15-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Proses Instant Checkout Tanpa&amp;lt;br&amp;gt;Pembatasan Countdown Timer" vertex="1">
+          <mxGeometry x="162" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15.system.db_lead_out" parent="PB-15-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Perbarui jam_keluar &amp; foto_keluar&amp;lt;br&amp;gt;di Tabel presensi_karyawan" vertex="1">
+          <mxGeometry x="167" y="360" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15-edge-1" parent="PB-15-pool" source="PB-15.pimpinan.start" target="PB-15.pimpinan.open_chkout" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15-edge-2" parent="PB-15-pool" source="PB-15.pimpinan.open_chkout" target="PB-15.pimpinan.send_chkout" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15-edge-3" parent="PB-15-pool" source="PB-15.pimpinan.send_chkout" target="PB-15.system.instant_val" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Eksekusi Permintaan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15-edge-4" parent="PB-15-pool" source="PB-15.system.instant_val" target="PB-15.system.db_lead_out" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Mutasi Basis Data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15-edge-5" parent="PB-15-pool" source="PB-15.system.db_lead_out" target="PB-15.pimpinan.recv_chkout_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Tampilkan Notifikasi Selesai">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-15-edge-6" parent="PB-15-pool" source="PB-15.pimpinan.recv_chkout_ok" target="PB-15.pimpinan.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-16" name="PB-16 Pengajuan dan Verifikasi Izin Sakit">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-16-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Pengajuan dan Verifikasi Izin / Sakit" vertex="1">
+          <mxGeometry x="20" y="20" width="1120" height="800" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-lane-applicant" parent="PB-16-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Pemohon (Tutor / Karyawan Magang)" vertex="1">
+          <mxGeometry x="0" y="25" width="360" height="775" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.applicant.start" parent="PB-16-lane-applicant" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="155" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.applicant.fill_izin" parent="PB-16-lane-applicant" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Pilih Tanggal, Jenis (Sakit/Izin),&amp;lt;br&amp;gt;Alasan &amp; Upload Berkas Surat Bukti" vertex="1">
+          <mxGeometry x="122" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.applicant.recv_approved" parent="PB-16-lane-applicant" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Notifikasi: Pengajuan Disetujui&amp;lt;br&amp;gt;(Status Presensi: Izin / Sakit)" vertex="1">
+          <mxGeometry x="122" y="560" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.applicant.recv_rejected" parent="PB-16-lane-applicant" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Notifikasi: Pengajuan Ditolak&amp;lt;br&amp;gt;(Wajib Hadir / Hubungi Pimpinan)" vertex="1">
+          <mxGeometry x="122" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.applicant.end_ok" parent="PB-16-lane-applicant" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Izin Disetujui" vertex="1">
+          <mxGeometry x="155" y="660" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.applicant.end_fail" parent="PB-16-lane-applicant" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Izin Ditolak" vertex="1">
+          <mxGeometry x="155" y="580" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-lane-approver" parent="PB-16-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Verifikator (Super Admin / Kepala Sekolah)" vertex="1">
+          <mxGeometry x="360" y="25" width="360" height="775" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.approver.open_inbox" parent="PB-16-lane-approver" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Menu Pengajuan Izin &amp;&amp;lt;br&amp;gt;Unduh / Periksa Lampiran Dokumen" vertex="1">
+          <mxGeometry x="122" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.approver.decide_izin" parent="PB-16-lane-approver" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Dokumen Sah&amp;lt;br&amp;gt;&amp; Permohonan Disetujui?" vertex="1">
+          <mxGeometry x="132" y="350" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-lane-system" parent="PB-16-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Basis Data)" vertex="1">
+          <mxGeometry x="720" y="25" width="400" height="775" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.system.db_izin_pending" parent="PB-16-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan ke pengajuan_izin_sakits&amp;lt;br&amp;gt;dengan Status: Pending" vertex="1">
+          <mxGeometry x="147" y="140" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.system.db_approve_izin" parent="PB-16-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Set Status: Disetujui &amp; Mutasikan&amp;lt;br&amp;gt;Baris Presensi Menjadi Izin/Sakit" vertex="1">
+          <mxGeometry x="147" y="460" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16.system.db_reject_izin" parent="PB-16-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Set Status: Ditolak +&amp;lt;br&amp;gt;Simpan Alasan Penolakan" vertex="1">
+          <mxGeometry x="147" y="380" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-edge-1" parent="PB-16-pool" source="PB-16.applicant.start" target="PB-16.applicant.fill_izin" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-edge-2" parent="PB-16-pool" source="PB-16.applicant.fill_izin" target="PB-16.system.db_izin_pending" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Berkas Pengajuan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-edge-3" parent="PB-16-pool" source="PB-16.system.db_izin_pending" target="PB-16.approver.open_inbox" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Notifikasi Masuk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-edge-4" parent="PB-16-pool" source="PB-16.approver.open_inbox" target="PB-16.approver.decide_izin" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Verifikasi Berkas Surat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-edge-5" parent="PB-16-pool" source="PB-16.approver.decide_izin" target="PB-16.system.db_reject_izin" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Permohonan Ditolak">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-edge-6" parent="PB-16-pool" source="PB-16.approver.decide_izin" target="PB-16.system.db_approve_izin" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Permohonan Disetujui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-edge-7" parent="PB-16-pool" source="PB-16.system.db_approve_izin" target="PB-16.applicant.recv_approved" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirimkan Notifikasi Persetujuan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-edge-8" parent="PB-16-pool" source="PB-16.system.db_reject_izin" target="PB-16.applicant.recv_rejected" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirimkan Notifikasi Penolakan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-edge-9" parent="PB-16-pool" source="PB-16.applicant.recv_approved" target="PB-16.applicant.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-16-edge-10" parent="PB-16-pool" source="PB-16.applicant.recv_rejected" target="PB-16.applicant.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-17" name="PB-17 Pengajuan &amp; Verifikasi Lupa Lapor">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-17-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Pengajuan dan Verifikasi Lupa Lapor Presensi" vertex="1">
+          <mxGeometry x="20" y="20" width="1120" height="820" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-lane-tutor" parent="PB-17-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Tutor Pengajar" vertex="1">
+          <mxGeometry x="0" y="25" width="360" height="795" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.tutor.start" parent="PB-17-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="155" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.tutor.fill_lupa" parent="PB-17-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Menu Lupa Lapor, Pilih Sesi&amp;lt;br&amp;gt;&amp; Tulis Alasan (Min 10 Karakter)" vertex="1">
+          <mxGeometry x="122" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.tutor.recv_lupa_approved" parent="PB-17-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Notifikasi: Disetujui&amp;lt;br&amp;gt;(Presensi Resmi Tercatat)" vertex="1">
+          <mxGeometry x="122" y="580" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.tutor.recv_lupa_rejected" parent="PB-17-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Notifikasi: Ditolak&amp;lt;br&amp;gt;(Sesi Dihitung Tidak Hadir)" vertex="1">
+          <mxGeometry x="122" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.tutor.end_ok" parent="PB-17-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Lupa Lapor Disahkan" vertex="1">
+          <mxGeometry x="155" y="680" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.tutor.end_fail" parent="PB-17-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Lupa Lapor Ditolak" vertex="1">
+          <mxGeometry x="155" y="580" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-lane-kepsek" parent="PB-17-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Kepala Sekolah" vertex="1">
+          <mxGeometry x="360" y="25" width="360" height="795" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.kepsek.review_lupa" parent="PB-17-lane-kepsek" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Akses /kepsek/lupa-lapor &amp;&amp;lt;br&amp;gt;Tinjau Klarifikasi KBM Tutor" vertex="1">
+          <mxGeometry x="122" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.kepsek.decide_lupa" parent="PB-17-lane-kepsek" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Alasan KBM&amp;lt;br&amp;gt;Valid &amp; Disetujui?" vertex="1">
+          <mxGeometry x="132" y="340" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-lane-system" parent="PB-17-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Backend &amp; Basis Data)" vertex="1">
+          <mxGeometry x="720" y="25" width="400" height="795" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.system.db_lupa_pending" parent="PB-17-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Simpan ke pengajuan_lupa_lapor&amp;lt;br&amp;gt;(Status: Pending)" vertex="1">
+          <mxGeometry x="147" y="140" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.system.upsert_presensi" parent="PB-17-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Set Status: Disetujui, Upsert Baris&amp;lt;br&amp;gt;Tabel presensi &amp; Hitung Honor SK" vertex="1">
+          <mxGeometry x="147" y="480" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17.system.reject_lupa" parent="PB-17-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Set Status: Ditolak &amp; Catat&amp;lt;br&amp;gt;Alasan Penolakan dari Kepsek" vertex="1">
+          <mxGeometry x="147" y="390" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-edge-1" parent="PB-17-pool" source="PB-17.tutor.start" target="PB-17.tutor.fill_lupa" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-edge-2" parent="PB-17-pool" source="PB-17.tutor.fill_lupa" target="PB-17.system.db_lupa_pending" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirimkan Formulir Lupa Lapor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-edge-3" parent="PB-17-pool" source="PB-17.system.db_lupa_pending" target="PB-17.kepsek.review_lupa" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Notifikasi Masuk ke Kepsek">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-edge-4" parent="PB-17-pool" source="PB-17.kepsek.review_lupa" target="PB-17.kepsek.decide_lupa" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Tinjau Riwayat KBM">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-edge-5" parent="PB-17-pool" source="PB-17.kepsek.decide_lupa" target="PB-17.system.reject_lupa" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Ditolak (Alasan Tidak Valid)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-edge-6" parent="PB-17-pool" source="PB-17.kepsek.decide_lupa" target="PB-17.system.upsert_presensi" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Disetujui (KBM Terbukti Ada)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-edge-7" parent="PB-17-pool" source="PB-17.system.upsert_presensi" target="PB-17.tutor.recv_lupa_approved" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Hasil Persetujuan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-edge-8" parent="PB-17-pool" source="PB-17.system.reject_lupa" target="PB-17.tutor.recv_lupa_rejected" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Hasil Penolakan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-edge-9" parent="PB-17-pool" source="PB-17.tutor.recv_lupa_approved" target="PB-17.tutor.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-17-edge-10" parent="PB-17-pool" source="PB-17.tutor.recv_lupa_rejected" target="PB-17.tutor.end_fail" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-18" name="PB-18 Monitoring Kehadiran Real-Time">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-18-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Monitoring Kehadiran Real-Time &amp; Papan Pemantauan" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18-lane-management" parent="PB-18-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Kepala Sekolah / Super Admin" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18.management.start" parent="PB-18-lane-management" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18.management.open_mon" parent="PB-18-lane-management" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Papan Monitoring Presensi&amp;lt;br&amp;gt;&amp; Pilih Filter Tanggal / Peran" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18.management.inspect_anom" parent="PB-18-lane-management" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Ditemukan&amp;lt;br&amp;gt;Anomali Presensi?" vertex="1">
+          <mxGeometry x="142" y="360" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18.management.follow_up" parent="PB-18-lane-management" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Hubungi Pengguna Bersangkutan /&amp;lt;br&amp;gt;Catat Peringatan Disiplin" vertex="1">
+          <mxGeometry x="132" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18.management.normal_mon" parent="PB-18-lane-management" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Kehadiran Berjalan Tertib &amp;&amp;lt;br&amp;gt;Statistik Terbaca Normal" vertex="1">
+          <mxGeometry x="132" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18.management.end_followup" parent="PB-18-lane-management" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Anomali Ditindak" vertex="1">
+          <mxGeometry x="165" y="600" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18.management.end_normal" parent="PB-18-lane-management" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Monitoring Normal" vertex="1">
+          <mxGeometry x="165" y="600" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18-lane-system" parent="PB-18-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Monitoring Engine)" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18.system.load_live" parent="PB-18-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Agregasikan Transaksi Masuk/Keluar&amp;lt;br&amp;gt;Hari Ini dari Seluruh Tabel Presensi" vertex="1">
+          <mxGeometry x="162" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18.system.render_dash" parent="PB-18-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Tampilkan Peta Sebaran Pin GPS &amp;&amp;lt;br&amp;gt;Widget Metrik (Hadir, Izin, Absen)" vertex="1">
+          <mxGeometry x="162" y="250" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18-edge-1" parent="PB-18-pool" source="PB-18.management.start" target="PB-18.management.open_mon" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18-edge-2" parent="PB-18-pool" source="PB-18.management.open_mon" target="PB-18.system.load_live" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Request Data Real-Time">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18-edge-3" parent="PB-18-pool" source="PB-18.system.load_live" target="PB-18.system.render_dash" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kalkulasi Statistik">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18-edge-4" parent="PB-18-pool" source="PB-18.system.render_dash" target="PB-18.management.inspect_anom" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Visualisasikan Peta &amp; Metrik">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18-edge-5" parent="PB-18-pool" source="PB-18.management.inspect_anom" target="PB-18.management.follow_up" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Terdeteksi Anomali">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18-edge-6" parent="PB-18-pool" source="PB-18.management.inspect_anom" target="PB-18.management.normal_mon" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Semua Presensi Berjalan Tertib">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18-edge-7" parent="PB-18-pool" source="PB-18.management.follow_up" target="PB-18.management.end_followup" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-18-edge-8" parent="PB-18-pool" source="PB-18.management.normal_mon" target="PB-18.management.end_normal" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-19" name="PB-19 Rekapitulasi Laporan &amp; Ekspor Berkas">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-19-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Rekapitulasi Laporan Kehadiran &amp; Ekspor Berkas" vertex="1">
+          <mxGeometry x="20" y="20" width="820" height="760" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-lane-user" parent="PB-19-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Super Admin / Kepala Sekolah" vertex="1">
+          <mxGeometry x="0" y="25" width="380" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19.user.start" parent="PB-19-lane-user" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="165" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19.user.filter_rep" parent="PB-19-lane-user" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Buka Menu Laporan, Tentukan Rentang&amp;lt;br&amp;gt;Tanggal, Peran, Kelas &amp; Status" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19.user.choose_fmt_gate" parent="PB-19-lane-user" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Format Berkas&amp;lt;br&amp;gt;yang Dipilih?" vertex="1">
+          <mxGeometry x="142" y="340" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19.user.download_excel" parent="PB-19-lane-user" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Unduh Berkas Spreadsheet&amp;lt;br&amp;gt;Excel (.xlsx)" vertex="1">
+          <mxGeometry x="132" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19.user.download_pdf" parent="PB-19-lane-user" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Unduh Dokumen Laporan&amp;lt;br&amp;gt;Resmi PDF (Kop &amp; TTD)" vertex="1">
+          <mxGeometry x="132" y="480" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19.user.end_excel" parent="PB-19-lane-user" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;File Excel Tersimpan" vertex="1">
+          <mxGeometry x="165" y="600" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19.user.end_pdf" parent="PB-19-lane-user" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;File PDF Tersimpan" vertex="1">
+          <mxGeometry x="165" y="600" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-lane-system" parent="PB-19-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Reporting Engine)" vertex="1">
+          <mxGeometry x="380" y="25" width="440" height="735" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19.system.query_rep" parent="PB-19-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Query Rekapitulasi Data Kehadiran&amp;lt;br&amp;gt;&amp; Hitung Persentase Kehadiran" vertex="1">
+          <mxGeometry x="162" y="230" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19.system.gen_excel" parent="PB-19-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Render File Excel Menggunakan&amp;lt;br&amp;gt;Laravel Excel Export" vertex="1">
+          <mxGeometry x="162" y="410" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19.system.gen_pdf" parent="PB-19-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Generate Dokumen PDF Melalui&amp;lt;br&amp;gt;DomPDF Streaming" vertex="1">
+          <mxGeometry x="162" y="410" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-edge-1" parent="PB-19-pool" source="PB-19.user.start" target="PB-19.user.filter_rep" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-edge-2" parent="PB-19-pool" source="PB-19.user.filter_rep" target="PB-19.system.query_rep" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Parameter Filter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-edge-3" parent="PB-19-pool" source="PB-19.system.query_rep" target="PB-19.user.choose_fmt_gate" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Sajikan Pratinjau Tabel">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-edge-4" parent="PB-19-pool" source="PB-19.user.choose_fmt_gate" target="PB-19.system.gen_excel" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Pilihan: Excel] Ekspor Spreadsheet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-edge-5" parent="PB-19-pool" source="PB-19.user.choose_fmt_gate" target="PB-19.system.gen_pdf" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Pilihan: PDF] Cetak Dokumen">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-edge-6" parent="PB-19-pool" source="PB-19.system.gen_excel" target="PB-19.user.download_excel" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Stream Berkas .xlsx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-edge-7" parent="PB-19-pool" source="PB-19.system.gen_pdf" target="PB-19.user.download_pdf" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Stream Berkas .pdf">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-edge-8" parent="PB-19-pool" source="PB-19.user.download_excel" target="PB-19.user.end_excel" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-19-edge-9" parent="PB-19-pool" source="PB-19.user.download_pdf" target="PB-19.user.end_pdf" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="diag-PB-20" name="PB-20 Penggajian Tutor (Payroll SK)">
+    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="PB-20-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Perhitungan Penggajian Tutor Berbasis SK" vertex="1">
+          <mxGeometry x="20" y="20" width="1280" height="860" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-lane-admin" parent="PB-20-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Super Admin" vertex="1">
+          <mxGeometry x="0" y="25" width="300" height="835" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20.admin.start" parent="PB-20-lane-admin" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
+          <mxGeometry x="125" y="50" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20.admin.review_draft" parent="PB-20-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Tinjau Draf Rekapitulasi&amp;lt;br&amp;gt;Honor Tutor Bulanan" vertex="1">
+          <mxGeometry x="92" y="240" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20.admin.forward_kepsek" parent="PB-20-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Teruskan Draf Penggajian&amp;lt;br&amp;gt;ke Kepala Sekolah" vertex="1">
+          <mxGeometry x="92" y="330" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20.admin.revise_payroll" parent="PB-20-lane-admin" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Terima Catatan Revisi &amp;&amp;lt;br&amp;gt;Sesuaikan Parameter Honor" vertex="1">
+          <mxGeometry x="92" y="440" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-lane-kepsek" parent="PB-20-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Kepala Sekolah" vertex="1">
+          <mxGeometry x="300" y="25" width="300" height="835" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20.kepsek.review_kepsek" parent="PB-20-lane-kepsek" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Tinjau Alokasi Dana &amp;&amp;lt;br&amp;gt;Kesesuaian Jam KBM" vertex="1">
+          <mxGeometry x="92" y="330" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20.kepsek.decide_payroll" parent="PB-20-lane-kepsek" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Draf Payroll&amp;lt;br&amp;gt;Disahkan?" vertex="1">
+          <mxGeometry x="102" y="440" width="95" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-lane-tutor" parent="PB-20-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Tutor Pengajar" vertex="1">
+          <mxGeometry x="600" y="25" width="300" height="835" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20.tutor.view_slip" parent="PB-20-lane-tutor" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Akses /tutor/payroll &amp;&amp;lt;br&amp;gt;Unduh Slip Gaji PDF Resmi" vertex="1">
+          <mxGeometry x="92" y="620" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20.tutor.end_ok" parent="PB-20-lane-tutor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai:&amp;lt;br&amp;gt;Honor Diterima" vertex="1">
+          <mxGeometry x="125" y="720" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-lane-system" parent="PB-20-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi (Payroll Engine)" vertex="1">
+          <mxGeometry x="900" y="25" width="380" height="835" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20.system.calc_hours" parent="PB-20-lane-system" style="rounded=1;whiteSpace=wrap;html=1;fontSize=8;arcSize=10;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.2;fontColor=#212529;" value="Akumulasikan Sesi KBM Hadir &amp;&amp;lt;br&amp;gt;Kalikan Nilai Tarif SK Mengajar" vertex="1">
+          <mxGeometry x="132" y="140" width="115" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20.system.lock_payroll" parent="PB-20-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Kunci Data Penggajian Bulanan&amp;lt;br&amp;gt;&amp; Terbitkan Slip Gaji Digital" vertex="1">
+          <mxGeometry x="137" y="530" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-edge-1" parent="PB-20-pool" source="PB-20.admin.start" target="PB-20.system.calc_hours" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Pilih Periode Bulan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-edge-2" parent="PB-20-pool" source="PB-20.system.calc_hours" target="PB-20.admin.review_draft" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Sajikan Perhitungan Sistem">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-edge-3" parent="PB-20-pool" source="PB-20.admin.review_draft" target="PB-20.admin.forward_kepsek" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Ajukan ke Kepsek">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-edge-4" parent="PB-20-pool" source="PB-20.admin.forward_kepsek" target="PB-20.kepsek.review_kepsek" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Verifikasi Jam Ajar">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-edge-5" parent="PB-20-pool" source="PB-20.kepsek.review_kepsek" target="PB-20.kepsek.decide_payroll" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-edge-6" parent="PB-20-pool" source="PB-20.kepsek.decide_payroll" target="PB-20.admin.revise_payroll" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Perlu Revisi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-edge-7" parent="PB-20-pool" source="PB-20.admin.revise_payroll" target="PB-20.admin.review_draft" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Perbaiki Data">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-edge-8" parent="PB-20-pool" source="PB-20.kepsek.decide_payroll" target="PB-20.system.lock_payroll" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Disahkan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-edge-9" parent="PB-20-pool" source="PB-20.system.lock_payroll" target="PB-20.tutor.view_slip" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Terbitkan Slip Gaji">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="PB-20-edge-10" parent="PB-20-pool" source="PB-20.tutor.view_slip" target="PB-20.tutor.end_ok" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

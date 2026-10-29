@@ -137,18 +137,71 @@ class PresensiFotoController extends Controller
             ->orderBy('jam_masuk_rencana')
             ->get();
 
+        // Kelompokkan sesi terjadwal yang berlangsung pada slot waktu & kategori yang sama (Multi-Murid dalam 1 Sesi Jadwal)
+        $scheduledSessionGroups = $scheduledSessionsToday
+            ->groupBy(function (JadwalSesi $s) {
+                $lokId = $s->lokasi_presensi_id ?? $s->jadwalRutin?->lokasi_presensi_id ?? '0';
+
+                return implode('|', [
+                    substr((string) $s->jam_masuk_rencana, 0, 5),
+                    substr((string) $s->jam_pulang_rencana, 0, 5),
+                    (string) ($s->kategori_tutorial_id ?? '0'),
+                    (string) $lokId,
+                    (string) ($s->jenis_sesi ?? 'reguler'),
+                ]);
+            })
+            ->map(function ($items) {
+                /** @var JadwalSesi $first */
+                $first = $items->first();
+                $siswaIds = $items->map(fn ($s) => (int) ($s->murid_id ?? $s->siswa_id))->filter()->unique()->values()->all();
+                $namaMuridList = $items->map(function ($s) {
+                    $m = $s->murid ?? $s->siswa;
+
+                    return $m->nama_murid ?? ($m->nama_siswa ?? 'Murid');
+                })->unique()->values();
+
+                return (object) [
+                    'id' => $first->id,
+                    'sesi_ids' => $items->pluck('id')->values()->all(),
+                    'siswa_id' => $first->siswa_id,
+                    'siswa_ids' => $siswaIds,
+                    'jumlah_murid' => count($siswaIds),
+                    'nama_murid_display' => $namaMuridList->count() > 1
+                        ? $namaMuridList->implode(', ').' ('.$namaMuridList->count().' Murid)'
+                        : ($namaMuridList->first() ?? 'Murid'),
+                    'nama_murid_items' => $namaMuridList->all(),
+                    'jenis_sesi' => $first->jenis_sesi,
+                    'jenis_label' => $first->jenis_label,
+                    'jam_masuk_formatted' => $first->jam_masuk_formatted,
+                    'jam_pulang_formatted' => $first->jam_pulang_formatted,
+                    'durasi_jam' => $first->durasi_jam,
+                    'lokasiPresensi' => $first->lokasiPresensi ?? $first->jadwalRutin?->lokasiPresensi,
+                    'kategori_tutorial_id' => $first->kategori_tutorial_id,
+                    'kategoriTutorial' => $first->kategoriTutorial,
+                    'first_model' => $first,
+                ];
+            })
+            ->values();
+
         // Resolusi sesi terjadwal spesifik (jika ada parameter jadwal_sesi_id atau sesi_id dari halaman jadwal)
         $selectedSesiId = $request->query('jadwal_sesi_id') ?? $request->query('sesi_id');
         $selectedJadwalSesi = null;
+        $selectedSessionGroup = null;
         if ($selectedSesiId) {
-            $selectedJadwalSesi = $scheduledSessionsToday->firstWhere('id', (int) $selectedSesiId)
+            $selectedSessionGroup = $scheduledSessionGroups->first(fn ($grp) => in_array((int) $selectedSesiId, $grp->sesi_ids, true));
+            $selectedJadwalSesi = $selectedSessionGroup?->first_model
+                ?? $scheduledSessionsToday->firstWhere('id', (int) $selectedSesiId)
                 ?? JadwalSesi::with(['murid.relKelas', 'siswa.relKelas', 'kategoriTutorial', 'lokasiPresensi', 'jadwalRutin.lokasiPresensi'])
                     ->where('tutor_id', $tutor->id)
                     ->find($selectedSesiId);
         }
-        if (! $selectedJadwalSesi && $scheduledSessionsToday->isNotEmpty()) {
-            $selectedJadwalSesi = $scheduledSessionsToday->first();
+        if (! $selectedJadwalSesi && $scheduledSessionGroups->isNotEmpty()) {
+            $selectedSessionGroup = $scheduledSessionGroups->first();
+            $selectedJadwalSesi = $selectedSessionGroup->first_model;
         }
+        $selectedScheduledSiswaIds = $selectedSessionGroup
+            ? $selectedSessionGroup->siswa_ids
+            : ($selectedJadwalSesi ? [(int) ($selectedJadwalSesi->murid_id ?? $selectedJadwalSesi->siswa_id)] : []);
 
         // Evaluasi jadwal presensi tutor berdasarkan sesi KBM riil (atau sesi mandiri jika tanpa jadwal)
         $shiftEval = $shiftService->evaluateCheckIn(Carbon::now('Asia/Jakarta'), null, null, $selectedJadwalSesi, auth()->user());
@@ -179,6 +232,8 @@ class PresensiFotoController extends Controller
             'lokasiPresensis' => $lokasiPresensis,     // Daftar titik lokasi aktif yang dapat dipilih
             'targetLokasi' => $targetLokasi,           // Titik lokasi spesifik dari jadwal atau sesi aktif
             'selectedJadwalSesi' => $selectedJadwalSesi, // Sesi terjadwal yang sedang dipilih untuk presensi
+            'selectedSessionGroup' => $selectedSessionGroup, // Kelompok sesi terjadwal multi-murid yang aktif
+            'selectedScheduledSiswaIds' => $selectedScheduledSiswaIds, // Daftar ID murid dalam sesi terjadwal aktif
             'presensiToday' => $presensiToday,       // Status presensi per siswa (untuk badge dropdown)
             'globalActiveSesi' => $globalActiveSesi,   // Sesi yang masih berjalan pertama (null jika tidak ada)
             'checkOutEligibility' => $checkOutEligibility, // Status & countdown kelayakan pulang model hibrida
@@ -186,6 +241,7 @@ class PresensiFotoController extends Controller
             'completedSessions' => $completedSessions,  // Daftar sesi selesai hari ini (riwayat)
             'shiftEval' => $shiftEval,
             'scheduledSessionsToday' => $scheduledSessionsToday,
+            'scheduledSessionGroups' => $scheduledSessionGroups,
             'unclosedPastSession' => $unclosedPastSession,
         ]);
     }
@@ -302,21 +358,27 @@ class PresensiFotoController extends Controller
             $path = Storage::disk('public')->putFileAs($dir, $file, $filename);
             $waktuServer = $now->format('H:i:s');
 
-            $durasiPilihan = (float) ($validated['durasi_pilihan'] ?? ($moda === 'online' ? 1.5 : 2.0));
-            $isGabungan = ($moda === 'online') ? false : (bool) ($validated['is_gabungan'] ?? false);
+            $explicitKategoriId = ! empty($validated['kategori_tutorial_id'])
+                ? (int) $validated['kategori_tutorial_id']
+                : ($jadwalSesi?->kategori_tutorial_id ?? null);
+            $explicitKategori = $explicitKategoriId ? KategoriTutorial::find($explicitKategoriId) : null;
+            $isExplicitFlatPertemuan = (bool) ($explicitKategori?->is_flat_pertemuan ?? false);
+
+            $durasiPilihan = (float) ($validated['durasi_pilihan'] ?? ($explicitKategori?->durasi_jam ?? ($moda === 'online' ? 1.5 : 2.0)));
+            $isGabungan = ($moda === 'online' || $isExplicitFlatPertemuan) ? false : (bool) ($validated['is_gabungan'] ?? false);
 
             // Validasi Keseragaman Jenjang Paket & Deteksi Otomatis Sesi Gabungan Komunitas (Multi-Rombel)
             if (count($validated['siswa_id']) > 1) {
                 $selectedSiswaList = Siswa::with('relKelas')->whereIn('id', $validated['siswa_id'])->get();
                 $uniqueJenjangs = $selectedSiswaList->map(fn ($s) => $s->jenjang_paket)->unique();
-                if ($uniqueJenjangs->count() > 1) {
+                if (! $isExplicitFlatPertemuan && $uniqueJenjangs->count() > 1) {
                     $paketLabels = $selectedSiswaList->map(fn ($s) => $s->jenjang_paket_label)->unique()->implode(' dan ');
 
                     return back()->with('warning', "Presensi bersamaan hanya dapat dilakukan untuk murid dalam jenjang paket yang sama (tidak boleh lintas paket). Ditemukan murid dari jenjang yang berbeda: {$paketLabels}.");
                 }
 
-                // Auto-detect Multi-Rombel (Gabungan Komunitas) untuk moda tatap muka
-                if ($moda !== 'online') {
+                // Auto-detect Multi-Rombel (Gabungan Komunitas) untuk moda tatap muka (kecuali layanan Flat Pertemuan)
+                if ($moda !== 'online' && ! $isExplicitFlatPertemuan) {
                     $uniqueKelasCount = $selectedSiswaList->pluck('kelas_id')->filter()->unique()->count();
                     if ($uniqueKelasCount > 1) {
                         $isGabungan = true;
@@ -326,15 +388,36 @@ class PresensiFotoController extends Controller
                 }
             }
 
+            $kodePertemuan = 'PRT-'.$tutor->id.'-'.$now->format('YmdHis').'-'.substr(md5(uniqid((string) $tutor->id, true)), 0, 6);
+
+            // Ambil jadwal sesi per murid terpilih pada hari ini agar setiap murid terhubung ke jadwal sesinya masing-masing
+            $scheduledByMurid = JadwalSesi::with('kategoriTutorial')
+                ->where('tutor_id', $tutor->id)
+                ->whereIn('murid_id', $validated['siswa_id'])
+                ->whereDate('tanggal_rencana', $today)
+                ->where('status', 'terjadwal')
+                ->get()
+                ->keyBy(fn (JadwalSesi $s) => (int) ($s->murid_id ?? $s->siswa_id));
+
             // Buat record presensi baru untuk tiap siswa
             foreach ($validated['siswa_id'] as $sId) {
                 $siswa = Siswa::find($sId);
-                $honorInfo = $payrollService->resolveHonorSesi($moda, $durasiPilihan, $siswa, $isGabungan);
+                /** @var JadwalSesi|null $muridJadwalSesi */
+                $muridJadwalSesi = $scheduledByMurid->get((int) $sId) ?? $jadwalSesi;
+
+                $honorInfo = $payrollService->resolveHonorSesi(
+                    $moda,
+                    $durasiPilihan,
+                    $siswa,
+                    $isGabungan,
+                    $explicitKategori?->id
+                );
 
                 // Jika sesi terikat jadwal sesi terjadwal yang memiliki kategori tutorial khusus, warisi kategori tersebut
-                if ($jadwalSesi && $jadwalSesi->kategori_tutorial_id && $jadwalSesi->kategoriTutorial) {
-                    $honorInfo['kategori_tutorial_id'] = $jadwalSesi->kategori_tutorial_id;
-                    $honorInfo['nominal_honor'] = (float) $jadwalSesi->kategoriTutorial->nominal_honor;
+                if (! $explicitKategori && $muridJadwalSesi && $muridJadwalSesi->kategori_tutorial_id && $muridJadwalSesi->kategoriTutorial) {
+                    $honorInfo['kategori_tutorial_id'] = $muridJadwalSesi->kategori_tutorial_id;
+                    $honorInfo['nominal_honor'] = (float) $muridJadwalSesi->kategoriTutorial->nominal_honor;
+                    $honorInfo['is_flat_pertemuan'] = (bool) $muridJadwalSesi->kategoriTutorial->is_flat_pertemuan;
                 }
 
                 $presensi = new Presensi;
@@ -348,6 +431,8 @@ class PresensiFotoController extends Controller
                 $presensi->durasi_pilihan = $durasiPilihan;
                 $presensi->kategori_tutorial_id = $honorInfo['kategori_tutorial_id'];
                 $presensi->nominal_honor_snapshot = $honorInfo['nominal_honor'];
+                $presensi->is_flat_pertemuan_snapshot = $honorInfo['is_flat_pertemuan'] ?? false;
+                $presensi->kode_pertemuan = $kodePertemuan;
                 $presensi->tgl_presensi = $today;
                 $presensi->jam_mulai = $waktuServer;
                 $presensi->foto_mulai = $path;
@@ -359,10 +444,15 @@ class PresensiFotoController extends Controller
                 $presensi->status_kehadiran = $shiftEval['status_kehadiran'];
                 $presensi->menit_keterlambatan = $shiftEval['menit_keterlambatan'];
                 $presensi->jadwal_kerja_id = $shiftEval['jadwal_kerja_id'];
-                $presensi->jadwal_sesi_id = $jadwalSesi?->id ?? $shiftEval['jadwal_sesi_id'];
+                $presensi->jadwal_sesi_id = $muridJadwalSesi?->id ?? $shiftEval['jadwal_sesi_id'];
                 $presensi->save();
 
-                if ($jadwalSesi) {
+                if ($muridJadwalSesi && (int) ($muridJadwalSesi->murid_id ?? $muridJadwalSesi->siswa_id) === (int) $sId) {
+                    $muridJadwalSesi->update([
+                        'status' => 'berlangsung',
+                        'presensi_id' => $presensi->id,
+                    ]);
+                } elseif ($jadwalSesi && count($validated['siswa_id']) === 1) {
                     $jadwalSesi->update([
                         'status' => 'berlangsung',
                         'presensi_id' => $presensi->id,

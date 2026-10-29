@@ -105,8 +105,10 @@ class JadwalKerja extends Model
             return '-';
         }
 
+        $earliest = PengaturanPresensi::current()?->earliest_minutes ?? $this->earliest_minutes ?? 30;
+
         return Carbon::parse('2000-01-01 '.$this->jam_masuk)
-            ->subMinutes($this->earliest_minutes)
+            ->subMinutes((int) $earliest)
             ->format('H:i');
     }
 
@@ -119,8 +121,26 @@ class JadwalKerja extends Model
             return '-';
         }
 
+        $tolerance = PengaturanPresensi::current()?->tolerance_minutes ?? $this->tolerance_minutes ?? 30;
+
         return Carbon::parse('2000-01-01 '.$this->jam_masuk)
-            ->addMinutes($this->tolerance_minutes)
+            ->addMinutes((int) $tolerance)
+            ->format('H:i');
+    }
+
+    /**
+     * Accessor: Batas paling awal boleh absen pulang sebelum jam pulang shift (HH:mm).
+     */
+    public function getBatasAwalPulangAttribute(): string
+    {
+        if (! $this->jam_pulang) {
+            return '-';
+        }
+
+        $earlyCheckout = PengaturanPresensi::getSettings()['early_checkout_minutes'];
+
+        return Carbon::parse('2000-01-01 '.$this->jam_pulang)
+            ->subMinutes((int) $earlyCheckout)
             ->format('H:i');
     }
 

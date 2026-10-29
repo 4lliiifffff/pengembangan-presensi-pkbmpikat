@@ -112,6 +112,9 @@
                         </div>
                         <div class="sir-sub">
                             {{ $s['total_sesi'] }} pertemuan ({{ $s['total_jam'] }} jam mengajar)
+                            @if(!empty($s['is_flat_pertemuan']))
+                                • <span class="text-primary font-semibold">{{ $s['is_abk_label'] ?? 'Flat Pertemuan' }}</span>
+                            @endif
                         </div>
                     </div>
                     <div class="sir-price">

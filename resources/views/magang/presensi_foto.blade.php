@@ -13,18 +13,28 @@
         // Sesi AKTIF = sudah absen masuk (foto_mulai ada) tapi BELUM absen pulang (foto_selesai kosong)
         $activeSesi = $globalActiveSesi;
 
-        // Hitung sisa waktu jika sesi berjalan (minimal 1 jam)
+        // Hitung sisa waktu kepulangan magang sesuai kebijakan toleransi waktu presensi
         $sisaDetik = 0;
         $bisaPulang = false;
         $sudahLewat8Jam = false;
+        $jamPulangShiftTarget = $checkOutEligibility['jam_pulang_target'] ?? null;
+        $waktuBukaPulangTarget = $checkOutEligibility['target_waktu_buka'] ?? null;
+        $toleransiPulangMenit = $checkOutEligibility['early_checkout_minutes'] ?? 10;
+        $minDurasiMenit = $checkOutEligibility['min_duration_minutes'] ?? 60;
         if ($activeSesi) {
             try {
                 $jamMulaiDt = \Carbon\Carbon::parse($today . ' ' . $activeSesi->jam_mulai, 'Asia/Jakarta');
                 $nowDt = \Carbon\Carbon::now('Asia/Jakarta');
                 $diffDetik = (int) $jamMulaiDt->diffInSeconds($nowDt, false);
-                $sisaDetik = (int) max(0, 3600 - $diffDetik);
-                $bisaPulang = $diffDetik >= 3600;
                 $sudahLewat8Jam = $diffDetik >= 28800;
+
+                if (isset($checkOutEligibility) && is_array($checkOutEligibility)) {
+                    $sisaDetik = (int) ($checkOutEligibility['sisa_detik'] ?? 0);
+                    $bisaPulang = (bool) ($checkOutEligibility['bisa_pulang'] ?? false);
+                } else {
+                    $sisaDetik = (int) max(0, ($minDurasiMenit * 60) - $diffDetik);
+                    $bisaPulang = $diffDetik >= ($minDurasiMenit * 60);
+                }
             } catch (\Throwable) {
             }
         }
@@ -74,7 +84,7 @@
                     <div class="statusSub" style="color: #92400e; line-height: 1.5;">
                         Anda tercatat masuk pukul <strong>{{ $jamMulaiUnclosed }} WIB</strong> kemarin namun belum melakukan presensi pulang (*checkout*). Kehadiran magang hari ini tetap dapat dicatat normal.
                     </div>
-                    <div class="d-flex items-center gap-2 mt-2.5 flex-wrap">
+                    <div class="statusBannerActions d-flex items-center gap-2 mt-2.5 flex-wrap">
                         <a href="https://wa.me/{{ $adminWaNumber }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer"
                            class="profileBtnPrimary text-xs py-1.5 px-3 d-inline-flex items-center gap-1"
                            style="background: #059669; border-color: #059669;">
@@ -112,13 +122,19 @@
                 <div class="countdownCard">
                     <div class="countdownLabel">Bisa presensi pulang dalam</div>
                     <div class="countdownTime" id="countdown">{{ $sisaMenitLabel }}</div>
-                    <div class="countdownSub">menit lagi (minimal 1 jam durasi magang)</div>
+                    <div class="countdownSub">
+                        @if ($jamPulangShiftTarget)
+                            Jadwal pulang shift: <strong>{{ $jamPulangShiftTarget }} WIB</strong> (dibuka mulai <strong>{{ $waktuBukaPulangTarget }} WIB</strong> / {{ $toleransiPulangMenit }} menit sebelum jam pulang)
+                        @else
+                            menit lagi (minimal {{ $minDurasiMenit }} menit durasi kehadiran)
+                        @endif
+                    </div>
                 </div>
             @else
                 <div class="statusBanner ready mb-4">
                     <div>
                         <div class="statusTitle">Siap Presensi Pulang</div>
-                        <div class="statusSub">Durasi magang sudah memenuhi syarat minimal (≥ 1 jam)</div>
+                        <div class="statusSub">Waktu kepulangan magang sudah memenuhi ketentuan jadwal shift</div>
                     </div>
                 </div>
             @endif

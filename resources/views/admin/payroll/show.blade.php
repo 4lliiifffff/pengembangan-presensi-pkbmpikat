@@ -30,6 +30,12 @@
                 <a href="{{ $logPresensiUrl }}" class="btnOutline">
                     <ion-icon name="bar-chart-outline" class="text-primary"></ion-icon> Log Presensi KBM
                 </a>
+                <a href="{{ route($rolePrefix . '.payroll.export-simpikat-json', [$tutor->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}" class="btnOutline" title="Unduh Berkas JSON untuk diimpor ke SIMPIKAT">
+                    <ion-icon name="code-download-outline" class="text-indigo"></ion-icon> Ekspor SIMPIKAT (JSON)
+                </a>
+                <a href="{{ route($rolePrefix . '.payroll.export-simpikat-csv', [$tutor->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}" class="btnOutline" title="Unduh Berkas CSV untuk diimpor ke SIMPIKAT">
+                    <ion-icon name="document-text-outline" class="text-emerald"></ion-icon> Ekspor SIMPIKAT (CSV)
+                </a>
                 <a href="{{ route($rolePrefix . '.payroll.slip-pdf', [$tutor->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}" class="profileBtnPrimary btn-action-primary" target="_blank">
                     <ion-icon name="download-outline"></ion-icon> Cetak Slip PDF
                 </a>
@@ -85,11 +91,16 @@
                     <tr >
                         <td >
                             <strong class="text-dark text-md">{{ $s['nama_murid'] ?? ($s['nama_siswa'] ?? 'Murid') }}</strong>
+                            @if(!empty($s['is_flat_pertemuan']) && !empty($s['tgl_presensi']))
+                                <div class="text-xs text-muted mt-0.5">
+                                    Pertemuan {{ \Carbon\Carbon::parse($s['tgl_presensi'])->translatedFormat('d M Y') }} • {{ $s['kategori_nama'] ?? 'Flat Pertemuan' }}
+                                </div>
+                            @endif
                         </td>
                         <td class="text-center">{{ $s['total_sesi'] }} kali</td>
                         <td class="text-center font-bold text-primary">{{ $s['total_jam'] }} Jam</td>
                         <td >
-                            <span class="{{ $s['is_abk'] ? 'badge-abk' : 'badge-reguler' }} text-xs">
+                            <span class="{{ ($s['is_abk'] ?? false) ? 'badge-abk' : 'badge-reguler' }} text-xs">
                                 {{ $s['is_abk_label'] }}
                             </span>
                         </td>

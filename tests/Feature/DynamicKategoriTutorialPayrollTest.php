@@ -417,4 +417,226 @@ class DynamicKategoriTutorialPayrollTest extends TestCase
             'is_aktif' => false,
         ]);
     }
+
+    public function test_flat_pertemuan_multi_murid_calculates_flat_75000_per_meeting_opsi_a(): void
+    {
+        Storage::fake('public');
+
+        // 1. Admin membuat Jenis Layanan dengan aturan Flat Rp 75.000 per pertemuan (is_flat_pertemuan = true)
+        $createResponse = $this->actingAs($this->admin)->post(route('admin.kategori-tutorial.store'), [
+            'nama_kategori' => 'Layanan Kelas Vokasi Flat',
+            'jenis_layanan' => 'vokasi',
+            'durasi_jam' => 2.0,
+            'nominal_honor' => 75000,
+            'is_abk' => 0,
+            'is_gabungan' => 0,
+            'is_flat_pertemuan' => 1,
+            'is_aktif' => 1,
+            'urutan' => 10,
+        ]);
+        $createResponse->assertRedirect(route('admin.kategori-tutorial.index'));
+
+        $kategoriFlat = KategoriTutorial::where('nama_kategori', 'Layanan Kelas Vokasi Flat')->first();
+        $this->assertNotNull($kategoriFlat);
+        $this->assertTrue($kategoriFlat->is_flat_pertemuan);
+
+        // 2. Buat 3 murid (bahkan dari kelas berbeda) yang hadir dalam 1 pertemuan yang sama
+        $kelasA = Kelas::create(['nama_kelas' => 'Paket B - Kelas 7']);
+        $kelasB = Kelas::create(['nama_kelas' => 'Paket B - Kelas 8']);
+
+        $murid1 = Siswa::create([
+            'no_absen' => 'FLAT-M1',
+            'nama_siswa' => 'Andi Pratama',
+            'is_abk' => false,
+            'no_hp' => '081234560001',
+            'nama_wali' => 'Wali Andi',
+            'kelas_id' => $kelasA->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+        $murid2 = Siswa::create([
+            'no_absen' => 'FLAT-M2',
+            'nama_siswa' => 'Budi Santoso',
+            'is_abk' => false,
+            'no_hp' => '081234560002',
+            'nama_wali' => 'Wali Budi',
+            'kelas_id' => $kelasA->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+        $murid3 = Siswa::create([
+            'no_absen' => 'FLAT-M3',
+            'nama_siswa' => 'Citra Lestari',
+            'is_abk' => false,
+            'no_hp' => '081234560003',
+            'nama_wali' => 'Wali Citra',
+            'kelas_id' => $kelasB->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+
+        // 3. Tutor melakukan Clock-In bersama 3 murid menggunakan kategori Flat Pertemuan
+        $clockInResponse = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
+            'mode' => 'mulai',
+            'siswa_id' => [$murid1->id, $murid2->id, $murid3->id],
+            'kategori_tutorial_id' => $kategoriFlat->id,
+            'moda_pembelajaran' => 'kunjungan_rumah',
+            'durasi_pilihan' => 2.0,
+            'foto' => UploadedFile::fake()->image('masuk_flat.jpg'),
+            'lokasi' => '-6.9308,107.6074',
+            'lokasi_akurasi' => 15,
+            'is_mock_location' => 0,
+        ]);
+        $clockInResponse->assertRedirect(route('tutor.dashboard'));
+
+        // Pastikan ketiga murid tercatat hadir dengan kode_pertemuan yang sama dan snapshot flat 75.000
+        $presensiRecords = Presensi::where('tutor_id', $this->tutor->id)
+            ->whereIn('murid_id', [$murid1->id, $murid2->id, $murid3->id])
+            ->get();
+
+        $this->assertCount(3, $presensiRecords);
+        $this->assertEquals(1, $presensiRecords->pluck('kode_pertemuan')->filter()->unique()->count());
+
+        // Simulasikan selesai mengajar 2 jam (08:00 s/d 10:00)
+        $now = Carbon::now('Asia/Jakarta');
+        foreach ($presensiRecords as $rec) {
+            $rec->update([
+                'jam_mulai' => '08:00:00',
+                'jam_selesai' => '10:00:00',
+                'foto_selesai' => 'presensi/selesai.jpg',
+            ]);
+        }
+
+        // 4. Hitung Payroll: Harus Flat Rp 75.000 (1 pertemuan, 2 jam), TIDAK dikali 3 murid
+        $service = app(PayrollService::class);
+        $payroll = $service->calculateTutorPayroll($this->tutor, $now->month, $now->year);
+
+        $this->assertEquals(1, $payroll['total_sesi_hadir']);
+        $this->assertEquals(2.0, $payroll['total_jam']);
+        $this->assertEquals(75000.00, $payroll['total_honor']);
+        $this->assertEquals('Rp 75.000', $payroll['formatted_total_honor']);
+
+        // 5. Pastikan Opsi A: Rincian menampilkan 1 baris pertemuan dengan daftar ketiga murid & subtotal Rp 75.000
+        $this->assertCount(1, $payroll['siswa_summary']);
+        $summaryRow = $payroll['siswa_summary'][0];
+        $this->assertTrue($summaryRow['is_flat_pertemuan']);
+        $this->assertEquals(3, $summaryRow['jumlah_murid']);
+        $this->assertEquals(1, $summaryRow['total_sesi']);
+        $this->assertEquals(2.0, $summaryRow['total_jam']);
+        $this->assertEquals(75000.00, $summaryRow['subtotal_honor']);
+        $this->assertStringContainsString('Andi Pratama', $summaryRow['nama_murid']);
+        $this->assertStringContainsString('Budi Santoso', $summaryRow['nama_murid']);
+        $this->assertStringContainsString('Citra Lestari', $summaryRow['nama_murid']);
+        $this->assertStringContainsString('(3 Murid)', $summaryRow['nama_murid']);
+    }
+
+    public function test_scheduled_multi_murid_session_groups_and_preselects_only_scheduled_students(): void
+    {
+        Storage::fake('public');
+
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
+
+        // Murid yang TIDAK dijadwalkan (misal: Yasir Bazaz)
+        $unscheduledMurid = Siswa::create([
+            'no_absen' => 'SCH-M0',
+            'nama_siswa' => 'Yasir Bazaz',
+            'is_abk' => false,
+            'no_hp' => '081234569000',
+            'nama_wali' => 'Wali Yasir',
+            'kelas_id' => $this->kelas->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+
+        // 2 Murid yang dijadwalkan bersama pada slot waktu yang sama
+        $scheduledMurid1 = Siswa::create([
+            'no_absen' => 'SCH-M1',
+            'nama_siswa' => 'Helena Clarisa',
+            'is_abk' => false,
+            'no_hp' => '081234569001',
+            'nama_wali' => 'Wali Helena',
+            'kelas_id' => $this->kelas->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+        $scheduledMurid2 = Siswa::create([
+            'no_absen' => 'SCH-M2',
+            'nama_siswa' => 'Mia Angelina',
+            'is_abk' => false,
+            'no_hp' => '081234569002',
+            'nama_wali' => 'Wali Mia',
+            'kelas_id' => $this->kelas->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+
+        // Tutor membuat jadwal sesi untuk 2 murid (Helena & Mia) tanpa Yasir Bazaz
+        $kategoriKomunitas = KategoriTutorial::where('jenis_layanan', 'komunitas')->where('durasi_jam', 2.0)->first();
+        $storeScheduleResp = $this->actingAs($this->tutorUser)->post(route('tutor.jadwal.store'), [
+            'is_recurring' => '0',
+            'siswa_ids' => [$scheduledMurid1->id, $scheduledMurid2->id],
+            'jenis_sesi' => 'reguler',
+            'tanggal_rencana' => $today,
+            'jam_masuk_rencana' => '10:00',
+            'jam_pulang_rencana' => '12:00',
+            'durasi_jam' => 2.0,
+            'kategori_tutorial_id' => $kategoriKomunitas?->id,
+        ]);
+        $storeScheduleResp->assertRedirect();
+
+        // Buka halaman presensi tutor
+        $presensiPage = $this->actingAs($this->tutorUser)->get(route('tutor.presensi'));
+        $presensiPage->assertStatus(200);
+
+        // Pastikan kelompok sesi terjadwal menggabungkan Helena & Mia menjadi 1 kartu sesi (2 Murid)
+        $groups = $presensiPage->viewData('scheduledSessionGroups');
+        $this->assertCount(1, $groups);
+        $this->assertEquals(
+            [$scheduledMurid1->id, $scheduledMurid2->id],
+            $groups->first()->siswa_ids
+        );
+        $this->assertStringContainsString('Helena Clarisa, Mia Angelina (2 Murid)', $groups->first()->nama_murid_display);
+
+        // Pastikan murid yang terpilih otomatis hanya Helena & Mia (BUKAN Yasir Bazaz)
+        $selectedScheduledSiswaIds = $presensiPage->viewData('selectedScheduledSiswaIds');
+        $this->assertEquals([$scheduledMurid1->id, $scheduledMurid2->id], $selectedScheduledSiswaIds);
+        $this->assertNotContains($unscheduledMurid->id, $selectedScheduledSiswaIds);
+
+        // Saat Clock-In untuk kedua murid terjadwal, kedua record JadwalSesi harus berubah menjadi 'berlangsung'
+        $clockInResp = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
+            'mode' => 'mulai',
+            'jadwal_sesi_id' => $groups->first()->id,
+            'siswa_id' => [$scheduledMurid1->id, $scheduledMurid2->id],
+            'moda_pembelajaran' => 'kunjungan_rumah',
+            'durasi_pilihan' => 2.0,
+            'foto' => UploadedFile::fake()->image('masuk_sesi.jpg'),
+            'lokasi' => '-6.9308,107.6074',
+            'lokasi_akurasi' => 15,
+            'is_mock_location' => 0,
+        ]);
+        $clockInResp->assertRedirect(route('tutor.dashboard'));
+
+        $this->assertDatabaseHas('jadwal_sesi', [
+            'tutor_id' => $this->tutor->id,
+            'murid_id' => $scheduledMurid1->id,
+            'status' => 'berlangsung',
+        ]);
+        $this->assertDatabaseHas('jadwal_sesi', [
+            'tutor_id' => $this->tutor->id,
+            'murid_id' => $scheduledMurid2->id,
+            'status' => 'berlangsung',
+        ]);
+
+        // Pastikan Dashboard Tutor menampilkan jadwal hari ini sebagai 1 sesi tergabung (2 Murid) dan tautan absen mengarah ke jadwal_sesi_id
+        $tutorDash = $this->actingAs($this->tutorUser)->get(route('tutor.dashboard'));
+        $tutorDash->assertStatus(200);
+        $todaySessions = $tutorDash->viewData('todaySessions');
+        $this->assertCount(1, $todaySessions);
+        $this->assertStringContainsString('Helena Clarisa, Mia Angelina (2 Murid)', $todaySessions->first()->nama_murid_display);
+
+        // Pastikan Riwayat Terbaru di Dashboard Tutor mengelompokkan presensi pertemuan bersama menjadi 1 baris
+        $recentPresensi = $tutorDash->viewData('recentPresensi');
+        $this->assertCount(1, $recentPresensi);
+        $this->assertStringContainsString('Helena Clarisa, Mia Angelina (2 Murid)', $recentPresensi->first()->siswa_label_group);
+
+        // Pastikan Dashboard Admin & Kepsek menghitung sesi jadwal & presensi pertemuan multi-murid tanpa duplikasi
+        $adminDash = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $adminDash->assertStatus(200);
+        $adminCounts = $adminDash->viewData('counts');
+        $this->assertEquals(1, $adminCounts['total_sesi']);
+    }
 }

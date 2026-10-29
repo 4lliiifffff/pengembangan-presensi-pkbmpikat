@@ -67,6 +67,69 @@ class PayrollController extends Controller
     }
 
     /**
+     * Ekspor data presensi mengajar tutor ke format JSON rekonsiliasi untuk SIMPIKAT.
+     */
+    public function exportSimpikatJson(int $tutorId, Request $request)
+    {
+        $tutor = Tutor::findOrFail($tutorId);
+        $bulan = (int) $request->get('bulan', Carbon::now()->month);
+        $tahun = (int) $request->get('tahun', Carbon::now()->year);
+
+        $payload = $this->payrollService->formatForSimpikat($tutor, $bulan, $tahun);
+        $filename = 'SIMPIKAT_Presensi_'.str_replace(' ', '_', $tutor->nama_lengkap).'_'.$tahun.'_'.sprintf('%02d', $bulan).'.json';
+
+        return response()->json($payload, 200, [
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
+    }
+
+    /**
+     * Ekspor data presensi mengajar tutor ke format CSV rekonsiliasi untuk SIMPIKAT.
+     */
+    public function exportSimpikatCsv(int $tutorId, Request $request)
+    {
+        $tutor = Tutor::findOrFail($tutorId);
+        $bulan = (int) $request->get('bulan', Carbon::now()->month);
+        $tahun = (int) $request->get('tahun', Carbon::now()->year);
+
+        $payload = $this->payrollService->formatForSimpikat($tutor, $bulan, $tahun);
+        $filename = 'SIMPIKAT_Presensi_'.str_replace(' ', '_', $tutor->nama_lengkap).'_'.$tahun.'_'.sprintf('%02d', $bulan).'.csv';
+
+        $callback = function () use ($payload) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, [
+                'tanggal',
+                'jenis',
+                'durasi_menit',
+                'is_abk',
+                'jumlah_rombel',
+                'keterangan',
+                'nominal_honor',
+                'kategori_nama',
+            ]);
+
+            foreach ($payload['data'] as $row) {
+                fputcsv($handle, [
+                    $row['tanggal'],
+                    $row['jenis'],
+                    $row['durasi_menit'],
+                    $row['is_abk'] ? '1' : '0',
+                    $row['jumlah_rombel'],
+                    $row['keterangan'],
+                    $row['nominal_honor'],
+                    $row['kategori_nama'],
+                ]);
+            }
+
+            fclose($handle);
+        };
+
+        return response()->streamDownload($callback, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
      * Ekspor Laporan Rekapitulasi Anggaran Penggajian Sekolah ke format PDF.
      */
     public function exportRekapPdf(Request $request)

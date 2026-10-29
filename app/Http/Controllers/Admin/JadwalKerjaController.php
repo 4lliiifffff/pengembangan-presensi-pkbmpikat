@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\JadwalKerja;
 use App\Models\KategoriTutorial;
+use App\Models\PengaturanPresensi;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,10 +41,12 @@ class JadwalKerjaController extends Controller
         $stats = [
             'total' => JadwalKerja::count(),
             'active' => JadwalKerja::where('is_aktif', true)->count(),
-            'avg_duration' => round((float) (JadwalKerja::avg('durasi_jam') ?? 6.0), 1),
+            'avg_duration' => round((float) (JadwalKerja::avg('durasi_jam') ?? 0), 1),
         ];
 
-        return view('admin.jadwal_kerja.index', compact('shifts', 'stats'));
+        $policy = PengaturanPresensi::getSettings();
+
+        return view('admin.jadwal_kerja.index', compact('shifts', 'stats', 'policy'));
     }
 
     /**
@@ -51,7 +54,9 @@ class JadwalKerjaController extends Controller
      */
     public function create(): View
     {
-        return view('admin.jadwal_kerja.create');
+        $policy = PengaturanPresensi::getSettings();
+
+        return view('admin.jadwal_kerja.create', compact('policy'));
     }
 
     /**
@@ -67,8 +72,8 @@ class JadwalKerjaController extends Controller
             'jam_masuk' => ['required', 'date_format:H:i'],
             'jam_pulang' => ['required', 'date_format:H:i'],
             'durasi_jam' => ['nullable', 'numeric', 'min:0.5', 'max:24'],
-            'earliest_minutes' => ['required', 'integer', 'min:0', 'max:180'],
-            'tolerance_minutes' => ['required', 'integer', 'min:0', 'max:180'],
+            'earliest_minutes' => ['nullable', 'integer', 'min:0', 'max:240'],
+            'tolerance_minutes' => ['nullable', 'integer', 'min:0', 'max:240'],
             'is_aktif' => ['nullable', 'boolean'],
             'urutan' => ['nullable', 'integer', 'min:0'],
             'keterangan' => ['nullable', 'string', 'max:1000'],
@@ -78,10 +83,15 @@ class JadwalKerjaController extends Controller
             'kode_shift.unique' => 'Kode shift sudah digunakan oleh jadwal lain.',
             'jam_masuk.required' => 'Jam masuk wajib diisi.',
             'jam_pulang.required' => 'Jam pulang wajib diisi.',
-            'earliest_minutes.required' => 'Batas awal presensi wajib diisi.',
-            'tolerance_minutes.required' => 'Toleransi keterlambatan wajib diisi.',
         ]);
 
+        $policy = PengaturanPresensi::getSettings();
+        $validated['earliest_minutes'] = isset($validated['earliest_minutes'])
+            ? (int) $validated['earliest_minutes']
+            : (int) $policy['earliest_minutes'];
+        $validated['tolerance_minutes'] = isset($validated['tolerance_minutes'])
+            ? (int) $validated['tolerance_minutes']
+            : (int) $policy['tolerance_minutes'];
         $validated['is_aktif'] = $request->boolean('is_aktif', true);
         $validated['urutan'] = $validated['urutan'] ?? 0;
         $validated['jenis_shift'] = $validated['jenis_shift'] ?? 'umum';
@@ -112,7 +122,9 @@ class JadwalKerjaController extends Controller
      */
     public function edit(JadwalKerja $jadwalKerja): View
     {
-        return view('admin.jadwal_kerja.edit', compact('jadwalKerja'));
+        $policy = PengaturanPresensi::getSettings();
+
+        return view('admin.jadwal_kerja.edit', compact('jadwalKerja', 'policy'));
     }
 
     /**
@@ -128,13 +140,20 @@ class JadwalKerjaController extends Controller
             'jam_masuk' => ['required', 'date_format:H:i'],
             'jam_pulang' => ['required', 'date_format:H:i'],
             'durasi_jam' => ['nullable', 'numeric', 'min:0.5', 'max:24'],
-            'earliest_minutes' => ['required', 'integer', 'min:0', 'max:180'],
-            'tolerance_minutes' => ['required', 'integer', 'min:0', 'max:180'],
+            'earliest_minutes' => ['nullable', 'integer', 'min:0', 'max:240'],
+            'tolerance_minutes' => ['nullable', 'integer', 'min:0', 'max:240'],
             'is_aktif' => ['nullable', 'boolean'],
             'urutan' => ['nullable', 'integer', 'min:0'],
             'keterangan' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        $policy = PengaturanPresensi::getSettings();
+        $validated['earliest_minutes'] = isset($validated['earliest_minutes'])
+            ? (int) $validated['earliest_minutes']
+            : (int) $policy['earliest_minutes'];
+        $validated['tolerance_minutes'] = isset($validated['tolerance_minutes'])
+            ? (int) $validated['tolerance_minutes']
+            : (int) $policy['tolerance_minutes'];
         $validated['is_aktif'] = $request->boolean('is_aktif');
         $validated['urutan'] = $validated['urutan'] ?? $jadwalKerja->urutan;
         $validated['jenis_shift'] = $validated['jenis_shift'] ?? $jadwalKerja->jenis_shift ?? 'umum';

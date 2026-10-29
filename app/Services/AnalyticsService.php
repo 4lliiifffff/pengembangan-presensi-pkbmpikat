@@ -30,18 +30,26 @@ class AnalyticsService
 
             $query = Presensi::whereBetween('tgl_presensi', [$startOfMonth, $endOfMonth]);
 
-            $totalSesi = (clone $query)->count();
-            $totalHadir = (clone $query)->whereNotNull('jam_selesai')->count();
-            $totalIzinSakit = (clone $query)->whereIn('status', ['izin', 'sakit'])->count();
+            $allRows = (clone $query)->get(['id', 'status', 'jam_mulai', 'jam_selesai', 'kode_pertemuan', 'is_flat_pertemuan_snapshot', 'foto_mulai']);
+            $groupedMeetings = $allRows->groupBy(function (Presensi $p) {
+                if ($p->is_flat_pertemuan_snapshot || ! empty($p->kode_pertemuan)) {
+                    return 'PRT:'.($p->kode_pertemuan ?: ($p->foto_mulai ?: $p->id));
+                }
+
+                return 'ROW:'.$p->id;
+            });
+
+            $totalSesi = $groupedMeetings->count();
+            $totalHadir = $groupedMeetings->filter(fn ($items) => $items->first()->jam_selesai !== null)->count();
+            $totalIzinSakit = $groupedMeetings->filter(fn ($items) => in_array($items->first()->status, ['izin', 'sakit'], true))->count();
 
             $totalMenit = 0;
             if ($hasJamMulai) {
-                $rows = (clone $query)
-                    ->whereNotNull('jam_mulai')
-                    ->whereNotNull('jam_selesai')
-                    ->get(['jam_mulai', 'jam_selesai']);
-
-                foreach ($rows as $row) {
+                foreach ($groupedMeetings as $items) {
+                    $row = $items->first();
+                    if (! $row->jam_mulai || ! $row->jam_selesai) {
+                        continue;
+                    }
                     try {
                         $m = Carbon::parse($row->jam_mulai);
                         $s = Carbon::parse($row->jam_selesai);
@@ -99,18 +107,26 @@ class AnalyticsService
             $tutorPresensi = Presensi::where('tutor_id', $tutor->id)
                 ->whereBetween('tgl_presensi', [$startDate, $endDate]);
 
-            $totalSesi = (clone $tutorPresensi)->count();
-            $totalHadir = (clone $tutorPresensi)->whereNotNull('jam_selesai')->count();
-            $totalIzinSakit = (clone $tutorPresensi)->whereIn('status', ['izin', 'sakit'])->count();
+            $allTutorRows = (clone $tutorPresensi)->get(['id', 'status', 'jam_mulai', 'jam_selesai', 'kode_pertemuan', 'is_flat_pertemuan_snapshot', 'foto_mulai']);
+            $groupedTutorMeetings = $allTutorRows->groupBy(function (Presensi $p) {
+                if ($p->is_flat_pertemuan_snapshot || ! empty($p->kode_pertemuan)) {
+                    return 'PRT:'.($p->kode_pertemuan ?: ($p->foto_mulai ?: $p->id));
+                }
+
+                return 'ROW:'.$p->id;
+            });
+
+            $totalSesi = $groupedTutorMeetings->count();
+            $totalHadir = $groupedTutorMeetings->filter(fn ($items) => $items->first()->jam_selesai !== null)->count();
+            $totalIzinSakit = $groupedTutorMeetings->filter(fn ($items) => in_array($items->first()->status, ['izin', 'sakit'], true))->count();
 
             $totalMenit = 0;
             if ($hasJamMulai) {
-                $rows = (clone $tutorPresensi)
-                    ->whereNotNull('jam_mulai')
-                    ->whereNotNull('jam_selesai')
-                    ->get(['jam_mulai', 'jam_selesai']);
-
-                foreach ($rows as $row) {
+                foreach ($groupedTutorMeetings as $items) {
+                    $row = $items->first();
+                    if (! $row->jam_mulai || ! $row->jam_selesai) {
+                        continue;
+                    }
                     try {
                         $m = Carbon::parse($row->jam_mulai);
                         $s = Carbon::parse($row->jam_selesai);

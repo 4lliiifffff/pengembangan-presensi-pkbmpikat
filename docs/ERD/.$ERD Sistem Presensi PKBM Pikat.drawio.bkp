@@ -1,0 +1,525 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.0.0 Safari/537.36" version="29.6.1">
+  <diagram name="ERD Sistem Presensi PKBM Pikat" id="erd-presensi-pikat-v2">
+    <mxGraphModel dx="2600" dy="1900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2600" pageHeight="1850" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ========================================================================= -->
+        <!-- 1. ENTITAS (PERSEGI PANJANG SESUAI TEMPLATE "ERD Kelompok Stuck.drawio")  -->
+        <!-- ========================================================================= -->
+
+        <mxCell id="ent-akun" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Akun (Users)" vertex="1">
+          <mxGeometry x="380" y="310" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-admin" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Admin" vertex="1">
+          <mxGeometry x="60" y="150" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-kepsek" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Kepala Sekolah" vertex="1">
+          <mxGeometry x="380" y="50" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-magang" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Magang" vertex="1">
+          <mxGeometry x="60" y="450" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-push" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Push Subscriptions" vertex="1">
+          <mxGeometry x="60" y="600" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-presensi-karyawan" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Presensi Karyawan" vertex="1">
+          <mxGeometry x="660" y="450" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-tutor" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Tutor" vertex="1">
+          <mxGeometry x="920" y="310" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-murid" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Murid" vertex="1">
+          <mxGeometry x="920" y="600" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-izin-sakit" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Pengajuan Izin Sakit" vertex="1">
+          <mxGeometry x="910" y="50" width="140" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-lupa-lapor" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Pengajuan Lupa Lapor" vertex="1">
+          <mxGeometry x="1250" y="50" width="150" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-kategori-tutorial" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Kategori Tutorial" vertex="1">
+          <mxGeometry x="1630" y="50" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-jadwal-kerja" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Jadwal Kerja" vertex="1">
+          <mxGeometry x="2060" y="50" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-lokasi-presensi" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Lokasi Presensi" vertex="1">
+          <mxGeometry x="2060" y="310" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-presensi" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Presensi" vertex="1">
+          <mxGeometry x="1500" y="310" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-presensi-murid" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Presensi Mandiri Murid" vertex="1">
+          <mxGeometry x="2050" y="600" width="150" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-jadwal-sesi" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Jadwal Sesi" vertex="1">
+          <mxGeometry x="1500" y="720" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-jadwal-rutin" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Jadwal Rutin" vertex="1">
+          <mxGeometry x="1500" y="960" width="130" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-kelas" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Kelas" vertex="1">
+          <mxGeometry x="920" y="1060" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ent-jenjang-paket" parent="1" style="whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="Jenjang Paket" vertex="1">
+          <mxGeometry x="920" y="1280" width="120" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!-- 2. SIMBOL ISA (GENERALISASI / SPESIALISASI PERAN CIVITAS AKADEMIKA)       -->
+        <!-- ========================================================================= -->
+
+        <mxCell id="isa-node" parent="1" style="shape=triangle;direction=south;whiteSpace=wrap;html=1;align=center;fontStyle=1;" value="ISA" vertex="1">
+          <mxGeometry x="690" y="305" width="70" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!-- 3. RELASI (BELAH KETUPAT / RHOMBUS SESUAI TEMPLATE)                       -->
+        <!-- ========================================================================= -->
+
+        <mxCell id="rel-role-admin" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Memiliki Role Admin" vertex="1">
+          <mxGeometry x="210" y="140" width="130" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-kelola-akun" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mengelola Akun oleh Admin" vertex="1">
+          <mxGeometry x="180" y="250" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-role-kepsek" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Memiliki Role Kepala Sekolah" vertex="1">
+          <mxGeometry x="370" y="160" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-role-magang" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Memiliki Role Magang" vertex="1">
+          <mxGeometry x="210" y="440" width="130" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-push-sub" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mendaftarkan Device Push" vertex="1">
+          <mxGeometry x="210" y="590" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-presensi-kerja" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Melakukan Presensi Kerja" vertex="1">
+          <mxGeometry x="480" y="440" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-role-tutor" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Memiliki Role Tutor" vertex="1">
+          <mxGeometry x="660" y="200" width="130" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-role-murid" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Memiliki Role Murid" vertex="1">
+          <mxGeometry x="660" y="590" width="130" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-verif-izin" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Memverifikasi Izin Sakit" vertex="1">
+          <mxGeometry x="650" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-ajukan-izin" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mengajukan Izin Sakit" vertex="1">
+          <mxGeometry x="910" y="160" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-verif-lupa" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Memverifikasi Lupa Lapor" vertex="1">
+          <mxGeometry x="650" y="115" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-ajukan-lupa" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mengajukan Lupa Lapor" vertex="1">
+          <mxGeometry x="1120" y="160" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-subjek-lupa" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Melibatkan Murid" vertex="1">
+          <mxGeometry x="1255" y="420" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-tarif-shift" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Menentukan Shift SK" vertex="1">
+          <mxGeometry x="1840" y="40" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-tarif-presensi" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Menentukan Tarif Honor SK" vertex="1">
+          <mxGeometry x="1495" y="160" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-shift-presensi" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mengikuti Shift Kerja" vertex="1">
+          <mxGeometry x="1790" y="160" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-lokasi-presensi" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Memvalidasi Geofence KBM" vertex="1">
+          <mxGeometry x="1790" y="300" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-catat-presensi" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mencatat Presensi KBM" vertex="1">
+          <mxGeometry x="1180" y="300" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-hadir-presensi" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Menghadiri Sesi Presensi" vertex="1">
+          <mxGeometry x="1495" y="460" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-presensi-mandiri" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mencatat Presensi Mandiri" vertex="1">
+          <mxGeometry x="1790" y="590" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-lokasi-murid" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Memvalidasi Lokasi Murid" vertex="1">
+          <mxGeometry x="2055" y="450" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-realisasi-sesi" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Merealisasikan Jadwal Sesi" vertex="1">
+          <mxGeometry x="1660" y="530" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-tutor-sesi" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mengampu Jadwal Sesi" vertex="1">
+          <mxGeometry x="1180" y="520" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-murid-sesi" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mengikuti Jadwal Sesi" vertex="1">
+          <mxGeometry x="1180" y="710" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-rutin-sesi" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Menghasilkan Sesi Harian" vertex="1">
+          <mxGeometry x="1495" y="830" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-tutor-rutin" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mengampu Pola Rutin" vertex="1">
+          <mxGeometry x="1180" y="830" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-murid-rutin" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Menerima Pola Rutin" vertex="1">
+          <mxGeometry x="1180" y="950" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-wali-tutor" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Membimbing Wali Murid" vertex="1">
+          <mxGeometry x="910" y="450" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-anggota-kelas" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Memiliki Anggota Kelas" vertex="1">
+          <mxGeometry x="910" y="820" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="rel-jenjang-kelas" parent="1" style="shape=rhombus;perimeter=rhombusPerimeter;whiteSpace=wrap;html=1;align=center;" value="Mengelompokkan Kelas" vertex="1">
+          <mxGeometry x="910" y="1160" width="140" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!-- 4. GARIS PENGHUBUNG & NOTASI KARDINALITAS CROW'S FOOT (1, N)              -->
+        <!-- ========================================================================= -->
+
+        <!-- Admin <-> Memiliki Role Admin <-> Akun -->
+        <mxCell id="e-role-admin-1" edge="1" parent="1" source="rel-role-admin" target="ent-admin" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-role-admin-2" edge="1" parent="1" source="rel-role-admin" target="ent-akun" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Admin <-> Mengelola Akun oleh Admin <-> Akun -->
+        <mxCell id="e-kelola-akun-1" edge="1" parent="1" source="rel-kelola-akun" target="ent-admin" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-kelola-akun-2" edge="1" parent="1" source="rel-kelola-akun" target="ent-akun" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERoneToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Kepala Sekolah <-> Memiliki Role Kepala Sekolah <-> Akun -->
+        <mxCell id="e-role-kepsek-1" edge="1" parent="1" source="rel-role-kepsek" target="ent-kepsek" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-role-kepsek-2" edge="1" parent="1" source="rel-role-kepsek" target="ent-akun" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Magang <-> Memiliki Role Magang <-> Akun -->
+        <mxCell id="e-role-magang-1" edge="1" parent="1" source="rel-role-magang" target="ent-magang" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-role-magang-2" edge="1" parent="1" source="rel-role-magang" target="ent-akun" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Push Subscriptions <-> Mendaftarkan Device Push <-> Akun -->
+        <mxCell id="e-push-1" edge="1" parent="1" source="rel-push-sub" target="ent-push" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-push-2" edge="1" parent="1" source="rel-push-sub" target="ent-akun" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Akun <-> Melakukan Presensi Kerja <-> Presensi Karyawan -->
+        <mxCell id="e-presensi-kerja-1" edge="1" parent="1" source="rel-presensi-kerja" target="ent-akun" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-presensi-kerja-2" edge="1" parent="1" source="rel-presensi-kerja" target="ent-presensi-karyawan" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Akun <-> ISA <-> Seluruh 5 Peran (Admin, Kepala Sekolah, Tutor, Murid, Magang) -->
+        <mxCell id="e-isa-akun" edge="1" parent="1" source="isa-node" target="ent-akun" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-isa-admin" edge="1" parent="1" source="isa-node" target="ent-admin" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="708" y="280" />
+              <mxPoint x="530" y="280" />
+              <mxPoint x="530" y="120" />
+              <mxPoint x="120" y="120" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-isa-kepsek" edge="1" parent="1" source="isa-node" target="ent-kepsek" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="600" y="330" />
+              <mxPoint x="600" y="110" />
+              <mxPoint x="470" y="110" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-isa-tutor" edge="1" parent="1" source="isa-node" target="ent-tutor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-isa-murid" edge="1" parent="1" source="isa-node" target="ent-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-isa-magang" edge="1" parent="1" source="isa-node" target="ent-magang" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="340" />
+              <mxPoint x="620" y="530" />
+              <mxPoint x="120" y="530" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Akun <-> Memiliki Role Tutor <-> Tutor -->
+        <mxCell id="e-role-tutor-1" edge="1" parent="1" source="rel-role-tutor" target="ent-akun" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-role-tutor-2" edge="1" parent="1" source="rel-role-tutor" target="ent-tutor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Akun <-> Memiliki Role Murid <-> Murid -->
+        <mxCell id="e-role-murid-1" edge="1" parent="1" source="rel-role-murid" target="ent-akun" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-role-murid-2" edge="1" parent="1" source="rel-role-murid" target="ent-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Kepala Sekolah <-> Memverifikasi Izin Sakit <-> Pengajuan Izin Sakit -->
+        <mxCell id="e-verif-izin-1" edge="1" parent="1" source="rel-verif-izin" target="ent-kepsek" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-verif-izin-2" edge="1" parent="1" source="rel-verif-izin" target="ent-izin-sakit" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Tutor <-> Mengajukan Izin Sakit <-> Pengajuan Izin Sakit -->
+        <mxCell id="e-ajukan-izin-1" edge="1" parent="1" source="rel-ajukan-izin" target="ent-tutor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ajukan-izin-2" edge="1" parent="1" source="rel-ajukan-izin" target="ent-izin-sakit" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Kepala Sekolah <-> Memverifikasi Lupa Lapor <-> Pengajuan Lupa Lapor -->
+        <mxCell id="e-verif-lupa-1" edge="1" parent="1" source="rel-verif-lupa" target="ent-kepsek" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-verif-lupa-2" edge="1" parent="1" source="rel-verif-lupa" target="ent-lupa-lapor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1100" y="145" />
+              <mxPoint x="1100" y="70" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- Tutor <-> Mengajukan Lupa Lapor <-> Pengajuan Lupa Lapor -->
+        <mxCell id="e-ajukan-lupa-1" edge="1" parent="1" source="rel-ajukan-lupa" target="ent-tutor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-ajukan-lupa-2" edge="1" parent="1" source="rel-ajukan-lupa" target="ent-lupa-lapor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Murid <-> Subjek Murid Lupa Lapor <-> Pengajuan Lupa Lapor -->
+        <mxCell id="e-subjek-lupa-1" edge="1" parent="1" source="rel-subjek-lupa" target="ent-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-subjek-lupa-2" edge="1" parent="1" source="rel-subjek-lupa" target="ent-lupa-lapor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Kategori Tutorial <-> Menentukan Shift SK <-> Jadwal Kerja -->
+        <mxCell id="e-tarif-shift-1" edge="1" parent="1" source="rel-tarif-shift" target="ent-kategori-tutorial" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-tarif-shift-2" edge="1" parent="1" source="rel-tarif-shift" target="ent-jadwal-kerja" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Kategori Tutorial <-> Menentukan Tarif Honor SK <-> Presensi -->
+        <mxCell id="e-tarif-presensi-1" edge="1" parent="1" source="rel-tarif-presensi" target="ent-kategori-tutorial" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-tarif-presensi-2" edge="1" parent="1" source="rel-tarif-presensi" target="ent-presensi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Jadwal Kerja <-> Mengikuti Shift Kerja <-> Presensi -->
+        <mxCell id="e-shift-presensi-1" edge="1" parent="1" source="rel-shift-presensi" target="ent-jadwal-kerja" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-shift-presensi-2" edge="1" parent="1" source="rel-shift-presensi" target="ent-presensi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Lokasi Presensi <-> Memvalidasi Geofence KBM <-> Presensi -->
+        <mxCell id="e-lokasi-presensi-1" edge="1" parent="1" source="rel-lokasi-presensi" target="ent-lokasi-presensi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-lokasi-presensi-2" edge="1" parent="1" source="rel-lokasi-presensi" target="ent-presensi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Tutor <-> Mencatat Presensi KBM <-> Presensi -->
+        <mxCell id="e-catat-presensi-1" edge="1" parent="1" source="rel-catat-presensi" target="ent-tutor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-catat-presensi-2" edge="1" parent="1" source="rel-catat-presensi" target="ent-presensi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Murid <-> Menghadiri Sesi Presensi <-> Presensi -->
+        <mxCell id="e-hadir-presensi-1" edge="1" parent="1" source="rel-hadir-presensi" target="ent-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-hadir-presensi-2" edge="1" parent="1" source="rel-hadir-presensi" target="ent-presensi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Murid <-> Mencatat Presensi Mandiri <-> Presensi Mandiri Murid -->
+        <mxCell id="e-presensi-mandiri-1" edge="1" parent="1" source="rel-presensi-mandiri" target="ent-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-presensi-mandiri-2" edge="1" parent="1" source="rel-presensi-mandiri" target="ent-presensi-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Lokasi Presensi <-> Memvalidasi Lokasi Murid <-> Presensi Mandiri Murid -->
+        <mxCell id="e-lokasi-murid-1" edge="1" parent="1" source="rel-lokasi-murid" target="ent-lokasi-presensi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-lokasi-murid-2" edge="1" parent="1" source="rel-lokasi-murid" target="ent-presensi-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Jadwal Sesi <-> Direalisasikan Presensi <-> Presensi -->
+        <mxCell id="e-realisasi-sesi-1" edge="1" parent="1" source="rel-realisasi-sesi" target="ent-jadwal-sesi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-realisasi-sesi-2" edge="1" parent="1" source="rel-realisasi-sesi" target="ent-presensi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Tutor <-> Mengampu Jadwal Sesi <-> Jadwal Sesi -->
+        <mxCell id="e-tutor-sesi-1" edge="1" parent="1" source="rel-tutor-sesi" target="ent-tutor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-tutor-sesi-2" edge="1" parent="1" source="rel-tutor-sesi" target="ent-jadwal-sesi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Murid <-> Mengikuti Jadwal Sesi <-> Jadwal Sesi -->
+        <mxCell id="e-murid-sesi-1" edge="1" parent="1" source="rel-murid-sesi" target="ent-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-murid-sesi-2" edge="1" parent="1" source="rel-murid-sesi" target="ent-jadwal-sesi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Jadwal Rutin <-> Menghasilkan Sesi Harian <-> Jadwal Sesi -->
+        <mxCell id="e-rutin-sesi-1" edge="1" parent="1" source="rel-rutin-sesi" target="ent-jadwal-rutin" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-rutin-sesi-2" edge="1" parent="1" source="rel-rutin-sesi" target="ent-jadwal-sesi" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Tutor <-> Mengampu Pola Rutin <-> Jadwal Rutin -->
+        <mxCell id="e-tutor-rutin-1" edge="1" parent="1" source="rel-tutor-rutin" target="ent-tutor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1080" y="860" />
+              <mxPoint x="1080" y="380" />
+              <mxPoint x="950" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-tutor-rutin-2" edge="1" parent="1" source="rel-tutor-rutin" target="ent-jadwal-rutin" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.25;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Murid <-> Menerima Pola Rutin <-> Jadwal Rutin -->
+        <mxCell id="e-murid-rutin-1" edge="1" parent="1" source="rel-murid-rutin" target="ent-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-murid-rutin-2" edge="1" parent="1" source="rel-murid-rutin" target="ent-jadwal-rutin" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Tutor <-> Membimbing Wali Murid <-> Murid -->
+        <mxCell id="e-wali-tutor-1" edge="1" parent="1" source="rel-wali-tutor" target="ent-tutor" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToOne;endFill=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-wali-tutor-2" edge="1" parent="1" source="rel-wali-tutor" target="ent-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Kelas <-> Memiliki Anggota Kelas <-> Murid -->
+        <mxCell id="e-anggota-kelas-1" edge="1" parent="1" source="rel-anggota-kelas" target="ent-kelas" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-anggota-kelas-2" edge="1" parent="1" source="rel-anggota-kelas" target="ent-murid" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Jenjang Paket <-> Mengelompokkan Kelas <-> Kelas -->
+        <mxCell id="e-jenjang-kelas-1" edge="1" parent="1" source="rel-jenjang-kelas" target="ent-jenjang-paket" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERone;endFill=1;rounded=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-jenjang-kelas-2" edge="1" parent="1" source="rel-jenjang-kelas" target="ent-kelas" style="edgeStyle=orthogonalEdgeStyle;fontSize=11;html=1;endArrow=ERzeroToMany;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" value="N">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ========================================================================= -->
+        <!-- 5. KAMUS DATA LENGKAP (ENTITAS & RELASI) SESUAI TEMPLATE                  -->
+        <!-- ========================================================================= -->
+
+        <mxCell id="kamus-data-box" parent="1" style="text;html=0;align=left;verticalAlign=top;whiteSpace=wrap;rounded=0;fontSize=11;fontFamily=Helvetica;" value="Kamus Data:&#10;&#10;ENTITAS&#10;Akun (Users)={id_user, nik, nama_lengkap, email, password, role, no_hp, foto, is_active, email_verified_at, remember_token, created_at, updated_at}&#10;Admin={id_admin, id_user, nik, nama_lengkap, email, no_hp, foto, created_at, updated_at}&#10;Kepala Sekolah={id_kepsek, id_user, nik, nama_lengkap, email, no_hp, foto, created_at, updated_at}&#10;Tutor={id_tutor, id_user, nik, nama_lengkap, jabatan, email, alamat, no_hp, foto, created_at, updated_at}&#10;Murid={id_murid, id_user, id_kelas, id_tutor, no_absen, nisn, nama_murid, is_abk, status_murid, no_hp, nama_wali, deleted_at, created_at, updated_at}&#10;Magang={id_magang, id_user, nim_nisn, nama_lengkap, asal_instansi, jurusan, jurusan_prodi, pembimbing_lapangan, tgl_mulai, tgl_selesai, status, no_hp, alamat, foto, created_at, updated_at}&#10;Push Subscriptions={id_push, id_user, endpoint, public_key, auth_token, created_at, updated_at}&#10;Jenjang Paket={id_jenjang_paket, kode, nama_jenjang, keterangan, created_at, updated_at}&#10;Kelas={id_kelas, id_jenjang_paket, nama_kelas, tingkat, keterangan, created_at, updated_at}&#10;Kategori Tutorial={id_kategori_tutorial, nama_kategori, jenis_layanan, durasi_jam, is_abk, is_gabungan, nominal_honor, is_aktif, urutan, created_at, updated_at}&#10;Lokasi Presensi={id_lokasi_presensi, nama_lokasi, alamat, tipe, latitude, longitude, radius_meter, is_active, keterangan, created_at, updated_at}&#10;Jadwal Kerja={id_jadwal_kerja, id_kategori_tutorial, nama_shift, kode_shift, jenis_shift, jam_masuk, jam_pulang, durasi_jam, earliest_minutes, tolerance_minutes, is_aktif, urutan, keterangan, created_at, updated_at}&#10;Jadwal Rutin={id_jadwal_rutin, id_murid, id_tutor, id_kategori_tutorial, id_jadwal_kerja, id_lokasi_presensi, hari, jam_masuk, jam_pulang, durasi_jam, is_active, berlaku_mulai, berlaku_sampai, keterangan, created_at, updated_at}&#10;Jadwal Sesi={id_jadwal_sesi, id_jadwal_rutin, id_tutor, id_murid, id_kategori_tutorial, id_jadwal_kerja, id_lokasi_presensi, tanggal_rencana, jam_masuk_rencana, jam_pulang_rencana, durasi_jam, jenis_sesi, tanggal_asli, alasan_penggantian, status, id_presensi, id_presensi_murid, status_kehadiran_murid, catatan, created_at, updated_at}&#10;Presensi={id_presensi, id_tutor, id_murid, id_lokasi_presensi, id_kategori_tutorial, id_jadwal_kerja, id_jadwal_sesi, moda_pembelajaran, link_daring, durasi_pilihan, nominal_honor_snapshot, tgl_presensi, jam_mulai, jam_selesai, foto_mulai, foto_selesai, lokasi_mulai, lokasi_selesai, lokasi_akurasi, is_mocked, status, shift_nama, status_kehadiran, menit_keterlambatan, created_at, updated_at}&#10;Presensi Karyawan={id_presensi_karyawan, id_user, id_lokasi_presensi, id_jadwal_kerja, tgl_presensi, jam_masuk, jam_pulang, foto_mulai, foto_selesai, lokasi_mulai, lokasi_selesai, lokasi_akurasi, is_mocked, status, status_kehadiran, menit_keterlambatan, created_at, updated_at}&#10;Presensi Mandiri Murid={id_presensi_murid, id_murid, id_lokasi_presensi, tgl_presensi, jam_masuk, jam_pulang, foto_masuk, foto_pulang, lokasi_masuk, lokasi_pulang, lokasi_akurasi, is_mocked, status, status_kehadiran, menit_keterlambatan, created_at, updated_at}&#10;Pengajuan Lupa Lapor={id_lupa_lapor, id_tutor, id_murid, tanggal, jam_mulai, jam_selesai, alasan, status, catatan_kepsek, created_at, updated_at}&#10;Pengajuan Izin Sakit={id_izin_sakit, id_tutor, disetujui_oleh, jenis, tgl_mulai, tgl_selesai, alasan, dokumen_surat, status, catatan_verifikasi, created_at, updated_at}&#10;&#10;RELASI&#10;Memiliki Role Admin = {id_admin, id_user}&#10;Mengelola Akun oleh Admin = {id_admin, id_user}&#10;Memiliki Role Kepala Sekolah = {id_kepsek, id_user}&#10;Memiliki Role Tutor = {id_tutor, id_user}&#10;Memiliki Role Murid = {id_murid, id_user}&#10;Memiliki Role Magang = {id_magang, id_user}&#10;ISA (Admin / Kepala Sekolah / Tutor / Murid / Magang) = {id_user, id_admin, id_kepsek, id_tutor, id_murid, id_magang}&#10;Mendaftarkan Device Push = {id_user, id_push}&#10;Melakukan Presensi Kerja = {id_user, id_presensi_karyawan}&#10;&#10;Mengelompokkan Kelas = {id_jenjang_paket, id_kelas}&#10;Memiliki Anggota Kelas = {id_kelas, id_murid}&#10;Membimbing Wali Murid = {id_tutor, id_murid}&#10;&#10;Menentukan Shift SK = {id_kategori_tutorial, id_jadwal_kerja}&#10;Menentukan Tarif Honor SK = {id_kategori_tutorial, id_presensi}&#10;Mengikuti Shift Kerja = {id_jadwal_kerja, id_presensi}&#10;Memvalidasi Geofence KBM = {id_lokasi_presensi, id_presensi}&#10;&#10;Mengampu Pola Rutin = {id_tutor, id_jadwal_rutin}&#10;Menerima Pola Rutin = {id_murid, id_jadwal_rutin}&#10;Menghasilkan Sesi Harian = {id_jadwal_rutin, id_jadwal_sesi}&#10;Mengampu Jadwal Sesi = {id_tutor, id_jadwal_sesi}&#10;Mengikuti Jadwal Sesi = {id_murid, id_jadwal_sesi}&#10;Merealisasikan Jadwal Sesi = {id_jadwal_sesi, id_presensi}&#10;&#10;Mencatat Presensi KBM = {id_tutor, id_presensi}&#10;Menghadiri Sesi Presensi = {id_murid, id_presensi}&#10;Mencatat Presensi Mandiri = {id_murid, id_presensi_murid}&#10;Memvalidasi Lokasi Murid = {id_lokasi_presensi, id_presensi_murid}&#10;&#10;Mengajukan Lupa Lapor = {id_tutor, id_lupa_lapor}&#10;Melibatkan Murid = {id_murid, id_lupa_lapor}&#10;Memverifikasi Lupa Lapor = {id_kepsek, id_lupa_lapor}&#10;Mengajukan Izin Sakit = {id_tutor, id_izin_sakit}&#10;Memverifikasi Izin Sakit = {id_kepsek, id_izin_sakit}" vertex="1">
+          <mxGeometry x="40" y="690" width="840" height="1080" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

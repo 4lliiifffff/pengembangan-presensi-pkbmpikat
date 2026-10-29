@@ -110,7 +110,7 @@
                         tercatat selesai (*checkout*). Sesi ini <strong>belum masuk perhitungan honorarium SK</strong> hingga
                         disetujui Kepala Sekolah.
                     </div>
-                    <div class="d-flex items-center gap-2 mt-2.5 flex-wrap">
+                    <div class="statusBannerActions d-flex items-center gap-2 mt-2.5 flex-wrap">
                         <a href="{{ route('tutor.lupa-lapor', ['tanggal' => $unclosedPastSession->tgl_presensi, 'siswa_id' => $unclosedPastSession->murid_id ?? $unclosedPastSession->siswa_id, 'jam_mulai' => $jamMulaiUnclosed]) }}"
                             class="profileBtnPrimary text-xs py-1.5 px-3 d-inline-flex items-center gap-1"
                             style="background: #d97706; border-color: #d97706;">
@@ -214,7 +214,8 @@
                     $jamPulangTarget = $checkOutEligibility['jam_pulang_rencana'] ?? null;
                     $waktuBukaTarget = $checkOutEligibility['target_waktu_buka'] ?? null;
                     $durasiJamSesi = $checkOutEligibility['durasi_rencana_jam'] ?? 2.0;
-                    $menitWajib = $checkOutEligibility['menit_efektif_wajib'] ?? 96;
+                    $menitWajib = $checkOutEligibility['menit_efektif_wajib'] ?? 60;
+                    $toleransiPulangMenit = $checkOutEligibility['early_checkout_minutes'] ?? 10;
                 @endphp
                 <div class="countdownCard mb-3">
                     <div class="countdownLabel">Waktu Tunggu Absen Pulang (Sesi {{ $durasiJamSesi }} Jam)</div>
@@ -222,9 +223,9 @@
                     <div class="countdownSub">
                         @if ($jamPulangTarget)
                             Target jadwal selesai: <strong>{{ $jamPulangTarget }} WIB</strong> (bisa absen pulang mulai
-                            <strong>{{ $waktuBukaTarget }} WIB</strong>)
+                            <strong>{{ $waktuBukaTarget }} WIB</strong> / {{ $toleransiPulangMenit }} menit sebelum jadwal selesai)
                         @else
-                            Bisa absen pulang setelah 80% durasi bimbingan (minimal <strong>{{ $menitWajib }} menit</strong> mengajar)
+                            Bisa absen pulang setelah memenuhi durasi mengajar minimal (<strong>{{ $menitWajib }} menit</strong>)
                         @endif
                     </div>
                 </div>
@@ -404,59 +405,64 @@
                 </div>
             @endif
 
-            @if(isset($scheduledSessionsToday) && $scheduledSessionsToday->count() > 0)
+            @php
+                $displayScheduledGroups = $scheduledSessionGroups ?? collect();
+            @endphp
+            @if($displayScheduledGroups->count() > 0)
                 <div class="card p-4 rounded-xl border-primary bg-primary-light mb-4" id="boxScheduledSessions">
-                    <div class="d-flex items-center justify-between mb-3 flex-wrap gap-2">
-                        <div class="d-flex items-center gap-2">
-                            <span class="d-inline-flex p-1.5 rounded-lg bg-primary text-white">
+                    <div class="scheduled-sessions-header d-flex items-start justify-between mb-3 gap-2">
+                        <div class="d-flex items-start gap-2.5 flex-1 min-w-0">
+                            <span class="d-inline-flex p-1.5 rounded-lg bg-primary text-white flex-shrink-0 mt-0.5">
                                 <ion-icon name="calendar-outline"></ion-icon>
                             </span>
-                            <div>
-                                <div class="font-extrabold text-dark text-sm">Sesi Bimbingan Terjadwal Hari Ini</div>
-                                <div class="text-xs text-muted">Pilih sesi untuk menyinkronkan murid & titik lokasi secara otomatis</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="font-extrabold text-dark text-sm leading-snug">Sesi Bimbingan Terjadwal Hari Ini</div>
+                                <div class="text-xs text-muted mt-0.5 leading-relaxed">Pilih sesi untuk menyinkronkan seluruh murid terjadwal &amp; titik lokasi secara otomatis</div>
                             </div>
                         </div>
-                        <span class="badgeCount font-bold">{{ $scheduledSessionsToday->count() }} Sesi</span>
+                        <span class="badgeCount font-bold flex-shrink-0">{{ $displayScheduledGroups->count() }} Sesi</span>
                     </div>
                     <div class="d-flex flex-col gap-2.5">
-                        @foreach($scheduledSessionsToday as $sSesi)
+                        @foreach($displayScheduledGroups as $sGroup)
                             @php
-                                $sLokasi = $sSesi->lokasiPresensi ?? $sSesi->jadwalRutin?->lokasiPresensi;
-                                $isSelectedThis = (isset($selectedJadwalSesi) && $selectedJadwalSesi?->id === $sSesi->id);
-                                $sMuridObj = $sSesi->murid ?? $sSesi->siswa;
+                                $sLokasi = $sGroup->lokasiPresensi;
+                                $isSelectedThis = (isset($selectedSessionGroup) && $selectedSessionGroup?->id === $sGroup->id)
+                                    || (!isset($selectedSessionGroup) && isset($selectedJadwalSesi) && in_array($selectedJadwalSesi?->id, $sGroup->sesi_ids ?? [$sGroup->id], true));
                             @endphp
-                            <div class="p-3.5 rounded-xl bg-card border-base d-flex items-center justify-between gap-3 text-xs transition-all card-sesi-item {{ $isSelectedThis ? 'border-primary ring-2 ring-primary/20 shadow-sm' : '' }}"
-                                id="sesiItemCard-{{ $sSesi->id }}">
-                                <div class="min-w-0">
-                                    <div class="d-flex items-center gap-2 flex-wrap">
-                                        <span class="font-bold text-dark text-sm">{{ $sMuridObj->nama_murid ?? ($sMuridObj->nama_siswa ?? 'Murid') }}</span>
+                            <div class="p-3.5 rounded-xl bg-card border-base text-xs transition-all card-sesi-item {{ $isSelectedThis ? 'is-selected border-primary ring-2 ring-primary/20 shadow-sm' : '' }}"
+                                id="sesiItemCard-{{ $sGroup->id }}" data-sesi-id="{{ $sGroup->id }}">
+                                <div class="card-sesi-info min-w-0 flex-1">
+                                    <div class="card-sesi-title-row d-flex items-center gap-1.5 flex-wrap">
+                                        <span class="card-sesi-murid font-bold text-dark text-sm">{{ $sGroup->nama_murid_display }}</span>
                                         <span
-                                            class="app-badge {{ $sSesi->jenis_sesi === 'pengganti' ? 'badge-layanan-dl' : 'badge-layanan-komunitas' }} text-xxs py-0 px-2">
-                                            {{ $sSesi->jenis_label }}
+                                            class="app-badge {{ $sGroup->jenis_sesi === 'pengganti' ? 'badge-layanan-dl' : 'badge-layanan-komunitas' }} text-xxs py-0.5 px-2 flex-shrink-0">
+                                            {{ $sGroup->jenis_label }}
                                         </span>
-                                        @if($isSelectedThis)
-                                            <span class="badge bg-success-light text-success font-bold text-xxs py-0.5 px-2 rounded-md">
-                                                <ion-icon name="checkmark-circle-outline"></ion-icon> Aktif Dipilih
-                                            </span>
-                                        @endif
+                                        <span class="sesi-active-badge badge bg-success-light text-success font-bold text-xxs py-0.5 px-2 rounded-md d-inline-flex items-center gap-1 flex-shrink-0 {{ $isSelectedThis ? '' : 'd-none' }}">
+                                            <ion-icon name="checkmark-circle-outline"></ion-icon> Aktif Dipilih
+                                        </span>
                                     </div>
-                                    <div class="text-muted mt-1.5 d-flex items-center gap-2 flex-wrap">
-                                        <span><ion-icon name="time-outline"></ion-icon> <b>{{ $sSesi->jam_masuk_formatted }} - {{ $sSesi->jam_pulang_formatted }} WIB</b> ({{ $sSesi->durasi_jam }} jam)</span>
+                                    <div class="card-sesi-meta text-muted mt-1.5 d-flex items-center gap-2 flex-wrap">
+                                        <span class="d-inline-flex items-center gap-1">
+                                            <ion-icon name="time-outline" class="flex-shrink-0"></ion-icon>
+                                            <span><b>{{ $sGroup->jam_masuk_formatted }} - {{ $sGroup->jam_pulang_formatted }} WIB</b> ({{ $sGroup->durasi_jam }} jam)</span>
+                                        </span>
                                         @if($sLokasi)
-                                            <span class="badge bg-info-light text-info font-bold text-xxs py-0.5 px-2 rounded-md d-inline-flex items-center gap-1">
-                                                <ion-icon name="location-outline"></ion-icon> {{ $sLokasi->nama_lokasi }}
+                                            <span class="badge bg-info-light text-info font-bold text-xxs py-0.5 px-2 rounded-md d-inline-flex items-center gap-1 max-w-full">
+                                                <ion-icon name="location-outline" class="flex-shrink-0"></ion-icon>
+                                                <span class="truncate">{{ $sLokasi->nama_lokasi }}</span>
                                             </span>
                                         @endif
-                                        @if($sSesi->kategoriTutorial)
-                                            <span class="text-xs text-secondary font-medium">&bull; {{ $sSesi->kategoriTutorial->nama_kategori }}</span>
+                                        @if($sGroup->kategoriTutorial)
+                                            <span class="text-xs text-secondary font-medium">&bull; {{ $sGroup->kategoriTutorial->nama_kategori }}</span>
                                         @endif
                                     </div>
                                 </div>
                                 <button type="button"
-                                    onclick="pilihSesiTerjadwal({{ $sSesi->id }}, {{ $sSesi->siswa_id }}, {{ $sLokasi?->id ?? 'null' }}, {{ $sSesi->kategori_tutorial_id ?? 'null' }}, {{ $sSesi->durasi_jam ?? 'null' }})"
-                                    class="profileBtnPrimary py-2 px-3 text-xs flex-shrink-0 {{ $isSelectedThis ? 'btn-action-success' : '' }}">
-                                    <ion-icon name="{{ $isSelectedThis ? 'checkmark-circle' : 'finger-print-outline' }}"></ion-icon>
-                                    <span>{{ $isSelectedThis ? 'Terpilih' : 'Pilih Sesi' }}</span>
+                                    onclick='pilihSesiTerjadwal({{ $sGroup->id }}, @json($sGroup->siswa_ids), {{ $sLokasi?->id ?? "null" }}, {{ $sGroup->kategori_tutorial_id ?? "null" }}, {{ $sGroup->durasi_jam ?? "null" }})'
+                                    class="profileBtnPrimary card-sesi-btn py-2 px-3.5 text-xs {{ $isSelectedThis ? 'btn-action-success' : '' }}">
+                                    <ion-icon class="sesi-btn-icon" name="{{ $isSelectedThis ? 'checkmark-circle' : 'finger-print-outline' }}"></ion-icon>
+                                    <span class="sesi-btn-label">{{ $isSelectedThis ? 'Terpilih' : 'Pilih Sesi' }}</span>
                                 </button>
                             </div>
                         @endforeach
@@ -518,9 +524,36 @@
                             class="input w-full rounded-xl p-3 text-md text-dark bg-card-alt border-primary">
                     </div>
 
-                    {{-- 3. Durasi Sesi Pertemuan --}}
+                    {{-- 3. Pilihan Kategori / Jenis Layanan SK (Dinamis) --}}
                     <div class="mb-4">
-                        <div class="flex-between mb-2">
+                        <label class="d-block text-sm font-bold text-dark mb-2">
+                            Kategori / Jenis Layanan SK
+                        </label>
+                        @php
+                            $preselectedKategoriId = old('kategori_tutorial_id', $selectedJadwalSesi?->kategori_tutorial_id ?? '');
+                        @endphp
+                        <select name="kategori_tutorial_id" id="selectKategoriTutorial" onchange="handleKategoriTutorialChange()"
+                            class="input w-full rounded-xl p-3 text-md font-semibold text-dark border-base bg-card-alt">
+                            <option value="" data-flat="0">Otomatis Sesuai Tempat, Durasi &amp; Rombel</option>
+                            @foreach($kategoriTutorials ?? [] as $kat)
+                                <option value="{{ $kat->id }}"
+                                    data-durasi="{{ $kat->durasi_jam }}"
+                                    data-flat="{{ $kat->is_flat_pertemuan ? '1' : '0' }}"
+                                    data-nominal="{{ $kat->formatted_nominal_honor }}"
+                                    data-layanan="{{ $kat->jenis_layanan_label }}"
+                                    {{ (string) $preselectedKategoriId === (string) $kat->id ? 'selected' : '' }}>
+                                    {{ $kat->label_lengkap }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <div class="text-xs text-muted mt-1.5">
+                            Pilih kategori khusus jika sesi ini menggunakan layanan dengan ketentuan tarif tertentu (misal Flat per Pertemuan).
+                        </div>
+                    </div>
+
+                    {{-- 4. Durasi Sesi Pertemuan --}}
+                    <div class="mb-4">
+                        <div class="flex-between flex-wrap gap-2 mb-2">
                             <label class="text-sm font-bold text-dark">
                                 Lama Pertemuan <span class="text-danger">*</span>
                             </label>
@@ -536,13 +569,13 @@
 
                     {{-- 4. Checkbox Gabungan Komunitas --}}
                     <div id="boxGabungan" class="mb-4 border-base rounded-xl p-3.5 bg-card-alt">
-                        <div class="flex-between">
-                            <label class="d-flex items-center gap-2 text-sm font-bold cursor-pointer text-dark m-0">
-                                <input type="checkbox" name="is_gabungan" id="inputIsGabungan" value="1" {{ old('is_gabungan') ? 'checked' : '' }} onchange="updateSelectedSiswaCount()" class="checkbox-custom">
+                        <div class="flex-between flex-wrap gap-2">
+                            <label class="d-flex items-center gap-2 text-sm font-bold cursor-pointer text-dark m-0 min-w-0 flex-1">
+                                <input type="checkbox" name="is_gabungan" id="inputIsGabungan" value="1" {{ old('is_gabungan') ? 'checked' : '' }} onchange="updateSelectedSiswaCount()" class="checkbox-custom flex-shrink-0">
                                 <span>Sesi Gabungan Beberapa Kelas</span>
                             </label>
                             <span id="badgeAutoGabungan"
-                                class="d-none text-xs font-bold rounded-sm badge-auto-gabungan">Otomatis</span>
+                                class="d-none text-xs font-bold rounded-sm badge-auto-gabungan flex-shrink-0">Otomatis</span>
                         </div>
                         <div class="text-xs text-muted mt-2 line-height-base">
                             Centang pilihan ini jika sesi Anda menggabungkan murid dari kelas yang berbeda dalam satu jenjang
@@ -568,12 +601,24 @@
                                     class="d-none pos-absolute bg-none border-none text-muted cursor-pointer text-md right-2 p-1">&times;</button>
                             </div>
 
+                            {{-- Banner Filter Sesi Terjadwal Aktif --}}
+                            <div id="scheduledSiswaFilterBanner" class="d-none mb-2.5 p-2.5 rounded-lg border-primary bg-primary-light d-flex items-center justify-between flex-wrap gap-2">
+                                <div class="text-xs font-semibold text-primary d-flex items-center gap-1.5">
+                                    <ion-icon name="lock-closed-outline" class="text-sm flex-shrink-0"></ion-icon>
+                                    <span>Menampilkan murid sesuai <b>Jadwal Sesi Terpilih</b></span>
+                                </div>
+                                <button type="button" onclick="lepasFilterSesiTerjadwal()"
+                                    class="text-xs font-bold text-primary bg-card border-primary rounded-md py-1 px-2.5 cursor-pointer">
+                                    Tampilkan Semua Murid
+                                </button>
+                            </div>
+
                             {{-- Selected Counter & Quick Toggle --}}
-                            <div class="d-flex justify-between items-center mb-2 border-b-base pb-2">
+                            <div class="d-flex justify-between items-center flex-wrap gap-2 mb-2 border-b-base pb-2">
                                 <div id="selectedSiswaBadge" class="text-xs font-bold text-primary">
                                     <span id="selectedSiswaCount">0</span> Murid Terpilih
                                 </div>
-                                <div class="d-flex gap-3">
+                                <div class="d-flex items-center gap-3">
                                     <button type="button" onclick="selectAllVisibleSiswa(true)"
                                         class="text-xs font-bold text-primary bg-none border-none cursor-pointer p-0">Pilih
                                         Semua</button>
@@ -596,6 +641,13 @@
 
                             {{-- Scrollable List of Students --}}
                             <div id="listSiswaItems" class="overflow-y-auto pr-1">
+                                @php
+                                    $preselectedSiswaIds = old('siswa_id')
+                                        ? array_map('intval', (array) old('siswa_id', []))
+                                        : (!empty($selectedScheduledSiswaIds)
+                                            ? array_map('intval', (array) $selectedScheduledSiswaIds)
+                                            : (!empty($selectedSiswa) ? array_map('intval', (array) $selectedSiswa) : []));
+                                @endphp
                                 @forelse ($siswas as $siswa)
                                     @php
                                         $p = collect($presensiToday)->get($siswa->id);
@@ -603,7 +655,7 @@
                                         if ($p?->foto_mulai && !$p?->foto_selesai) {
                                             $badge = ' <span class="text-warning text-xs font-bold">(Sedang Berjalan)</span>';
                                         }
-                                        $isPreselected = old('siswa_id') ? in_array($siswa->id, (array) old('siswa_id', [])) : ($selectedSiswa && (is_array($selectedSiswa) ? in_array($siswa->id, $selectedSiswa) : $siswa->id == $selectedSiswa));
+                                        $isPreselected = in_array((int) $siswa->id, $preselectedSiswaIds, true);
                                         $isChecked = $isPreselected ? 'checked' : '';
                                         $searchKeyword = strtolower(($siswa->nama_murid ?? $siswa->nama_siswa) . ' ' . $siswa->no_absen . ' ' . ($siswa->is_abk ? 'abk berkebutuhan khusus' : 'reguler'));
                                     @endphp
@@ -611,15 +663,15 @@
                                         data-paket="{{ $siswa->jenjang_paket }}"
                                         data-paket-label="{{ $siswa->jenjang_paket_label }}" data-kelas-id="{{ $siswa->kelas_id }}"
                                         data-kelas-nama="{{ $siswa->relKelas?->nama_kelas ?? 'Kelas' }}">
-                                        <div class="d-flex items-center gap-3 min-w-0">
-                                            <input type="checkbox" name="siswa_id[]" class="siswa-checkbox" value="{{ $siswa->id }}"
+                                        <div class="d-flex items-center gap-3 min-w-0 flex-1">
+                                            <input type="checkbox" name="siswa_id[]" class="siswa-checkbox checkbox-custom flex-shrink-0" value="{{ $siswa->id }}"
                                                 data-paket="{{ $siswa->jenjang_paket }}"
                                                 data-paket-label="{{ $siswa->jenjang_paket_label }}"
                                                 data-kelas-id="{{ $siswa->kelas_id }}"
                                                 data-kelas-nama="{{ $siswa->relKelas?->nama_kelas ?? 'Kelas' }}" {{ $isChecked }}
-                                                onchange="updateSelectedSiswaCount()" class="checkbox-custom flex-shrink-0">
-                                            <div class="min-w-0">
-                                                <div class="text-sm font-bold text-dark line-height-tight">
+                                                onchange="updateSelectedSiswaCount()">
+                                            <div class="min-w-0 flex-1">
+                                                <div class="text-sm font-bold text-dark line-height-tight break-words">
                                                     {{ $siswa->nama_murid ?? $siswa->nama_siswa }} {!! $badge !!}
                                                 </div>
                                                 <div class="text-xs text-muted mt-1">
@@ -1633,6 +1685,8 @@
 
         // ── Searchable Siswa Selection Logic (Debounced for 60fps Mobile Performance) ──
         var filterDebounceTimer = null;
+        var activeScheduledSiswaIds = null;
+
         function filterSiswaList(query) {
             clearTimeout(filterDebounceTimer);
             filterDebounceTimer = setTimeout(function () {
@@ -1647,8 +1701,11 @@
                 }
 
                 items.forEach(function (item) {
+                    var cb = item.querySelector('.siswa-checkbox');
+                    var sId = cb ? parseInt(cb.value, 10) : 0;
+                    var isAllowedBySchedule = !activeScheduledSiswaIds || activeScheduledSiswaIds.indexOf(sId) !== -1;
                     var searchData = item.getAttribute('data-search') || '';
-                    if (!q || searchData.indexOf(q) !== -1) {
+                    if (isAllowedBySchedule && (!q || searchData.indexOf(q) !== -1)) {
                         item.style.display = 'flex';
                         visibleCount++;
                     } else {
@@ -1671,6 +1728,35 @@
             }
         }
 
+        function isSelectedKategoriFlat() {
+            var selectKat = document.getElementById('selectKategoriTutorial');
+            if (!selectKat || !selectKat.value) return false;
+            var opt = selectKat.options[selectKat.selectedIndex];
+            return opt && opt.getAttribute('data-flat') === '1';
+        }
+
+        function handleKategoriTutorialChange() {
+            var selectKat = document.getElementById('selectKategoriTutorial');
+            var labelLayanan = document.getElementById('labelKategoriLayanan');
+            var boxGabungan = document.getElementById('boxGabungan');
+            var inputGabungan = document.getElementById('inputIsGabungan');
+
+            if (selectKat && selectKat.value) {
+                var opt = selectKat.options[selectKat.selectedIndex];
+                var isFlat = opt.getAttribute('data-flat') === '1';
+                var layanan = opt.getAttribute('data-layanan') || 'Kategori SK';
+
+                if (labelLayanan) {
+                    labelLayanan.innerText = isFlat ? (layanan + ' • Flat Pertemuan') : layanan;
+                }
+                if (isFlat && boxGabungan) {
+                    boxGabungan.style.display = 'none';
+                    if (inputGabungan) inputGabungan.checked = false;
+                }
+            }
+            updateSelectedSiswaCount();
+        }
+
         function updateSelectedSiswaCount() {
             var checked = document.querySelectorAll('.siswa-checkbox:checked');
             var countLabel = document.getElementById('selectedSiswaCount');
@@ -1685,11 +1771,31 @@
             var badgeAuto = document.getElementById('badgeAutoGabungan');
             var selectModa = document.getElementById('selectModa');
             var isOnline = selectModa && selectModa.value === 'online';
+            var isFlatKategori = isSelectedKategoriFlat();
 
             if (checked.length === 0) {
                 if (alertBox) alertBox.style.display = 'none';
                 if (rombelBadge) rombelBadge.style.display = 'none';
                 if (badgeAuto) badgeAuto.style.display = 'none';
+                return;
+            }
+
+            if (isFlatKategori) {
+                if (alertBox) alertBox.style.display = 'none';
+                if (badgeAuto) badgeAuto.style.display = 'none';
+                if (inputGabungan) inputGabungan.checked = false;
+
+                var selectKat = document.getElementById('selectKategoriTutorial');
+                var optKat = selectKat ? selectKat.options[selectKat.selectedIndex] : null;
+                var nominalStr = (optKat && optKat.getAttribute('data-nominal')) ? optKat.getAttribute('data-nominal') : 'Rp 75.000';
+
+                if (rombelBadge) {
+                    rombelBadge.style.display = 'block';
+                    rombelBadge.style.background = '#f0fdf4';
+                    rombelBadge.style.borderColor = '#bbf7d0';
+                    rombelBadge.style.color = '#15803d';
+                    rombelBadge.innerHTML = '<span class="font-extrabold">Skema Tarif Flat per Pertemuan (' + checked.length + ' Murid):</span><div class="text-xs font-semibold text-success mt-1">Honor dihitung flat 1 kali per pertemuan (' + nominalStr + ') tanpa dikalikan jumlah murid.</div>';
+                }
                 return;
             }
 
@@ -1774,17 +1880,82 @@
             pilihSesiTerjadwal(null, siswaId, null);
         }
 
-        function pilihSesiTerjadwal(sesiId, siswaId, lokasiId) {
+        function lepasFilterSesiTerjadwal() {
+            activeScheduledSiswaIds = null;
+            var banner = document.getElementById('scheduledSiswaFilterBanner');
+            if (banner) {
+                banner.classList.add('d-none');
+            }
+            var items = document.querySelectorAll('.siswa-item-row');
+            var searchInput = document.getElementById('inputSearchSiswa');
+            var q = searchInput ? (searchInput.value || '').toLowerCase().trim() : '';
+            items.forEach(function (item) {
+                var searchData = item.getAttribute('data-search') || '';
+                item.style.display = (!q || searchData.indexOf(q) !== -1) ? 'flex' : 'none';
+            });
+            updateSelectedSiswaCount();
+        }
+
+        function pilihSesiTerjadwal(sesiId, siswaIdOrIds, lokasiId, kategoriId, durasiJam) {
             var inputSesi = document.getElementById('inputJadwalSesiId');
             if (inputSesi && sesiId) {
                 inputSesi.value = sesiId;
             }
 
-            if (siswaId) {
-                var cbs = document.querySelectorAll('.siswa-checkbox');
-                cbs.forEach(function (cb) {
-                    cb.checked = (parseInt(cb.value) === parseInt(siswaId));
+            if (kategoriId) {
+                var selectKat = document.getElementById('selectKategoriTutorial');
+                if (selectKat) {
+                    selectKat.value = String(kategoriId);
+                    handleKategoriTutorialChange();
+                }
+            }
+
+            if (durasiJam) {
+                var selectDurasi = document.getElementById('selectDurasi');
+                if (selectDurasi) {
+                    var durVal = parseFloat(durasiJam).toFixed(1);
+                    for (var i = 0; i < selectDurasi.options.length; i++) {
+                        if (Math.abs(parseFloat(selectDurasi.options[i].value) - parseFloat(durasiJam)) < 0.05) {
+                            selectDurasi.value = selectDurasi.options[i].value;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (siswaIdOrIds !== null && siswaIdOrIds !== undefined) {
+                var targetIds = Array.isArray(siswaIdOrIds)
+                    ? siswaIdOrIds.map(function (id) { return parseInt(id, 10); })
+                    : [parseInt(siswaIdOrIds, 10)];
+
+                activeScheduledSiswaIds = targetIds;
+
+                var banner = document.getElementById('scheduledSiswaFilterBanner');
+                var allRows = document.querySelectorAll('.siswa-item-row');
+                var hasUnscheduledMurid = false;
+
+                allRows.forEach(function (row) {
+                    var cb = row.querySelector('.siswa-checkbox');
+                    if (!cb) return;
+                    var val = parseInt(cb.value, 10);
+                    var isScheduled = targetIds.indexOf(val) !== -1;
+                    cb.checked = isScheduled;
+                    if (isScheduled) {
+                        row.style.display = 'flex';
+                    } else {
+                        row.style.display = 'none';
+                        hasUnscheduledMurid = true;
+                    }
                 });
+
+                if (banner) {
+                    if (hasUnscheduledMurid) {
+                        banner.classList.remove('d-none');
+                    } else {
+                        banner.classList.add('d-none');
+                    }
+                }
+
                 updateSelectedSiswaCount();
             }
 
@@ -1796,15 +1967,27 @@
                 }
             }
 
-            // Update badge highlight styling for scheduled sessions
-            var sessionItems = document.querySelectorAll('.session-item-badge');
-            sessionItems.forEach(function (el) {
-                if (sesiId && el.getAttribute('data-sesi-id') == sesiId) {
-                    el.classList.add('border-primary', 'bg-blue-50');
-                    el.classList.remove('border-base');
+            // Update card, badge & button state for scheduled sessions
+            var sessionCards = document.querySelectorAll('.card-sesi-item');
+            sessionCards.forEach(function (cardEl) {
+                var isMatch = sesiId && String(cardEl.getAttribute('data-sesi-id')) === String(sesiId);
+                var activeBadge = cardEl.querySelector('.sesi-active-badge');
+                var actionBtn = cardEl.querySelector('.card-sesi-btn');
+                var btnIcon = cardEl.querySelector('.sesi-btn-icon');
+                var btnLabel = cardEl.querySelector('.sesi-btn-label');
+
+                if (isMatch) {
+                    cardEl.classList.add('is-selected', 'border-primary', 'ring-2', 'ring-primary/20', 'shadow-sm');
+                    if (activeBadge) activeBadge.classList.remove('d-none');
+                    if (actionBtn) actionBtn.classList.add('btn-action-success');
+                    if (btnIcon) btnIcon.setAttribute('name', 'checkmark-circle');
+                    if (btnLabel) btnLabel.textContent = 'Terpilih';
                 } else {
-                    el.classList.remove('border-primary', 'bg-blue-50');
-                    el.classList.add('border-base');
+                    cardEl.classList.remove('is-selected', 'border-primary', 'ring-2', 'ring-primary/20', 'shadow-sm');
+                    if (activeBadge) activeBadge.classList.add('d-none');
+                    if (actionBtn) actionBtn.classList.remove('btn-action-success');
+                    if (btnIcon) btnIcon.setAttribute('name', 'finger-print-outline');
+                    if (btnLabel) btnLabel.textContent = 'Pilih Sesi';
                 }
             });
         }
@@ -1814,10 +1997,11 @@
             if (selectModa) {
                 handleModaChange(selectModa.value);
             }
+            handleKategoriTutorialChange();
             updateSelectedSiswaCount();
 
             @if($selectedJadwalSesi)
-                pilihSesiTerjadwal({{ $selectedJadwalSesi->id }}, {{ $selectedJadwalSesi->siswa_id ?? 'null' }}, {{ $targetLokasi?->id ?? 'null' }});
+                pilihSesiTerjadwal({{ $selectedSessionGroup?->id ?? $selectedJadwalSesi->id }}, @json($selectedScheduledSiswaIds ?? ($selectedJadwalSesi->siswa_id ? [$selectedJadwalSesi->siswa_id] : [])), {{ $targetLokasi?->id ?? 'null' }}, {{ $selectedJadwalSesi->kategori_tutorial_id ?? 'null' }}, {{ $selectedJadwalSesi->durasi_jam ?? 'null' }});
             @endif
         });
 
@@ -1841,9 +2025,9 @@
                     return;
                 }
 
-                // Check Mismatch Paket on Submit (Universal Multi-Siswa)
+                // Check Mismatch Paket on Submit (Universal Multi-Siswa, kecuali layanan Flat Pertemuan)
                 var checked = document.querySelectorAll('.siswa-checkbox:checked');
-                if (checked.length > 1) {
+                if (checked.length > 1 && !isSelectedKategoriFlat()) {
                     var paketMap = {};
                     checked.forEach(function (cb) {
                         var p = cb.getAttribute('data-paket') || 'umum';

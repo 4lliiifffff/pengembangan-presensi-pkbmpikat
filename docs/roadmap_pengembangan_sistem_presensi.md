@@ -1,9 +1,9 @@
 # ROADMAP DAN PENJABARAN LENGKAP PENGEMBANGAN SISTEM PRESENSI DIGITAL PKBM PIKAT
 
-**Tanggal Pembaruan:** 27 September 2026  
+**Tanggal Pembaruan:** 28 Oktober 2026  
 **Versi Framework:** Laravel 13.31.0 (PHP 8.5.1)  
 **Dokumentasi Resmi:** Tersedia dokumen formal Software Requirements Specification (SRS) berstandar IEEE pada `docs/SRS/srs_sistem_informasi_presensi_pkbmpikat.md`  
-**Status Proyek:** Fase 1, 2, 3, 4, 5 & 6 (Keamanan, Multi-Moda, Multi-Geofence Radius, Payroll SK Dinamis, Web Push Real-Time, Standardisasi UI/UX Halaman Presensi Multi-Peran, Manajemen Kelas/Paket Relasional, Penjadwalan Sesi Pengganti, Integrasi Autentikasi Lintas Sistem SIMPIKAT, & SRS IEEE)  
+**Status Proyek:** Fase 1, 2, 3, 4, 5, 6 & 7 (Keamanan, Multi-Moda, Multi-Geofence Radius, Payroll SK Dinamis, Web Push Real-Time, Standardisasi UI/UX Halaman Presensi Multi-Peran, Manajemen Kelas/Paket Relasional, Penjadwalan Sesi Pengganti, Integrasi Autentikasi Lintas Sistem SIMPIKAT, Portal Murid Mandiri, Kebijakan Toleransi Waktu Presensi Terpusat & SRS IEEE)  
 
 ---
 
@@ -160,6 +160,13 @@
     - **Penyelarasan Style & Responsivitas Mobile Form (`create` & `edit`):** Menyelaraskan antarmuka form pembuatan dan pengeditan kategori SK dengan Design System terpadu PKBM Pikat. Mengadopsi label `.filterFieldLabel` yang konsisten, deskripsi `.field-help-text`, pembungkus `.form-field-wrapper`, kartu saklar `.checkbox-toggle-card`, kotak edukasi `.info-callout-box`, serta tombol aksi footer `.form-action-footer` (`.btnOutline` dan `.profileBtnPrimary`) yang bertransformasi menjadi *full-width* vertikal pada smartphone tanpa *horizontal overflow*.
     - **Proteksi Integritas Relasi Berlapis (Dual-Layer Protection):** Penghapusan kategori layanan dilindungi dari kesalahan manual admin. Jika kategori terikat dengan `presensis`, `jadwal_sesis`, atau `jadwal_rutins`, sistem otomatis mengalihkan aksi menjadi **Non-Aktif** (`is_aktif = false`) sehingga arsip historis dan slip gaji masa lampau tidak terhapus, namun kategori langsung hilang dari pilihan pembuatan sesi baru ke depan.
     - **Pewarisan Kategori Presensi:** Sesi terjadwal yang mengikat kategori SK khusus langsung mewariskan ID dan tarif honor ke lembar absensi dan rekap payroll tutor tanpa terhambat pemetaan moda tatap muka/daring.
+  - **Skema Dinamis Tarif Flat Per Pertemuan (`is_flat_pertemuan`) & Pengelompokan Pertemuan Multi-Murid (`kode_pertemuan` - Opsi A):** [SELESAI]
+    - Menambahkan konfigurasi dinamis `is_flat_pertemuan` pada tabel `kategori_tutorial` yang dapat diatur langsung oleh Admin di halaman Master Kategori SK (pilihan antara **Tarif Flat Per Pertemuan** tidak dikalikan jumlah murid, atau **Tarif Per Murid**).
+    - Menambahkan kolom `kode_pertemuan` dan `is_flat_pertemuan_snapshot` pada tabel `presensi` untuk mengelompokkan beberapa murid yang diajar bersamaan dalam satu sesi presensi dan mengunci aturan perhitungan secara historis (*immutable*).
+    - Mengonsolidasikan perhitungan di `PayrollService` (Opsi A): sesi multi-murid dengan kategori flat pertemuan dihitung **1 kali tarif flat per pertemuan (misal Rp 75.000)** dan disajikan dalam **1 baris pertemuan terpadu** yang menampilkan daftar seluruh murid hadir beserta badge skema pada halaman Payroll Admin, Kepsek, Tutor, Slip Gaji PDF, dan Rekap Anggaran.
+  - **Pengelompokan Sesi Terjadwal Multi-Murid pada Kamera Presensi & Sinkronisasi Dashboard Lintas Peran:** [SELESAI]
+    - Mengelompokkan jadwal sesi hari ini (`$scheduledSessionGroups`) di `PresensiFotoController` sehingga jadwal yang dibuat untuk $>1$ murid pada jam dan kategori yang sama tampil sebagai 1 kartu sesi terpadu, otomatis mencentang seluruh murid terjadwal, dan menyembunyikan murid di luar jadwal dengan banner filter interaktif (*"Tampilkan Semua Murid"*).
+    - Menyelaraskan Dashboard Tutor, Dashboard Admin, Dashboard Kepala Sekolah, dan `AnalyticsService` agar menampilkan jumlah pertemuan dan daftar murid per sesi pertemuan secara akurat tanpa duplikasi baris.
   - **Total Refactoring & Drop Kolom Legacy `tarif_per_jam`:** Menghilangkan seluruh jejak kolom manual `tarif_per_jam` pada tabel `siswas` demi standarisasi 100% berbasis SK.
 
 ### 3.2 Slip Gaji Digital & Generasi Laporan Keuangan
@@ -323,6 +330,7 @@
 
 ### 6.2 Import & Export Massal Data (Bulk Data Management)
 * 🟢 **Import & Export Spreadsheet Excel/CSV:** [SELESAI] Fitur pengunggahan massal (*bulk import*) data Tutor, Siswa, Jadwal/Agenda, dan Rekap Presensi Retroaktif, serta ekspor laporan presensi berstandar akreditasi menggunakan `maatwebsite/excel`.
+* 🟢 **Interoperabilitas & Ekspor Rekonsiliasi Penggajian ke SIMPIKAT:** [SELESAI] Penambahan ekspor JSON dan CSV format sesi rekonsiliasi presensi mengajar tutor dengan snapshot nominal honor riil terhitung (termasuk skema flat pertemuan dan multi-murid) untuk diimpor secara langsung oleh SIMPIKAT tanpa distorsi perbedaan SK antar kedua sistem.
 
 ### 6.3 WhatsApp Gateway & Single Sign-On (Jangka Panjang)
 * ⚪ **Notifikasi WhatsApp Gateway:** [PENDING] Integrasi WhatsApp Gateway pihak ketiga untuk pengiriman notifikasi langsung ke nomor wali murid.
@@ -518,6 +526,20 @@
   - Standarisasi istilah peserta belajar menjadi **Murid** di seluruh domain (Model `Murid`, Controller `MuridController`, `MuridPresensiController`, `AdminMuridController`, Route `/murid/*`, Seeders `MuridSeeder`, `MuridUserSeeder`, Observer `MuridObserver`).
   - Menyediakan *backward compatibility layer* yang bersih dan aman untuk model `Siswa`, route `/siswa/*`, parameter helper, dan atribut relasional agar tidak memutus integrasi legacy.
   - Kompilasi seluruh template Blade bersih tanpa error (`php artisan view:cache` lulus 100%).
+
+### 9.21 Pengaturan Kebijakan Toleransi Waktu Presensi Terpusat & Sinkronisasi Jam Pulang (Centralized Attendance Policy & Early Checkout Synchronization)
+* 🟢 **Sentralisasi Parameter Kebijakan Waktu Presensi:** [SELESAI]
+  - Menghilangkan konfigurasi toleransi yang terpecah dan redundan pada master `jadwal_kerja`. Seluruh parameter waktu presensi (toleransi buka absensi awal `earliest_minutes`, batas keterlambatan masuk `tolerance_minutes`, dan pembukaan jam pulang lebih awal `early_checkout_minutes`) kini dikelola secara terpusat melalui tabel tunggal `pengaturan_presensi` dan model `PengaturanPresensi`.
+  - Mengintegrasikan panel kontrol khusus Admin di `/admin/pengaturan-presensi` (`PengaturanPresensiController`) dengan fitur preview simulasi waktu interaktif real-time (contoh jadwal 09:00 - 11:00).
+  - Sinkronisasi otomatis ke seluruh master shift kerja (`auto_sync_jadwal_kerja`) saat pengaturan disimpan oleh Admin.
+* 🟢 **Standardisasi Logika Jam Pulang Minimal Berbasis Menit Sebelum Selesai:** [SELESAI]
+  - Meniadakan logika persentase durasi lama yang ambigu. Logika eligibility check-out tutor dan magang pada `ShiftPresensiService` distandardisasi murni berbasis batas menit sebelum sesi/shift berakhir ($jam\_selesai - early\_checkout\_minutes$).
+  - Memperbarui tampilan UI kamera presensi Tutor (`tutor/presensi_foto.blade.php`) dan Magang (`magang/presensi_foto.blade.php`) agar menampilkan waktu pembukaan absen pulang yang transparan, tegas, dan edukatif tanpa teks persentase.
+* 🟢 **Pembersihan Redudansi Form Shift & Perbaikan Bug KPI Durasi Jadwal Magang:** [SELESAI]
+  - Menghapus input field manual toleransi dari form tambah dan edit jadwal kerja magang (`admin/jadwal_kerja/create.blade.php` dan `edit.blade.php`).
+  - Memperbaiki bug tampilan kartu KPI pada `JadwalKerjaController::index()` yang sebelumnya memunculkan fallback hardcoded *"6 Jam Durasi piket per hari"* saat tabel data shift masih kosong (kini otomatis menampilkan 0 jam dengan aman).
+* 🟢 **Verifikasi Komprehensif Automated Test Suite:** [SELESAI]
+  - Memperbarui pengujian `tests/Feature/TutorCheckOutEligibilityTest.php`, `tests/Feature/JadwalKerjaCrudTest.php`, `tests/Feature/ShiftPresensiTest.php`, dan `tests/Feature/JadwalRutinAndPresensiGatingTest.php` untuk memverifikasi logika menit checkout dan sentralisasi toleransi. Seluruh 27 unit/feature tests lulus 100% (139 assertions).
 
 ## 10. QUALITY ASSURANCE & TESTING (TEST SUITE)
  

@@ -15,6 +15,9 @@
                     <p class="laporanHeaderDesc">Kelola konfigurasi jadwal shift operasional resmi untuk mahasiswa magang/PKL di lingkungan kantor PKBM Pikat.</p>
                 </div>
                 <div class="laporanHeaderActions header-actions-group">
+                    <a href="{{ route('admin.pengaturan-presensi.index') }}" class="btnOutline">
+                        <ion-icon name="options-outline" class="icon-sm"></ion-icon> Pengaturan Toleransi Waktu
+                    </a>
                     <a href="{{ route('admin.jadwal-kerja.create') }}" class="profileBtnPrimary">
                         <ion-icon name="add-circle-outline" class="icon-sm"></ion-icon> Tambah Shift Magang
                     </a>
@@ -28,9 +31,9 @@
                 <ion-icon name="information-circle"></ion-icon>
             </div>
             <div class="text-sm">
-                <div class="font-bold text-dark">Informasi Penting Pengaturan Shift:</div>
+                <div class="font-bold text-dark">Informasi Penting Pengaturan Shift &amp; Standardisasi Toleransi:</div>
                 <div class="text-muted mt-1 leading-relaxed">
-                    Pengaturan shift ini <strong>khusus mengatur jam operasional piket Mahasiswa Magang/PKL</strong>. Untuk jadwal mengajar <strong>Tutor</strong> dan jam belajar <strong>Murid</strong>, dikelola secara independen dan dinamis melalui menu <a href="{{ route('admin.jadwal-sesi-kbm.index') }}" class="text-primary font-bold hover:underline">Jadwal Sesi KBM</a>.
+                    Pengaturan shift ini mengatur jam masuk &amp; pulang piket Mahasiswa Magang/PKL. Seluruh batas toleransi waktu (Buka Absen <strong>-{{ $policy['earliest_minutes'] ?? 30 }} mnt</strong>, Toleransi Terlambat <strong>+{{ $policy['tolerance_minutes'] ?? 30 }} mnt</strong>, dan Buka Pulang <strong>-{{ $policy['early_checkout_minutes'] ?? 10 }} mnt</strong> sebelum jam pulang) telah <strong>distandardisasikan secara terpusat</strong> melalui menu <a href="{{ route('admin.pengaturan-presensi.index') }}" class="text-primary font-bold hover:underline">Pengaturan Waktu Presensi</a>.
                 </div>
             </div>
         </div>
@@ -156,8 +159,9 @@
                                         <div class="text-xs text-muted font-semibold">Durasi: {{ $shift->durasi_jam }} Jam</div>
                                     </td>
                                     <td class="p-3 text-center">
-                                        <div class="text-xs font-bold text-dark">Buka: {{ $shift->batas_awal_masuk }} WIB</div>
+                                        <div class="text-xs font-bold text-dark">Buka Masuk: {{ $shift->batas_awal_masuk }} WIB</div>
                                         <div class="text-xs text-warning font-bold">Toleransi: {{ $shift->batas_toleransi_masuk }} WIB</div>
+                                        <div class="text-xs text-success font-bold">Buka Pulang: {{ $shift->batas_awal_pulang }} WIB</div>
                                     </td>
                                     <td class="p-3 text-center">
                                         <form method="POST" action="{{ route('admin.jadwal-kerja.toggleStatus', $shift) }}" class="d-inline">

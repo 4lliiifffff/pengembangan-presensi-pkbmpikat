@@ -34,6 +34,8 @@ class Presensi extends Model
             'durasi_pilihan',         // Durasi sesi yang disepakati (misal: 1.5, 2.0, 3.0 jam)
             'kategori_tutorial_id',   // Foreign key ke tabel kategori_tutorials
             'nominal_honor_snapshot', // Snapshot nominal honor per sesi saat presensi dibuat
+            'is_flat_pertemuan_snapshot', // Snapshot status skema tarif flat per pertemuan (tidak dikali jumlah murid)
+            'kode_pertemuan',         // Identitas unik grup sesi pertemuan multi-murid
             'tgl_presensi',           // Tanggal sesi mengajar berlangsung
             'jam_mulai',              // Jam tutor mulai mengajar (clock-in)
             'jam_selesai',            // Jam tutor selesai mengajar (clock-out) - null jika masih berjalan
@@ -59,6 +61,7 @@ class Presensi extends Model
         return [
             'durasi_pilihan' => 'float',
             'nominal_honor_snapshot' => 'float',
+            'is_flat_pertemuan_snapshot' => 'boolean',
             'lokasi_akurasi' => 'float',
             'is_mocked' => 'boolean',
         ];

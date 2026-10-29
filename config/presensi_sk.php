@@ -14,6 +14,8 @@ return [
 
     'earliest_minutes' => (int) env('PRESENSI_EARLIEST_MINUTES', 30),
     'tolerance_minutes' => (int) env('PRESENSI_TOLERANCE_MINUTES', 30),
+    'early_checkout_minutes' => (int) env('PRESENSI_EARLY_CHECKOUT_MINUTES', 10),
+    'min_duration_minutes' => (int) env('PRESENSI_MIN_DURATION_MINUTES', 60),
 
     /*
     |--------------------------------------------------------------------------

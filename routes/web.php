@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\LokasiPresensiController;
 use App\Http\Controllers\Admin\MagangController;
 use App\Http\Controllers\Admin\MuridController;
 use App\Http\Controllers\Admin\PayrollController;
+use App\Http\Controllers\Admin\PengaturanPresensiController;
 use App\Http\Controllers\Auth\SimpikatSsoController;
 use App\Http\Controllers\AuthWebController;
 use App\Http\Controllers\DashboardController;
@@ -177,6 +178,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/payroll/tarif/import', [PayrollController::class, 'importBulkTarif'])->name('payroll.import-tarif');
     Route::get('/payroll/{tutorId}', [PayrollController::class, 'show'])->name('payroll.show');
     Route::get('/payroll/{tutorId}/slip-pdf', [PayrollController::class, 'exportSlipPdf'])->name('payroll.slip-pdf');
+    Route::get('/payroll/{tutorId}/export-simpikat-json', [PayrollController::class, 'exportSimpikatJson'])->name('payroll.export-simpikat-json');
+    Route::get('/payroll/{tutorId}/export-simpikat-csv', [PayrollController::class, 'exportSimpikatCsv'])->name('payroll.export-simpikat-csv');
 
     // Master Kategori Tutorial & Tarif SK
     Route::patch('/kategori-tutorial/{kategoriTutorial}/toggle-status', [KategoriTutorialController::class, 'toggleStatus'])->name('kategori-tutorial.toggleStatus');
@@ -194,6 +197,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Master Jadwal & Shift Kerja SK
     Route::patch('/jadwal-kerja/{jadwalKerja}/toggle-status', [JadwalKerjaController::class, 'toggleStatus'])->name('jadwal-kerja.toggleStatus');
     Route::resource('jadwal-kerja', JadwalKerjaController::class);
+
+    // Pengaturan Toleransi Waktu Presensi Terpusat
+    Route::get('/pengaturan-presensi', [PengaturanPresensiController::class, 'index'])->name('pengaturan-presensi.index');
+    Route::match(['put', 'patch', 'post'], '/pengaturan-presensi', [PengaturanPresensiController::class, 'update'])->name('pengaturan-presensi.update');
 
     // Master Jadwal Rutin KBM Murid (Recurring Weekly Schedule)
     Route::post('/jadwal-rutin/generate-manual', [JadwalRutinController::class, 'generateManual'])->name('jadwal-rutin.generate-manual');
@@ -313,4 +320,6 @@ Route::middleware(['auth', 'role:kepala_sekolah'])->prefix('kepsek')->name('keps
     Route::post('/payroll/tarif/import', [PayrollController::class, 'importBulkTarif'])->name('payroll.import-tarif');
     Route::get('/payroll/{tutorId}', [PayrollController::class, 'show'])->name('payroll.show');
     Route::get('/payroll/{tutorId}/slip-pdf', [PayrollController::class, 'exportSlipPdf'])->name('payroll.slip-pdf');
+    Route::get('/payroll/{tutorId}/export-simpikat-json', [PayrollController::class, 'exportSimpikatJson'])->name('payroll.export-simpikat-json');
+    Route::get('/payroll/{tutorId}/export-simpikat-csv', [PayrollController::class, 'exportSimpikatCsv'])->name('payroll.export-simpikat-csv');
 });

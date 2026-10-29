@@ -202,6 +202,10 @@
                                             class="smallBtn edit btn-table-action" title="Lihat rincian per murid">
                                             <ion-icon name="eye-outline"></ion-icon> Detail
                                         </a>
+                                        <a href="{{ route($rolePrefix . '.payroll.export-simpikat-json', [$p['tutor']->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
+                                            class="smallBtn btn-table-action" title="Unduh Berkas JSON Siap Impor ke SIMPIKAT">
+                                            <ion-icon name="sync-outline" class="text-indigo"></ion-icon> SIMPIKAT
+                                        </a>
                                         <a href="{{ route($rolePrefix . '.payroll.slip-pdf', [$p['tutor']->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
                                             class="smallBtn btn-emerald-sm btn-table-action" title="Unduh Slip Gaji PDF">
                                             <ion-icon name="download-outline"></ion-icon> Slip

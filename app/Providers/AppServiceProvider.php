@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Kelas;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -17,7 +18,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Fallback kompatibilitas lintas OS (Linux case-sensitive vs Windows) untuk model Kelas
+        if (! class_exists(Kelas::class, false)) {
+            $upperPath = app_path('Models/Kelas.php');
+            $lowerPath = app_path('Models/kelas.php');
+
+            if (is_file($upperPath)) {
+                require_once $upperPath;
+            } elseif (is_file($lowerPath)) {
+                require_once $lowerPath;
+            }
+
+            if (! class_exists(Kelas::class, false) && class_exists('App\Models\kelas', false)) {
+                class_alias('App\Models\kelas', Kelas::class);
+            }
+        }
     }
 
     /**

@@ -4,12 +4,31 @@ namespace App\Services;
 
 use App\Models\JadwalKerja;
 use App\Models\JadwalSesi;
+use App\Models\PengaturanPresensi;
 use App\Models\Presensi;
+use App\Models\PresensiKaryawan;
 use Carbon\Carbon;
 use Throwable;
 
 class ShiftPresensiService
 {
+    /**
+     * Ambil kebijakan toleransi waktu presensi terpusat dari database / config.
+     *
+     * @return array{
+     *     earliest_minutes: int,
+     *     tolerance_minutes: int,
+     *     early_checkout_minutes: int,
+     *     min_duration_minutes: int,
+     *     strict_schedule_gating: bool,
+     *     has_db_record: bool
+     * }
+     */
+    public function getPolicySettings(): array
+    {
+        return PengaturanPresensi::getSettings();
+    }
+
     /**
      * Ambil semua data shift yang aktif dari database (dengan fallback ke config jika DB kosong/belum migrate).
      *
@@ -28,6 +47,7 @@ class ShiftPresensiService
     public function getShifts(): array
     {
         try {
+            $policy = $this->getPolicySettings();
             $dbShifts = JadwalKerja::with('kategoriTutorial')
                 ->active()
                 ->orderBy('urutan')
@@ -45,8 +65,12 @@ class ShiftPresensiService
                         'jam_masuk' => substr((string) $s->jam_masuk, 0, 5),
                         'jam_pulang' => substr((string) $s->jam_pulang, 0, 5),
                         'durasi_jam' => (float) $s->durasi_jam,
-                        'earliest_minutes' => (int) $s->earliest_minutes,
-                        'tolerance_minutes' => (int) $s->tolerance_minutes,
+                        'earliest_minutes' => $policy['has_db_record']
+                            ? $policy['earliest_minutes']
+                            : (int) ($s->earliest_minutes ?? $policy['earliest_minutes']),
+                        'tolerance_minutes' => $policy['has_db_record']
+                            ? $policy['tolerance_minutes']
+                            : (int) ($s->tolerance_minutes ?? $policy['tolerance_minutes']),
                         'kategori_tutorial_id' => $s->kategori_tutorial_id,
                     ];
                 }
@@ -90,6 +114,7 @@ class ShiftPresensiService
         // Fallback jika ada template di config untuk key tersebut (misal untuk testing)
         if (config()->has("presensi_sk.shifts.{$key}")) {
             $cfg = config("presensi_sk.shifts.{$key}");
+            $policy = $this->getPolicySettings();
 
             return [
                 'id' => $key,
@@ -98,8 +123,12 @@ class ShiftPresensiService
                 'jam_masuk' => $cfg['jam_masuk'] ?? '08:00',
                 'jam_pulang' => $cfg['jam_pulang'] ?? '16:00',
                 'durasi_jam' => (float) ($cfg['durasi_jam'] ?? 8.00),
-                'earliest_minutes' => (int) ($cfg['earliest_minutes'] ?? config('presensi_sk.earliest_minutes', 30)),
-                'tolerance_minutes' => (int) ($cfg['tolerance_minutes'] ?? config('presensi_sk.tolerance_minutes', 30)),
+                'earliest_minutes' => $policy['has_db_record']
+                    ? $policy['earliest_minutes']
+                    : (int) ($cfg['earliest_minutes'] ?? $policy['earliest_minutes']),
+                'tolerance_minutes' => $policy['has_db_record']
+                    ? $policy['tolerance_minutes']
+                    : (int) ($cfg['tolerance_minutes'] ?? $policy['tolerance_minutes']),
                 'kategori_tutorial_id' => null,
             ];
         }
@@ -200,6 +229,7 @@ class ShiftPresensiService
 
         // 1. KASUS SESI KBM TERJADWAL (TUTOR)
         if ($jadwalSesi) {
+            $policy = $this->getPolicySettings();
             $shiftId = 'sesi_'.$jadwalSesi->id;
             $jadwalKerjaId = $jadwalSesi->jadwal_kerja_id;
             $jadwalSesiId = $jadwalSesi->id;
@@ -209,8 +239,12 @@ class ShiftPresensiService
             $jamMasuk = $jadwalSesi->jam_masuk_formatted;
             $jamPulang = $jadwalSesi->jam_pulang_formatted;
 
-            $earliestMinutes = (int) ($jadwalSesi->jadwalKerja->earliest_minutes ?? config('presensi_sk.earliest_minutes', 30));
-            $toleranceMinutes = (int) ($jadwalSesi->jadwalKerja->tolerance_minutes ?? config('presensi_sk.tolerance_minutes', 30));
+            $earliestMinutes = $policy['has_db_record']
+                ? $policy['earliest_minutes']
+                : (int) ($jadwalSesi->jadwalKerja->earliest_minutes ?? $policy['earliest_minutes']);
+            $toleranceMinutes = $policy['has_db_record']
+                ? $policy['tolerance_minutes']
+                : (int) ($jadwalSesi->jadwalKerja->tolerance_minutes ?? $policy['tolerance_minutes']);
 
             $targetMasuk = Carbon::parse($todayDate.' '.$jamMasuk.':00', 'Asia/Jakarta');
             $batasAwal = $targetMasuk->copy()->subMinutes($earliestMinutes);
@@ -369,10 +403,10 @@ class ShiftPresensiService
     }
 
     /**
-     * Evaluasi kelayakan presensi pulang (Clock-Out) Tutor berdasarkan Model Hibrida Cerdas (Opsi 3):
-     * Kondisi A: Jam server mencapai (jam_pulang_rencana - 10 menit toleransi kepulangan wajar).
+     * Evaluasi kelayakan presensi pulang (Clock-Out) Tutor berdasarkan Kebijakan Waktu Presensi Terstandarisasi:
+     * Kondisi A: Jam server mencapai (jam_pulang_rencana dikurangi early_checkout_minutes toleransi sebelum pulang).
      * ATAU
-     * Kondisi B: Tutor telah mengajar minimal 80% dari durasi rencana sesi KBM sejak jam masuk aktual.
+     * Kondisi B: Tutor telah memenuhi durasi mengajar minimal dalam menit (min_duration_minutes) sejak jam masuk aktual.
      *
      * @return array{
      *     bisa_pulang: bool,
@@ -381,6 +415,7 @@ class ShiftPresensiService
      *     durasi_rencana_jam: float,
      *     durasi_rencana_menit: int,
      *     menit_efektif_wajib: int,
+     *     early_checkout_minutes: int,
      *     jam_mulai_aktual: string,
      *     jam_pulang_rencana: string|null,
      *     target_waktu_buka: string,
@@ -393,6 +428,7 @@ class ShiftPresensiService
         $tz = 'Asia/Jakarta';
         $currentTime = $now ? $now->copy()->setTimezone($tz) : Carbon::now($tz);
         $today = $currentTime->toDateString();
+        $policy = $this->getPolicySettings();
 
         $tglPresensi = $presensi->tgl_presensi ? Carbon::parse($presensi->tgl_presensi)->toDateString() : $today;
         $jamMulaiStr = (string) ($presensi->jam_mulai ?: $currentTime->format('H:i:s'));
@@ -415,7 +451,7 @@ class ShiftPresensiService
                 ->first();
         }
 
-        // Tentukan durasi rencana dalam jam
+        // Tentukan durasi rencana dalam jam & menit
         $durasiRencanaJam = (float) (
             $jadwalSesi?->durasi_jam
             ?: ($presensi->durasi_pilihan
@@ -423,22 +459,25 @@ class ShiftPresensiService
         );
         $durasiRencanaMenit = (int) max(15, round($durasiRencanaJam * 60));
 
-        // Kondisi B: Target Durasi Efektif (80% durasi, minimal 15 menit)
-        $menitEfektifWajib = (int) max(15, round($durasiRencanaMenit * 0.80));
+        $earlyCheckoutMinutes = max(0, (int) $policy['early_checkout_minutes']);
+
+        // Durasi efektif wajib = durasi sesi dikurangi toleransi menit sebelum jam selesai
+        // (Contoh: Sesi 09:00 - 11:00 [120 mnt] dengan toleransi pulang 30 mnt sebelum selesai -> 90 mnt / jam 10:30 WIB)
+        $menitEfektifWajib = max(1, $durasiRencanaMenit - $earlyCheckoutMinutes);
         $waktuBukaBerdasarkanDurasi = $jamMulaiAktual->copy()->addMinutes($menitEfektifWajib);
 
-        // Kondisi A: Target Jam Selesai Jadwal (jika ada jam_pulang_rencana, dengan toleransi 10 menit sebelum jadwal usai)
+        // Kondisi A: Target Jam Selesai Jadwal dikurangi toleransi menit sebelum jam selesai
         $waktuBukaBerdasarkanJadwal = null;
         $jamPulangRencana = null;
         if ($jadwalSesi && $jadwalSesi->jam_pulang_rencana) {
             $jamPulangRencana = substr((string) $jadwalSesi->jam_pulang_rencana, 0, 5);
             $waktuSelesaiJadwal = Carbon::parse($tglPresensi.' '.$jamPulangRencana.':00', $tz);
-            $waktuBukaBerdasarkanJadwal = $waktuSelesaiJadwal->copy()->subMinutes(10);
+            $waktuBukaBerdasarkanJadwal = $waktuSelesaiJadwal->copy()->subMinutes($earlyCheckoutMinutes);
         }
 
-        // Tentukan waktu tercepat (earlier of the two)
+        // Tentukan waktu buka kepulangan:
         if ($waktuBukaBerdasarkanJadwal !== null) {
-            if ($waktuBukaBerdasarkanJadwal->lt($waktuBukaBerdasarkanDurasi)) {
+            if ($waktuBukaBerdasarkanJadwal->lte($waktuBukaBerdasarkanDurasi)) {
                 $earliestUnlock = $waktuBukaBerdasarkanJadwal;
                 $alasanKey = 'jadwal_selesai';
             } else {
@@ -461,10 +500,10 @@ class ShiftPresensiService
             $pesan = 'Presensi pulang telah dibuka dan dapat dikirimkan sekarang.';
         } else {
             $targetFormat = $earliestUnlock->format('H:i');
-            $detailAlasan = $alasanKey === 'jadwal_selesai'
-                ? "mendekati jam selesai jadwal ({$jamPulangRencana} WIB)"
-                : "memenuhi 80% durasi mengajar ({$menitEfektifWajib} menit)";
-            $pesan = "Tunggu {$sisaMenit} menit lagi (hingga pukul {$targetFormat} WIB). Presensi pulang dibuka saat {$detailAlasan}.";
+            $detailAlasan = $jamPulangRencana
+                ? "{$earlyCheckoutMinutes} menit sebelum jam selesai ({$jamPulangRencana} WIB)"
+                : "{$earlyCheckoutMinutes} menit sebelum durasi sesi berakhir ({$menitEfektifWajib} menit mengajar)";
+            $pesan = "Tunggu {$sisaMenit} menit lagi (hingga pukul {$targetFormat} WIB). Presensi pulang dibuka {$detailAlasan}.";
         }
 
         return [
@@ -474,8 +513,105 @@ class ShiftPresensiService
             'durasi_rencana_jam' => $durasiRencanaJam,
             'durasi_rencana_menit' => $durasiRencanaMenit,
             'menit_efektif_wajib' => $menitEfektifWajib,
+            'early_checkout_minutes' => $earlyCheckoutMinutes,
             'jam_mulai_aktual' => $jamMulaiAktual->format('H:i'),
             'jam_pulang_rencana' => $jamPulangRencana,
+            'target_waktu_buka' => $earliestUnlock->format('H:i'),
+            'alasan_buka' => $alasanKey,
+            'pesan' => $pesan,
+        ];
+    }
+
+    /**
+     * Evaluasi kelayakan presensi pulang (Clock-Out) Mahasiswa Magang berdasarkan Kebijakan Waktu Presensi Terstandarisasi:
+     * - Jika ada shift aktif / terdaftar, presensi pulang dibuka `early_checkout_minutes` menit sebelum `jam_pulang` shift.
+     * - Jika tidak ada shift (presensi reguler fleksibel), presensi pulang dibuka setelah `min_duration_minutes` menit sejak jam masuk.
+     *
+     * @return array{
+     *     bisa_pulang: bool,
+     *     sisa_detik: int,
+     *     sisa_menit: int,
+     *     early_checkout_minutes: int,
+     *     min_duration_minutes: int,
+     *     jam_mulai_aktual: string,
+     *     jam_pulang_target: string|null,
+     *     target_waktu_buka: string,
+     *     alasan_buka: string,
+     *     pesan: string
+     * }
+     */
+    public function calculateMagangCheckOutEligibility(PresensiKaryawan $presensi, ?Carbon $now = null): array
+    {
+        $tz = 'Asia/Jakarta';
+        $currentTime = $now ? $now->copy()->setTimezone($tz) : Carbon::now($tz);
+        $today = $currentTime->toDateString();
+        $policy = $this->getPolicySettings();
+
+        $tglPresensi = $presensi->tgl_presensi ? Carbon::parse($presensi->tgl_presensi)->toDateString() : $today;
+        $jamMulaiStr = (string) ($presensi->jam_mulai ?: $currentTime->format('H:i:s'));
+        $jamMulaiAktual = Carbon::parse($tglPresensi.' '.$jamMulaiStr, $tz);
+
+        if ($jamMulaiAktual->greaterThan($currentTime)) {
+            $jamMulaiAktual->subDay();
+        }
+
+        $earlyCheckoutMinutes = max(0, (int) $policy['early_checkout_minutes']);
+        $minDurationMinutes = max(1, (int) $policy['min_duration_minutes']);
+
+        $jadwalKerja = $presensi->jadwalKerja;
+        if (! $jadwalKerja && $presensi->jadwal_kerja_id) {
+            $jadwalKerja = JadwalKerja::find($presensi->jadwal_kerja_id);
+        }
+
+        $jamPulangTarget = null;
+        if ($jadwalKerja && $jadwalKerja->jam_pulang) {
+            $jamPulangTarget = substr((string) $jadwalKerja->jam_pulang, 0, 5);
+        } else {
+            $detectedShift = $this->detectShift($jamMulaiAktual);
+            if ($detectedShift && ! empty($detectedShift['jam_pulang']) && $detectedShift['jam_pulang'] !== '-') {
+                $jamPulangTarget = substr((string) $detectedShift['jam_pulang'], 0, 5);
+            }
+        }
+
+        if ($jamPulangTarget) {
+            $waktuSelesaiShift = Carbon::parse($tglPresensi.' '.$jamPulangTarget.':00', $tz);
+            if ($waktuSelesaiShift->lte($jamMulaiAktual)) {
+                $earliestUnlock = $jamMulaiAktual->copy()->addMinutes($minDurationMinutes);
+                $alasanKey = 'durasi_terpenuhi';
+            } else {
+                $earliestUnlock = $waktuSelesaiShift->copy()->subMinutes($earlyCheckoutMinutes);
+                $alasanKey = 'jadwal_selesai';
+            }
+        } else {
+            $earliestUnlock = $jamMulaiAktual->copy()->addMinutes($minDurationMinutes);
+            $alasanKey = 'durasi_terpenuhi';
+        }
+
+        $bisaPulang = $currentTime->gte($earliestUnlock);
+        $sisaDetik = $bisaPulang ? 0 : (int) $currentTime->diffInSeconds($earliestUnlock, false);
+        if ($sisaDetik < 0) {
+            $sisaDetik = 0;
+        }
+        $sisaMenit = (int) ceil($sisaDetik / 60);
+
+        if ($bisaPulang) {
+            $pesan = 'Presensi pulang magang telah dibuka dan dapat dikirimkan sekarang.';
+        } else {
+            $targetFormat = $earliestUnlock->format('H:i');
+            $detailAlasan = $alasanKey === 'jadwal_selesai'
+                ? "mendekati jam pulang shift ({$jamPulangTarget} WIB, toleransi {$earlyCheckoutMinutes} menit sebelum pulang)"
+                : "memenuhi durasi minimal kehadiran ({$minDurationMinutes} menit)";
+            $pesan = "Tunggu {$sisaMenit} menit lagi (hingga pukul {$targetFormat} WIB). Presensi pulang dibuka saat {$detailAlasan}.";
+        }
+
+        return [
+            'bisa_pulang' => $bisaPulang,
+            'sisa_detik' => $sisaDetik,
+            'sisa_menit' => $sisaMenit,
+            'early_checkout_minutes' => $earlyCheckoutMinutes,
+            'min_duration_minutes' => $minDurationMinutes,
+            'jam_mulai_aktual' => $jamMulaiAktual->format('H:i'),
+            'jam_pulang_target' => $jamPulangTarget,
             'target_waktu_buka' => $earliestUnlock->format('H:i'),
             'alasan_buka' => $alasanKey,
             'pesan' => $pesan,

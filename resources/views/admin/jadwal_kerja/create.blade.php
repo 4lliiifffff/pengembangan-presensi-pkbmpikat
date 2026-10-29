@@ -86,23 +86,20 @@
                     </div>
                 </div>
 
+                {{-- Info Toleransi Terstandarisasi --}}
+                <div class="p-3 bg-card-alt rounded-xl border-base mb-4 d-flex items-center justify-between flex-wrap gap-2">
+                    <div class="text-xs text-muted">
+                        <strong class="text-dark">Standar Toleransi Waktu Sistem:</strong>
+                        Buka absen <strong>-{{ $policy['earliest_minutes'] ?? 30 }} menit</strong> sebelum jam masuk &bull;
+                        Toleransi terlambat <strong>+{{ $policy['tolerance_minutes'] ?? 30 }} menit</strong> &bull;
+                        Buka pulang <strong>-{{ $policy['early_checkout_minutes'] ?? 10 }} menit</strong> sebelum jam pulang.
+                    </div>
+                    <a href="{{ route('admin.pengaturan-presensi.index') }}" class="text-xs font-bold text-primary hover:underline">
+                        <ion-icon name="options-outline"></ion-icon> Ubah di Pengaturan Waktu Presensi
+                    </a>
+                </div>
+
                 <div class="form-grid-responsive">
-                    {{-- Batas Awal --}}
-                    <div class="form-field-wrapper">
-                        <label class="filterFieldLabel">Batas Awal Absen (Menit) <span class="text-danger">*</span></label>
-                        <input type="number" min="0" max="180" name="earliest_minutes"
-                            value="{{ old('earliest_minutes', 30) }}" class="profileInput" required>
-                        <span class="field-help-text">Misal 30 menit: Jam 09:00 dapat mulai diabsen dari pukul 08:30 WIB.</span>
-                    </div>
-
-                    {{-- Toleransi Keterlambatan --}}
-                    <div class="form-field-wrapper">
-                        <label class="filterFieldLabel">Toleransi Keterlambatan (Menit) <span class="text-danger">*</span></label>
-                        <input type="number" min="0" max="180" name="tolerance_minutes"
-                            value="{{ old('tolerance_minutes', 30) }}" class="profileInput" required>
-                        <span class="field-help-text">Misal 30 menit: Absen s.d. jam 09:30 tetap dihitung Tepat Waktu.</span>
-                    </div>
-
                     {{-- Urutan --}}
                     <div class="form-field-wrapper">
                         <label class="filterFieldLabel">Urutan Tampilan</label>

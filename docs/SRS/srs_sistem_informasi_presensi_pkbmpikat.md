@@ -1,9 +1,9 @@
 # SOFTWARE REQUIREMENTS SPECIFICATION
-## SISTEM INFORMASI PRESENSI DIGITAL DAN MANAJEMEN PEMBELAJARAN BERBASIS WEB DAN MOBILE (PRESENSI PKBM PIKAT)
-### Version 1.1.0 approved
-### Penyusun: Tim Pengembang Sistem Presensi PKBM Pikat / Mahasiswa Praktik Kerja Lapangan (PKL)
-### Institusi: Pusat Kegiatan Belajar Masyarakat (PKBM) Pikat, Kabupaten Tuban, Jawa Timur
-### Tanggal Pengesahan: 26 Oktober 2026
+## SISTEM PRESENSI DIGITAL BERBASIS WEB PADA PUSAT KEGIATAN BELAJAR MASYARAKAT (PKBM) PINTAR BERBAKAT
+### Version 1.1.5 approved
+### Penyusun: Tim Pengembang Sistem Presensi PKBM Pintar Berbakat / Mahasiswa Praktik Kerja Lapangan (PKL)
+### Institusi: Pusat Kegiatan Belajar Masyarakat (PKBM) Pintar Berbakat, Kota Bandung, Jawa Barat
+### Tanggal Pengesahan: 29 Oktober 2026
 
 ---
 
@@ -40,6 +40,7 @@
    - 4.10 [Dasbor Analitik Eksekutif, Pemantauan Presensi Harian Real-Time, dan Leaderboard Kedisiplinan](#410-dasbor-analitik-eksekutif-pemantauan-presensi-harian-real-time-dan-leaderboard-kedisiplinan)
    - 4.11 [Layanan Notifikasi Web Push Real-Time Standar VAPID dan Pengingat Otomatis Presensi/Sesi](#411-layanan-notifikasi-web-push-real-time-standar-vapid-dan-pengingat-otomatis-presensisesi)
    - 4.12 [Pelaporan Presensi Terpadu, Ekspor Rekapitulasi Excel 14 Kolom, Cetak PDF Resmi, dan Jejak Audit (Audit Trail)](#412-pelaporan-presensi-terpadu-ekspor-rekapitulasi-excel-14-kolom-cetak-pdf-resmi-dan-jejak-audit-audit-trail)
+   - 4.13 [Pengaturan Kebijakan Toleransi Waktu Presensi Terpusat & Kunci Jadwal Siswa](#413-pengaturan-kebijakan-toleransi-waktu-presensi-terpusat--kunci-jadwal-siswa-centralized-attendance-time-tolerance--schedule-gating)
 5. [Kebutuhan Non-Fungsional Lainnya](#5-kebutuhan-non-fungsional-lainnya)
    - 5.1 [Kebutuhan Kinerja (Performance Requirements)](#51-kebutuhan-kinerja-performance-requirements)
    - 5.2 [Kebutuhan Keselamatan dan Toleransi Kesalahan (Safety Requirements)](#52-kebutuhan-keselamatan-dan-toleransi-kesalahan-safety-requirements)
@@ -60,35 +61,40 @@ Lampiran C: Daftar Keputusan dan Resolusi Teknis (To Be Determined List / TBD)
 
 | Nama Penyusun | Tanggal | Alasan Perubahan (Reason for Changes) | Versi |
 |---|---|---|---|
-| Tim Pengembang Sistem Presensi PKBM Pikat | 06/09/2026 | Inisiasi awal Software Requirements Specification untuk modul presensi foto dan pencatatan kehadiran tutor. | 1.0.0 |
-| Tim Pengembang Sistem Presensi PKBM Pikat | 26/10/2026 | Menyesuaikan struktur dan isi Software Requirements Specification (SRS) dengan standar IEEE 830, mengadopsi format formal sesuai Contoh SRS dan materi kuliah, menyematkan matriks 5 peran pengguna, User Stories & Acceptance Criteria pada setiap fitur fungsional (REQ-001 s/d REQ-054), atribut kualitas non-fungsional lengkap (Availability, Reliability, Ergonomy, Portability, Response Time, Safety, Security), aturan bisnis SK Honorarium, serta model analisis sistem (BPMN, ERD, Use Case, State Transition). | 1.1.0 |
+| Tim Pengembang Sistem Presensi | 06/09/2026 | Inisiasi awal Software Requirements Specification untuk modul presensi foto dan pencatatan kehadiran tutor. | 1.0.0 |
+| Tim Pengembang Sistem Presensi | 26/10/2026 | Menyesuaikan struktur dan isi Software Requirements Specification (SRS) dengan standar IEEE 830, mengadopsi format formal sesuai Contoh SRS dan materi kuliah, menyematkan matriks 5 peran pengguna, User Stories & Acceptance Criteria pada setiap fitur fungsional (REQ-001 s/d REQ-054), atribut kualitas non-fungsional lengkap (Availability, Reliability, Ergonomy, Portability, Response Time, Safety, Security), aturan bisnis SK Honorarium, serta model analisis sistem (BPMN, ERD, Use Case, State Transition). | 1.1.0 |
+| Tim Pengembang Sistem Presensi | 27/10/2026 | Penetapan judul resmi dokumen menjadi 'Sistem Presensi Digital Berbasis WEB Pada Pusat Kegiatan Belajar Masyarakat (PKBM) Pintar Berbakat', penegasan nomenklatur lembaga PKBM Pintar Berbakat (PIKAT), dan penyempurnaan daftar 18 tabel fisik basis data relasional pada model analisis ERD. | 1.1.1 |
+| Tim Pengembang Sistem Presensi | 28/10/2026 | Penyesuaian klausul output cetak PDF pada Bagian 1.4 dan Fitur 4.12 menjadi 'berformat kop resmi serta lembar pengesahan pimpinan lembaga' agar 100% faktual sesuai implementasi template PDF administratif. | 1.1.2 |
+| Tim Pengembang Sistem Presensi | 28/10/2026 | Penambahan aturan dinamis tarif Flat Per Pertemuan (`is_flat_pertemuan`) pada Master Kategori Tutorial SK, pengelompokan otomatis sesi mengajar multi-murid (`kode_pertemuan` & `is_flat_pertemuan_snapshot`) dengan rincian per sesi pertemuan (Opsi A), serta sinkronisasi pemilihan otomatis seluruh murid terjadwal pada halaman presensi dan dasbor lintas peran. | 1.1.3 |
+| Tim Pengembang Sistem Presensi | 28/10/2026 | Standardisasi Kebijakan Toleransi Waktu Presensi Terpusat (`pengaturan_presensi`): penambahan panel kendali waktu presensi Super Admin, penyeragaman satuan waktu berbasis menit (batas buka masuk, toleransi keterlambatan, dan batas kepulangan menit sebelum jam selesai), eliminasi redundansi toleransi per-shift magang, serta penambahan REQ-055 s/d REQ-057. | 1.1.4 |
+| Tim Pengembang Sistem Presensi | 29/10/2026 | Penambahan fitur interoperabilitas rekonsiliasi penggajian SIMPIKAT (REQ-058): ekspor data sesi presensi mengajar ke dalam format JSON dan CSV berstruktur rekonsiliasi yang memuat snapshot nominal honor riil, jenis layanan, durasi aktual, status ABK, rombel, dan deskripsi kategori transparan untuk diimpor langsung oleh sistem SIMPIKAT tanpa distorsi perbedaan SK. | 1.1.5 |
 
 ---
 
 ## 1. Pendahuluan
 
 ### 1.1 Tujuan Penulisan Dokumen
-Dokumen Software Requirements Specification (SRS) ini disusun untuk memberikan gambaran yang jelas, terstruktur, komprehensif, dan mengikat mengenai spesifikasi kebutuhan perangkat lunak Sistem Informasi Presensi Digital dan Manajemen Pembelajaran PKBM Pikat. Dokumen ini menjadi acuan teknis dan legal utama bagi tim pengembang dalam melaksanakan siklus rekayasa perangkat lunak—meliputi tahap analisis kebutuhan, perancangan arsitektur, implementasi kode sumber, penjaminan mutu melalui pengujian otomatis, hingga pemeliharaan sistem. Dengan adanya SRS ini, seluruh pemangku kepentingan memiliki pemahaman yang selaras mengenai perilaku dan batasan sistem, meminimalisasi risiko miskomunikasi, serta memastikan bahwa sistem yang dibangun benar-benar menyelesaikan permasalahan operasional nyata di PKBM Pikat, khususnya dalam hal transparansi kehadiran, akuntabilitas honorarium pendidik, dan kedisiplinan belajar mengajar.
+Dokumen Software Requirements Specification (SRS) ini disusun untuk memberikan gambaran yang jelas, terstruktur, komprehensif, dan mengikat mengenai spesifikasi kebutuhan perangkat lunak Sistem Presensi Digital Berbasis WEB Pada Pusat Kegiatan Belajar Masyarakat (PKBM) Pintar Berbakat. Dokumen ini menjadi acuan teknis dan legal utama bagi tim pengembang dalam melaksanakan siklus rekayasa perangkat lunak—meliputi tahap analisis kebutuhan, perancangan arsitektur, implementasi kode sumber, penjaminan mutu melalui pengujian otomatis, hingga pemeliharaan sistem. Dengan adanya SRS ini, seluruh pemangku kepentingan memiliki pemahaman yang selaras mengenai perilaku dan batasan sistem, meminimalisasi risiko miskomunikasi, serta memastikan bahwa sistem yang dibangun benar-benar menyelesaikan permasalahan operasional nyata di PKBM Pintar Berbakat (PKBM Pikat), khususnya dalam hal transparansi kehadiran, akuntabilitas honorarium pendidik, dan kedisiplinan belajar mengajar.
 
 ### 1.2 Konvensi Dokumen
-Dalam penyusunan dokumen SRS ini digunakan sejumlah konvensi tipografi dan struktur penulisan formal: Huruf tebal (bold) digunakan untuk judul bab, sub-bab, nama peran pengguna, dan istilah kunci yang memerlukan penekanan khusus. Huruf miring (italic) digunakan untuk istilah teknis asing, nama fungsi, nama kelas, metode algoritma, atau protokol jaringan, seperti Single Sign-On, Haversine, Geofencing, SoftDeletes, dan Laravel. HURUF KAPITAL digunakan untuk akronim resmi atau singkatan baku seperti SRS, PKBM, SIMPIKAT, KBM, RBAC, API, NIK, dan VAPID. Setiap butir kebutuhan fungsional diidentifikasi secara unik menggunakan kode alfanumerik terindeks berformat REQ-XXX (mulai dari REQ-001 hingga REQ-054) guna mempermudah keterlacakan (traceability) antara kebutuhan bisnis, baris kode program, dan skenario pengujian otomatis. Bahasa utama dokumen adalah Bahasa Indonesia formal baku yang deskriptif dan lugas.
+Dalam penyusunan dokumen SRS ini digunakan sejumlah konvensi tipografi dan struktur penulisan formal: Huruf tebal (bold) digunakan untuk judul bab, sub-bab, nama peran pengguna, dan istilah kunci yang memerlukan penekanan khusus. Huruf miring (italic) digunakan untuk istilah teknis asing, nama fungsi, nama kelas, metode algoritma, atau protokol jaringan, seperti Single Sign-On, Haversine, Geofencing, SoftDeletes, dan Laravel. HURUF KAPITAL digunakan untuk akronim resmi atau singkatan baku seperti SRS, PKBM, SIMPIKAT, KBM, RBAC, API, NIK, dan VAPID. Setiap butir kebutuhan fungsional diidentifikasi secara unik menggunakan kode alfanumerik terindeks berformat REQ-XXX (mulai dari REQ-001 hingga REQ-058) guna mempermudah keterlacakan (traceability) antara kebutuhan bisnis, baris kode program, dan skenario pengujian otomatis. Bahasa utama dokumen adalah Bahasa Indonesia formal baku yang deskriptif dan lugas.
 
 ### 1.3 Audiens yang Dituju dan Saran Pembacaan
 Dokumen ini ditujukan bagi berbagai pihak berkepentingan, antara lain: (1) Tim Pengembang Perangkat Lunak (Software Engineers) sebagai panduan implementasi arsitektur kode, struktur basis data, dan logika bisnis; (2) Tim Penjamin Mutu (QA Engineers) sebagai tolok ukur penyusunan skenario pengujian unit dan fitur otomatis berbasis Acceptance Criteria; (3) Kepala Sekolah dan Pimpinan Lembaga untuk memastikan kesesuaian sistem dengan tata tertib kerja dan regulasi Surat Keputusan honorarium; (4) Tutor dan Staf Akademik untuk memahami hak akses, alur presensi multi-moda, penjadwalan, dan pengajuan dispensasi; serta (5) Instansi Pembina Pendidikan (Dinas Pendidikan) sebagai bahan audit akuntabilitas operasional dan tata kelola digital lembaga non-formal. Pembaca disarankan membaca Bab 2 terlebih dahulu untuk memahami konteks umum arsitektur, kemudian mendalami Bab 3 dan Bab 4 untuk rincian fungsional, serta Bab 5 untuk parameter kualitas dan aturan bisnis.
 
 ### 1.4 Batasan dan Ruang Lingkup Produk
-Sistem Informasi Presensi Digital PKBM Pikat adalah ekosistem perangkat lunak client-server berbasis web dan mobile yang dikembangkan khusus untuk melayani operasional Pusat Kegiatan Belajar Masyarakat (PKBM) Pikat di Kabupaten Tuban, Jawa Timur. Sistem ini mendigitalisasi proses presensi kamera dan koordinat geografis bagi seluruh civitas akademika, yang terdiri dari 5 peran utama: Administrator, Kepala Sekolah, Tutor, Murid kesetaraan (Paket A, B, C) serta vokasi, dan Mahasiswa Magang. Ruang lingkup sistem mencakup presensi mengajar 3 moda (Tatap Muka di Sekolah, Kunjungan ke Rumah Siswa, dan Jarak Jauh/Daring), presensi mandiri murid dengan Smart Time-Gating H-30 menit, presensi kerja pimpinan dan magang, penjadwalan KBM terdesentralisasi (master jadwal rutin mingguan dan alur reschedule terstruktur), alur verifikasi lupa lapor retroaktif dan izin berlampiran dokumen oleh Kepala Sekolah, otomasi penggajian tutor berbasis 6 skema tarif SK Kepala PKBM dengan kekekalan data historis (immutability snapshot), dasbor analitik eksekutif, Web Push Notification real-time, integrasi SSO SIMPIKAT, serta ekspor rekapitulasi Excel 14 kolom dan cetak PDF resmi.
+Sistem Presensi Digital Berbasis WEB Pada Pusat Kegiatan Belajar Masyarakat (PKBM) Pintar Berbakat adalah sebuah ekosistem perangkat lunak berarsitektur client-server berbasis teknologi web modern dan Progressive Web App (PWA) yang dirancang serta dikembangkan secara khusus untuk mentransformasi operasional akademik dan kepegawaian di Pusat Kegiatan Belajar Masyarakat (PKBM) Pintar Berbakat (Homeschooling Pintar Berbakat / PIKAT, NPSN: P9985077), yang berlokasi di Jl. Moch. Toha No. 155/19A, Kelurahan Pungkur, Kecamatan Regol, Kota Bandung, Provinsi Jawa Barat. Produk perangkat lunak ini mendigitalisasi secara menyeluruh proses pencatatan kehadiran berbasis verifikasi swafoto kamera langsung (live camera capture) dan validasi koordinat geografis presisi tinggi bagi seluruh civitas akademika lembaga, yang terbagi ke dalam lima peran pengguna utama: Super Admin (Administrator Sistem), Kepala Sekolah (Pimpinan Lembaga), Tutor (Tenaga Pendidik), Murid program pendidikan kesetaraan (Paket A setara SD, Paket B setara SMP, Paket C setara SMA) beserta peserta didik bimbingan inklusi dan keterampilan vokasi, serta Mahasiswa Magang atau Praktik Kerja Lapangan (PKL). Ruang lingkup fungsional produk mencakup pelaksanaan presensi mengajar tutor dalam tiga moda layanan pembelajaran (Tatap Muka di Sekolah, Kunjungan ke Rumah Siswa atau Home Visit, dan Pembelajaran Jarak Jauh atau Daring), presensi mandiri kedatangan murid yang dilengkapi mekanisme penguncian waktu cerdas (Smart Time-Gating H-30 menit) dan deteksi keterlambatan otomatis, presensi harian kerja bagi pimpinan dengan hak dispensasi dinas luar serta presensi ketat mahasiswa magang, pengelolaan penjadwalan kegiatan belajar mengajar terdesentralisasi yang memadukan master jadwal rutin mingguan dengan alur penundaan jadwal (reschedule) terstruktur, alur kerja pengajuan serta verifikasi lupa lapor kehadiran retroaktif dan dispensasi izin atau sakit berlampiran dokumen resmi oleh Kepala Sekolah, otomasi perhitungan penggajian (payroll) tutor berbasis enam skema tarif Surat Keputusan Kepala PKBM termasuk pengaturan dinamis tarif Flat Per Pertemuan (is_flat_pertemuan) yang dilengkapi prinsip kekekalan data historis (immutability snapshot), sentralisasi kebijakan toleransi waktu presensi berbasis menit bulat oleh Super Admin, penyajian dasbor analitik eksekutif beserta papan peringkat kedisiplinan, pengiriman notifikasi real-time berbasis protokol Web Push VAPID, integrasi autentikasi terpusat Single Sign-On (SSO) dengan portal induk SIMPIKAT, hingga fasilitas pelaporan terpadu melalui ekspor lembar sebar Excel 14 kolom dan pencetakan dokumen PDF berformat kop resmi serta lembar pengesahan pimpinan lembaga.
 
 ### 1.5 Definisi, Singkatan, dan Istilah
 - **SRS:** Software Requirements Specification, dokumen spesifikasi kebutuhan perangkat lunak formal yang mendeskripsikan kapabilitas fungsional dan non-fungsional sistem.
-- **PKBM Pikat:** Pusat Kegiatan Belajar Masyarakat Pikat, satuan pendidikan non-formal di Kabupaten Tuban, Jawa Timur yang menyelenggarakan program kesetaraan (Paket A, B, C) dan pemberdayaan vokasi.
-- **SIMPIKAT:** Sistem Informasi Manajemen PKBM Pikat, portal akademik induk terintegrasi yang menjadi sumber master data dan otentikasi sentral.
-- **SSO:** Single Sign-On, mekanisme otentikasi terpadu yang memungkinkan satu akun digunakan untuk mengakses berbagai subsistem di lingkungan PKBM Pikat.
+- **PKBM Pintar Berbakat (PIKAT):** Pusat Kegiatan Belajar Masyarakat Pintar Berbakat (Homeschooling Pintar Berbakat / PIKAT, NPSN: P9985077), satuan pendidikan non-formal di Jl. Moch. Toha No. 155/19A, Kelurahan Pungkur, Kecamatan Regol, Kota Bandung, Provinsi Jawa Barat yang menyelenggarakan program kesetaraan (Paket A, B, C), bimbingan inklusi, dan pemberdayaan vokasi.
+- **SIMPIKAT:** Sistem Informasi Manajemen PKBM Pintar Berbakat, portal akademik induk terintegrasi yang menjadi sumber master data dan otentikasi sentral.
+- **SSO:** Single Sign-On, mekanisme otentikasi terpadu yang memungkinkan satu akun digunakan untuk mengakses berbagai subsistem di lingkungan PKBM Pintar Berbakat.
 - **RBAC:** Role-Based Access Control, mekanisme kontrol keamanan yang membatasi hak akses pengguna berdasarkan peran operasionalnya.
 - **Haversine:** Persamaan trigonometri lingkaran besar untuk menghitung jarak lengkung bola antara dua koordinat geografis (latitude, longitude) di permukaan bumi.
 - **Geofencing:** Pembatasan perimeter virtual berbasis koordinat pusat dan radius toleransi (meter) untuk memvalidasi lokasi kehadiran pengguna.
 - **KBM:** Kegiatan Belajar Mengajar, aktivitas bimbingan pembelajaran antara tutor dan murid dalam berbagai moda layanan.
-- **Surat Keputusan (SK):** Surat Keputusan Kepala PKBM Pikat Nomor 014/SK/PKBM-PIKAT/IX/2026 tentang Penetapan Skema Honorarium Tutor dan Standar Waktu KBM.
+- **Surat Keputusan (SK):** Surat Keputusan Kepala PKBM Pintar Berbakat Nomor 014/SK/PKBM-PIKAT/IX/2026 tentang Penetapan Skema Honorarium Tutor dan Standar Waktu KBM.
 - **Immutability Snapshot:** Prinsip kekekalan data historis di mana nominal tarif honorarium dan durasi mengajar dikunci permanen pada saat transaksi presensi selesai.
 - **Smart Time-Gating:** Mekanisme penguncian dan pembukaan jendela presensi secara otomatis berdasarkan jadwal KBM yang ditentukan.
 - **VAPID:** Voluntary Application Server Identification (RFC 8292), standar kriptografi pengiriman notifikasi Web Push aman ke peramban pengguna.
@@ -97,17 +103,17 @@ Sistem Informasi Presensi Digital PKBM Pikat adalah ekosistem perangkat lunak cl
 1. IEEE Std 830-1998: IEEE Recommended Practice for Software Requirements Specifications.
 2. ISO/IEC/IEEE 29148:2018: Systems and software engineering — Life cycle processes — Requirements engineering.
 3. Undang-Undang Republik Indonesia Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional (Ketentuan Pendidikan Non-Formal).
-4. Surat Keputusan Kepala PKBM Pikat Nomor 014/SK/PKBM-PIKAT/IX/2026 tentang Penetapan Skema Honorarium Tutor dan Standar Waktu Kegiatan Belajar Mengajar.
+4. Surat Keputusan Kepala PKBM Pintar Berbakat Nomor 014/SK/PKBM-PIKAT/IX/2026 tentang Penetapan Skema Honorarium Tutor dan Standar Waktu Kegiatan Belajar Mengajar.
 5. Materi Kuliah: Software Requirement Specification (SRS), Nurfitria Khoirunnisa.
 6. Template dan Dokumen Acuan: Contoh SRS.docx (VeriCult, 2026).
-7. Roadmap dan Laporan Analisis Pembaruan Sistem Presensi Digital PKBM Pikat versi 2026.
+7. Roadmap dan Laporan Analisis Pembaruan Sistem Presensi Digital PKBM Pintar Berbakat versi 2026.
 
 ---
 
 ## 2. Gambaran Umum Sistem
 
 ### 2.1 Perspektif Produk
-Sistem Informasi Presensi Digital PKBM Pikat merupakan platform perangkat lunak mandiri yang terintegrasi dalam ekosistem teknologi informasi PKBM Pikat. Sistem ini menggantikan proses pencatatan presensi manual berbasis kertas dan menyempurnakan sistem terdahulu (legacy system) yang memiliki berbagai kelemahan arsitektur, seperti perhitungan gaji statis per jam pada tabel siswa yang tidak sesuai regulasi SK, ketiadaan modul presensi mandiri siswa, kerentanan terhadap manipulasi GPS palsu, dan ketergantungan pada jaringan distribusi konten (CDN) eksternal. Sistem ini terhubung langsung dengan portal induk SIMPIKAT melalui mekanisme Single Sign-On (SSO) dan Just-In-Time Provisioning. Arsitektur backend dibangun menggunakan Framework Laravel 13 berbasis PHP 8.5 dengan pola Model-View-Controller yang diperkuat oleh Dedicated Service Layer (PayrollService, GeofencingService, JadwalRutinService, WebPushService). Pada sisi klien, sistem dapat diakses secara responsif melalui peramban web modern (PWA) maupun aplikasi mobile Android siap pasang berbasis Capacitor.
+Sistem Presensi Digital Berbasis WEB Pada Pusat Kegiatan Belajar Masyarakat (PKBM) Pintar Berbakat merupakan platform perangkat lunak mandiri yang terintegrasi dalam ekosistem teknologi informasi PKBM Pintar Berbakat (PKBM Pikat). Sistem ini menggantikan proses pencatatan presensi manual berbasis kertas dan menyempurnakan sistem terdahulu (legacy system) yang memiliki berbagai kelemahan arsitektur, seperti perhitungan gaji statis per jam pada tabel siswa yang tidak sesuai regulasi SK, ketiadaan modul presensi mandiri siswa, kerentanan terhadap manipulasi GPS palsu, dan ketergantungan pada jaringan distribusi konten (CDN) eksternal. Sistem ini terhubung langsung dengan portal induk SIMPIKAT melalui mekanisme Single Sign-On (SSO) dan Just-In-Time Provisioning. Arsitektur backend dibangun menggunakan Framework Laravel 13 berbasis PHP 8.5 dengan pola Model-View-Controller yang diperkuat oleh Dedicated Service Layer (PayrollService, GeofencingService, ShiftPresensiService, JadwalRutinService, WebPushService). Pada sisi klien, sistem diakses secara fleksibel melalui peramban web modern (responsive web & PWA) pada komputer desktop, laptop, maupun telepon cerdas (smartphone).
 
 ### 2.2 Fungsi Utama Produk
 Fungsi utama produk terstruktur dalam tujuh pilar operasional: (1) Autentikasi dan Manajemen Akses Pengguna: Mendukung login email/NIK, proteksi brute force rate limiting, fasilitas Quick Login pengujian, pembaruan profil mandiri, dan integrasi SSO SIMPIKAT. (2) Presensi Multi-Moda & Geofencing Lanjutan: Perekaman kehadiran tutor dalam moda Sekolah (geofence ketat), Kunjungan Rumah (catat koordinat murid), dan Pembelajaran Daring (unggah link rapat & tangkapan layar) yang dilengkapi deteksi anti-mock GPS dan kontrol kamera lengkap. (3) Presensi Mandiri Murid: Single check-in harian kedatangan siswa berakurasi tinggi dengan Smart Time-Gating penguncian kamera sebelum H-30 menit dan penandaan otomatis status keterlambatan (>30 menit KBM). (4) Presensi Karyawan, Pimpinan, dan Magang: Presensi kerja Clock-In/Clock-Out harian, fasilitas dispensasi bebas radius bagi pimpinan yang dinas luar, dan presensi mahasiswa magang radius 100 meter. (5) Penjadwalan KBM Terpadu: Master jadwal rutin mingguan, generator sesi 4 pekan ke depan, otonomi penjadwalan mandiri oleh tutor, alur reschedule terstruktur ber-alasan, dan kalender agenda. (6) Alur Persetujuan & Dispensasi: Pengajuan lupa lapor retroaktif dan izin/sakit berlampiran dokumen dengan kewenangan approval mutlak Kepala Sekolah. (7) Otomasi Payroll & Pelaporan Eksekutif: Perhitungan honorarium otomatis berbasis SK 6 kategori layanan, deteksi multi-rombel, immutability snapshot nilai honor, dasbor analitik tren kehadiran, notifikasi Web Push VAPID, ekspor Excel 14 kolom, dan cetak PDF kop resmi.
@@ -117,15 +123,15 @@ Sistem presensi PKBM Pikat melayani 5 kelas pengguna dengan pemisahan tugas, hak
 
 | Kategori Pengguna | Tugas Utama | Hak Akses (Berdasarkan Fungsi) | Kemampuan / Karakteristik |
 |---|---|---|---|
-| **Super Admin / Administrator** | Mengelola seluruh data master organisasi, jenjang paket pendidikan, rombel kelas, data induk siswa, akun pengguna, multi-titik lokasi presensi, master tarif honorarium SK, jadwal kerja, serta pemantauan log audit sistem. | Memiliki hak akses menyeluruh (Full Access / CRUD) ke seluruh modul konfigurasi sistem, manajemen pengguna, bypass radius dinas luar, pengaturan ulang kata sandi instan, serta ekspor-impor data massal. | Memiliki keahlian teknis tingkat lanjut dalam administrasi basis data, pengelolaan web server, pemahaman integritas data relasional, dan tata kelola keamanan sistem informasi. |
+| **Super Admin / Administrator** | Mengelola seluruh data master organisasi, jenjang paket pendidikan, rombel kelas, data induk siswa, akun pengguna, multi-titik lokasi presensi, master tarif honorarium SK, jadwal kerja, kebijakan toleransi waktu presensi terpusat, serta pemantauan log audit sistem. | Memiliki hak akses menyeluruh (Full Access / CRUD) ke seluruh modul konfigurasi sistem, manajemen pengguna, bypass radius dinas luar, pengaturan ulang kata sandi instan, serta ekspor-impor data massal. | Memiliki keahlian teknis tingkat lanjut dalam administrasi basis data, pengelolaan web server, pemahaman integritas data relasional, dan tata kelola keamanan sistem informasi. |
 | **Kepala Sekolah / Pimpinan Lembaga** | Memegang otoritas pengawasan eksekutif, mengevaluasi kedisiplinan civitas akademika, meninjau dan menetapkan keputusan (Setujui/Tolak) permohonan lupa lapor retroaktif dan permohonan izin/sakit, serta memverifikasi laporan penggajian bulanan. | Akses dasbor analitik eksekutif, panel persetujuan lupa lapor, panel persetujuan izin, modul presensi pimpinan dengan dispensasi bebas radius dinas luar, serta unduh rekapitulasi penggajian dan presensi resmi. | Memiliki mobilitas tinggi, menggunakan perangkat telepon pintar, tablet, atau laptop, serta memiliki wewenang hukum tertinggi dalam pengesahan operasional lembaga. |
 | **Tutor / Tenaga Pendidik** | Menyelenggarakan kegiatan belajar mengajar sesuai jadwal, melakukan presensi masuk dan pulang multi-moda (Sekolah, Kunjungan Rumah, Jarak Jauh), mengatur jadwal sesi belajar mandiri dengan murid, melakukan reschedule jika terkendala, serta mengajukan permohonan lupa lapor atau izin secara tertib. | Akses dasbor tutor, modul presensi kamera multi-moda, modul penjadwalan sesi belajar (termasuk jadwal rutin dan kalender agenda), pengajuan lupa lapor retroaktif, pengajuan izin berlampiran dokumen, dan rincian slip honorarium individual. | Memiliki kemampuan teknologi dasar hingga menengah dalam pengoperasian aplikasi pada ponsel pintar di lapangan, memahami etika pengajaran, dan tertib administrasi bimbingan. |
 | **Murid / Peserta Didik** | Melakukan presensi mandiri satu kali saat kedatangan di sekolah untuk mengikuti KBM, memantau jadwal bimbingan belajar harian, dan melihat rekapitulasi catatan kehadiran pribadi. | Akses portal murid responsif, modul presensi swafoto kedatangan sekolah dalam jendela waktu H-30 menit, kalender jadwal bimbingan, riwayat kehadiran, serta pembaruan profil kata sandi mandiri. | Memiliki kemampuan teknologi bervariasi dengan rentang usia beragam (program kesetaraan Paket A, B, C dan vokasi), memerlukan antarmuka visual yang sangat ringkas, jelas, dan intuitif. |
-| **Mahasiswa Magang / Karyawan** | Melaksanakan tugas kedinasan harian atau program Praktik Kerja Lapangan, mencatat kehadiran kerja masuk (Clock-In) dan pulang (Clock-Out) harian di lingkungan PKBM Pikat, serta mengunduh rekapitulasi kehadiran magang berkala. | Akses portal presensi kerja harian berbasis foto dan validasi geofence sekolah 100 meter, dasbor statistik jam kerja, riwayat presensi harian, dan fasilitas ekspor rekapitulasi presensi PDF bertanda tangan resmi. | Memiliki pemahaman pengoperasian gawai ponsel pintar yang baik, memahami tata tertib jam kerja institusi, dan berkepentingan terhadap validitas bukti presensi untuk institusi asalnya. |
+| **Mahasiswa Magang / Karyawan** | Melaksanakan tugas kedinasan harian atau program Praktik Kerja Lapangan, mencatat kehadiran kerja masuk (Clock-In) dan pulang (Clock-Out) harian di lingkungan PKBM Pintar Berbakat, serta mengunduh rekapitulasi kehadiran magang berkala. | Akses portal presensi kerja harian berbasis foto dan validasi geofence sekolah 100 meter, dasbor statistik jam kerja, riwayat presensi harian, dan fasilitas ekspor rekapitulasi presensi PDF bertanda tangan resmi. | Memiliki pemahaman pengoperasian gawai ponsel pintar yang baik, memahami tata tertib jam kerja institusi, dan berkepentingan terhadap validitas bukti presensi untuk institusi asalnya. |
 
 ### 2.4 Lingkungan Operasional
-Sistem dirancang untuk berjalan pada arsitektur client-server terdistribusi dengan rincian lingkungan operasional sebagai berikut:
-- Lingkungan Klien (Client-Side): Dapat diakses menggunakan perangkat komputer meja, laptop, tablet, maupun telepon pintar (smartphone) berbasis Windows, macOS, Linux, Android (versi 8.0 Oreo hingga Android 14+), dan iOS. Peramban web yang didukung meliputi Google Chrome, Mozilla Firefox, Microsoft Edge, dan Apple Safari versi mutakhir yang telah mendukung HTML5, CSS3, JavaScript ES6, Geolocation API, MediaDevices API, dan Service Worker. Perangkat klien wajib memiliki kamera yang berfungsi dan sensor GPS berakurasi tinggi.
+Sistem dirancang untuk berjalan pada arsitektur client-server berbasis web dengan rincian lingkungan operasional sebagai berikut:
+- Lingkungan Klien (Client-Side): Dapat diakses menggunakan perangkat komputer meja, laptop, tablet, maupun telepon pintar (smartphone) berbasis Windows, macOS, Linux, Android, dan iOS. Peramban web yang didukung meliputi Google Chrome, Mozilla Firefox, Microsoft Edge, dan Apple Safari versi mutakhir yang telah mendukung HTML5, CSS3, JavaScript ES6, Geolocation API, MediaDevices API, dan Service Worker. Perangkat klien wajib memiliki kamera yang berfungsi dan sensor GPS berakurasi tinggi.
 - Lingkungan Server (Server-Side): Berjalan di atas Virtual Private Server (VPS) atau Dedicated Server bersistem operasi Linux Ubuntu Server 22.04 LTS / 24.04 LTS. Web server menggunakan Nginx atau Apache yang terkonfigurasi dengan sertifikat SSL/TLS valid. Runtime backend menggunakan PHP versi 8.2 hingga versi 8.5 dengan ekstensi pdo_mysql, mbstring, openssl, gd, zip, intl, dan bcmath. Sistem Manajemen Basis Data (DBMS) menggunakan MySQL 8.0 atau MariaDB 10.6 dengan storage engine InnoDB.
 - Jaringan: Server memerlukan koneksi internet stabil dengan IP publik statis. Klien memerlukan koneksi internet seluler minimal 4G LTE atau Wi-Fi untuk sinkronisasi data presensi dan pengunggahan berkas foto.
 
@@ -134,27 +140,30 @@ Dalam pengembangan sistem, berlaku batasan desain dan implementasi sebagai berik
 1. Kerangka Kerja Backend: Wajib menggunakan Framework Laravel 13 berbasis PHP 8.5 dengan arsitektur Clean Code, mematuhi standar PSR-12 melalui validasi berkala Laravel Pint, dan memisahkan logika bisnis kompleks ke dalam Dedicated Service Layer guna mencegah terjadinya Fat Controller.
 2. Integritas Basis Data: Wajib menggunakan basis data relasional MySQL/MariaDB yang ternormalisasi hingga 3NF. Menghilangkan redundansi data, menerapkan Foreign Key Constraints dengan strategi penghapusan terukur (ON DELETE SET NULL / SoftDeletes), serta mengunci nominal honorarium masa lalu agar bersifat kekal (immutable).
 3. Kemandirian Aset Frontend: Sistem dilarang bergantung pada CDN publik pihak ketiga. Seluruh dependensi UI (peta Leaflet, ikon, script kamera, dan CSS tema gelap) wajib dibundel dan dilayani secara lokal melalui repositori internal aplikasi.
-4. Alur Izin Native Android: Pada aplikasi mobile Capacitor, inisialisasi dan permintaan izin akses kamera dan lokasi ke sistem operasi Android wajib dieksekusi secara sekuensial dan terisolasi untuk menghindari crash pada WebView native.
+4. Ergonomi Web Seluler: Antarmuka web harus beroperasi responsif pada viewport layar ponsel dengan tombol kontrol kamera sekuensial guna mencegah tabrakan pemanggilan Web API kamera dan geolokasi.
 5. Regulasi dan Legalitas: Struktur data akademik dan kurikulum wajib mematuhi standar pendidikan non-formal Kementerian Pendidikan Dasar dan Menengah RI, serta mengacu pada SK Kepala PKBM Nomor 014/SK/PKBM-PIKAT/IX/2026 mengenai skema penggajian.
 
 ### 2.6 Dokumentasi Pengguna
-Sistem dilengkapi dengan dokumentasi pengguna terpadu untuk memastikan kemudahan adopsi operasional:
-1. Manual Pengguna Lengkap (User Manual): Dokumen digital berformat PDF interaktif yang memuat panduan langkah demi langkah pengoperasian sistem untuk masing-masing peran pengguna (Admin, Kepala Sekolah, Tutor, Siswa, Magang).
-2. Buku Panduan Cepat (Quick Guide Card): Kartu panduan ringkas dengan ilustrasi visual sederhana yang menjelaskan tata cara swafoto presensi kedatangan siswa dan presensi magang.
-3. Halaman Bantuan dan Tooltip Kontekstual: Antarmuka sistem menyematkan help tooltip, dialog panduan perizinan sensor perangkat, dan banner informatif interaktif untuk memandu pengguna secara mandiri ketika mengalami kendala jarak geofence atau sesi menggantung.
+Sistem Presensi Digital PKBM Pintar Berbakat mengadopsi pendekatan modern berbasis Self-Explanatory User Interface (antarmuka intuitif tanpa ketergantungan pada buku manual atau dokumen PDF eksternal) dan In-App Contextual Guidance (panduan interaktif terintegrasi langsung di dalam aplikasi). Untuk memastikan seluruh civitas akademika dapat mengoperasikan sistem secara mandiri, akurat, dan tanpa hambatan, panduan operasional disematkan langsung ke dalam antarmuka aplikasi melalui empat mekanisme utama:
+1. Panduan Kontekstual dan Bantuan Terintegrasi (Inline Contextual Guidance): Setiap formulir interaksi, filter laporan, dan tabel penjadwalan dilengkapi teks bantuan langsung (inline helper text), pesan petunjuk operasional (contextual tooltips), serta indikator status yang jelas dan deskriptif. Hal ini memungkinkan pengguna (Super Admin, Kepala Sekolah, Tutor, Murid, dan Magang) memahami fungsi setiap elemen antarmuka secara intuitif tanpa memerlukan pelatihan khusus (Zero-Training Onboarding).
+2. Dialog Panduan Izin Sensor dan Pemecahan Masalah Interaktif (Interactive Sensor Permission & Troubleshooting Modal): Sistem menyediakan dialog interaktif berbasis modal yang otomatis aktif apabila peramban mendeteksi kendala pada sensor perangkat—seperti perizinan kamera web yang diblokir, sinyal GPS tidak aktif, atau tingkat akurasi lokasi di luar batas toleransi. Dialog ini menyajikan panduan visual langkah demi langkah untuk membuka perizinan sensor pada peramban seluler (Google Chrome, Apple Safari, Microsoft Edge) serta tombol pintasan untuk memuat ulang deteksi lokasi dan membuka koordinat tujuan pada Google Maps.
+3. Banner Cerdas dan Mekanisme Pemulihan Sesi Mandiri (Intelligent Alert Banners & Self-Recovery Flow): Antarmuka presensi menyematkan banner peringatan adaptif yang memberikan umpan balik langsung, antara lain: peringatan edukatif sesi menggantung yang memandu tutor menyelesaikan lupa lapor kehadiran dengan satu klik tanpa memblokir presensi hari baru; pemberitahuan Smart Time-Gating yang menginformasikan waktu pembukaan presensi mandiri bagi murid (H-30 menit); serta indikator radar visual dengan perubahan warna kontras (hijau saat dalam radius resmi dan merah saat di luar radius) untuk memandu penyesuaian posisi secara mandiri.
+4. Pusat Informasi dan Panduan Tata Tertib Terintegrasi (In-App Information Hub): Sistem menyediakan panel ringkasan informasi di dalam dasbor masing-masing peran pengguna yang memuat ringkasan tata tertib kehadiran, prosedur resmi pengajuan izin atau sakit, regulasi batas toleransi keterlambatan, serta alur penundaan jadwal (reschedule), sehingga seluruh acuan operasional dapat diakses kapan saja langsung dari dalam aplikasi tanpa memerlukan buku manual fisik atau berkas terpisah.
 
 ---
 
 ## 3. Spesifikasi Kebutuhan Antarmuka Eksternal
 
 ### 3.1 Antarmuka Pengguna (User Interfaces)
-Antarmuka pengguna Sistem Presensi PKBM Pikat dirancang dengan pendekatan Mobile-First Responsive Design yang mengutamakan ergonomi pengoperasian satu tangan pada layar ponsel pintar tanpa mengurangi kenyamanan pada komputer meja. Desain visual mengadopsi tema pendidikan modern dengan palet warna hijau zamrud (emerald) sebagai warna identitas institusi dan warna netral berkontras tinggi sesuai pedoman aksesibilitas WCAG AAA. Sistem menyediakan peralihan instan antara Tema Terang (Light Mode) dan Tema Gelap (Dark Mode). Pada tema gelap, ubin peta digital OpenStreetMap disesuaikan secara visual menggunakan filter CSS mandiri tanpa watermark komersial. Area presensi menampilkan viewport kamera interaktif yang dilengkapi kendali mirror flip horizontal, pengalih kamera depan/belakang, garis bantu komposisi 3x3, radar jarak dinamis, tombol petunjuk arah ke Google Maps, serta peta interaktif Leaflet. Navigasi pada perangkat bergerak menggunakan Bottom Navigation Bar yang mudah dijangkau ibu jari, sedangkan pada desktop menggunakan bilah sisi (collapsible sidebar).
+Antarmuka pengguna Sistem Presensi PKBM Pintar Berbakat dirancang dengan pendekatan Mobile-First Responsive Design yang mengutamakan ergonomi pengoperasian satu tangan pada layar ponsel pintar tanpa mengurangi kenyamanan pada komputer meja. Desain visual mengadopsi tema pendidikan modern dengan palet warna biru safir (Royal Blue / Electric Blue: #0B5ED7 dan #1A73E8) sebagai warna identitas utama institusi, dipadukan dengan aksen hijau zamrud (#16A34A) untuk indikator status kehadiran dan keberhasilan presensi, serta warna netral berkontras tinggi berpedoman pada standar aksesibilitas WCAG AA/AAA. Sistem menyediakan peralihan instan antara Tema Terang (Light Mode) dan Tema Gelap (Dark Mode). Pada tema gelap, ubin peta digital OpenStreetMap disesuaikan secara visual menggunakan filter CSS mandiri tanpa watermark komersial. Area presensi menampilkan viewport kamera interaktif yang dilengkapi kendali mirror flip horizontal, pengalih kamera depan/belakang, garis bantu komposisi 3x3, radar jarak dinamis, tombol petunjuk arah ke Google Maps, serta peta interaktif Leaflet. Navigasi pada perangkat bergerak menggunakan Bottom Navigation Bar yang mudah dijangkau ibu jari, sedangkan pada desktop menggunakan bilah sisi (collapsible sidebar).
 
 ### 3.2 Antarmuka Perangkat Keras (Hardware Interfaces)
-Sistem berinteraksi langsung dengan komponen perangkat keras gawai pengguna melalui Web API standar peramban modern:
-1. Modul Kamera: Diakses melalui MediaDevices API (navigator.mediaDevices.getUserMedia) untuk menangkap streaming video resolusi minimal 720p. Citra presensi dikonversi dan dikompresi langsung pada kanvas HTML5 sisi klien menjadi format JPEG optimal sebelum dikirim ke server.
-2. Modul Penentu Posisi Global (GPS): Diakses melalui Geolocation API dengan parameter enableHighAccuracy: true, membaca koordinat lintang dan bujur serta tingkat ketelitian sinyal dalam satuan meter secara kontinu.
-3. Motor Getar Perangkat: Memanfaatkan Vibration API untuk memberikan getaran haptic singkat saat pengguna memasuki zona radius aman atau ketika tombol presensi berhasil diproses.
+Sistem Presensi Digital PKBM Pintar Berbakat tidak memerlukan perangkat keras khusus (dedicated hardware) seperti mesin absensi sidik jari fisik maupun pemindai kartu RFID, karena seluruh operasional sistem berjalan pada perangkat komputasi umum yang telah terhubung ke jaringan internet. Pengguna dapat mengakses sistem menggunakan komputer desktop, laptop, tablet, maupun telepon pintar (smartphone) melalui aplikasi peramban web modern.
+
+Perangkat input utama yang digunakan meliputi keyboard untuk memasukkan data teks dan angka, serta mouse atau layar sentuh (touchscreen) untuk navigasi antarmuka. Khusus pada modul presensi mandiri dan presensi mengajar, sistem berinteraksi langsung dengan komponen perangkat keras bawaan pada gawai pengguna melalui Web API standar peramban:
+1. Modul Kamera (Webcam / Mobile Camera): Diakses langsung melalui MediaDevices API (navigator.mediaDevices.getUserMedia) untuk verifikasi swafoto kamera langsung (live capture) tanpa melalui perantara galeri.
+2. Sensor Penentu Posisi Global (GPS / GNSS): Diakses melalui Geolocation API (navigator.geolocation) dengan mode akurasi tinggi (high accuracy) untuk membaca koordinat lintang (latitude), bujur (longitude), dan estimasi ketelitian posisi guna validasi perimeter radius geofencing.
+3. Motor Getar Perangkat (Haptic Feedback Motor): Diakses secara opsional melalui Vibration API (navigator.vibrate) pada telepon pintar untuk memberikan respons getar haptik singkat saat pengguna memasuki atau keluar dari zona radius presensi yang sah.
 
 ### 3.3 Antarmuka Perangkat Lunak (Software Interfaces)
 Sistem berinteraksi dengan komponen perangkat lunak dan pustaka pendukung berikut:
@@ -171,7 +180,7 @@ Seluruh pertukaran data antara klien dan server wajib menggunakan protokol aman 
 
 ## 4. Fitur dan Kebutuhan Fungsional Sistem
 
-Bagian ini menguraikan 12 fitur utama Sistem Presensi PKBM Pikat. Berdasarkan pedoman rekayasa kebutuhan perangkat lunak IEEE 830 dan materi perkuliahan, setiap fitur didefinisikan secara komprehensif melalui: Deskripsi dan Prioritas, User Story, Urutan Stimulus/Respons, Kriteria Keberterimaan (Acceptance Criteria), serta Pernyataan Persyaratan Fungsional terindeks unik (REQ-001 s/d REQ-054).
+Bagian ini menguraikan 13 fitur utama Sistem Presensi PKBM Pikat. Berdasarkan pedoman rekayasa kebutuhan perangkat lunak IEEE 830 dan materi perkuliahan, setiap fitur didefinisikan secara komprehensif melalui: Deskripsi dan Prioritas, User Story, Urutan Stimulus/Respons, Kriteria Keberterimaan (Acceptance Criteria), serta Pernyataan Persyaratan Fungsional terindeks unik (REQ-001 s/d REQ-057).
 
 ### 4.1 Autentikasi Pengguna, Keamanan Sesi, Quick Login, dan Single Sign-On (SSO) SIMPIKAT
 
@@ -207,7 +216,7 @@ Fitur ini mengelola seluruh gerbang masuk pengguna ke dalam sistem, menyediakan 
 ### 4.2 Presensi Multi-Moda dan Validasi Geofencing Lanjutan bagi Tutor
 
 **Deskripsi dan Prioritas:**
-Fitur ini memfasilitasi pencatatan kehadiran mengajar tutor dalam tiga moda bimbingan belajar yang berbeda (Sekolah, Kunjungan Rumah, dan Pembelajaran Jarak Jauh) yang dilengkapi verifikasi swafoto kamera, validasi jarak matematis Haversine terhadap multi-titik lokasi presensi, pencegahan manipulasi lokasi palsu (anti-mock location), kontrol kamera peramban tingkat lanjut, dan pembukaan waktu absen pulang cerdas berbasis capaian durasi bimbingan. Prioritas implementasi: Wajib (Tinggi).
+Fitur ini memfasilitasi pencatatan kehadiran mengajar tutor dalam tiga moda bimbingan belajar yang berbeda (Sekolah, Kunjungan Rumah, dan Pembelajaran Jarak Jauh) yang dilengkapi verifikasi swafoto kamera, validasi jarak matematis Haversine terhadap multi-titik lokasi presensi, pencegahan manipulasi lokasi palsu (anti-mock location), kontrol kamera peramban tingkat lanjut, dan pembukaan waktu absen pulang terstandarisasi berbasis batas menit sebelum jam selesai jadwal sesuai kebijakan terpusat. Prioritas implementasi: Wajib (Tinggi).
 
 **User Story:**
 > Sebagai tutor bimbingan belajar, saya ingin mencatat jam mulai dan jam selesai mengajar sesuai moda bimbingan (di sekolah, di rumah murid, atau daring) dengan verifikasi foto dan validasi lokasi yang akurat, sehingga pelaksanaan KBM terdokumentasi secara transparan dan honor mengajar saya dapat dihitung dengan sah.
@@ -219,14 +228,14 @@ Fitur ini memfasilitasi pencatatan kehadiran mengajar tutor dalam tiga moda bimb
 4. Pada moda Sekolah, tutor memilih titik lokasi presensi (kampus pusat, cabang, atau mitra). Peta Leaflet memvisualisasikan posisi tutor, perimeter radius batas, dan radar proximity card.
 5. Tutor mengambil swafoto bersama murid menggunakan kendali kamera (mirror flip, switch kamera, grid 3x3) dan menekan tombol 'Mulai Bimbingan'.
 6. Sistem memvalidasi koordinat terhadap radius toleransi (Haversine) dan memeriksa integritas sinyal GPS (akurasi < 200m dan non-mock). Jika sah, status sesi menjadi 'berlangsung' dan hitung mundur pulang aktif.
-7. Saat waktu KBM mencapai 10 menit sebelum jam rencana selesai atau durasi efektif telah mencapai 80%, formulir kepulangan terbuka otomatis. Tutor mengambil foto penutupan dan menekan tombol 'Selesai Bimbingan'.
+7. Saat waktu KBM memasuki jendela menit sebelum jam rencana selesai sesuai konfigurasi toleransi waktu terpusat (early_checkout_minutes, default 30 menit sebelum jam selesai), formulir kepulangan terbuka otomatis. Tutor mengambil foto penutupan dan menekan tombol 'Selesai Bimbingan'.
 8. Sistem mencatat waktu kepulangan, mengubah status kehadiran menjadi 'hadir', dan membekukan nominal honorarium SK.
 
 **Kriteria Keberterimaan (Acceptance Criteria):**
 1. Sistem berhasil mendeteksi dan mendukung 3 moda presensi: Tatap Muka di Sekolah, Kunjungan ke Rumah Siswa, dan Jarak Jauh / Daring.
 2. Sistem menolak pengiriman presensi moda sekolah jika jarak pengguna melebihi radius toleransi titik lokasi yang dipilih.
 3. Sistem menolak pengiriman presensi apabila terdeteksi menggunakan aplikasi mock location atau akurasi GPS lebih besar dari 200 meter.
-4. Tombol kepulangan hanya aktif jika memenuhi ambang batas hibrida (10 menit sebelum selesai ATAU 80% durasi rencana sesi).
+4. Tombol kepulangan hanya aktif jika waktu berjalan telah mencapai batas menit sebelum jam selesai sesi sesuai kebijakan toleransi waktu presensi terpusat (jam_selesai - early_checkout_minutes) tanpa menggunakan perhitungan persentase durasi.
 5. Sesi mengajar masa lalu yang lupa di-clock-out tidak memblokir presensi hari baru dan menyajikan banner pengajuan lupa lapor.
 
 **Persyaratan Fungsional:**
@@ -234,7 +243,7 @@ Fitur ini memfasilitasi pencatatan kehadiran mengajar tutor dalam tiga moda bimb
 - **REQ-008:** Sistem harus memvalidasi jarak posisi pengguna ke titik lokasi presensi yang dipilih menggunakan algoritma Haversine dan menolak pengajuan jika berada di luar batas radius toleransi.
 - **REQ-009:** Sistem harus mendeteksi dan menolak presensi yang menggunakan aplikasi pemalsu lokasi atau memiliki akurasi sinyal satelit lebih buruk dari dua ratus meter.
 - **REQ-010:** Sistem harus menyediakan kontrol kamera peramban yang meliputi pembalik horizontal, pengalih kamera depan dan belakang, garis bantu komposisi tiga kali tiga, dan lampu kilat.
-- **REQ-011:** Sistem harus menerapkan aturan kelayakan absen pulang cerdas di mana formulir kepulangan dibuka saat waktu mencapai sepuluh menit sebelum jadwal selesai atau tutor telah mengajar minimal delapan puluh persen dari durasi rencana bimbingan.
+- **REQ-011:** Sistem harus menerapkan aturan kelayakan absen pulang terstandarisasi di mana formulir kepulangan dibuka berdasarkan selisih menit sebelum jam selesai jadwal yang ditetapkan pada pengaturan toleransi waktu presensi terpusat (`early_checkout_minutes`) tanpa menggunakan persentase durasi.
 - **REQ-012:** Sistem harus mendeteksi sesi mengajar lampau yang belum diselesaikan tanpa memblokir presensi hari baru dan menyajikan banner pengajuan lupa lapor satu klik.
 
 
@@ -263,8 +272,8 @@ Fitur ini menyediakan fasilitas bagi murid program kesetaraan atau vokasi untuk 
 
 **Persyaratan Fungsional:**
 - **REQ-013:** Sistem harus menerapkan mekanisme satu kali pencatatan presensi kedatangan per hari bagi murid tanpa mewajibkan presensi pulang.
-- **REQ-014:** Sistem harus mengunci formulir presensi murid sebelum tiga puluh menit dari jadwal kegiatan belajar mengajar dimulai.
-- **REQ-015:** Sistem harus secara otomatis menetapkan status terlambat dan mencatat jumlah menit keterlambatan apabila murid melakukan presensi lebih dari tiga puluh menit setelah jam mulai belajar.
+- **REQ-014:** Sistem harus mengunci formulir presensi murid sebelum batas menit pembukaan absen masuk (`earliest_minutes`, default tiga puluh menit) dari jadwal kegiatan belajar mengajar dimulai sesuai pengaturan toleransi waktu terpusat.
+- **REQ-015:** Sistem harus secara otomatis menetapkan status terlambat dan mencatat jumlah menit keterlambatan apabila murid melakukan presensi melewati batas menit toleransi keterlambatan (`tolerance_minutes`, default tiga puluh menit) setelah jam mulai belajar sesuai pengaturan toleransi waktu terpusat.
 - **REQ-016:** Sistem harus menghitung statistik kehadiran murid berdasarkan tanggal unik kehadiran guna mencegah perhitungan ganda saat tutor dan murid sama-sama mencatat kehadiran.
 - **REQ-017:** Sistem harus menampilkan jadwal belajar harian, riwayat kehadiran, dan status keterlambatan pada dasbor murid secara ringkas.
 
@@ -324,7 +333,7 @@ Fitur ini mengelola siklus perencanaan KBM terpadu yang memadukan master pola ja
 **Persyaratan Fungsional:**
 - **REQ-022:** Sistem harus menyediakan master data jadwal rutin untuk menyimpan pola kegiatan belajar mengajar berulang setiap pekan.
 - **REQ-023:** Sistem harus menyediakan fungsi pembangkit jadwal otomatis yang mampu menerbitkan jadwal sesi belajar untuk empat pekan ke depan secara berkala.
-- **REQ-024:** Sistem harus memberikan kewenangan kepada tutor untuk membuat dan mengelola jadwal sesi belajar secara mandiri.
+- **REQ-024:** Sistem harus memberikan kewenangan kepada tutor untuk membuat dan mengelola jadwal sesi belajar secara mandiri, serta mengelompokkan jadwal sesi multi-murid pada waktu dan kategori yang sama agar otomatis memilih seluruh murid terjadwal saat presensi masuk dilakukan.
 - **REQ-025:** Sistem harus mendukung alur penundaan jadwal terstruktur yang membatalkan sesi lama berlandaskan alasan tertulis, menerbitkan sesi pengganti, dan mengunci sesi yang telah memiliki catatan presensi hadir.
 - **REQ-026:** Sistem harus menyediakan tampilan kalender terpadu yang memadukan jadwal sesi bimbingan belajar dan agenda kegiatan umum lembaga.
 
@@ -403,11 +412,12 @@ Fitur ini mengotomatisasi perhitungan honorarium mengajar tutor berdasarkan Sura
 4. Slip gaji individual dapat diunduh dalam format PDF potret resmi dengan rincian per pertemuan dan tanda tangan pengesahan.
 
 **Persyaratan Fungsional:**
-- **REQ-033:** Sistem harus mengelola master data kategori tutorial dan tarif honorarium sesuai Surat Keputusan Kepala PKBM Pikat untuk minimal enam jenis layanan bimbingan.
-- **REQ-034:** Sistem harus mendeteksi secara otomatis sesi tutorial gabungan komunitas yang melibatkan siswa dari lebih dari satu rombongan belajar dan menerapkan perhitungan tarif kelipatan rombel.
-- **REQ-035:** Sistem harus membekukan nominal honorarium pada setiap transaksi presensi yang selesai agar data keuangan historis bersifat kekal dan tidak berubah saat tarif master diperbarui.
+- **REQ-033:** Sistem harus mengelola master data kategori tutorial dan tarif honorarium sesuai Surat Keputusan Kepala PKBM Pikat untuk minimal enam jenis layanan bimbingan serta menyediakan pengaturan dinamis bagi Administrator untuk menetapkan apakah suatu kategori dihitung secara Flat Per Pertemuan (`is_flat_pertemuan`) atau Per Murid.
+- **REQ-034:** Sistem harus mengelompokkan presensi multi-murid yang dilakukan dalam satu sesi mengajar menggunakan `kode_pertemuan`, menerapkan satu kali tarif flat per pertemuan (tidak dikalikan jumlah murid) pada kategori berstatus flat pertemuan dengan tampilan satu baris per sesi yang memuat daftar murid hadir, serta mendeteksi secara otomatis sesi tutorial gabungan komunitas yang melibatkan siswa dari lebih dari satu rombongan belajar dan menerapkan perhitungan tarif kelipatan rombel.
+- **REQ-035:** Sistem harus membekukan nominal honorarium (`nominal_honor_snapshot`) dan status skema tarif (`is_flat_pertemuan_snapshot`) pada setiap transaksi presensi yang selesai agar data keuangan historis bersifat kekal dan tidak berubah saat tarif master diperbarui.
 - **REQ-036:** Sistem harus menyediakan fitur cetak slip gaji tutor dalam format PDF resmi dengan rincian sesi mengajar dan pengesahan lembaga.
 - **REQ-037:** Sistem harus menyediakan fitur ekspor rekapitulasi penggajian bulanan ke dalam format Excel dan PDF.
+- **REQ-058:** Sistem harus menyediakan fitur ekspor rekonsiliasi presensi mengajar tutor ke dalam format JSON dan CSV yang terstandardisasi untuk diimpor secara langsung oleh SIMPIKAT, menyertakan nominal honorarium hasil hitung presensi (termasuk skema flat pertemuan dan pengelompokan multi-murid) sehingga nilai penggajian di SIMPIKAT 100% identik dan konsisten tanpa terpengaruh disparitas master tarif SK lokal SIMPIKAT.
 
 
 ### 4.9 Pengelolaan Data Induk Akademik, Jenjang Paket Kesetaraan, Rombel Kelas, Siklus Hidup Siswa, dan Multi-Titik Lokasi Presensi
@@ -506,7 +516,7 @@ Fitur ini menyediakan fasilitas pencarian data presensi terpadu multi-filter, ek
 2. Pengguna menentukan kriteria filter: rentang tanggal, nama tutor, nama siswa, moda pembelajaran, status kehadiran, dan kelas.
 3. Sistem menyajikan tabel data presensi yang sesuai kriteria pencarian.
 4. Pengguna menekan tombol 'Ekspor Excel' untuk mengunduh rekapitulasi 14 kolom lengkap (waktu, durasi, tutor, murid, rombel, koordinat, status, nominal honorarium).
-5. Pengguna menekan tombol 'Cetak PDF' untuk mengunduh berkas laporan bertata letak lanskap berstempel dan kop surat resmi lembaga.
+5. Pengguna menekan tombol 'Cetak PDF' untuk mengunduh berkas laporan bertata letak lanskap berformat kop resmi dan lembar pengesahan lembaga.
 6. Setiap aksi pembatalan jadwal, reschedule sesi, dan verifikasi lupa lapor tercatat permanen pada tabel log audit.
 
 **Kriteria Keberterimaan (Acceptance Criteria):**
@@ -520,6 +530,32 @@ Fitur ini menyediakan fasilitas pencarian data presensi terpadu multi-filter, ek
 - **REQ-052:** Sistem harus menyediakan fitur ekspor laporan presensi ke dalam format Excel empat belas kolom yang memuat data waktu presensi, durasi, identitas pengajar, murid, kelas, koordinat GPS, status verifikasi, dan nominal honorarium.
 - **REQ-053:** Sistem harus menyediakan fitur ekspor laporan presensi ke dalam format PDF dokumen resmi bertata letak lanskap dengan kop surat resmi PKBM Pikat.
 - **REQ-054:** Sistem harus mencatat seluruh riwayat pembatalan jadwal, perubahan sesi belajar, dan persetujuan lupa lapor ke dalam tabel log audit yang tidak dapat dihapus.
+
+
+### 4.13 Pengaturan Kebijakan Toleransi Waktu Presensi Terpusat & Kunci Jadwal Siswa (Centralized Attendance Time Tolerance & Schedule Gating)
+
+**Deskripsi dan Prioritas:**
+Fitur ini memfasilitasi Super Admin untuk mengonfigurasi parameter toleransi waktu kehadiran dan kepulangan secara terpusat untuk seluruh peran (Tutor, Murid, dan Mahasiswa Magang) dalam satuan menit, menyelaraskan evaluasi waktu buka presensi masuk, batas toleransi keterlambatan, batas kepulangan menit sebelum jam selesai, serta mengeliminasi redundansi konfigurasi toleransi di master shift. Prioritas implementasi: Wajib (Tinggi).
+
+**User Story:**
+> Sebagai Super Admin, saya ingin mengatur kebijakan batas awal presensi masuk, toleransi keterlambatan, dan batas kepulangan sebelum jam selesai dalam satuan menit melalui satu panel kontrol terpusat, sehingga seluruh sistem presensi berjalan dengan aturan waktu yang konsisten, adil, dan transparan tanpa bentrok konfigurasi.
+
+**Urutan Stimulus dan Respons:**
+1. Administrator membuka menu Toleransi Waktu di navigasi admin.
+2. Sistem menyajikan nilai konfigurasi terkini: batas awal buka absen masuk (menit sebelum jadwal), batas toleransi terlambat (menit setelah jadwal), batas awal buka absen pulang (menit sebelum jam selesai), dan switch status kunci jadwal KBM mandiri murid.
+3. Administrator memperbarui nilai konfigurasi sesuai kebijakan operasional lembaga terkini.
+4. Administrator menekan tombol 'Simpan & Standarisasikan Waktu Presensi'.
+5. Sistem memvalidasi input, menyimpan rekaman ke tabel `pengaturan_presensi`, dan secara otomatis menyinkronkan nilai toleransi ke seluruh data master shift kerja aktif di basis data.
+
+**Kriteria Keberterimaan (Acceptance Criteria):**
+1. Perubahan konfigurasi waktu presensi oleh Super Admin berlaku seketika di seluruh modul evaluasi presensi (Tutor, Murid, Magang).
+2. Perhitungan kepulangan Tutor dan Magang mengacu secara konsisten pada selisih menit sebelum jam selesai jadwal/shift (`early_checkout_minutes`).
+3. Form penambahan dan edit shift kerja magang tidak lagi menampilkan input redundan toleransi menit dan mengindikasikan status toleransi terstandarisasi sistem.
+
+**Persyaratan Fungsional:**
+- **REQ-055:** Sistem harus menyediakan panel pengaturan toleransi waktu presensi terpusat yang dapat dikonfigurasi secara mandiri oleh Super Admin untuk mengatur batas buka presensi masuk, toleransi keterlambatan masuk, dan batas kepulangan sebelum jam selesai dalam satuan menit bulat.
+- **REQ-056:** Sistem harus mengevaluasi kelayakan presensi pulang tutor dan mahasiswa magang berdasarkan selisih menit sebelum jam selesai jadwal/shift resmi yang ditetapkan (`jam_selesai - early_checkout_minutes`) tanpa menggunakan persentase durasi.
+- **REQ-057:** Sistem harus menyinkronkan seluruh nilai toleransi waktu presensi ke seluruh data shift kerja operasional saat konfigurasi diperbarui oleh administrator.
 
 
 ---
@@ -550,15 +586,15 @@ Mengacu pada materi standar kualitas perangkat lunak IEEE, sistem presensi ini m
 - **Availability (Ketersediaan):** Sistem harus menjamin ketersediaan layanan minimal 99,5% selama jam operasional kegiatan belajar mengajar (pukul 07.00 hingga 21.00 WIB setiap hari) tanpa downtime yang tidak terencana.
 - **Reliability (Keandalan):** Tingkat keberhasilan transaksi pencatatan presensi, penjadwalan, dan perhitungan honorarium harus mencapai minimal 99% per minggu tanpa adanya kegagalan integritas data relasional.
 - **Ergonomy / Usability (Kenyamanan Pakai):** Antarmuka sistem dirancang sangat ergonomis untuk pengoperasian satu tangan pada layar ponsel pintar, menyajikan tombol navigasi bawah, teks kontras tinggi, kendali kamera lengkap, serta dukungan tema terang dan gelap.
-- **Portability (Kemudahan Portabilitas):** Sistem dapat dijalankan secara konsisten pada berbagai peramban web modern (Google Chrome, Mozilla Firefox, Microsoft Edge, Safari) lintas sistem operasi (Android, iOS, Windows, Linux, macOS) dan dapat dikemas sebagai APK Android native Capacitor.
+- **Portability (Kemudahan Portabilitas):** Sistem dapat dijalankan secara konsisten pada berbagai peramban web modern (Google Chrome, Mozilla Firefox, Microsoft Edge, Safari) lintas sistem operasi (Android, iOS, Windows, Linux, macOS).
 - **Maintainability (Kemudahan Pemeliharaan):** Struktur kode sumber menerapkan Clean Architecture berbasis Dedicated Service Layer, mematuhi standar penulisan program PHP PSR-12, dan tervalidasi secara berkala menggunakan perkakas Laravel Pint.
 - **Response Time & Performance (Batasan Waktu):** Sistem menetapkan batasan waktu respons halaman maksimal 2 detik dan sinkronisasi data presensi maksimal 500 milidetik pada kondisi jaringan stabil.
 - **Safety (Toleransi Kesalahan):** Menerapkan proteksi terhadap kesalahan input manusia, mekanisme pemulihan sesi menggantung, dan penguncian data transaksi masa lalu dari modifikasi tidak disengaja.
 - **Security (Keamanan dan Privasi):** Penerapan kontrol akses berbasis peran (RBAC) berlapis, pertahanan anti-fake GPS (mock location detection), perlindungan data pribadi geolokasi dan biometrik wajah civitas akademika.
 
 ### 5.5 Aturan Bisnis (Business Rules)
-- 1. Regulasi Tarif Honorarium SK: Perhitungan honorarium mengajar tutor wajib berpedoman mutlak pada Surat Keputusan Kepala PKBM Pikat Nomor 014/SK/PKBM-PIKAT/IX/2026 yang mencakup 6 kategori tutorial dan perhitungan tarif kelipatan untuk sesi gabungan multi-rombel.
-- 2. Kelayakan Kepulangan Hibrida: Formulir presensi pulang tutor hanya dapat dibuka jika waktu bimbingan telah mencapai 10 menit sebelum jam jadwal berakhir ATAU tutor telah menyelesaikan minimal 80% dari durasi rencana bimbingan.
+- 1. Regulasi Tarif Honorarium SK & Skema Flat Pertemuan Dinamis: Perhitungan honorarium mengajar tutor wajib berpedoman mutlak pada Surat Keputusan Kepala PKBM Pintar Berbakat Nomor 014/SK/PKBM-PIKAT/IX/2026 yang mencakup 6 kategori tutorial, perhitungan tarif kelipatan untuk sesi gabungan multi-rombel, serta pengaturan dinamis Tarif Flat Per Pertemuan (`is_flat_pertemuan`) di mana sesi mengajar bersama banyak murid dihitung 1 kali tarif flat per pertemuan (misal Rp 75.000) dalam 1 baris rincian pertemuan tanpa dikalikan jumlah murid.
+- 2. Kelayakan Kepulangan Berbasis Toleransi Menit Sebelum Selesai: Formulir presensi pulang tutor dan mahasiswa magang dibuka mengacu pada kebijakan toleransi menit sebelum jam selesai/pulang resmi yang ditetapkan Super Admin pada tabel `pengaturan_presensi` (misal: 30 menit sebelum jam selesai), tanpa menggunakan persentase durasi.
 - 3. Hak Otoritas Persetujuan Tunggal: Kewenangan mutlak pemberian persetujuan atau penolakan permohonan lupa lapor retroaktif dan dispensasi izin/sakit berada sepenuhnya pada peran Kepala Sekolah.
 - 4. Pembatasan Presensi Mandiri Siswa: Siswa hanya berhak mencatat presensi kedatangan satu kali per hari dalam radius 100 meter dari sekolah, dengan toleransi keterlambatan 30 menit setelah jam mulai KBM.
 - 5. Kekekalan Data Finansial (Immutability): Setiap transaksi presensi yang telah diverifikasi hadir membekukan nilai nominal honorarium dan durasi mengajar secara permanen sehingga tidak terpengaruh oleh revisi tarif SK di masa depan.
@@ -585,7 +621,6 @@ Sistem menjamin integritas data secara menyeluruh melalui tiga pilar: (1) Prinsi
 |---|---|
 | **API (Application Programming Interface)** | Sekumpulan protokol dan antarmuka pemrograman yang memungkinkan pertukaran data dan komunikasi antar-komponen perangkat lunak secara terstandarisasi. |
 | **Bcrypt** | Algoritma fungsi hashing kunci adaptif satu arah yang digunakan untuk mengamankan kata sandi dengan menambahkan nilai salt acak guna menangkal serangan rainbow table. |
-| **Capacitor** | Kerangka kerja lintas platform modern yang memungkinkan pembungkusan aplikasi web berbasis HTML5/JS menjadi aplikasi native Android siap pasang. |
 | **CSRF (Cross-Site Request Forgery)** | Bentuk serangan siber di mana penyerang mengecoh peramban korban untuk mengeksekusi aksi yang tidak diinginkan pada aplikasi terotentikasi. |
 | **DBMS (Database Management System)** | Perangkat lunak sistem yang bertugas menyimpan, mengelola, mengamankan, dan memanipulasi data dalam struktur tabel relasional. |
 | **Eager Loading** | Teknik optimasi pengambilan data relasional pada Object-Relational Mapping (ORM) yang memuat entitas terkait secara sekaligus guna mengeliminasi masalah N+1 Query. |
@@ -594,7 +629,7 @@ Sistem menjamin integritas data secara menyeluruh melalui tiga pilar: (1) Prinsi
 | **HTTPS (Hypertext Transfer Protocol Secure)** | Protokol komunikasi jaringan aman yang mengenkripsi seluruh transmisi data menggunakan protokol Transport Layer Security (TLS). |
 | **Just-In-Time Provisioning** | Mekanisme pembuatan akun dan profil pengguna lokal secara otomatis pada saat otentikasi Single Sign-On pertama kali berhasil diverifikasi. |
 | **Mock Location** | Metode atau aplikasi pada perangkat gawai yang memalsukan koordinat penerima GPS asli menjadi koordinat tiruan di tempat lain. |
-| **PWA (Progressive Web App)** | Metodologi rekayasa web yang mengombinasikan Service Worker dan Web App Manifest untuk menghadirkan pengalaman aplikasi native pada peramban. |
+| **PWA (Progressive Web App)** | Metodologi rekayasa web yang mengombinasikan Service Worker dan Web App Manifest untuk menghadirkan pengalaman aplikasi native pada peramban web modern. |
 | **RBAC (Role-Based Access Control)** | Pendekatan keamanan sistem yang membatasi otorisasi akses menu dan fitur berdasarkan peran operasional pengguna. |
 | **SoftDeletes** | Pola penghapusan data secara logis di mana baris data ditandai dengan timestamp penghapusan tanpa menghapus data secara fisik dari basis data. |
 | **VAPID (Voluntary Application Server Identification)** | Spesifikasi standar terbuka (RFC 8292) untuk mengautentikasi dan mengamankan pengiriman notifikasi Web Push dari server aplikasi ke agen peramban. |
@@ -607,10 +642,10 @@ Sistem menjamin integritas data secara menyeluruh melalui tiga pilar: (1) Prinsi
 Menggambarkan alur operasional lintas 5 peran pengguna, mulai dari penjadwalan KBM oleh tutor, validasi geofence dan swafoto presensi mengajar, verifikasi mandiri kedatangan murid, eskalasi permohonan lupa lapor ke Kepala Sekolah, hingga otomasi kalkulasi honorarium SK dan penerbitan slip gaji.
 
 ### Entity Relationship Diagram (ERD)
-Menggambarkan rancangan konseptual, logis, dan fisik basis data yang menghubungkan 18 tabel relasional fisik aktif sistem, yaitu: `users`, `admin`, `kepala_sekolah`, `tutor`, `murid`, `magang`, `jenjang_paket`, `kelas`, `kategori_tutorial`, `jadwal_rutin`, `jadwal_sesi`, `jadwal_kerja`, `lokasi_presensi`, `presensi`, `presensi_mandiri_murid`, `presensi_karyawan`, `pengajuan_lupa_lapor`, `pengajuan_izin_sakit`, dan `push_subscriptions`.
+Menggambarkan rancangan konseptual, logis, dan fisik basis data yang menghubungkan 20 tabel relasional fisik aktif sistem, yaitu: `users`, `admin`, `kepala_sekolah`, `tutor`, `murid`, `magang`, `jenjang_paket`, `kelas`, `kategori_tutorial`, `jadwal_rutin`, `jadwal_sesi`, `jadwal_kerja`, `lokasi_presensi`, `presensi`, `presensi_mandiri_murid`, `presensi_karyawan`, `pengajuan_lupa_lapor`, `pengajuan_izin_sakit`, `push_subscriptions`, dan `pengaturan_presensi`.
 
 ### Use Case Diagram
-Memodelkan seluruh interaksi antara 5 aktor (Super Admin, Kepala Sekolah, Tutor, Murid, Magang) dengan 12 paket fungsional utama sistem presensi digital.
+Memodelkan seluruh interaksi antara 5 aktor (Super Admin, Kepala Sekolah, Tutor, Murid, Magang) dengan 13 paket fungsional utama sistem presensi digital.
 
 ### State Transition Diagram
 Menggambarkan siklus hidup perubahan status sesi bimbingan belajar (dijadwalkan -> berlangsung -> selesai / dibatalkan / direschedule), siklus status presensi (pending -> hadir / terlambat / ditolak), serta siklus status pengajuan lupa lapor dan izin (pending -> disetujui / ditolak).
@@ -622,11 +657,11 @@ Menggambarkan siklus hidup perubahan status sesi bimbingan belajar (dijadwalkan 
 | Item Teknis Lanjutan | Uraian Keputusan dan Realisasi Arsitektur | Status Resolusi |
 |---|---|---|
 | **Infrastruktur Peta Digital Mandiri** | Meniadakan dependensi CDN eksternal dengan memasang paket lokal Leaflet dan menerapkan filter CSS dark mode mandiri pada ubin OpenStreetMap. | 🟢 Selesai / Terimplementasi Penuh |
-| **Standar Skema Honorarium SK** | Menggantikan tarif statis per jam dengan master 6 tarif SK Kepala PKBM, deteksi multi-rombel, dan immutability snapshot data keuangan. | 🟢 Selesai / Terimplementasi Penuh |
-| **Aturan Kelayakan Pulang Hibrida** | Menggantikan aturan kaku minimal 1 jam dengan formula cerdas 10 menit sebelum jam selesai ATAU 80% capaian durasi bimbingan efektif. | 🟢 Selesai / Terimplementasi Penuh |
+| **Standar Skema Honorarium SK & Flat Pertemuan Dinamis** | Menggantikan tarif statis per jam dengan master 6 tarif SK Kepala PKBM, opsi dinamis Tarif Flat Per Pertemuan (`is_flat_pertemuan`), pengelompokan sesi multi-murid (`kode_pertemuan`), deteksi multi-rombel, dan immutability snapshot data keuangan. | 🟢 Selesai / Terimplementasi Penuh |
+| **Kebijakan Toleransi Waktu & Kelayakan Pulang Terpusat** | Menggantikan perhitungan persentase durasi dan toleransi terpecah dengan kebijakan waktu terpusat berbasis menit bulat pada tabel `pengaturan_presensi`, di mana kepulangan dibuka berdasarkan batas menit sebelum jam selesai jadwal/shift (`early_checkout_minutes`). | 🟢 Selesai / Terimplementasi Penuh |
 | **Presensi Mandiri Murid & Time-Gating** | Menerapkan single check-in harian murid dengan penguncian kamera sebelum H-30 menit dan penandaan otomatis status keterlambatan >30 menit. | 🟢 Selesai / Terimplementasi Penuh |
 | **Single Sign-On (SSO) SIMPIKAT** | Integrasi otentikasi lintas basis data dengan portal induk SIMPIKAT dan mekanisme Just-In-Time Provisioning profil akun otomatis. | 🟢 Selesai / Terimplementasi Penuh |
-| **Manajemen Izin Aplikasi Android Capacitor** | Menyusun alur inisialisasi izin kamera dan geolokasi web secara sekuensial guna mencegah terjadinya tabrakan antarmuka WebView native. | 🟢 Selesai / Terimplementasi Penuh |
-| **Layanan Web Push Notification VAPID** | Mengirimkan notifikasi seketika ke peramban dan ponsel pengguna untuk persetujuan lupa lapor, izin, pengingat KBM, dan reschedule. | 🟢 Selesai / Terimplementasi Penuh |
-| **Format Ekspor Rekapitulasi Data** | Standardisasi ekspor laporan presensi ke dalam lembar sebar Excel 14 kolom terstruktur dan berkas cetak PDF bertata letak lanskap berstempel resmi. | 🟢 Selesai / Terimplementasi Penuh |
+| **Manajemen Pemanggilan Web API Kamera & GPS** | Menyusun alur inisialisasi sensor kamera dan geolokasi web secara sekuensial guna mencegah terjadinya tabrakan antarmuka peramban pada gawai seluler. | 🟢 Selesai / Terimplementasi Penuh |
+| **Layanan Web Push Notification VAPID** | Mengirimkan notifikasi seketika ke peramban pengguna untuk persetujuan lupa lapor, izin, pengingat KBM, dan reschedule. | 🟢 Selesai / Terimplementasi Penuh |
+| **Format Ekspor Rekapitulasi Data** | Standardisasi ekspor laporan presensi ke dalam lembar sebar Excel 14 kolom terstruktur dan berkas cetak PDF bertata letak lanskap berformat kop dan pengesahan resmi lembaga. | 🟢 Selesai / Terimplementasi Penuh |
 

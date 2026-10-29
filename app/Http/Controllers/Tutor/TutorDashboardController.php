@@ -86,11 +86,66 @@ class TutorDashboardController extends Controller
             $now = Carbon::now($tz);
 
             // Ambil semua sesi KBM hari ini milik tutor ini
-            $todaySessions = JadwalSesi::with(['siswa', 'presensi', 'lokasiPresensi', 'kategoriTutorial'])
+            $rawTodaySessions = JadwalSesi::with(['murid.relKelas', 'siswa.relKelas', 'presensi', 'lokasiPresensi', 'jadwalRutin.lokasiPresensi', 'kategoriTutorial'])
                 ->where('tutor_id', $tutor->id)
                 ->whereDate('tanggal_rencana', $today)
                 ->orderBy('jam_masuk_rencana')
                 ->get();
+
+            // Kelompokkan sesi KBM hari ini berdasarkan slot waktu & layanan (Multi-Murid dalam 1 Sesi Pertemuan)
+            $todaySessions = $rawTodaySessions
+                ->groupBy(function (JadwalSesi $s) {
+                    $lokId = $s->lokasi_presensi_id ?? $s->jadwalRutin?->lokasi_presensi_id ?? '0';
+
+                    return implode('|', [
+                        substr((string) $s->jam_masuk_rencana, 0, 5),
+                        substr((string) $s->jam_pulang_rencana, 0, 5),
+                        (string) ($s->kategori_tutorial_id ?? '0'),
+                        (string) $lokId,
+                        (string) ($s->jenis_sesi ?? 'reguler'),
+                    ]);
+                })
+                ->map(function ($items) {
+                    /** @var JadwalSesi $first */
+                    $first = $items->first();
+                    $muridNames = $items->map(function ($s) {
+                        $m = $s->murid ?? $s->siswa;
+
+                        return $m->nama_murid ?? ($m->nama_siswa ?? ($m->nama_lengkap ?? 'Murid PKBM'));
+                    })->unique()->values();
+
+                    $kelasLabels = $items->map(function ($s) {
+                        $m = $s->murid ?? $s->siswa;
+
+                        return $m?->relKelas?->nama_kelas ?? ($m?->jenjang_paket_label ?? null);
+                    })->filter()->unique()->values();
+
+                    $allDone = $items->every(fn ($s) => $s->status === 'selesai' || ($s->presensi && $s->presensi->foto_selesai));
+                    $anyInProgress = ! $allDone && $items->contains(fn ($s) => $s->status === 'berlangsung' || ($s->presensi && $s->presensi->foto_mulai && ! $s->presensi->foto_selesai));
+
+                    return (object) [
+                        'id' => $first->id,
+                        'sesi_ids' => $items->pluck('id')->values()->all(),
+                        'murid' => $first->murid,
+                        'siswa' => $first->siswa,
+                        'jumlah_murid' => $muridNames->count(),
+                        'nama_murid_display' => $muridNames->count() > 1
+                            ? $muridNames->implode(', ').' ('.$muridNames->count().' Murid)'
+                            : ($muridNames->first() ?? 'Murid PKBM'),
+                        'jenjang_label' => $kelasLabels->isNotEmpty() ? $kelasLabels->implode(' & ') : 'Bimbingan KBM',
+                        'jam_masuk_rencana' => $first->jam_masuk_rencana,
+                        'jam_pulang_rencana' => $first->jam_pulang_rencana,
+                        'durasi_jam' => $first->durasi_jam,
+                        'status' => $allDone ? 'selesai' : ($anyInProgress ? 'berlangsung' : $first->status),
+                        'is_done' => $allDone,
+                        'is_in_progress' => $anyInProgress,
+                        'presensi' => $first->presensi,
+                        'lokasiPresensi' => $first->lokasiPresensi ?? $first->jadwalRutin?->lokasiPresensi,
+                        'kategoriTutorial' => $first->kategoriTutorial,
+                        'is_flat_pertemuan' => (bool) ($first->kategoriTutorial?->is_flat_pertemuan ?? false),
+                    ];
+                })
+                ->values();
 
             // Ambil estimasi payroll bulan berjalan
             try {
@@ -99,12 +154,41 @@ class TutorDashboardController extends Controller
                 $payrollPreview = null;
             }
 
-            // Ambil semua presensi hari ini milik tutor (beserta relasi siswa untuk ditampilkan)
-            $recentPresensi = $this->presensiQueryForTutor($tutor)
-                ->with('siswa')
+            // Ambil semua presensi hari ini milik tutor (dikelompokkan per pertemuan untuk tampilan multi-murid/flat yang rapi)
+            $rawRecentPresensi = $this->presensiQueryForTutor($tutor)
+                ->with(['murid', 'siswa', 'kategoriTutorial'])
                 ->whereDate('tgl_presensi', $today)
                 ->orderByDesc('id')
                 ->get();
+
+            $recentPresensi = $rawRecentPresensi
+                ->groupBy(function (Presensi $p) {
+                    if (! empty($p->kode_pertemuan)) {
+                        return 'PRT:'.$p->kode_pertemuan;
+                    }
+                    if ($p->foto_mulai) {
+                        return 'FOTO:'.$p->foto_mulai;
+                    }
+
+                    return 'ROW:'.$p->id;
+                })
+                ->map(function ($items) {
+                    /** @var Presensi $first */
+                    $first = $items->first();
+                    $names = $items->map(function ($item) {
+                        $m = $item->murid ?? $item->siswa;
+
+                        return $m?->nama_murid ?? ($m?->nama_siswa ?? 'Murid #'.($item->murid_id ?? $item->siswa_id));
+                    })->unique()->sort()->values();
+
+                    $first->siswa_label_group = $names->count() > 1
+                        ? $names->implode(', ').' ('.$names->count().' Murid)'
+                        : ($names->first() ?? 'Murid');
+                    $first->jumlah_murid_group = $names->count();
+
+                    return $first;
+                })
+                ->values();
 
             // Ambil jadwal mendatang (dari hari ini ke depan, maks 8 item)
             $upcomingJadwal = Jadwal::query()

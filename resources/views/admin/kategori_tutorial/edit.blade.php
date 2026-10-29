@@ -132,6 +132,16 @@
                     </div>
                 </div>
 
+                <div class="form-field-wrapper mb-4">
+                    <div class="checkbox-toggle-card">
+                        <input type="checkbox" id="check_flat_pertemuan" name="is_flat_pertemuan" value="1" {{ old('is_flat_pertemuan', $kategoriTutorial->is_flat_pertemuan) ? 'checked' : '' }} class="w-auto" />
+                        <label for="check_flat_pertemuan" class="cursor-pointer m-0">
+                            <strong>Tarif Flat per Pertemuan (Tidak Dikali Jumlah Murid)</strong>
+                        </label>
+                    </div>
+                    <span class="field-help-text">Jika dicentang, honor tutor dihitung flat 1 kali per pertemuan (contoh: Rp 75.000) meskipun dihadiri banyak murid sekaligus dalam satu sesi.</span>
+                </div>
+
                 <div class="form-grid-responsive mb-4">
                     <div class="form-field-wrapper">
                         <label class="filterFieldLabel">URUTAN TAMPILAN</label>

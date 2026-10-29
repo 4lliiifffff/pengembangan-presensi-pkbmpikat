@@ -93,7 +93,7 @@
                     <div class="statusSub" style="color: #92400e; line-height: 1.5;">
                         Anda tercatat masuk pukul <strong>{{ $jamMulaiUnclosed }} WIB</strong> kemarin namun belum melakukan presensi pulang (*checkout*). Kehadiran hari ini tetap dapat dicatat normal.
                     </div>
-                    <div class="d-flex items-center gap-2 mt-2.5 flex-wrap">
+                    <div class="statusBannerActions d-flex items-center gap-2 mt-2.5 flex-wrap">
                         <a href="https://wa.me/{{ $adminWaNumber }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer"
                            class="profileBtnPrimary text-xs py-1.5 px-3 d-inline-flex items-center gap-1"
                            style="background: #059669; border-color: #059669;">
