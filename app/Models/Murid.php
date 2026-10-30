@@ -36,6 +36,7 @@ class Murid extends Model
         'no_absen',     // Nomor Absen Murid
         'nis',          // Nomor Induk Siswa (NIS)
         'nisn',         // Nomor Induk Siswa Nasional (NISN)
+        'nik',          // Nomor Induk Kependudukan (KTP/KK 16 digit dari SIMPIKAT)
         'nama_murid',   // Nama lengkap murid
         'nama_siswa',   // Alias backward compatibility
         'is_abk',       // Status Anak Berkebutuhan Khusus (ABK)

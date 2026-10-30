@@ -300,18 +300,60 @@ class SimpikatAuthService
 
         $nik = $this->resolveNikForUser($simpikatUser, $mappedRole);
 
-        // Cari user yang sudah ada berdasarkan email atau NIK
-        $user = null;
-        if (! empty($simpikatUser->email)) {
+        // 1. Prioritas Pertama: Cari berdasarkan simpikat_id (Jangkar Permanen Anti-Duplikat)
+        $user = User::where('simpikat_id', $simpikatUser->id)->first();
+
+        // 2. Prioritas Kedua: Cari berdasarkan username
+        if (! $user && ! empty($simpikatUser->nama_pengguna)) {
+            $user = User::where('username', $simpikatUser->nama_pengguna)->first();
+        }
+
+        // 3. Prioritas Ketiga: Cari berdasarkan email
+        if (! $user && ! empty($simpikatUser->email)) {
             $user = User::where('email', $simpikatUser->email)->first();
         }
 
+        // 4. Prioritas Keempat: Cari berdasarkan NIK
         if (! $user) {
             $user = User::where('nik', $nik)->first();
         }
 
+        // 5. Prioritas Kelima (Khusus Murid): Cari relasi dari tabel murid via NIS/NISN atau NIK KTP
+        if (! $user && ($mappedRole === 'murid' || $mappedRole === 'siswa')) {
+            try {
+                $peserta = DB::connection($this->connection)
+                    ->table('peserta_didik')
+                    ->where('pengguna_id', $simpikatUser->id)
+                    ->first();
+
+                if ($peserta) {
+                    $existingMurid = Murid::where(function ($q) use ($peserta) {
+                        if (! empty($peserta->nomor_induk)) {
+                            $q->orWhere('nis', (string) $peserta->nomor_induk);
+                        }
+                        if (! empty($peserta->nisn)) {
+                            $q->orWhere('nisn', (string) $peserta->nisn);
+                        }
+                        if (! empty($peserta->nik)) {
+                            $q->orWhere('nik', (string) $peserta->nik);
+                        }
+                    })->first();
+
+                    if ($existingMurid && $existingMurid->user_id) {
+                        $user = User::find($existingMurid->user_id);
+                    }
+                }
+            } catch (\Throwable) {
+                // Abaikan jika query cross-db gagal
+            }
+        }
+
         if ($user) {
-            // Sinkronisasi data terkini & password (jika plainPassword disediakan)
+            // Sinkronisasi data terkini & kunci identitas abadi
+            $user->simpikat_id = $simpikatUser->id;
+            if (! empty($simpikatUser->nama_pengguna)) {
+                $user->username = (string) $simpikatUser->nama_pengguna;
+            }
             $user->nama_lengkap = (string) $simpikatUser->nama;
             $user->role = $mappedRole;
             if ($plainPassword !== null && $plainPassword !== '') {
@@ -323,8 +365,10 @@ class SimpikatAuthService
             }
             $user->save();
         } else {
-            // Buat akun User baru
+            // Buat akun User baru dengan simpikat_id dan username terpetakan
             $user = User::create([
+                'simpikat_id' => $simpikatUser->id,
+                'username' => ! empty($simpikatUser->nama_pengguna) ? (string) $simpikatUser->nama_pengguna : null,
                 'nik' => $nik,
                 'nama_lengkap' => (string) $simpikatUser->nama,
                 'email' => ! empty($simpikatUser->email) ? (string) $simpikatUser->email : null,
@@ -442,10 +486,10 @@ class SimpikatAuthService
             $noHp = '081234567890';
 
             if ($peserta) {
-                $noAbsen = (string) ($peserta->nomor_induk ?: ($peserta->nisn ?: $noAbsen));
-                $namaMurid = (string) ($peserta->nama_lengkap ?: $namaMurid);
-                $namaWali = (string) ($peserta->nama_wali ?: ($peserta->nama_ayah ?: $namaWali));
-                $noHp = (string) ($peserta->nomor_wa ?: ($peserta->telepon_peserta ?: $noHp));
+                $noAbsen = (string) (($peserta->nomor_induk ?? null) ?: (($peserta->nisn ?? null) ?: $noAbsen));
+                $namaMurid = (string) (($peserta->nama_lengkap ?? null) ?: $namaMurid);
+                $namaWali = (string) (($peserta->nama_wali ?? null) ?: (($peserta->nama_ayah ?? null) ?: $namaWali));
+                $noHp = (string) (($peserta->nomor_wa ?? null) ?: (($peserta->telepon_peserta ?? null) ?: $noHp));
             }
 
             $muridPayload = [
@@ -460,14 +504,43 @@ class SimpikatAuthService
                 'is_abk' => $isAbk,
             ];
 
+            if ($peserta) {
+                if (! empty($peserta->nik)) {
+                    $muridPayload['nik'] = substr((string) $peserta->nik, 0, 30);
+                }
+                if (! empty($peserta->nomor_induk)) {
+                    $muridPayload['nis'] = substr((string) $peserta->nomor_induk, 0, 30);
+                }
+                if (! empty($peserta->nisn)) {
+                    $muridPayload['nisn'] = substr((string) $peserta->nisn, 0, 30);
+                }
+            }
+
             if ($tutorId !== null) {
                 $muridPayload['tutor_id'] = $tutorId;
             }
 
-            Murid::updateOrCreate(
-                ['user_id' => $user->id],
-                $muridPayload
-            );
+            // Cari murid yang sudah ada agar tidak terjadi duplikasi record
+            $existingMurid = Murid::where('user_id', $user->id)->first();
+            if (! $existingMurid && $peserta) {
+                $existingMurid = Murid::where(function ($q) use ($peserta) {
+                    if (! empty($peserta->nomor_induk)) {
+                        $q->orWhere('nis', (string) $peserta->nomor_induk);
+                    }
+                    if (! empty($peserta->nisn)) {
+                        $q->orWhere('nisn', (string) $peserta->nisn);
+                    }
+                    if (! empty($peserta->nik)) {
+                        $q->orWhere('nik', (string) $peserta->nik);
+                    }
+                })->first();
+            }
+
+            if ($existingMurid) {
+                $existingMurid->update(array_merge($muridPayload, ['user_id' => $user->id]));
+            } else {
+                Murid::create(array_merge($muridPayload, ['user_id' => $user->id]));
+            }
         }
     }
 
@@ -706,9 +779,9 @@ class SimpikatAuthService
             return false;
         }
 
-        // 1. Cek jika ada kolom eksplisit is_abk atau kebutuhan_khusus
-        if (isset($peserta->is_abk)) {
-            return (bool) $peserta->is_abk;
+        // 1. Cek jika ada kolom eksplisit is_abk bernilai true
+        if (! empty($peserta->is_abk)) {
+            return true;
         }
 
         // 2. Cek kolom kelainan jasmani

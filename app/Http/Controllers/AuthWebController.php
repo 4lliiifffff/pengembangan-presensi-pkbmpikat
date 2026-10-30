@@ -79,11 +79,18 @@ class AuthWebController extends Controller
         $password = (string) $credentials['password'];
         $remember = $request->boolean('remember');
 
-        // 1. Percobaan login langsung dengan NIK (case-insensitive)
+        // 1. Percobaan login langsung dengan Username atau NIK (case-insensitive)
         $attempt = Auth::attempt([
-            'nik' => $username,
+            'username' => $username,
             'password' => $password,
         ], $remember);
+
+        if (! $attempt) {
+            $attempt = Auth::attempt([
+                'nik' => $username,
+                'password' => $password,
+            ], $remember);
+        }
 
         // 2. Percobaan login dengan Email
         if (! $attempt) {
@@ -93,7 +100,7 @@ class AuthWebController extends Controller
             ], $remember);
         }
 
-        // 3. Percobaan login variasi NIK / Nomor Absen Siswa/Murid (e.g. SW001, sw001, 001, SW0001, MRD001, siswa001@pkbmpikat.com, dll.)
+        // 3. Percobaan login variasi NIK / NIS / NISN / NIK KTP / Nomor Absen Siswa/Murid
         if (! $attempt) {
             $extracted = preg_replace('/(@pkbmpikat\.com)$/i', '', $username);
             $cleanNo = preg_replace('/^(sw|mrd|siswa|murid)/i', '', $extracted);
@@ -101,9 +108,10 @@ class AuthWebController extends Controller
             $padded3 = str_pad($cleanNo, 3, '0', STR_PAD_LEFT);
             $padded4 = str_pad($cleanNo, 4, '0', STR_PAD_LEFT);
 
-            // Cari di tabel Murid / Siswa berdasarkan NIS, NISN, atau variasi No Absen
+            // Cari di tabel Murid / Siswa berdasarkan NIS, NISN, NIK KTP, atau variasi No Absen
             $murid = Murid::where('nis', $username)
                 ->orWhere('nisn', $username)
+                ->orWhere('nik', $username)
                 ->orWhere('no_absen', $username)
                 ->orWhere('no_absen', $extracted)
                 ->orWhere('no_absen', $cleanNo)
@@ -118,11 +126,15 @@ class AuthWebController extends Controller
                 ], $remember);
             }
 
-            // Jika belum ketemu, cari di tabel Users dengan variasi NIK
+            // Jika belum ketemu, cari di tabel Users dengan variasi NIK atau Username
             if (! $attempt) {
                 $userMurid = User::whereIn('role', ['murid', 'siswa'])
                     ->where(function ($q) use ($username, $cleanNo, $padded3, $padded4) {
-                        $q->where('nik', 'MRD'.$padded3)
+                        $q->where('username', $username)
+                            ->orWhere('username', 'MRD'.$padded3)
+                            ->orWhere('username', 'MRD'.$padded4)
+                            ->orWhere('username', 'MRD'.$cleanNo)
+                            ->orWhere('nik', 'MRD'.$padded3)
                             ->orWhere('nik', 'MRD'.$padded4)
                             ->orWhere('nik', 'MRD'.$cleanNo)
                             ->orWhere('nik', 'SW'.$padded3)

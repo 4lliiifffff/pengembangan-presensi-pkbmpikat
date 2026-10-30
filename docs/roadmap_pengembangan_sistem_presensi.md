@@ -332,9 +332,14 @@
 * 🟢 **Import & Export Spreadsheet Excel/CSV:** [SELESAI] Fitur pengunggahan massal (*bulk import*) data Tutor, Siswa, Jadwal/Agenda, dan Rekap Presensi Retroaktif, serta ekspor laporan presensi berstandar akreditasi menggunakan `maatwebsite/excel`.
 * 🟢 **Interoperabilitas & Ekspor Rekonsiliasi Penggajian ke SIMPIKAT:** [SELESAI] Penambahan ekspor JSON dan CSV format sesi rekonsiliasi presensi mengajar tutor dengan snapshot nominal honor riil terhitung (termasuk skema flat pertemuan dan multi-murid) untuk diimpor secara langsung oleh SIMPIKAT tanpa distorsi perbedaan SK antar kedua sistem.
 
-### 6.3 WhatsApp Gateway & Single Sign-On (Jangka Panjang)
+### 6.3 WhatsApp Gateway, Single Sign-On & Harmonisasi Multi-Identitas SIMPIKAT
 * ⚪ **Notifikasi WhatsApp Gateway:** [PENDING] Integrasi WhatsApp Gateway pihak ketiga untuk pengiriman notifikasi langsung ke nomor wali murid.
 * 🟢 **Single Sign-On (SSO One-Time Signed Token & Shared Session SIMPIKAT):** [SELESAI] Integrasi autentikasi terpusat dua arah dengan portal SIMPIKAT (`pkbmpikat.com`). Mengimplementasikan verifikasi HMAC-SHA256 One-Time Signed Token, auto-login JIT Provisioning ke Presensi (`/sso/simpikat`), alur redirect keluar ke SIMPIKAT (`/sso/ke-simpikat`), serta panduan integrasi modul SIMPIKAT (`docs/panduan_integrasi_sso_simpikat.md`).
+* 🟢 **Harmonisasi Multi-Identitas & Proteksi Anti-Duplikasi Akun SIMPIKAT:** [SELESAI]
+  - Penambahan kolom `simpikat_id` (Indexed) dan `username` (UK) pada tabel `users`, serta pemisahan kolom `nik` (KTP 16 digit) dan `nis` pada tabel `murid`.
+  - Multi-identity resolver di `SimpikatAuthService` & `AuthWebController`: login fleksibel via Username, NIK (KTP), NIS, NISN, atau Email.
+  - Immutable Anchor `simpikat_id` menjamin kebal duplikasi akun di Presensi meskipun admin SIMPIKAT memperbarui email, username, atau NIK murid di masa mendatang.
+
 
 ---
 

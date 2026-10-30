@@ -31,7 +31,9 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
-        'nik',          // Nomor Induk Karyawan
+        'simpikat_id',  // ID pengguna di sistem SIMPIKAT (jangkar permanen)
+        'username',     // Nama pengguna untuk login
+        'nik',          // Nomor Induk Karyawan / Universal Identifier
         'nama_lengkap', // Nama lengkap pengguna
         'email',        // Alamat email pengguna
         'password',     // Password (akan di-hash otomatis oleh cast 'hashed')

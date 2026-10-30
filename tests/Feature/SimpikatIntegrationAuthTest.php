@@ -14,6 +14,114 @@ class SimpikatIntegrationAuthTest extends TestCase
 {
     use DatabaseTransactions;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $db = DB::connection('simpikat');
+        $hash = bcrypt('12345678');
+
+        $db->table('pengguna')->updateOrInsert(
+            ['nama_pengguna' => 'tutor'],
+            [
+                'nama' => 'Tutor Pengajar Vokasi',
+                'email' => 'tutor@simpikat.sch.id',
+                'kata_sandi' => $hash,
+                'peran' => 'tutor',
+                'status' => 'aktif',
+            ]
+        );
+        $tutorUser = $db->table('pengguna')->where('nama_pengguna', 'tutor')->first();
+
+        $db->table('pengguna')->updateOrInsert(
+            ['nama_pengguna' => 'admin'],
+            [
+                'nama' => 'Administrator SIMPIKAT',
+                'email' => 'admin@simpikat.sch.id',
+                'kata_sandi' => $hash,
+                'peran' => 'admin',
+                'status' => 'aktif',
+            ]
+        );
+
+        $db->table('pengguna')->updateOrInsert(
+            ['nama_pengguna' => 'orangtua'],
+            [
+                'nama' => 'Orang Tua Murid',
+                'email' => 'orangtua@simpikat.sch.id',
+                'kata_sandi' => $hash,
+                'peran' => 'orang_tua',
+                'status' => 'aktif',
+            ]
+        );
+
+        $db->table('pengguna')->updateOrInsert(
+            ['nama_pengguna' => 'budisantoso'],
+            [
+                'nama' => 'Budi Santoso',
+                'email' => 'budi@simpikat.sch.id',
+                'kata_sandi' => $hash,
+                'peran' => 'murid',
+                'status' => 'aktif',
+            ]
+        );
+        $budiUser = $db->table('pengguna')->where('nama_pengguna', 'budisantoso')->first();
+
+        $db->table('pengguna')->updateOrInsert(
+            ['nama_pengguna' => 'sitinurhaliza'],
+            [
+                'nama' => 'Siti Nurhaliza',
+                'email' => 'siti@simpikat.sch.id',
+                'kata_sandi' => $hash,
+                'peran' => 'murid',
+                'status' => 'aktif',
+            ]
+        );
+        $sitiUser = $db->table('pengguna')->where('nama_pengguna', 'sitinurhaliza')->first();
+
+        if ($tutorUser) {
+            $rombel = $db->table('rombel')->where('program', 'Paket C')->where('tingkat', '12')->first();
+            if ($rombel) {
+                $db->table('rombel')->where('id', $rombel->id)->update(['tutor_id' => $tutorUser->id]);
+            } else {
+                $db->table('rombel')->insert([
+                    'nama_rombel' => 'Rombel Paket C Tingkat 12',
+                    'program' => 'Paket C',
+                    'tingkat' => '12',
+                    'tutor_id' => $tutorUser->id,
+                ]);
+            }
+        }
+
+        if ($budiUser) {
+            $db->table('peserta_didik')->updateOrInsert(
+                ['pengguna_id' => $budiUser->id],
+                [
+                    'nomor_register' => 'REG-TEST-BUDI',
+                    'nama_lengkap' => 'Budi Santoso',
+                    'program_pendidikan' => 'Paket C',
+                    'tingkat_kelas' => '12',
+                    'status_siswa' => 'aktif',
+                    'is_abk' => 0,
+                ]
+            );
+        }
+
+        if ($sitiUser) {
+            $db->table('peserta_didik')->updateOrInsert(
+                ['pengguna_id' => $sitiUser->id],
+                [
+                    'nomor_register' => 'REG-TEST-SITI',
+                    'nama_lengkap' => 'Siti Nurhaliza',
+                    'program_pendidikan' => 'Paket B',
+                    'tingkat_kelas' => '9',
+                    'status_siswa' => 'aktif',
+                    'is_abk' => 0,
+                ]
+            );
+        }
+    }
+
     public function test_simpikat_tutor_login_success_and_jit_provisions_tutor_profile(): void
     {
         $response = $this->post(route('login.process'), [
@@ -117,9 +225,10 @@ class SimpikatIntegrationAuthTest extends TestCase
     {
         // Simulasikan data siswa ABK di SIMPIKAT
         $simpikatDb = DB::connection('simpikat');
-        $originalPeserta = $simpikatDb->table('peserta_didik')->where('pengguna_id', 12)->first();
+        $sitiPenggunaId = $simpikatDb->table('pengguna')->where('nama_pengguna', 'sitinurhaliza')->value('id') ?? 12;
+        $originalPeserta = $simpikatDb->table('peserta_didik')->where('pengguna_id', $sitiPenggunaId)->first();
 
-        $simpikatDb->table('peserta_didik')->where('pengguna_id', 12)->update([
+        $simpikatDb->table('peserta_didik')->where('pengguna_id', $sitiPenggunaId)->update([
             'kelainan_jasmani' => 'Autisme Spektrum Ringan (ABK)',
             'diterima_di_kelompok' => 'Kelas Inklusi Khusus',
         ]);
@@ -141,7 +250,7 @@ class SimpikatIntegrationAuthTest extends TestCase
             $this->assertTrue((bool) $siswaProfile->is_abk);
         } finally {
             if ($originalPeserta) {
-                $simpikatDb->table('peserta_didik')->where('pengguna_id', 12)->update([
+                $simpikatDb->table('peserta_didik')->where('pengguna_id', $sitiPenggunaId)->update([
                     'kelainan_jasmani' => $originalPeserta->kelainan_jasmani,
                     'diterima_di_kelompok' => $originalPeserta->diterima_di_kelompok,
                 ]);

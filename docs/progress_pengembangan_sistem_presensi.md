@@ -602,7 +602,7 @@ pie title Status Fitur & Pengkondisian Sistem
   - **Status:** **SELESAI**
   - **Rincian Implementasi:** Ekspor laporan presensi komprehensif 14 kolom + KPI cards (`PresensiExport.php`), ekspor/import massal data Siswa, Tutor/Karyawan, Jadwal/Agenda, dan Presensi Retroaktif via `maatwebsite/excel`.
 
-#### 6.3 Integrasi Eksternal (Jangka Panjang)
+#### 6.3 Integrasi Eksternal (Jangka Panjang) & Harmonisasi Akun SIMPIKAT
 - 🟢 **Integrasi Akun Terpusat (SSO SIM PKBM Pikat One-Time Signed Token & Shared Session)**
   - **Status:** **SELESAI**
   - **Rincian Implementasi:**
@@ -612,6 +612,13 @@ pie title Status Fitur & Pengkondisian Sistem
     - Opsi *Cross-Subdomain Shared Session* (`SESSION_DOMAIN=.pkbmpikat.com`).
     - Panduan integrasi kode PHP siap pakai untuk SIMPIKAT pada `docs/panduan_integrasi_sso_simpikat.md`.
     - Dilengkapi 7 automated tests pada `tests/Feature/SimpikatSsoAuthTest.php` yang lulus 100%.
+- 🟢 **Harmonisasi Multi-Identitas & Proteksi Anti-Duplikasi Akun SIMPIKAT**
+  - **Status:** **SELESAI**
+  - **Rincian Implementasi:**
+    - **Database Migration:** Penambahan kolom `simpikat_id` (bigint, indexed) dan `username` (varchar 100, unique) pada tabel `users`, serta pemisahan kolom `nik` (varchar 30, kependudukan 16 digit KTP/KK) dan `nis` pada tabel `murid`.
+    - **Immutable Anchor System:** `SimpikatAuthService` mengunci relasi akun berbasis `simpikat_id`. Akun presensi 100% kebal duplikasi meskipun nama pengguna, email, atau NIK siswa diubah oleh operator SIMPIKAT.
+    - **Multi-Identity Resolver (`AuthWebController`):** Pengguna dapat login secara fleksibel menggunakan Username (`miaangelina`), NIK KTP (`327301...`), NIS, NISN, atau Email tanpa kendala.
+    - **Pengujian:** Automated test suite `SimpikatIntegrationAuthTest` (7 tests, 45 assertions) dan `QuickLoginTest` (8 tests, 84 assertions) lulus 100%.
 - ⚪ **Notifikasi WhatsApp Gateway**: [PENDING]
 
 ---

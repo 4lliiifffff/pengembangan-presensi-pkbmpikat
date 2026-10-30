@@ -1,9 +1,9 @@
 # SOFTWARE REQUIREMENTS SPECIFICATION
 ## SISTEM PRESENSI DIGITAL BERBASIS WEB PADA PUSAT KEGIATAN BELAJAR MASYARAKAT (PKBM) PINTAR BERBAKAT
-### Version 1.1.5 approved
+### Version 1.1.6 approved
 ### Penyusun: Tim Pengembang Sistem Presensi PKBM Pintar Berbakat / Mahasiswa Praktik Kerja Lapangan (PKL)
 ### Institusi: Pusat Kegiatan Belajar Masyarakat (PKBM) Pintar Berbakat, Kota Bandung, Jawa Barat
-### Tanggal Pengesahan: 29 Oktober 2026
+### Tanggal Pengesahan: 30 Oktober 2026
 
 ---
 
@@ -68,6 +68,7 @@ Lampiran C: Daftar Keputusan dan Resolusi Teknis (To Be Determined List / TBD)
 | Tim Pengembang Sistem Presensi | 28/10/2026 | Penambahan aturan dinamis tarif Flat Per Pertemuan (`is_flat_pertemuan`) pada Master Kategori Tutorial SK, pengelompokan otomatis sesi mengajar multi-murid (`kode_pertemuan` & `is_flat_pertemuan_snapshot`) dengan rincian per sesi pertemuan (Opsi A), serta sinkronisasi pemilihan otomatis seluruh murid terjadwal pada halaman presensi dan dasbor lintas peran. | 1.1.3 |
 | Tim Pengembang Sistem Presensi | 28/10/2026 | Standardisasi Kebijakan Toleransi Waktu Presensi Terpusat (`pengaturan_presensi`): penambahan panel kendali waktu presensi Super Admin, penyeragaman satuan waktu berbasis menit (batas buka masuk, toleransi keterlambatan, dan batas kepulangan menit sebelum jam selesai), eliminasi redundansi toleransi per-shift magang, serta penambahan REQ-055 s/d REQ-057. | 1.1.4 |
 | Tim Pengembang Sistem Presensi | 29/10/2026 | Penambahan fitur interoperabilitas rekonsiliasi penggajian SIMPIKAT (REQ-058): ekspor data sesi presensi mengajar ke dalam format JSON dan CSV berstruktur rekonsiliasi yang memuat snapshot nominal honor riil, jenis layanan, durasi aktual, status ABK, rombel, dan deskripsi kategori transparan untuk diimpor langsung oleh sistem SIMPIKAT tanpa distorsi perbedaan SK. | 1.1.5 |
+| Tim Pengembang Sistem Presensi | 30/10/2026 | Harmonisasi Multi-Identitas & Proteksi Anti-Duplikasi Akun SIMPIKAT: pemisahan kolom NIK KTP (16 digit) dan NIS pada profil murid, penambahan kolom `simpikat_id` (Indexed) dan `username` unik pada akun pengguna (`users`), implementasi Multi-Identity Resolver pada autentikasi lokal & JIT SIMPIKAT (mendukung login via Username, NIK KTP, NIS, NISN, atau Email), serta penguncian Immutable Anchor `simpikat_id` guna menjamin kebal duplikasi akun. | 1.1.6 |
 
 ---
 
@@ -188,27 +189,27 @@ Bagian ini menguraikan 13 fitur utama Sistem Presensi PKBM Pikat. Berdasarkan pe
 Fitur ini mengelola seluruh gerbang masuk pengguna ke dalam sistem, menyediakan fleksibilitas masukan identitas ganda menggunakan email atau Nomor Induk Kependudukan (NIK), menerapkan pertahanan terhadap serangan brute force, mengarahkan pengguna secara otomatis ke dasbor utama sesuai perannya, menyediakan fasilitas Quick Login untuk pengujian, serta menghubungkan autentikasi dengan portal induk SIMPIKAT. Prioritas implementasi: Wajib (Tinggi).
 
 **User Story:**
-> Sebagai pengguna sistem (Admin, Kepala Sekolah, Tutor, Siswa, atau Magang), saya ingin masuk ke sistem secara aman dan fleksibel menggunakan email atau NIK maupun melalui Single Sign-On SIMPIKAT, sehingga saya dapat langsung mengakses dasbor operasional sesuai hak akses peran saya tanpa hambatan teknis.
+> Sebagai pengguna sistem (Admin, Kepala Sekolah, Tutor, Siswa, atau Magang), saya ingin masuk ke sistem secara aman dan fleksibel menggunakan Username, Email, NIS/NISN, maupun NIK KTP serta melalui Single Sign-On SIMPIKAT, sehingga saya dapat langsung mengakses dasbor operasional sesuai hak akses peran saya tanpa hambatan teknis ataupun risiko duplikasi akun.
 
 **Urutan Stimulus dan Respons:**
 1. Pengguna membuka tautan aplikasi melalui peramban web atau aplikasi mobile Android Capacitor.
-2. Sistem menyajikan formulir login responsif dengan opsi masukan fleksibel (email atau NIK) dan fitur tampilkan kata sandi.
+2. Sistem menyajikan formulir login responsif dengan opsi masukan fleksibel (Username, Email, NIS/NISN, atau NIK) dan fitur tampilkan kata sandi.
 3. Pengguna memasukkan kredensial login dan menekan tombol 'Masuk'.
 4. Sistem memeriksa batas laju permintaan (Rate Limiting) maksimal 5 kali per menit per alamat IP dan akun.
 5. Jika kredensial valid, sistem meregenerasi identitas sesi pengguna, mereset counter percobaan gagal, dan mengarahkan pengguna ke dasbor perannya.
-6. Jika pengguna memilih 'Login via SIMPIKAT', sistem mengalihkan ke penyedia SSO SIMPIKAT, memverifikasi token kriptografi, melakukan provisi akun otomatis (Just-In-Time Provisioning) jika pengguna belum terdaftar, dan menginisiasi sesi lokal.
+6. Jika pengguna masuk menggunakan akun SIMPIKAT (langsung atau via SSO), sistem memeriksa jangkar identitas permanen `simpikat_id` (Immutable Anchor). Jika akun sudah pernah ada, sistem memperbarui username/email terkini tanpa membuat user baru, mengeliminasi duplikasi akun secara absolut.
 
 **Kriteria Keberterimaan (Acceptance Criteria):**
-1. Pengguna dapat masuk menggunakan email terdaftar maupun NIK dengan kata sandi yang sesuai.
+1. Pengguna dapat masuk menggunakan Username, Email terdaftar, NIS, NISN, maupun NIK KTP (16 digit) dengan kata sandi yang sesuai.
 2. Sistem memblokir sementara percobaan login ke-6 dalam kurun waktu 1 menit dari IP/kredensial yang sama dengan pesan peringatan 'Terlalu banyak percobaan login'.
 3. Sesi pengguna diarahkan dengan tepat ke rute masing-masing peran (admin/dashboard, kepsek/dashboard, tutor/dashboard, murid/dashboard, magang/dashboard).
-4. Token otentikasi SSO SIMPIKAT yang sah berhasil membuat akun lokal otomatis dan membuka akses dasbor tanpa meminta registrasi manual ulang.
+4. Token otentikasi SSO maupun sinkronisasi SIMPIKAT mengunci pengguna berdasarkan `simpikat_id`, sehingga perubahan data profil (email, username, atau NIK KTP) di SIMPIKAT tidak menghasilkan akun ganda di sistem presensi.
 
 **Persyaratan Fungsional:**
-- **REQ-001:** Sistem harus menyediakan formulir masuk yang menerima identifikasi pengguna melalui alamat email terdaftar atau Nomor Induk Kependudukan (NIK).
+- **REQ-001:** Sistem harus menyediakan formulir masuk yang menerima identifikasi pengguna secara fleksibel melalui alamat email terdaftar, Username unik, Nomor Induk Siswa (NIS/NISN), maupun Nomor Induk Kependudukan (NIK 16 digit).
 - **REQ-002:** Sistem harus membatasi percobaan masuk maksimal lima kali per menit untuk setiap alamat IP dan kombinasi akun guna mencegah serangan brute force.
 - **REQ-003:** Sistem harus mengarahkan pengguna ke antarmuka dasbor yang sesuai dengan perannya, yaitu admin, kepala sekolah, tutor, siswa, atau magang setelah autentikasi berhasil diverifikasi.
-- **REQ-004:** Sistem harus menyediakan layanan Single Sign-On yang terintegrasi dengan basis data SIMPIKAT dan mampu melakukan pembuatan data profil pengguna secara otomatis saat login pertama kali.
+- **REQ-004:** Sistem harus menyediakan layanan autentikasi terintegrasi dengan basis data SIMPIKAT yang mengunci akun berbasis identitas permanen `simpikat_id` (Immutable Anchor) guna mencegah duplikasi akun saat data profil (email, username, atau NIK) diperbarui di SIMPIKAT, serta memetakan identitas kependudukan KTP secara terpisah pada profil murid (`murid.nik`).
 - **REQ-005:** Sistem harus menyediakan fasilitas Quick Login untuk lima persona akun uji coba pada lingkungan pengembangan perangkat lunak.
 - **REQ-006:** Sistem harus menyediakan fasilitas pembaruan data profil dan pergantian kata sandi mandiri bagi pengguna yang sedang aktif.
 

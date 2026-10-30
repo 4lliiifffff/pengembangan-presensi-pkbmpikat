@@ -9,6 +9,7 @@ use App\Models\Tutor;
 use App\Models\User;
 use App\Services\SimpikatAuthService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class SimpikatSsoAuthTest extends TestCase
@@ -21,6 +22,31 @@ class SimpikatSsoAuthTest extends TestCase
     {
         parent::setUp();
         $this->ssoService = app(SimpikatAuthService::class);
+
+        $db = DB::connection('simpikat');
+        $hash = bcrypt('12345678');
+
+        $db->table('pengguna')->updateOrInsert(
+            ['nama_pengguna' => 'tutor'],
+            [
+                'nama' => 'Tutor Pengajar Vokasi',
+                'email' => 'tutor@simpikat.sch.id',
+                'kata_sandi' => $hash,
+                'peran' => 'tutor',
+                'status' => 'aktif',
+            ]
+        );
+
+        $db->table('pengguna')->updateOrInsert(
+            ['nama_pengguna' => 'admin'],
+            [
+                'nama' => 'Administrator SIMPIKAT',
+                'email' => 'admin@simpikat.sch.id',
+                'kata_sandi' => $hash,
+                'peran' => 'admin',
+                'status' => 'aktif',
+            ]
+        );
     }
 
     /**

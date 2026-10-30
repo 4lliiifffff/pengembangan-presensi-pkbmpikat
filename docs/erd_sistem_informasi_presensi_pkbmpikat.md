@@ -195,6 +195,8 @@ erDiagram
 
     users {
         bigint id PK
+        bigint simpikat_id "ID Akun SIMPIKAT (Nullable, Indexed)"
+        string username UK "Username Login Unik (Nullable)"
         string nik UK "Nomor Induk Karyawan / Identitas Unik"
         string nama_lengkap "Nama Lengkap Pengguna"
         string email UK "Email Akun Login"
@@ -300,7 +302,9 @@ erDiagram
         bigint kelas_id FK "Rombel Kelas (RESTRICT)"
         bigint tutor_id FK "Tutor Pendamping Utama (Nullable)"
         string no_absen "Nomor Urut Presensi Kelas"
+        string nis "Nomor Induk Siswa (Nullable)"
         string nisn UK "Nomor Induk Siswa Nasional (Nullable)"
+        string nik "Nomor Induk Kependudukan KTP 16 Digit (Nullable)"
         string nama_murid "Nama Lengkap Peserta Ajar"
         boolean is_abk "Indikator Kebutuhan Khusus"
         string status_murid "aktif | alumni | cuti | nonaktif"
@@ -540,7 +544,9 @@ Menyimpan identitas pengguna untuk seluruh peran dalam sistem presensi.
 | Nama Kolom | Tipe Fisik Database | Nullable? | Key / Indeks | Default Value | Deskripsi Bisnis & Batasan Nilai |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | `id` | `BIGINT UNSIGNED` | TIDAK | PK | *Auto Increment* | ID penanda unik akun pengguna. |
-| `nik` | `VARCHAR(255)` | TIDAK | UK | - | Nomor Induk Kependudukan / NIK Karyawan (Unik). |
+| `simpikat_id` | `BIGINT UNSIGNED` | YA | Indeks | `NULL` | ID Akun Pengguna permanen pada database SIMPIKAT (*Immutable Anchor* sinkronisasi lintas sistem). |
+| `username` | `VARCHAR(100)` | YA | UK | `NULL` | Username login unik (bebas karakter alphanumeric, misal `miaangelina`). |
+| `nik` | `VARCHAR(255)` | TIDAK | UK | - | Nomor Induk Karyawan / Kode Identitas Pengguna (Unik). |
 | `nama_lengkap` | `VARCHAR(255)` | YA | - | `NULL` | Nama lengkap resmi pemilik akun. |
 | `email` | `VARCHAR(255)` | TIDAK | UK | - | Alamat email unik untuk login & notifikasi. |
 | `password` | `VARCHAR(255)` | TIDAK | - | - | Password terenkripsi bcrypt/argon2 (`hashed`). |
@@ -584,7 +590,9 @@ Menyimpan biodata peserta didik pendidikan kesetaraan PKBM Pikat.
 | `kelas_id` | `BIGINT UNSIGNED` | YA | FK, Indeks | `NULL` | Relasi ke rombel `kelas.id` (RESTRICT on delete). |
 | `tutor_id` | `BIGINT UNSIGNED` | YA | FK, Indeks | `NULL` | Relasi ke `tutor.id` pembimbing utama (SET NULL). |
 | `no_absen` | `VARCHAR(255)` | YA | - | `NULL` | Nomor urut absen di rombel kelas. |
+| `nis` | `VARCHAR(30)` | YA | - | `NULL` | Nomor Induk Siswa lokal / SIMPIKAT (`nomor_induk`). |
 | `nisn` | `VARCHAR(255)` | YA | UK | `NULL` | Nomor Induk Siswa Nasional dari Dapodik. |
+| `nik` | `VARCHAR(30)` | YA | - | `NULL` | Nomor Induk Kependudukan (NIK KTP/KK 16 Digit) murid. |
 | `nama_murid` | `VARCHAR(255)` | TIDAK | Indeks | - | Nama lengkap peserta ajar. |
 | `is_abk` | `BOOLEAN` | TIDAK | Indeks | `0` | Penanda Anak Berkebutuhan Khusus (ABK penentu tarif SK). |
 | `status_murid` | `VARCHAR(255)` | TIDAK | Indeks | `'aktif'` | Status: `'aktif'`, `'alumni'`, `'cuti'`, `'nonaktif'`. |

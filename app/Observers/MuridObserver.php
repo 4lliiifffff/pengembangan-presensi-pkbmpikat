@@ -81,6 +81,9 @@ class MuridObserver
                         $userUpdates['nik'] = $targetNik;
                     }
                 }
+                if (empty($user->username) && ! User::where('username', $preferredNik)->where('id', '!=', $user->id)->exists()) {
+                    $userUpdates['username'] = $preferredNik;
+                }
 
                 $user->updateQuietly($userUpdates);
 
@@ -105,6 +108,9 @@ class MuridObserver
             if (! User::where('nik', $preferredNik)->where('id', '!=', $user->id)->exists()) {
                 $userUpdates['nik'] = $preferredNik;
             }
+            if (empty($user->username) && ! User::where('username', $preferredNik)->where('id', '!=', $user->id)->exists()) {
+                $userUpdates['username'] = $preferredNik;
+            }
             $user->updateQuietly($userUpdates);
         } elseif ($existingUserByNik && in_array($existingUserByNik->role, ['murid', 'siswa'])) {
             $user = $existingUserByNik;
@@ -116,6 +122,9 @@ class MuridObserver
             ];
             if (! User::where('nik', $preferredNik)->where('id', '!=', $user->id)->exists()) {
                 $userUpdates['nik'] = $preferredNik;
+            }
+            if (empty($user->username) && ! User::where('username', $preferredNik)->where('id', '!=', $user->id)->exists()) {
+                $userUpdates['username'] = $preferredNik;
             }
             $user->updateQuietly($userUpdates);
         } else {
@@ -138,6 +147,7 @@ class MuridObserver
             $defaultPasswordHash ??= Hash::make('password123');
 
             $user = User::create([
+                'username' => $preferredNik,
                 'nik' => $nik,
                 'nama_lengkap' => $murid->nama_murid,
                 'email' => $email,

@@ -18,6 +18,7 @@ class AdminSeeder extends Seeder
         $user = User::updateOrCreate(
             ['nik' => 'KRY002'],
             [
+                'username' => 'KRY002',
                 'nama_lengkap' => 'Natasya Dwi Putri',
                 'email' => 'natasya.putri@pkbmpikat.com',
                 'password' => Hash::make('password123'),

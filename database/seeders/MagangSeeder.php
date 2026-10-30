@@ -103,6 +103,7 @@ class MagangSeeder extends Seeder
             $user = User::updateOrCreate(
                 ['nik' => $item['nik']],
                 [
+                    'username' => $item['nik'],
                     'nama_lengkap' => $item['nama_lengkap'],
                     'email' => $item['email'],
                     'password' => $hashedPassword,
