@@ -13,22 +13,32 @@ class MuridTemplateExport implements FromArray, WithEvents, WithHeadings
     {
         return [
             [
-                'MURID-001',
-                'Ahmad Fauzi',
+                '1',
+                '26010101',
+                '3191000001',
+                '3204011234560001',
+                'MRD0001',
+                'Ari Tri Agusta',
                 'Bambang Subagyo',
                 '081234567891',
-                'Paket A',
-                '1234567890123456',
+                'Paket A - Kelas 1',
+                'TTR001',
                 'Reguler',
+                'aktif',
             ],
             [
-                'MURID-002',
-                'Siti Nurhaliza',
+                '2',
+                '25070090',
+                '3174248579',
+                '3204011234560002',
+                'MRD0002',
+                'Rafardhan Izzatul Ibad Barliant',
                 'Hartono',
                 '081298765432',
-                'Paket B',
-                '',
+                'Paket A - Kelas 2',
+                'TTR002',
                 'ABK',
+                'aktif',
             ],
         ];
     }
@@ -36,13 +46,18 @@ class MuridTemplateExport implements FromArray, WithEvents, WithHeadings
     public function headings(): array
     {
         return [
-            'Nomor Absen (NIS) *Wajib',
+            'Nomor Absen *Wajib',
+            'NIS (8 Digit - Kosongkan jika Otomatis)',
+            'NISN (Dapodik, Opsional)',
+            'NIK KTP / KK / SIMPIKAT (Opsional)',
+            'Username Akun Login (Opsional)',
             'Nama Murid *Wajib',
             'Nama Wali Murid *Wajib',
             'No WhatsApp Wali *Wajib',
             'Nama Kelas / Rombel *Wajib',
             'NIK Tutor Pembimbing (Opsional)',
             'Status ABK (Opsional: ABK / Reguler)',
+            'Status Siklus Belajar (aktif / alumni / cuti / nonaktif)',
         ];
     }
 
@@ -51,9 +66,14 @@ class MuridTemplateExport implements FromArray, WithEvents, WithHeadings
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $sheet->getStyle('A1:G1')->getFont()->setBold(true);
+                $sheet->getStyle('A1:L1')->getFont()->setBold(true);
 
-                foreach (range('A', 'G') as $col) {
+                // Format kolom numerik identitas sebagai teks
+                $sheet->getStyle('B2:E100')->getNumberFormat()->setFormatCode('@');
+                $sheet->getStyle('H2:H100')->getNumberFormat()->setFormatCode('@');
+                $sheet->getStyle('J2:J100')->getNumberFormat()->setFormatCode('@');
+
+                foreach (range('A', 'L') as $col) {
                     $sheet->getColumnDimension($col)->setAutoSize(true);
                 }
             },

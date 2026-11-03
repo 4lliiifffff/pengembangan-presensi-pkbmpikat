@@ -77,8 +77,13 @@
         </div>
 
         <div class="profileField">
-            <label class="profileFieldLabel" for="nik">NIP / NIK / Username</label>
-            <input type="text" name="nik" id="nik" class="profileInput" value="{{ old('nik', $user->nik) }}" placeholder="Nomor Induk / Username" required>
+            <label class="profileFieldLabel" for="username">Username Login</label>
+            <input type="text" name="username" id="username" class="profileInput" value="{{ old('username', $user->username) }}" placeholder="Username Akun">
+        </div>
+
+        <div class="profileField">
+            <label class="profileFieldLabel" for="nik">NIP / NIK Pegawai</label>
+            <input type="text" name="nik" id="nik" class="profileInput" value="{{ old('nik', $user->nik) }}" placeholder="Nomor Induk Pegawai / Kependudukan" required>
         </div>
 
         <div class="profileField">

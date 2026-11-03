@@ -122,6 +122,8 @@ class MuridController extends Controller
             'no_absen' => ['required', 'string', 'max:50', 'unique:murid,no_absen'],
             'nis' => ['nullable', 'string', 'max:50'],
             'nisn' => ['nullable', 'string', 'max:50'],
+            'nik' => ['nullable', 'string', 'max:50'],
+            'username' => ['nullable', 'string', 'max:50', 'unique:users,username'],
             'nama_murid' => ['required', 'string', 'max:120'],
             'status_murid' => ['nullable', 'string', 'in:aktif,alumni,cuti,nonaktif'],
             'is_abk' => ['nullable', 'boolean'],
@@ -133,8 +135,22 @@ class MuridController extends Controller
 
         $validated['is_abk'] = $request->boolean('is_abk');
         $validated['status_murid'] = $validated['status_murid'] ?? 'aktif';
+        if (empty($validated['nis'])) {
+            $validated['nis'] = Murid::buatNomorInduk();
+        }
+        if (empty($validated['nik'])) {
+            $cleanNo = preg_replace('/[^a-zA-Z0-9]/', '', (string) $validated['no_absen']);
+            $validated['nik'] = 'MRD'.str_pad($cleanNo, 4, '0', STR_PAD_LEFT);
+        }
 
-        Murid::create($validated);
+        $muridPayload = collect($validated)->except(['username'])->toArray();
+        $murid = Murid::create($muridPayload);
+
+        if ($request->filled('username') && $murid->user) {
+            $murid->user->updateQuietly([
+                'username' => $request->username,
+            ]);
+        }
 
         return redirect()
             ->route('admin.murid.index')
@@ -172,7 +188,7 @@ class MuridController extends Controller
         $murid = ($murid && $murid->exists) ? $murid : Murid::findOrFail(request()->route('murid') ?? request()->route('siswa'));
         $kelas = Kelas::with('jenjangPaket')->orderBy('jenjang_paket_id')->orderBy('tingkat')->orderBy('nama_kelas')->get();
         $tutors = $this->tutorService->getAssignableTutors();
-        $murid->load(['relKelas.jenjangPaket', 'tutor']);
+        $murid->load(['relKelas.jenjangPaket', 'tutor', 'user']);
 
         return view('admin.murid.edit', compact('murid', 'kelas', 'tutors'));
     }
@@ -196,6 +212,13 @@ class MuridController extends Controller
             ],
             'nis' => ['nullable', 'string', 'max:50'],
             'nisn' => ['nullable', 'string', 'max:50'],
+            'nik' => ['nullable', 'string', 'max:50'],
+            'username' => [
+                'nullable',
+                'string',
+                'max:50',
+                Rule::unique('users', 'username')->ignore($murid->user_id),
+            ],
             'nama_murid' => ['required', 'string', 'max:120'],
             'status_murid' => ['nullable', 'string', 'in:aktif,alumni,cuti,nonaktif'],
             'is_abk' => ['nullable', 'boolean'],
@@ -208,7 +231,22 @@ class MuridController extends Controller
         $validated['is_abk'] = $request->boolean('is_abk');
         $validated['status_murid'] = $validated['status_murid'] ?? $murid->status_murid;
 
-        $murid->update($validated);
+        $muridPayload = collect($validated)->except(['username'])->toArray();
+        $murid->update($muridPayload);
+
+        // Update username dan NIK akun user murid terkait jika ada
+        if ($murid->user) {
+            $userUpdates = [];
+            if ($request->filled('username') && $murid->user->username !== $request->username) {
+                $userUpdates['username'] = $request->username;
+            }
+            if ($request->filled('nik') && $murid->user->nik !== $request->nik) {
+                $userUpdates['nik'] = $request->nik;
+            }
+            if (! empty($userUpdates)) {
+                $murid->user->updateQuietly($userUpdates);
+            }
+        }
 
         return redirect()
             ->route('admin.murid.index')

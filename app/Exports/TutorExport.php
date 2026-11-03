@@ -23,7 +23,8 @@ class TutorExport implements FromCollection, WithEvents, WithHeadings, WithMappi
 
         return [
             $no,
-            $user->nik,
+            $user->username ?? $user->nik ?? '-',
+            $user->nik ?? '-',
             $user->nama_lengkap ?? $user->name,
             $user->email ?? '-',
             $user->no_hp ?? '-',
@@ -36,7 +37,8 @@ class TutorExport implements FromCollection, WithEvents, WithHeadings, WithMappi
     {
         return [
             'No',
-            'NIK',
+            'Username Login',
+            'NIK / NIP',
             'Nama Lengkap',
             'Email',
             'No HP / WhatsApp',
@@ -50,11 +52,11 @@ class TutorExport implements FromCollection, WithEvents, WithHeadings, WithMappi
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $sheet->getStyle('A1:G1')->getFont()->setBold(true);
+                $sheet->getStyle('A1:H1')->getFont()->setBold(true);
 
-                $sheet->getStyle('B2:B500')->getNumberFormat()->setFormatCode('@');
+                $sheet->getStyle('B2:C500')->getNumberFormat()->setFormatCode('@');
 
-                foreach (range('A', 'G') as $col) {
+                foreach (range('A', 'H') as $col) {
                     $sheet->getColumnDimension($col)->setAutoSize(true);
                 }
             },

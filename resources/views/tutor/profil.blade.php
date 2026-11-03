@@ -100,6 +100,11 @@
         </div>
 
         <div class="profileField">
+            <label class="profileFieldLabel" for="username">Username Login</label>
+            <input type="text" name="username" id="username" class="profileInput" value="{{ old('username', $user->username) }}" placeholder="Username Akun Tutor">
+        </div>
+
+        <div class="profileField">
             <label class="profileFieldLabel" for="nik">NIP / NIK Tutor</label>
             <input type="text" name="nik" id="nik" class="profileInput" value="{{ old('nik', $user->nik) }}" placeholder="Nomor Induk Tutor" required>
         </div>

@@ -41,8 +41,15 @@
                 </div>
 
                 <div class="form-field-wrapper">
-                    <label class="filterFieldLabel">NIK / NIS / Username <span class="text-danger">*</span></label>
-                    <input class="profileInput" type="text" name="nik" value="{{ old('nik') }}" placeholder="Contoh: 3201234567890001 atau NIS Murid" required />
+                    <label class="filterFieldLabel">Username Login <span class="text-xs text-muted font-normal">(Opsional)</span></label>
+                    <input class="profileInput" type="text" name="username" value="{{ old('username') }}" placeholder="Contoh: dara.agstiana atau MRD0001" />
+                    <span class="text-xs text-muted d-block mt-1">Username unik untuk autentikasi login. Kosongkan untuk disamakan dengan NIK.</span>
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label class="filterFieldLabel">NIK / NIP / NUPTK <span class="text-danger">*</span></label>
+                    <input class="profileInput" type="text" name="nik" value="{{ old('nik') }}" placeholder="Contoh: KRY001 atau TTR001 atau NIK KTP" required />
+                    <span class="text-xs text-muted d-block mt-1">Nomor Induk Kepegawaian / Kependudukan unik.</span>
                 </div>
 
                 <div class="form-field-wrapper">

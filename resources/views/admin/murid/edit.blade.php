@@ -42,12 +42,26 @@
 
                 <div class="form-field-wrapper">
                     <label class="filterFieldLabel">NOMOR INDUK SISWA (NIS)</label>
-                    <input class="profileInput" type="text" name="nis" value="{{ old('nis', $murid->nis) }}" placeholder="Contoh: 25070090" />
+                    <input class="profileInput" type="text" name="nis" value="{{ old('nis', $murid->nis) }}" placeholder="Contoh: 26100109" />
+                    <span class="text-xs text-muted d-block mt-1">Format resmi 8 digit: 2 digit tahun + 2 digit bulan + 4 digit nomor urut (contoh: 26100109).</span>
                 </div>
 
                 <div class="form-field-wrapper">
                     <label class="filterFieldLabel">NISN (DAPODIK)</label>
                     <input class="profileInput" type="text" name="nisn" value="{{ old('nisn', $murid->nisn) }}" placeholder="Contoh: 3174248579" />
+                    <span class="text-xs text-muted d-block mt-1">Nomor Induk Siswa Nasional terdaftar Dapodik Kemendikbudristek.</span>
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label class="filterFieldLabel">NIK MURID (KTP / KK / SIMPIKAT)</label>
+                    <input class="profileInput" type="text" name="nik" value="{{ old('nik', $murid->nik) }}" placeholder="Contoh: 320401... atau MRD0001" />
+                    <span class="text-xs text-muted d-block mt-1">Nomor Induk Kependudukan murid atau kode identitas NIK SIMPIKAT.</span>
+                </div>
+
+                <div class="form-field-wrapper">
+                    <label class="filterFieldLabel">USERNAME AKUN LOGIN</label>
+                    <input class="profileInput" type="text" name="username" value="{{ old('username', $murid->user?->username ?? $murid->nik) }}" placeholder="Contoh: MRD0001" />
+                    <span class="text-xs text-muted d-block mt-1">Username autentikasi akun murid di sistem.</span>
                 </div>
 
                 <div class="form-field-wrapper">

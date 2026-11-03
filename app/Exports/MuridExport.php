@@ -16,7 +16,7 @@ class MuridExport implements FromCollection, WithEvents, WithHeadings, WithMappi
 
     public function collection()
     {
-        $query = Murid::with(['relKelas', 'tutor'])->orderBy('nama_murid');
+        $query = Murid::with(['relKelas', 'tutor', 'user'])->orderBy('nama_murid');
 
         $status = $this->filters['status'] ?? 'aktif';
         if ($status !== 'semua' && ! empty($status)) {
@@ -62,7 +62,11 @@ class MuridExport implements FromCollection, WithEvents, WithHeadings, WithMappi
             $murid->no_absen,
             $murid->nis ?? '-',
             $murid->nisn ?? '-',
+            $murid->nik ?? '-',
+            $murid->user?->username ?? $murid->nik ?? '-',
+            $murid->user?->email ?? '-',
             $murid->nama_murid,
+            ucfirst((string) ($murid->status_murid ?? 'aktif')),
             $murid->nama_wali ?? '-',
             $murid->no_hp ?? '-',
             $murid->relKelas->nama_kelas ?? '-',
@@ -77,9 +81,13 @@ class MuridExport implements FromCollection, WithEvents, WithHeadings, WithMappi
     {
         return [
             'Nomor Absen',
-            'NIS',
-            'NISN',
+            'NIS (8 Digit)',
+            'NISN (Dapodik)',
+            'NIK (KTP / KK / SIMPIKAT)',
+            'Username Akun Login',
+            'Alamat Email Resmi',
             'Nama Murid',
+            'Status Siklus Belajar',
             'Nama Wali Murid',
             'No WhatsApp Wali',
             'Kelas / Rombel',
@@ -95,12 +103,18 @@ class MuridExport implements FromCollection, WithEvents, WithHeadings, WithMappi
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $sheet->getStyle('A1:K1')->getFont()->setBold(true);
-                $sheet->getStyle('A1:K1')->getFill()
+                $sheet->getStyle('A1:O1')->getFont()->setBold(true);
+                $sheet->getStyle('A1:O1')->getFill()
                     ->setFillType(Fill::FILL_SOLID)
                     ->getStartColor()->setRGB('E0E7FF');
 
-                foreach (range('A', 'K') as $col) {
+                // Format kolom numerik identitas sebagai teks
+                $highestRow = $sheet->getHighestRow();
+                $sheet->getStyle("B2:D{$highestRow}")->getNumberFormat()->setFormatCode('@');
+                $sheet->getStyle("J2:J{$highestRow}")->getNumberFormat()->setFormatCode('@');
+                $sheet->getStyle("O2:O{$highestRow}")->getNumberFormat()->setFormatCode('@');
+
+                foreach (range('A', 'O') as $col) {
                     $sheet->getColumnDimension($col)->setAutoSize(true);
                 }
             },

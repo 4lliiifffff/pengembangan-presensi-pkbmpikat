@@ -40,24 +40,33 @@ class TutorImport implements ToCollection, WithHeadingRow, WithValidation
                     $role = 'tutor';
                 }
 
-                $passwordHash = Hash::make($rawPassword ?: $nik);
+                $username = trim((string) ($row['username_login_opsional_default_nik'] ?? ($row['username'] ?? '')));
+                if (empty($username)) {
+                    $username = $nik;
+                }
 
-                $user = User::where('nik', $nik)->first();
+                $passwordHash = Hash::make($rawPassword ?: 'password123');
+
+                $user = User::where('nik', $nik)->orWhere('username', $username)->first();
                 if ($user) {
                     $user->update([
                         'nama_lengkap' => $namaLengkap,
                         'name' => $namaLengkap,
+                        'username' => $username,
+                        'nik' => $nik,
                         'email' => $email ?: $user->email,
                         'no_hp' => $noHp ?: $user->no_hp,
                         'role' => $role,
                     ]);
                     $this->updatedCount++;
                 } else {
+                    $cleanUser = strtolower(preg_replace('/[^a-zA-Z0-9\.]/', '', $username));
                     $user = User::create([
+                        'username' => $username,
                         'nik' => $nik,
                         'nama_lengkap' => $namaLengkap,
                         'name' => $namaLengkap,
-                        'email' => $email ?: ($nik.'@pkbmpikat.sch.id'),
+                        'email' => $email ?: ($cleanUser.'@pkbmpikat.com'),
                         'no_hp' => $noHp ?: '-',
                         'role' => $role,
                         'password' => $passwordHash,

@@ -63,6 +63,11 @@
             </div>
 
             <div class="card-sub-alt">
+                <div class="form-field-label mb-1">NIK (KTP / KK / SIMPIKAT)</div>
+                <div class="text-md font-bold text-dark font-mono">{{ $murid->nik ?? '-' }}</div>
+            </div>
+
+            <div class="card-sub-alt">
                 <div class="form-field-label mb-1">KELAS / ROMBEL</div>
                 <div class="text-md font-bold text-dark">{{ $murid->relKelas->nama_kelas ?? '-' }}</div>
             </div>
@@ -112,7 +117,11 @@
                         <div class="text-sm font-bold text-dark font-mono">{{ $murid->user->email }}</div>
                     </div>
                     <div class="card-sub-alt bg-white">
-                        <div class="form-field-label mb-1">NIK / USERNAME ALTERNATIF</div>
+                        <div class="form-field-label mb-1">USERNAME LOGIN</div>
+                        <div class="text-sm font-bold text-dark font-mono">{{ $murid->user->username ?? '-' }}</div>
+                    </div>
+                    <div class="card-sub-alt bg-white">
+                        <div class="form-field-label mb-1">NIK PENGGUNA</div>
                         <div class="text-sm font-bold text-dark font-mono">{{ $murid->user->nik ?? '-' }}</div>
                     </div>
                     <div class="card-sub-alt bg-white">

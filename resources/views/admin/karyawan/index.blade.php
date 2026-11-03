@@ -13,10 +13,10 @@
                 <p class="laporanHeaderDesc">Kelola hak akses sistem, reset kata sandi, status keaktifan akun pengguna, serta integrasi data antar modul dalam satu pintu.</p>
             </div>
             <div class="laporanHeaderActions">
-                <a href="{{ route('admin.karyawan.exportExcel') }}" class="profileBtnPrimary btn-action-success">
+                <a href="{{ route('admin.karyawan.exportExcel', request()->all()) }}" class="profileBtnPrimary btn-action-success" title="Ekspor Data Akun Pengguna ke Excel">
                     <ion-icon name="document-outline"></ion-icon> Export Excel
                 </a>
-                <button type="button" onclick="document.getElementById('importKaryawanModal').style.display='flex'" class="profileBtnPrimary btn-action-info">
+                <button type="button" onclick="document.getElementById('importKaryawanModal').style.display='flex'" class="profileBtnPrimary btn-action-info" title="Impor Data Akun Pengguna dari Spreadsheet">
                     <ion-icon name="cloud-upload-outline"></ion-icon> Import Akun
                 </button>
                 <a href="{{ route('admin.karyawan.create') }}" class="profileBtnPrimary">
@@ -35,14 +35,14 @@
                         <ion-icon name="people-outline"></ion-icon>
                     </div>
                     <div>
-                        <h3 class="app-modal-title m-0">Impor Data Akun &amp; Tutor</h3>
-                        <div class="text-xs text-muted">Format Spreadsheet Excel / CSV</div>
+                        <h3 class="app-modal-title m-0">Impor Akun Pengguna Terpadu</h3>
+                        <div class="text-xs text-muted">Format Spreadsheet Excel / CSV (Admin, Kepsek, Tutor, Magang, &amp; Murid)</div>
                     </div>
                 </div>
                 <button type="button" onclick="document.getElementById('importKaryawanModal').style.display='none'" class="app-modal-close" title="Tutup">&times;</button>
             </div>
             <p class="app-modal-desc">
-                Unggah berkas spreadsheet Excel/CSV untuk mendaftarkan akun secara massal. Akun login akan otomatis dibuat dengan password default berbasis NIK / <code>password123</code>.
+                Unggah berkas spreadsheet Excel/CSV untuk mendaftarkan atau memperbarui akun secara massal lintas peran (Administrator, Kepala Sekolah, Tutor, Mahasiswa Magang, dan Murid). Password akun dapat dikosongkan untuk default <code>password123</code>.
             </p>
             <div class="import-template-banner">
                 <div class="import-template-info">
@@ -283,10 +283,13 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="font-bold font-mono text-dark">
-                                {{ $k->nik ?? '-' }}
+                            <td class="font-mono text-dark">
+                                <div class="font-bold">{{ $k->username ?? $k->nik ?? '-' }}</div>
+                                @if(!empty($k->nik) && $k->nik !== $k->username)
+                                    <span class="text-xs text-muted d-block font-sans">NIK: {{ $k->nik }}</span>
+                                @endif
                                 @if(($k->role === 'murid' || $k->role === 'siswa') && $muridObj)
-                                    <span class="text-xs text-muted d-block font-sans">No Absen: {{ $muridObj->no_absen }}</span>
+                                    <span class="text-xs text-muted d-block font-sans">No Absen: {{ $muridObj->no_absen }} | NIS: {{ $muridObj->nis ?? '-' }}</span>
                                 @endif
                             </td>
                             <td>

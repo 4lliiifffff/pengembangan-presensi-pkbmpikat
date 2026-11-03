@@ -59,11 +59,12 @@ class MuridObserver
     {
         $isActive = (! $murid->status_murid || $murid->status_murid === 'aktif') ? 1 : 0;
 
-        // 1. Jika sudah punya user_id dan user ditemukan, update data user
+        // 1. Generate identitas resmi akun murid terstandarisasi
         $cleanNo = preg_replace('/[^a-zA-Z0-9]/', '', (string) $murid->no_absen) ?: (string) $murid->id;
         $mrdNik = 'MRD'.str_pad($cleanNo, 4, '0', STR_PAD_LEFT);
-        $preferredNik = $murid->nis ?: ($murid->nisn ?: $mrdNik);
-        $email = 'murid'.strtolower($cleanNo).'@pkbmpikat.com';
+        $preferredNik = $mrdNik;
+        $nis = $murid->nis ?: ($murid->nisn ?: $mrdNik);
+        $email = Murid::generateOfficialEmail($murid->nama_murid, $nis, (int) $murid->no_absen);
 
         if ($murid->user_id) {
             $user = User::find($murid->user_id);
@@ -73,6 +74,14 @@ class MuridObserver
                     'no_hp' => $murid->no_hp,
                     'is_active' => $isActive,
                 ];
+
+                // Selaraskan email resmi murid
+                if ($user->email !== $email) {
+                    $emailCollision = User::where('email', $email)->where('id', '!=', $user->id)->exists();
+                    if (! $emailCollision) {
+                        $userUpdates['email'] = $email;
+                    }
+                }
 
                 $targetNik = $murid->nis ?: ($murid->nisn ?: (empty($user->nik) ? $mrdNik : null));
                 if ($targetNik && $targetNik !== $user->nik) {
@@ -91,16 +100,20 @@ class MuridObserver
             }
         }
 
-        // 2. Cek apakah NIK atau Email sudah terpakai oleh user lain
-        $existingUserByEmail = User::where('email', $email)->first();
+        // 2. Cek apakah NIK, Username, atau Email sudah terpakai oleh user lain
+        $existingUserByEmail = User::where('email', $email)
+            ->orWhere('email', 'murid'.strtolower($cleanNo).'@pkbmpikat.com')
+            ->first();
         $existingUserByNik = User::where('nik', $preferredNik)
-            ->orWhere('nik', $mrdNik)
+            ->orWhere('username', $preferredNik)
+            ->orWhere('nik', $nis)
             ->first();
 
         if ($existingUserByEmail && in_array($existingUserByEmail->role, ['murid', 'siswa'])) {
             $user = $existingUserByEmail;
             $userUpdates = [
                 'nama_lengkap' => $murid->nama_murid,
+                'email' => $email,
                 'no_hp' => $murid->no_hp,
                 'role' => 'murid',
                 'is_active' => $isActive,
@@ -108,7 +121,7 @@ class MuridObserver
             if (! User::where('nik', $preferredNik)->where('id', '!=', $user->id)->exists()) {
                 $userUpdates['nik'] = $preferredNik;
             }
-            if (empty($user->username) && ! User::where('username', $preferredNik)->where('id', '!=', $user->id)->exists()) {
+            if (! User::where('username', $preferredNik)->where('id', '!=', $user->id)->exists()) {
                 $userUpdates['username'] = $preferredNik;
             }
             $user->updateQuietly($userUpdates);
@@ -116,6 +129,7 @@ class MuridObserver
             $user = $existingUserByNik;
             $userUpdates = [
                 'nama_lengkap' => $murid->nama_murid,
+                'email' => $email,
                 'no_hp' => $murid->no_hp,
                 'role' => 'murid',
                 'is_active' => $isActive,
@@ -123,7 +137,7 @@ class MuridObserver
             if (! User::where('nik', $preferredNik)->where('id', '!=', $user->id)->exists()) {
                 $userUpdates['nik'] = $preferredNik;
             }
-            if (empty($user->username) && ! User::where('username', $preferredNik)->where('id', '!=', $user->id)->exists()) {
+            if (! User::where('username', $preferredNik)->where('id', '!=', $user->id)->exists()) {
                 $userUpdates['username'] = $preferredNik;
             }
             $user->updateQuietly($userUpdates);
@@ -131,16 +145,13 @@ class MuridObserver
             // Generate fallback email/nik jika terjadi collision
             $nik = $preferredNik;
             if (User::where('nik', $nik)->exists()) {
-                $nik = $mrdNik;
-            }
-            if (User::where('nik', $nik)->exists()) {
                 $uniqueSuffix = $murid->id ? $murid->id : uniqid();
                 $nik = 'MRD'.$cleanNo.'_'.$uniqueSuffix;
             }
 
             if (User::where('email', $email)->exists()) {
                 $uniqueSuffix = $murid->id ? $murid->id : uniqid();
-                $email = 'murid'.$cleanNo.'_'.$uniqueSuffix.'@pkbmpikat.com';
+                $email = strtolower(explode('@', $email)[0]).'_'.$uniqueSuffix.'@pkbmpikat.com';
             }
 
             static $defaultPasswordHash = null;

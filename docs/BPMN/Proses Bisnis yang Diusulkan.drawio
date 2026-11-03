@@ -1,88 +1,88 @@
-<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) draw.io/29.5.2" version="29.5.2" pages="20">
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.5.2 Chrome/142.0.7444.265 Electron/39.6.1 Safari/537.36" version="29.5.2" pages="20">
   <diagram id="diag-PB-01" name="PB-01 Autentikasi &amp; Login Multi-Role">
-    <mxGraphModel dx="1423" dy="934" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="925" dy="607" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="PB-01-pool" parent="1" style="swimlane;childLayout=stackLayout;resizeParent=1;resizeParentMax=0;startSize=25;html=1;fontSize=11;fontStyle=1;horizontal=1;fillColor=#f8f9fa;fontColor=#212529;strokeColor=#495057;strokeWidth=1.5;" value="Proses Bisnis Autentikasi &amp; Login Multi-Role" vertex="1">
-          <mxGeometry x="20" y="20" width="820" height="860" as="geometry" />
+          <mxGeometry height="860" width="820" x="20" y="20" as="geometry" />
         </mxCell>
         <mxCell id="PB-01-lane-actor" parent="PB-01-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#ffffff;strokeColor=#ced4da;fontColor=#343a40;" value="Pengguna" vertex="1">
-          <mxGeometry x="0" y="25" width="380" height="835" as="geometry" />
+          <mxGeometry height="835" width="380" y="25" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.actor.start" parent="PB-01-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#d4edda;strokeColor=#28a745;strokeWidth=2;fontColor=#155724;" value="Mulai" vertex="1">
-          <mxGeometry x="165" y="40" width="50" height="50" as="geometry" />
+          <mxGeometry height="50" width="50" x="165" y="40" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.actor.open_login" parent="PB-01-lane-actor" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.3;fontColor=#212529;" value="Buka Halaman Login dan Input Kredensial" vertex="1">
-          <mxGeometry x="130" y="120" width="120" height="48" as="geometry" />
+          <mxGeometry height="48" width="120" x="130" y="120" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.actor.input_cred" parent="PB-01-lane-actor" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.3;fontColor=#4a148c;" value="Data Kredensial NIK atau Email dan Password" vertex="1">
-          <mxGeometry x="125" y="200" width="130" height="46" as="geometry" />
+          <mxGeometry height="46" width="130" x="125" y="200" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.actor.show_dash" parent="PB-01-lane-actor" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.3;fontColor=#212529;" value="Masuk ke Dashboard Sesuai Hak Akses" vertex="1">
-          <mxGeometry x="130" y="620" width="120" height="48" as="geometry" />
+          <mxGeometry height="48" width="120" x="130" y="620" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.actor.out_err" parent="PB-01-lane-actor" style="shape=parallelogram;perimeter=parallelogramPerimeter;whiteSpace=wrap;html=1;fixedSize=1;fontSize=8;fillColor=#e1d5e7;strokeColor=#9673a6;strokeWidth=1.3;fontColor=#4a148c;" value="Pesan Peringatan Kredensial Salah atau Akun Nonaktif" vertex="1">
-          <mxGeometry x="125" y="450" width="130" height="46" as="geometry" />
+          <mxGeometry height="46" width="130" x="125" y="450" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.actor.end" parent="PB-01-lane-actor" style="ellipse;whiteSpace=wrap;html=1;aspect=fixed;fontSize=9;fontStyle=1;fillColor=#f8d7da;strokeColor=#dc3545;strokeWidth=2;fontColor=#721c24;" value="Selesai" vertex="1">
-          <mxGeometry x="165" y="720" width="50" height="50" as="geometry" />
+          <mxGeometry height="50" width="50" x="165" y="720" as="geometry" />
         </mxCell>
         <mxCell id="PB-01-lane-system" parent="PB-01-pool" style="swimlane;startSize=25;html=1;fontSize=10;fontStyle=1;fillColor=#fdfefe;strokeColor=#ced4da;fontColor=#343a40;" value="Sistem Presensi" vertex="1">
-          <mxGeometry x="380" y="25" width="440" height="835" as="geometry" />
+          <mxGeometry height="835" width="440" x="380" y="25" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.system.rate_limit" parent="PB-01-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Terkena Rate Limit?" vertex="1">
-          <mxGeometry x="170" y="200" width="100" height="80" as="geometry" />
+          <mxGeometry height="80" width="100" x="170" y="200" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.system.chk_user" parent="PB-01-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah User Ditemukan dan Password Valid?" vertex="1">
-          <mxGeometry x="170" y="300" width="100" height="80" as="geometry" />
+          <mxGeometry height="80" width="100" x="170" y="300" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.system.chk_status" parent="PB-01-lane-system" style="rhombus;whiteSpace=wrap;html=1;fontSize=8;fillColor=#fff3cd;strokeColor=#ffc107;strokeWidth=1.5;fontColor=#856404;" value="Apakah Status Akun Aktif?" vertex="1">
-          <mxGeometry x="170" y="400" width="100" height="80" as="geometry" />
+          <mxGeometry height="80" width="100" x="170" y="400" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.system.db_sess" parent="PB-01-lane-system" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fontSize=8;fillColor=#cce5ff;strokeColor=#004085;strokeWidth=1.5;fontColor=#004085;" value="Regenerasi Sesi dan Catat Login History" vertex="1">
-          <mxGeometry x="165" y="510" width="110" height="50" as="geometry" />
+          <mxGeometry height="50" width="110" x="165" y="510" as="geometry" />
         </mxCell>
         <mxCell id="PB-01.system.redirect" parent="PB-01-lane-system" style="rounded=0;whiteSpace=wrap;html=1;fontSize=8;fillColor=#ffffff;strokeColor=#495057;strokeWidth=1.3;fontColor=#212529;" value="Arahkan Route ke Dashboard Sesuai Role" vertex="1">
-          <mxGeometry x="160" y="620" width="120" height="48" as="geometry" />
+          <mxGeometry height="48" width="120" x="160" y="620" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-1" parent="PB-01-pool" source="PB-01.actor.start" target="PB-01.actor.open_login" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="">
+        <mxCell id="PB-01-edge-1" edge="1" parent="PB-01-pool" source="PB-01.actor.start" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.actor.open_login" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-2" parent="PB-01-pool" source="PB-01.actor.open_login" target="PB-01.actor.input_cred" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Isi Form">
+        <mxCell id="PB-01-edge-2" edge="1" parent="PB-01-pool" source="PB-01.actor.open_login" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.actor.input_cred" value="Isi Form">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-3" parent="PB-01-pool" source="PB-01.actor.input_cred" target="PB-01.system.rate_limit" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Kirim Form POST">
+        <mxCell id="PB-01-edge-3" edge="1" parent="PB-01-pool" source="PB-01.actor.input_cred" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.system.rate_limit" value="Kirim Form POST">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-4" parent="PB-01-pool" source="PB-01.system.rate_limit" target="PB-01.actor.out_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Terblokir Rate Limit">
+        <mxCell id="PB-01-edge-4" edge="1" parent="PB-01-pool" source="PB-01.system.rate_limit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.actor.out_err" value="[Ya] Terblokir Rate Limit">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-5" parent="PB-01-pool" source="PB-01.system.rate_limit" target="PB-01.system.chk_user" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Aman">
+        <mxCell id="PB-01-edge-5" edge="1" parent="PB-01-pool" source="PB-01.system.rate_limit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.system.chk_user" value="[Tidak] Aman">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-6" parent="PB-01-pool" source="PB-01.system.chk_user" target="PB-01.actor.out_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Kredensial Salah">
+        <mxCell id="PB-01-edge-6" edge="1" parent="PB-01-pool" source="PB-01.system.chk_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.actor.out_err" value="[Tidak] Kredensial Salah">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-7" parent="PB-01-pool" source="PB-01.system.chk_user" target="PB-01.system.chk_status" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Kredensial Cocok">
+        <mxCell id="PB-01-edge-7" edge="1" parent="PB-01-pool" source="PB-01.system.chk_user" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.system.chk_status" value="[Ya] Kredensial Cocok">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-8" parent="PB-01-pool" source="PB-01.system.chk_status" target="PB-01.actor.out_err" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Tidak] Akun Dinonaktifkan">
+        <mxCell id="PB-01-edge-8" edge="1" parent="PB-01-pool" source="PB-01.system.chk_status" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.actor.out_err" value="[Tidak] Akun Dinonaktifkan">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-9" parent="PB-01-pool" source="PB-01.system.chk_status" target="PB-01.system.db_sess" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="[Ya] Akun Aktif">
+        <mxCell id="PB-01-edge-9" edge="1" parent="PB-01-pool" source="PB-01.system.chk_status" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.system.db_sess" value="[Ya] Akun Aktif">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-10" parent="PB-01-pool" source="PB-01.system.db_sess" target="PB-01.system.redirect" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Sesi Diterbitkan">
+        <mxCell id="PB-01-edge-10" edge="1" parent="PB-01-pool" source="PB-01.system.db_sess" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.system.redirect" value="Sesi Diterbitkan">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-11" parent="PB-01-pool" source="PB-01.system.redirect" target="PB-01.actor.show_dash" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Respons Redirect 302">
+        <mxCell id="PB-01-edge-11" edge="1" parent="PB-01-pool" source="PB-01.system.redirect" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.actor.show_dash" value="Respons Redirect 302">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-12" parent="PB-01-pool" source="PB-01.actor.show_dash" target="PB-01.actor.end" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Sesi Aktif">
+        <mxCell id="PB-01-edge-12" edge="1" parent="PB-01-pool" source="PB-01.actor.show_dash" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.actor.end" value="Sesi Aktif">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="PB-01-edge-13" parent="PB-01-pool" source="PB-01.actor.out_err" target="PB-01.actor.end" edge="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" value="Login Ditolak">
+        <mxCell id="PB-01-edge-13" edge="1" parent="PB-01-pool" source="PB-01.actor.out_err" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#495057;strokeWidth=1.5;fontSize=8;" target="PB-01.actor.end" value="Login Ditolak">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

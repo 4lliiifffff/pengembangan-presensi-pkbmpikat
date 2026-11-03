@@ -13,19 +13,21 @@ class TutorTemplateExport implements FromArray, WithEvents, WithHeadings
     {
         return [
             [
-                '1234567890123456',
-                'Abdul Dudul, S.Kom.',
-                'budi.santoso@gmail.com',
+                'sendi.lestari',
+                'TTR001',
+                'Sendi Lestari, S.Pd.',
+                'sendi.lestari@pkbmpikat.com',
                 '081234567890',
                 'tutor',
                 'password123',
             ],
             [
-                '3201234567890001',
-                'Dewi Lestari, M.Pd.',
-                'dewi.lestari@gmail.com',
+                'natasya.putri',
+                'KRY002',
+                'Natasya Dwi Putri',
+                'natasya.putri@pkbmpikat.com',
                 '085678901234',
-                'tutor',
+                'admin',
                 '',
             ],
         ];
@@ -34,12 +36,13 @@ class TutorTemplateExport implements FromArray, WithEvents, WithHeadings
     public function headings(): array
     {
         return [
-            'NIK (Nomor Induk Kependudukan) *Wajib',
+            'Username Login (Opsional, Default = NIK)',
+            'NIK / NIP / NUPTK *Wajib',
             'Nama Lengkap Beserta Gelar *Wajib',
             'Email Aktif (Opsional)',
             'Nomor WhatsApp / HP *Wajib',
             'Peran / Role (tutor / admin / kepala_sekolah) *Wajib',
-            'Password Akun (Kosongkan jika default = NIK)',
+            'Password Akun (Kosongkan jika default = password123)',
         ];
     }
 
@@ -48,12 +51,13 @@ class TutorTemplateExport implements FromArray, WithEvents, WithHeadings
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $sheet->getStyle('A1:F1')->getFont()->setBold(true);
+                $sheet->getStyle('A1:G1')->getFont()->setBold(true);
 
-                // Format NIK sebagai teks agar angka 16 digit tidak terpotong ilmiah
-                $sheet->getStyle('A2:A100')->getNumberFormat()->setFormatCode('@');
+                // Format kolom identitas sebagai teks agar angka tidak terpotong ilmiah
+                $sheet->getStyle('A2:B100')->getNumberFormat()->setFormatCode('@');
+                $sheet->getStyle('E2:E100')->getNumberFormat()->setFormatCode('@');
 
-                foreach (range('A', 'F') as $col) {
+                foreach (range('A', 'G') as $col) {
                     $sheet->getColumnDimension($col)->setAutoSize(true);
                 }
             },

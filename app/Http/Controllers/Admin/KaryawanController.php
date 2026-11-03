@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exports\TutorExport;
-use App\Exports\TutorTemplateExport;
+use App\Exports\KaryawanExport;
+use App\Exports\KaryawanTemplateExport;
 use App\Http\Controllers\Controller;
-use App\Imports\TutorImport;
+use App\Imports\KaryawanImport;
 use App\Models\Admin;
 use App\Models\Kelas;
 use App\Models\KepalaSekolah;
@@ -104,6 +104,7 @@ class KaryawanController extends Controller
     {
         $request->validate([
             'nama_lengkap' => 'required|string|max:255',
+            'username' => 'nullable|string|max:50|unique:users,username',
             'nik' => 'required|string|max:50|unique:users,nik',
             'email' => 'nullable|email|max:255|unique:users,email',
             'password' => 'required|min:6',
@@ -118,8 +119,11 @@ class KaryawanController extends Controller
             $email = $nikClean.'@pkbmpikat.com';
         }
 
+        $username = $request->filled('username') ? $request->username : $request->nik;
+
         $data = [
             'nama_lengkap' => $request->nama_lengkap,
+            'username' => $username,
             'nik' => $request->nik,
             'email' => $email,
             'password' => bcrypt($request->password),
@@ -162,6 +166,7 @@ class KaryawanController extends Controller
 
         $request->validate([
             'nama_lengkap' => 'required|string|max:255',
+            'username' => 'nullable|string|max:50|unique:users,username,'.$karyawan->id,
             'nik' => 'required|string|max:50|unique:users,nik,'.$karyawan->id,
             'email' => 'nullable|email|max:255|unique:users,email,'.$karyawan->id,
             'role' => 'required|in:admin,tutor,kepala_sekolah,murid,siswa,magang',
@@ -169,7 +174,7 @@ class KaryawanController extends Controller
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        $payload = $request->only(['nama_lengkap', 'nik', 'role', 'no_hp']);
+        $payload = $request->only(['nama_lengkap', 'username', 'nik', 'role', 'no_hp']);
 
         if ($request->filled('email')) {
             $payload['email'] = $request->email;
@@ -275,17 +280,32 @@ class KaryawanController extends Controller
                         'status_murid' => 'aktif',
                     ]);
                 } else {
-                    $maxAbsen = (int) (Murid::max('no_absen') ?? 0);
+                    $maxAbsen = (int) Murid::selectRaw('MAX(CAST(no_absen AS UNSIGNED)) as max_absen')->value('max_absen');
+                    if ($maxAbsen <= 0) {
+                        $maxAbsen = Murid::count();
+                    }
+                    $nextAbsen = $maxAbsen + 1;
+                    while (Murid::where('no_absen', (string) $nextAbsen)->exists()) {
+                        $nextAbsen++;
+                    }
+
                     $namaDepan = explode(' ', trim($user->nama_lengkap))[0] ?? 'Murid';
                     $kelasId = Kelas::first()?->id ?? (Schema::hasTable('kelas') ? Kelas::create(['nama_kelas' => 'Umum', 'tingkat' => '1'])->id : null);
+
+                    $nisMurid = $user->nik;
+                    if (Murid::where('nis', $nisMurid)->exists()) {
+                        $nisMurid = Murid::buatNomorInduk();
+                    }
+
                     Murid::create([
                         'user_id' => $user->id,
-                        'no_absen' => (string) ($maxAbsen + 1),
+                        'no_absen' => (string) $nextAbsen,
                         'nama_murid' => $user->nama_lengkap,
                         'nama_wali' => 'Bpk/Ibu Wali '.$namaDepan,
                         'no_hp' => $user->no_hp ?: '081234567890',
                         'kelas_id' => $kelasId,
-                        'nis' => $user->nik,
+                        'nis' => $nisMurid,
+                        'nik' => $user->nik,
                         'status_murid' => 'aktif',
                     ]);
                 }
@@ -322,19 +342,19 @@ class KaryawanController extends Controller
             ->with('success', "Status karyawan {$data->name} berhasil {$statusText}.");
     }
 
-    public function exportExcel()
+    public function exportExcel(Request $request)
     {
         return Excel::download(
-            new TutorExport,
-            'Data_Karyawan_Tutor_PKBM_Pikat_'.date('Ymd').'.xlsx'
+            new KaryawanExport($request->all()),
+            'Data_Akun_Pengguna_PKBM_Pikat_'.date('Ymd_His').'.xlsx'
         );
     }
 
     public function downloadTemplate()
     {
         return Excel::download(
-            new TutorTemplateExport,
-            'Template_Import_Tutor_Karyawan_PKBM_Pikat.xlsx'
+            new KaryawanTemplateExport,
+            'Template_Import_Akun_Pengguna_PKBM_Pikat.xlsx'
         );
     }
 
@@ -348,12 +368,28 @@ class KaryawanController extends Controller
             'file_excel.max' => 'Ukuran berkas maksimal adalah 5MB.',
         ]);
 
-        $import = new TutorImport;
+        $import = new KaryawanImport;
         Excel::import($import, $request->file('file_excel'));
+
+        $detailRole = [];
+        foreach ($import->roleStats as $rName => $rCount) {
+            if ($rCount > 0) {
+                $label = match ($rName) {
+                    'admin' => 'Admin',
+                    'kepala_sekolah' => 'Kepsek',
+                    'tutor' => 'Tutor',
+                    'magang' => 'Magang',
+                    'murid' => 'Murid',
+                    default => $rName,
+                };
+                $detailRole[] = "{$label}: {$rCount}";
+            }
+        }
+        $roleSummary = ! empty($detailRole) ? ' ('.implode(', ', $detailRole).')' : '';
 
         return redirect()->route('admin.karyawan.index')->with(
             'success',
-            "Impor data tutor/karyawan berhasil: {$import->importedCount} akun baru dibuat, {$import->updatedCount} akun diperbarui, {$import->skippedCount} data dilewati."
+            "Impor akun pengguna berhasil: {$import->importedCount} akun baru dibuat, {$import->updatedCount} akun diperbarui{$roleSummary}, {$import->skippedCount} data dilewati."
         );
     }
 }

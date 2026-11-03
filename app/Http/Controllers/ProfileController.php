@@ -51,7 +51,8 @@ class ProfileController extends Controller
 
         // Menerapkan Standard Validation, tambahkan atau modifikasi sesuai kebutuhan jika kelak ingin lebih spesifik.
         $request->validate([
-            'nik' => 'nullable|string|max:20|unique:users,nik,'.$user->id,
+            'username' => 'nullable|string|max:50|unique:users,username,'.$user->id,
+            'nik' => 'nullable|string|max:50|unique:users,nik,'.$user->id,
             'nama_lengkap' => 'required|string|max:50',
             'email' => 'required|email|max:255|unique:users,email,'.$user->id,
             'no_hp' => 'nullable|string|max:20',
@@ -60,6 +61,9 @@ class ProfileController extends Controller
         ]);
 
         $data = $request->only(['nama_lengkap', 'email', 'no_hp']);
+        if ($request->filled('username')) {
+            $data['username'] = $request->username;
+        }
         if ($request->has('nik')) {
             $data['nik'] = $request->nik;
         }

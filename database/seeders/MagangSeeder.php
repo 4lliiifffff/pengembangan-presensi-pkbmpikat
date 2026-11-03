@@ -47,54 +47,6 @@ class MagangSeeder extends Seeder
                 'alamat' => 'Subang, Jawa Barat',
                 'is_active_user' => 1,
             ],
-            // 3. Rizky Pratama Putra (UPI)
-            [
-                'nik' => 'MGG003',
-                'nama_lengkap' => 'Rizky Pratama Putra',
-                'email' => 'rizky.magang@pkbmpikat.com',
-                'no_hp' => '085721001003',
-                'asal_instansi' => 'Universitas Pendidikan Indonesia (UPI)',
-                'jurusan' => 'Pendidikan Masyarakat',
-                'nim_nis' => '2204511',
-                'tgl_mulai' => now()->subMonths(2)->startOfMonth()->toDateString(),
-                'tgl_selesai' => now()->addMonths(2)->endOfMonth()->toDateString(),
-                'status_magang' => 'aktif',
-                'pembimbing_lapangan' => 'Natasya Dwi Putri',
-                'alamat' => 'Jl. Setiabudhi No. 229, Kota Bandung',
-                'is_active_user' => 1,
-            ],
-            // 4. Siti Nabila Azzahra (UIN Sunan Gunung Djati Bandung)
-            [
-                'nik' => 'MGG004',
-                'nama_lengkap' => 'Siti Nabila Azzahra',
-                'email' => 'nabila.magang@pkbmpikat.com',
-                'no_hp' => '085721001004',
-                'asal_instansi' => 'UIN Sunan Gunung Djati Bandung',
-                'jurusan' => 'Manajemen Pendidikan Islam',
-                'nim_nis' => '1222010084',
-                'tgl_mulai' => now()->subMonth()->startOfMonth()->toDateString(),
-                'tgl_selesai' => now()->addMonths(3)->endOfMonth()->toDateString(),
-                'status_magang' => 'aktif',
-                'pembimbing_lapangan' => 'Dara Agstiana, M.Pd.',
-                'alamat' => 'Jl. A.H. Nasution No. 105, Kota Bandung',
-                'is_active_user' => 1,
-            ],
-            // 5. Dimas Aditya Nugraha (SMK Negeri 3 Bandung)
-            [
-                'nik' => 'MGG005',
-                'nama_lengkap' => 'Dimas Aditya Nugraha',
-                'email' => 'dimas.magang@pkbmpikat.com',
-                'no_hp' => '085721001005',
-                'asal_instansi' => 'SMK Negeri 3 Bandung',
-                'jurusan' => 'Manajemen Perkantoran dan Layanan Bisnis',
-                'nim_nis' => '202410092',
-                'tgl_mulai' => now()->subMonths(5)->startOfMonth()->toDateString(),
-                'tgl_selesai' => now()->subMonth()->endOfMonth()->toDateString(),
-                'status_magang' => 'selesai',
-                'pembimbing_lapangan' => 'Natasya Dwi Putri',
-                'alamat' => 'Jl. Solontongan No. 10, Lengkong, Kota Bandung',
-                'is_active_user' => 1,
-            ],
         ];
 
         $hashedPassword = Hash::make('password123');
@@ -131,6 +83,14 @@ class MagangSeeder extends Seeder
                     'alamat' => $item['alamat'],
                 ]
             );
+        }
+
+        // Hapus data magang & user akun magang di luar Alif & Zeldi
+        $validNiks = array_column($magangList, 'nik');
+        $obsoleteMagangUsers = User::where('role', 'magang')->whereNotIn('nik', $validNiks)->get();
+        foreach ($obsoleteMagangUsers as $obsolete) {
+            Magang::where('user_id', $obsolete->id)->delete();
+            $obsolete->delete();
         }
     }
 }

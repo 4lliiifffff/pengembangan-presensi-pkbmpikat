@@ -7,6 +7,7 @@ use App\Models\Murid;
 use App\Models\Tutor;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class MuridSeeder extends Seeder
 {
@@ -109,7 +110,7 @@ class MuridSeeder extends Seeder
                 'nama_murid' => 'Violeta Yasmin',
                 'tingkat' => '5',
                 'tutor_id' => $tutorWina,
-                'nis' => '26040109',
+                'nis' => '26100109',
                 'nisn' => '3141214948',
                 'is_abk' => false,
             ],
@@ -149,7 +150,7 @@ class MuridSeeder extends Seeder
                 'nama_murid' => 'Andrean Nur Rauf',
                 'tingkat' => '10',
                 'tutor_id' => null, // Program Mandiri
-                'nis' => null,
+                'nis' => '25010088',
                 'nisn' => '0095161665',
                 'is_abk' => false,
             ],
@@ -167,7 +168,7 @@ class MuridSeeder extends Seeder
                 'nama_murid' => 'Sandi Agung Pamungkas',
                 'tingkat' => '10',
                 'tutor_id' => null, // Program Mandiri
-                'nis' => null,
+                'nis' => '25010089',
                 'nisn' => '9987568925',
                 'is_abk' => false,
             ],
@@ -264,55 +265,55 @@ class MuridSeeder extends Seeder
 
             // --- DAFTAR MURID PROGRAM PEMBELAJARAN MASYARAKAT KECAMATAN REGOL ---
             // 1. Paket A (Jumlah: 2 Orang)
-            ['no_absen' => 26, 'nama_murid' => 'Mia Angelina', 'tingkat' => '6', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 27, 'nama_murid' => 'Muhamad Arsyakara', 'tingkat' => '6', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 26, 'nama_murid' => 'Mia Angelina', 'tingkat' => '6', 'tutor_id' => $tutorMaura, 'nis' => '26100110', 'is_abk' => false],
+            ['no_absen' => 27, 'nama_murid' => 'Muhamad Arsyakara', 'tingkat' => '6', 'tutor_id' => $tutorMaura, 'nis' => '26100111', 'is_abk' => false],
 
             // 2. Paket B (Jumlah: 8 Orang)
-            ['no_absen' => 28, 'nama_murid' => 'Anne Denia Agustina', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 29, 'nama_murid' => 'Faisal Azhar', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 30, 'nama_murid' => 'Fitria Putri Hidayanti', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 31, 'nama_murid' => 'Fitriani Aulianisa', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 32, 'nama_murid' => 'Hendru Gunawan Septian', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 33, 'nama_murid' => 'Maman Sulaeman', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 34, 'nama_murid' => 'Meriska Tri Aulia', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 35, 'nama_murid' => 'Patimah', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 28, 'nama_murid' => 'Anne Denia Agustina', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'nis' => '26100112', 'is_abk' => false],
+            ['no_absen' => 29, 'nama_murid' => 'Faisal Azhar', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'nis' => '26100113', 'is_abk' => false],
+            ['no_absen' => 30, 'nama_murid' => 'Fitria Putri Hidayanti', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'nis' => '26100114', 'is_abk' => false],
+            ['no_absen' => 31, 'nama_murid' => 'Fitriani Aulianisa', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'nis' => '26100115', 'is_abk' => false],
+            ['no_absen' => 32, 'nama_murid' => 'Hendru Gunawan Septian', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'nis' => '26100116', 'is_abk' => false],
+            ['no_absen' => 33, 'nama_murid' => 'Maman Sulaeman', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'nis' => '26100117', 'is_abk' => false],
+            ['no_absen' => 34, 'nama_murid' => 'Meriska Tri Aulia', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'nis' => '26100118', 'is_abk' => false],
+            ['no_absen' => 35, 'nama_murid' => 'Patimah', 'tingkat' => '9', 'tutor_id' => $tutorMaura, 'nis' => '26100119', 'is_abk' => false],
 
             // 3. Paket C (Jumlah: 35 Orang)
-            ['no_absen' => 36, 'nama_murid' => 'Am Ridwan', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 37, 'nama_murid' => 'Angga Rizki Maulana', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 38, 'nama_murid' => 'Anwar Haryanto', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 39, 'nama_murid' => 'Ardiyansah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 40, 'nama_murid' => 'Ari Kurnia', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 41, 'nama_murid' => 'Asep Ugan Suhara', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 42, 'nama_murid' => 'Azidjah Noer Djannah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 43, 'nama_murid' => 'Christina Winata Suryanata', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 44, 'nama_murid' => 'Dhea Putri Rahmawati', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 45, 'nama_murid' => 'Fahriz Febriansyah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 46, 'nama_murid' => 'Felmy Febrian Alpiko', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 47, 'nama_murid' => 'Fizky Bilqist Azzahra', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 48, 'nama_murid' => 'Ghaida Khansa Nabalah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 49, 'nama_murid' => 'Halimah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 50, 'nama_murid' => 'Hasanah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 51, 'nama_murid' => 'Indra Nurdiansyah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 52, 'nama_murid' => 'Iyus Yusilah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 53, 'nama_murid' => 'Kelvin Hidayat', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 54, 'nama_murid' => 'Lilis Kurniawati', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 55, 'nama_murid' => 'Muhamad Baihaqi Faridz', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 56, 'nama_murid' => 'Nuri Kartini', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 57, 'nama_murid' => 'Raimadhan Ibrahim', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 58, 'nama_murid' => 'Reza Aditya Rachman', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 59, 'nama_murid' => 'Risma Yanti Apriella', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 60, 'nama_murid' => 'Rizki Kustiana', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 61, 'nama_murid' => 'Rizki Ruskandi', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 62, 'nama_murid' => 'Rizky Ardiansah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 63, 'nama_murid' => 'Rizky Muhammad Ikbar', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 64, 'nama_murid' => 'Salma Nurhaerani', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 65, 'nama_murid' => 'Sri Maryani', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 66, 'nama_murid' => 'Sri Suminarsih', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 67, 'nama_murid' => 'Sumarni', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 68, 'nama_murid' => 'Suningsih', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 69, 'nama_murid' => 'Taufan Krisna Rizyansyah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
-            ['no_absen' => 70, 'nama_murid' => 'Viky Rizkyaldy', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'is_abk' => false],
+            ['no_absen' => 36, 'nama_murid' => 'Am Ridwan', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100120', 'is_abk' => false],
+            ['no_absen' => 37, 'nama_murid' => 'Angga Rizki Maulana', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100121', 'is_abk' => false],
+            ['no_absen' => 38, 'nama_murid' => 'Anwar Haryanto', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100122', 'is_abk' => false],
+            ['no_absen' => 39, 'nama_murid' => 'Ardiyansah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100123', 'is_abk' => false],
+            ['no_absen' => 40, 'nama_murid' => 'Ari Kurnia', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100124', 'is_abk' => false],
+            ['no_absen' => 41, 'nama_murid' => 'Asep Ugan Suhara', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100125', 'is_abk' => false],
+            ['no_absen' => 42, 'nama_murid' => 'Azidjah Noer Djannah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100126', 'is_abk' => false],
+            ['no_absen' => 43, 'nama_murid' => 'Christina Winata Suryanata', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100127', 'is_abk' => false],
+            ['no_absen' => 44, 'nama_murid' => 'Dhea Putri Rahmawati', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100128', 'is_abk' => false],
+            ['no_absen' => 45, 'nama_murid' => 'Fahriz Febriansyah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100129', 'is_abk' => false],
+            ['no_absen' => 46, 'nama_murid' => 'Felmy Febrian Alpiko', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100130', 'is_abk' => false],
+            ['no_absen' => 47, 'nama_murid' => 'Fizky Bilqist Azzahra', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100131', 'is_abk' => false],
+            ['no_absen' => 48, 'nama_murid' => 'Ghaida Khansa Nabalah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100132', 'is_abk' => false],
+            ['no_absen' => 49, 'nama_murid' => 'Halimah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100133', 'is_abk' => false],
+            ['no_absen' => 50, 'nama_murid' => 'Hasanah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100134', 'is_abk' => false],
+            ['no_absen' => 51, 'nama_murid' => 'Indra Nurdiansyah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100135', 'is_abk' => false],
+            ['no_absen' => 52, 'nama_murid' => 'Iyus Yusilah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100136', 'is_abk' => false],
+            ['no_absen' => 53, 'nama_murid' => 'Kelvin Hidayat', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100137', 'is_abk' => false],
+            ['no_absen' => 54, 'nama_murid' => 'Lilis Kurniawati', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100138', 'is_abk' => false],
+            ['no_absen' => 55, 'nama_murid' => 'Muhamad Baihaqi Faridz', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100139', 'is_abk' => false],
+            ['no_absen' => 56, 'nama_murid' => 'Nuri Kartini', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100140', 'is_abk' => false],
+            ['no_absen' => 57, 'nama_murid' => 'Raimadhan Ibrahim', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100141', 'is_abk' => false],
+            ['no_absen' => 58, 'nama_murid' => 'Reza Aditya Rachman', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100142', 'is_abk' => false],
+            ['no_absen' => 59, 'nama_murid' => 'Risma Yanti Apriella', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100143', 'is_abk' => false],
+            ['no_absen' => 60, 'nama_murid' => 'Rizki Kustiana', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100144', 'is_abk' => false],
+            ['no_absen' => 61, 'nama_murid' => 'Rizki Ruskandi', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100145', 'is_abk' => false],
+            ['no_absen' => 62, 'nama_murid' => 'Rizky Ardiansah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100146', 'is_abk' => false],
+            ['no_absen' => 63, 'nama_murid' => 'Rizky Muhammad Ikbar', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100147', 'is_abk' => false],
+            ['no_absen' => 64, 'nama_murid' => 'Salma Nurhaerani', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100148', 'is_abk' => false],
+            ['no_absen' => 65, 'nama_murid' => 'Sri Maryani', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100149', 'is_abk' => false],
+            ['no_absen' => 66, 'nama_murid' => 'Sri Suminarsih', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100150', 'is_abk' => false],
+            ['no_absen' => 67, 'nama_murid' => 'Sumarni', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100151', 'is_abk' => false],
+            ['no_absen' => 68, 'nama_murid' => 'Suningsih', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100152', 'is_abk' => false],
+            ['no_absen' => 69, 'nama_murid' => 'Taufan Krisna Rizyansyah', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100153', 'is_abk' => false],
+            ['no_absen' => 70, 'nama_murid' => 'Viky Rizkyaldy', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100154', 'is_abk' => false],
         ];
 
         foreach ($muridList as $data) {
@@ -321,13 +322,17 @@ class MuridSeeder extends Seeder
             $defaultHp = '0813'.str_pad((string) (20000000 + $noAbsen), 8, '0', STR_PAD_LEFT);
             $namaDepan = explode(' ', trim($data['nama_murid']))[0];
             $defaultWali = 'Bpk/Ibu Wali '.$namaDepan;
+            $cleanNo = preg_replace('/[^a-zA-Z0-9]/', '', (string) $data['no_absen']);
+            $mrdNik = 'MRD'.str_pad($cleanNo, 4, '0', STR_PAD_LEFT);
+            $emailMurid = Murid::generateOfficialEmail($data['nama_murid'], $data['nis'] ?? null, $noAbsen);
 
-            Murid::updateOrCreate(
+            $murid = Murid::updateOrCreate(
                 ['no_absen' => $data['no_absen']],
                 [
                     'nama_murid' => $data['nama_murid'],
                     'nis' => $data['nis'] ?? null,
                     'nisn' => $data['nisn'] ?? null,
+                    'nik' => $mrdNik,
                     'kelas_id' => $kelasId,
                     'tutor_id' => $data['tutor_id'],
                     'is_abk' => $data['is_abk'],
@@ -336,6 +341,50 @@ class MuridSeeder extends Seeder
                     'status_murid' => 'aktif',
                 ]
             );
+
+            // Standarisasi Akun Pengguna Murid (Username, NIK, & Email namadepan.nis@pkbmpikat.com)
+            $user = null;
+            if ($murid->user_id) {
+                $user = User::find($murid->user_id);
+            }
+            if (! $user) {
+                $user = User::where('email', $emailMurid)
+                    ->orWhere('username', $mrdNik)
+                    ->orWhere('username', $data['nis'] ?? null)
+                    ->first();
+            }
+
+            static $defaultPasswordHash = null;
+            $defaultPasswordHash ??= Hash::make('password123');
+
+            if ($user) {
+                $user->update([
+                    'nama_lengkap' => $data['nama_murid'],
+                    'username' => $mrdNik,
+                    'nik' => $mrdNik,
+                    'email' => $emailMurid,
+                    'role' => 'murid',
+                    'is_active' => 1,
+                ]);
+            } else {
+                $user = User::create([
+                    'nama_lengkap' => $data['nama_murid'],
+                    'username' => $mrdNik,
+                    'nik' => $mrdNik,
+                    'email' => $emailMurid,
+                    'password' => $defaultPasswordHash,
+                    'role' => 'murid',
+                    'no_hp' => $data['no_hp'] ?? $defaultHp,
+                    'is_active' => 1,
+                ]);
+            }
+
+            if ($murid->user_id !== $user->id || $murid->nik !== $mrdNik) {
+                $murid->updateQuietly([
+                    'user_id' => $user->id,
+                    'nik' => $mrdNik,
+                ]);
+            }
         }
 
         // Hapus murid & user yang tidak lagi terdaftar dalam 70 peserta didik resmi

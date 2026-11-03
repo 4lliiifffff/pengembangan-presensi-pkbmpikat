@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 /**
  * Model Murid - Data Murid PKBM PIKAT
@@ -82,6 +83,64 @@ class Murid extends Model
         return [
             'is_abk' => 'boolean',
         ];
+    }
+
+    /**
+     * Buat Nomor Induk Siswa (NIS) resmi PKBM Pikat.
+     * Format 8 digit:
+     * - 2 digit awal: Tahun pendaftaran (contoh: 26 untuk 2026)
+     * - Digit 3 & 4 : Bulan pendaftaran (contoh: 10 untuk Oktober)
+     * - 4 digit akhir: Nomor urut murid berkelanjutan (contoh: 0109, zero-padded 4 digit)
+     * Contoh: 26100109
+     */
+    public static function buatNomorInduk(?\DateTimeInterface $tanggalPendaftaran = null): string
+    {
+        $tanggal = $tanggalPendaftaran ?? now();
+        $prefix = $tanggal->format('ym');
+
+        // Cari nomor urut murid tertinggi dari seluruh NIS 8 digit di database
+        $daftarNis = self::whereNotNull('nis')->pluck('nis');
+        $maxUrutan = 0;
+        foreach ($daftarNis as $nis) {
+            if (preg_match('/^\d{8}$/', (string) $nis)) {
+                $urutan = (int) substr((string) $nis, 4, 4);
+                if ($urutan > $maxUrutan) {
+                    $maxUrutan = $urutan;
+                }
+            }
+        }
+
+        $nextUrutan = $maxUrutan > 0 ? ($maxUrutan + 1) : (self::count() + 1);
+        $nis = $prefix.str_pad((string) $nextUrutan, 4, '0', STR_PAD_LEFT);
+
+        // Pencegahan duplikasi jika nomor urut sudah terpakai
+        while (self::where('nis', $nis)->exists()) {
+            $nextUrutan++;
+            $nis = $prefix.str_pad((string) $nextUrutan, 4, '0', STR_PAD_LEFT);
+        }
+
+        return $nis;
+    }
+
+    /**
+     * Standarisasi format email resmi murid PKBM Pikat.
+     * Format: namadepan.nis@pkbmpikat.com
+     *
+     * Contoh: "Ari Tri Agusta" dengan NIS "26010101" -> ari.26010101@pkbmpikat.com
+     */
+    public static function generateOfficialEmail(?string $namaMurid, ?string $nis, ?int $noAbsen = null): string
+    {
+        $namaDepan = Str::slug(explode(' ', trim((string) $namaMurid))[0] ?? 'murid', '');
+        if (empty($namaDepan)) {
+            $namaDepan = 'murid';
+        }
+
+        $cleanNis = preg_replace('/[^0-9]/', '', (string) $nis);
+        if (empty($cleanNis)) {
+            $cleanNis = $noAbsen ? str_pad((string) $noAbsen, 4, '0', STR_PAD_LEFT) : '0000';
+        }
+
+        return strtolower("{$namaDepan}.{$cleanNis}@pkbmpikat.com");
     }
 
     /**

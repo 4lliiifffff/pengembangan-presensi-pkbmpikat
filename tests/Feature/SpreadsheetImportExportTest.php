@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Exports\KaryawanExport;
 use App\Exports\PresensiExport;
 use App\Models\Kelas;
 use App\Models\Presensi;
@@ -229,5 +230,51 @@ class SpreadsheetImportExportTest extends TestCase
             'moda_pembelajaran' => 'kunjungan_rumah',
             'status' => 'hadir',
         ]);
+    }
+
+    public function test_karyawan_export_contains_comprehensive_account_columns_and_filter(): void
+    {
+        $export = new KaryawanExport;
+        $headings = $export->headings();
+
+        $this->assertContains('Username Login', $headings);
+        $this->assertContains('NIK / NIP / NUPTK', $headings);
+        $this->assertContains('NIS (Murid)', $headings);
+        $this->assertContains('NISN (Dapodik)', $headings);
+        $this->assertContains('Peran / Role Akun', $headings);
+        $this->assertContains('Informasi Rombel / Instansi', $headings);
+
+        $filterRoleExport = new KaryawanExport(['role' => 'admin']);
+        $collection = $filterRoleExport->collection();
+        foreach ($collection as $u) {
+            $this->assertEquals('admin', $u->role);
+        }
+    }
+
+    public function test_bulk_import_karyawan_creates_all_roles_with_domain_sync(): void
+    {
+        $csvContent = "username_login_opsional_default_nik,nik_nip_nuptk_wajib,nama_lengkap_beserta_gelar_wajib,alamat_email_resmi_opsional,nomor_whatsapp_hp_wajib,peran_role_admin_tutor_kepala_sekolah_magang_murid_wajib,password_akun_kosongkan_jika_default_password123,status_akun_aktif_nonaktif_default_aktif,keterangan_tambahan_asal_instansi_magang_nis_murid\n";
+        $csvContent .= "test.tutor,TTR_IMP_01,Tutor Impor Baru,tutor_imp@pkbmpikat.com,081299001122,tutor,pass123,aktif,\n";
+        $csvContent .= "MGG_IMP_01,MGG_IMP_01,Magang Impor Baru,magang_imp@pkbmpikat.com,081299001133,magang,pass123,aktif,Universitas Pendidikan Indonesia\n";
+        $csvContent .= "MRD_IMP_01,MRD_IMP_01,Murid Impor Baru,murid_imp.26110001@pkbmpikat.com,081299001144,murid,pass123,aktif,26110001\n";
+
+        $file = UploadedFile::fake()->createWithContent('users_all.csv', $csvContent);
+
+        $response = $this->actingAs($this->admin)->post(route('admin.karyawan.importExcel'), [
+            'file_excel' => $file,
+        ]);
+
+        $response->assertRedirect(route('admin.karyawan.index'));
+        $response->assertSessionHas('success');
+
+        // Verifikasi User
+        $this->assertDatabaseHas('users', ['username' => 'test.tutor', 'role' => 'tutor']);
+        $this->assertDatabaseHas('users', ['username' => 'MGG_IMP_01', 'role' => 'magang']);
+        $this->assertDatabaseHas('users', ['username' => 'MRD_IMP_01', 'role' => 'murid']);
+
+        // Verifikasi Domain Sync
+        $this->assertDatabaseHas('tutor', ['nik' => 'TTR_IMP_01', 'nama_lengkap' => 'Tutor Impor Baru']);
+        $this->assertDatabaseHas('magang', ['nim_nisn' => 'MGG_IMP_01', 'asal_instansi' => 'Universitas Pendidikan Indonesia']);
+        $this->assertDatabaseHas('murid', ['nis' => '26110001', 'nama_murid' => 'Murid Impor Baru']);
     }
 }

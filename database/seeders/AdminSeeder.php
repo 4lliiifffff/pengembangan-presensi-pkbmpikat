@@ -41,17 +41,17 @@ class AdminSeeder extends Seeder
             );
         }
 
-        // Akun fallback kompatibilitas admin lama
-        User::updateOrCreate(
-            ['nik' => '12345'],
-            [
-                'nama_lengkap' => 'Admin PKBM Pikat',
-                'email' => 'admin@pkbmpikat.com',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
-                'no_hp' => '081511112222',
-                'is_active' => 1,
-            ]
-        );
+        // Akun fallback admin lama dinonaktifkan agar database hanya memuat akun administrator riil
+        // User::updateOrCreate(
+        //     ['nik' => '12345'],
+        //     [
+        //         'nama_lengkap' => 'Admin PKBM Pikat',
+        //         'email' => 'admin@pkbmpikat.com',
+        //         'password' => Hash::make('password123'),
+        //         'role' => 'admin',
+        //         'no_hp' => '081511112222',
+        //         'is_active' => 1,
+        //     ]
+        // );
     }
 }

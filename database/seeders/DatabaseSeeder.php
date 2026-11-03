@@ -25,6 +25,10 @@ class DatabaseSeeder extends Seeder
             MagangSeeder::class,
             MuridSeeder::class,
 
+            // Catatan: Fase 3 & Fase 4 di bawah ini merupakan data transaksi dummy/simulasi KBM & absensi.
+            // Dinonaktifkan secara default agar database hanya memuat data riil (Master Institusi, SDM, Siswa Riil).
+            // Aktifkan kembali hanya jika Anda memerlukan data simulasi untuk keperluan uji coba lokal.
+            /*
             // Fase 3: Penjadwalan KBM (Pola Rutin Mingguan & Realisasi Sesi Harian)
             JadwalRutinDanSesiSeeder::class,
 
@@ -33,6 +37,7 @@ class DatabaseSeeder extends Seeder
             PresensiMandiriMuridSeeder::class,
             PresensiKaryawanSeeder::class,
             PengajuanIzinDanLupaLaporSeeder::class,
+            */
         ]);
     }
 }
