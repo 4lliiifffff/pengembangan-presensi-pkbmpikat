@@ -94,28 +94,28 @@ class SimpikatIntegrationAuthTest extends TestCase
         }
 
         if ($budiUser) {
-            $db->table('peserta_didik')->updateOrInsert(
+            $db->table('murid')->updateOrInsert(
                 ['pengguna_id' => $budiUser->id],
                 [
                     'nomor_register' => 'REG-TEST-BUDI',
                     'nama_lengkap' => 'Budi Santoso',
                     'program_pendidikan' => 'Paket C',
                     'tingkat_kelas' => '12',
-                    'status_siswa' => 'aktif',
+                    'status_murid' => 'aktif',
                     'is_abk' => 0,
                 ]
             );
         }
 
         if ($sitiUser) {
-            $db->table('peserta_didik')->updateOrInsert(
+            $db->table('murid')->updateOrInsert(
                 ['pengguna_id' => $sitiUser->id],
                 [
                     'nomor_register' => 'REG-TEST-SITI',
                     'nama_lengkap' => 'Siti Nurhaliza',
                     'program_pendidikan' => 'Paket B',
                     'tingkat_kelas' => '9',
-                    'status_siswa' => 'aktif',
+                    'status_murid' => 'aktif',
                     'is_abk' => 0,
                 ]
             );

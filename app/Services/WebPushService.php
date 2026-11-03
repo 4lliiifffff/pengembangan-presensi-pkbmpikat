@@ -230,6 +230,66 @@ class WebPushService
     }
 
     /**
+     * Helper khusus: Kirim notifikasi jadwal presensi mendatang (15-30 menit sebelum sesi dimulai).
+     */
+    public function sendUpcomingSchedule(mixed $user, string $title, string $body, ?string $url = null): int
+    {
+        return $this->sendToUser($user, [
+            'title' => $title,
+            'body' => $body,
+            'url' => $url ?: route('tutor.presensi'),
+            'data' => [
+                'type' => 'upcoming_session',
+            ],
+        ]);
+    }
+
+    /**
+     * Helper khusus: Kirim peringatan keterlambatan presensi (jam sesi sudah lewat toleransi & belum presensi).
+     */
+    public function sendLateWarning(mixed $user, string $title, string $body, ?string $url = null): int
+    {
+        return $this->sendToUser($user, [
+            'title' => $title,
+            'body' => $body,
+            'url' => $url ?: route('tutor.presensi'),
+            'data' => [
+                'type' => 'late_warning',
+            ],
+        ]);
+    }
+
+    /**
+     * Helper khusus: Kirim peringatan presensi pulang / checkout terlewat (sesi selesai namun belum absen pulang).
+     */
+    public function sendClockoutReminder(mixed $user, string $title, string $body, ?string $url = null): int
+    {
+        return $this->sendToUser($user, [
+            'title' => $title,
+            'body' => $body,
+            'url' => $url ?: route('tutor.presensi'),
+            'data' => [
+                'type' => 'clockout_reminder',
+            ],
+        ]);
+    }
+
+    /**
+     * Helper khusus: Kirim ringkasan atau alert rekap ke Manajemen (Kepala Sekolah & Admin).
+     */
+    public function sendManagementAlert(string $title, string $body, ?string $url = null): int
+    {
+        return $this->sendToManagement([
+            'title' => $title,
+            'body' => $body,
+            'url' => $url ?: route('kepsek.dashboard'),
+            'data' => [
+                'type' => 'management_alert',
+            ],
+        ]);
+    }
+
+    /**
      * Mengirim notifikasi ke kumpulan PushSubscription model (WebPush PWA & FCM Native APK).
      *
      * @param  Collection<PushSubscription>  $subscriptions

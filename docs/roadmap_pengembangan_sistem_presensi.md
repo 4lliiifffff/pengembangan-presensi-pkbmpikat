@@ -325,6 +325,11 @@
 * 🟢 **Otomatisasi Trigger Push Notifikasi Sistem Real-Time:** [SELESAI] Konfirmasi presensi masuk/pulang, notifikasi pembuatan/perubahan jadwal sesi KBM ke siswa, alert siswa hadir ke tutor bimbingan, notifikasi pengajuan izin/lupa lapor ke Kepsek, dan broadcast pengumuman payroll.
 * 🟢 **Unified Notification Scheduler & Automated Cron Reminders (`presensi:send-reminder`):** [SELESAI]
   - Pengingat pagi hari (06:30 WIB) untuk jadwal sesi belajar siswa, sesi mengajar tutor, dan shift masuk magang.
+  - **Notifikasi Presensi Mendatang (`--type=upcoming`)**: Pengingat prediktif 15-30 menit sebelum jam sesi KBM dimulai untuk Tutor & Murid, serta pengingat shift kerja magang pukul 07:45 WIB.
+  - **Peringatan Waktu Presensi Terlambat (`--type=late-warning`)**: Peringatan otomatis bagi Tutor/Murid yang belum absen masuk saat sesi KBM telah berjalan $\ge 10$ menit, serta peringatan bagi Mahasiswa Magang yang belum absen setelah pukul 08:15 WIB.
+  - **Peringatan Presensi Pulang Terlewat (`--type=clockout-overdue`)**: Peringatan saat jam selesai rencana KBM telah berakhir namun Tutor belum mengunggah foto presensi pulang, serta peringatan checkout bagi Magang setelah pukul 16:30 WIB.
+  - **Rekapitulasi Keterlambatan Harian (`--type=late-summary`)**: Ringkasan harian jumlah presensi terlambat (tutor & murid) yang dikirimkan otomatis kepada Kepala Sekolah dan Administrator pada pukul 11:30 dan 16:30 WIB.
+  - **Mekanisme Anti-Spam / Deduplication Throttling**: Menggunakan cache atomic (`Cache::put($key, true, now()->addHours(4))`) per sesi, per tanggal, dan per blok jam agar pengguna tidak menerima notifikasi berulang untuk sesi yang sama.
   - Pengingat presensi pulang (setiap 30 menit) bagi tutor yang telah mengajar $\ge 1$ jam dan magang yang telah menyelesaikan jam kerja harian.
   - Ringkasan harian (16:00 WIB) permohonan izin & lupa lapor yang menunggu persetujuan Kepala Sekolah.
 

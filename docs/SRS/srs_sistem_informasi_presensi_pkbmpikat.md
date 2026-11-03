@@ -1,9 +1,9 @@
 # SOFTWARE REQUIREMENTS SPECIFICATION
 ## SISTEM PRESENSI DIGITAL BERBASIS WEB PADA PUSAT KEGIATAN BELAJAR MASYARAKAT (PKBM) PINTAR BERBAKAT
-### Version 1.1.6 approved
+### Version 1.1.7 approved
 ### Penyusun: Tim Pengembang Sistem Presensi PKBM Pintar Berbakat / Mahasiswa Praktik Kerja Lapangan (PKL)
 ### Institusi: Pusat Kegiatan Belajar Masyarakat (PKBM) Pintar Berbakat, Kota Bandung, Jawa Barat
-### Tanggal Pengesahan: 30 Oktober 2026
+### Tanggal Pengesahan: 03 November 2026
 
 ---
 
@@ -69,6 +69,7 @@ Lampiran C: Daftar Keputusan dan Resolusi Teknis (To Be Determined List / TBD)
 | Tim Pengembang Sistem Presensi | 28/10/2026 | Standardisasi Kebijakan Toleransi Waktu Presensi Terpusat (`pengaturan_presensi`): penambahan panel kendali waktu presensi Super Admin, penyeragaman satuan waktu berbasis menit (batas buka masuk, toleransi keterlambatan, dan batas kepulangan menit sebelum jam selesai), eliminasi redundansi toleransi per-shift magang, serta penambahan REQ-055 s/d REQ-057. | 1.1.4 |
 | Tim Pengembang Sistem Presensi | 29/10/2026 | Penambahan fitur interoperabilitas rekonsiliasi penggajian SIMPIKAT (REQ-058): ekspor data sesi presensi mengajar ke dalam format JSON dan CSV berstruktur rekonsiliasi yang memuat snapshot nominal honor riil, jenis layanan, durasi aktual, status ABK, rombel, dan deskripsi kategori transparan untuk diimpor langsung oleh sistem SIMPIKAT tanpa distorsi perbedaan SK. | 1.1.5 |
 | Tim Pengembang Sistem Presensi | 30/10/2026 | Harmonisasi Multi-Identitas & Proteksi Anti-Duplikasi Akun SIMPIKAT: pemisahan kolom NIK KTP (16 digit) dan NIS pada profil murid, penambahan kolom `simpikat_id` (Indexed) dan `username` unik pada akun pengguna (`users`), implementasi Multi-Identity Resolver pada autentikasi lokal & JIT SIMPIKAT (mendukung login via Username, NIK KTP, NIS, NISN, atau Email), serta penguncian Immutable Anchor `simpikat_id` guna menjamin kebal duplikasi akun. | 1.1.6 |
+| Tim Pengembang Sistem Presensi | 03/11/2026 | Ekspansi Sistem Notifikasi & Pengingat Otomatis Multi-Trigger: penambahan pengingat sesi presensi mendatang (15-30 menit), peringatan keterlambatan presensi (>= 10 menit), peringatan checkout terlewat saat jam sesi KBM berakhir tanpa foto selesai, rekapitulasi harian keterlambatan presensi ke manajemen (Kepsek & Admin), dan mekanisme deduplication throttling cache anti-spam pada REQ-050. | 1.1.7 |
 
 ---
 
@@ -479,29 +480,43 @@ Fitur ini menyajikan visualisasi data kinerja kehadiran civitas akademika, metri
 ### 4.11 Layanan Notifikasi Web Push Real-Time Standar VAPID dan Pengingat Otomatis Presensi/Sesi
 
 **Deskripsi dan Prioritas:**
-Fitur ini menyiarkan notifikasi seketika berstandar VAPID (RFC 8292) langsung ke peramban dan aplikasi ponsel pengguna untuk mempercepat persetujuan dispensasi, menginformasikan perubahan jadwal sesi KBM, dan memberikan pengingat otomatis sebelum jam presensi. Prioritas implementasi: Wajib (Sedang).
+Fitur ini menyiarkan notifikasi seketika berstandar VAPID (RFC 8292) langsung ke peramban dan aplikasi ponsel pengguna untuk mempercepat persetujuan dispensasi, menginformasikan perubahan jadwal sesi KBM, memberikan pengingat otomatis sesi mendatang, peringatan keterlambatan presensi, peringatan checkout terlewat, serta ringkasan rekapitulasi harian bagi manajemen lembaga. Prioritas implementasi: Wajib (Sedang).
 
 **User Story:**
-> Sebagai pengguna sistem (Kepala Sekolah, Tutor, Siswa), saya ingin menerima notifikasi instan pada gawai saya ketika ada pengajuan baru, jadwal yang diubah, atau pengingat presensi KBM, sehingga saya dapat segera merespons tanpa harus terus-menerus membuka aplikasi.
+> Sebagai pengguna sistem (Kepala Sekolah, Admin, Tutor, Murid, Magang), saya ingin menerima notifikasi instan pada gawai saya ketika ada pengajuan baru, jadwal yang diubah, pengingat sesi KBM mendatang, peringatan saat presensi terlambat, atau rekapitulasi kedisiplinan harian, sehingga saya dapat segera merespons tanpa harus terus-menerus membuka aplikasi.
 
 **Urutan Stimulus dan Respons:**
 1. Pengguna mengaktifkan izin notifikasi pada peramban web atau aplikasi mobile.
 2. Sistem mendaftarkan token langganan Web Push pengguna ke basis data dengan enkripsi VAPID.
 3. Saat tutor mengajukan lupa lapor atau izin, sistem otomatis mengirimkan Web Push notification ke gawai Kepala Sekolah.
 4. Saat terjadi perubahan atau reschedule jadwal KBM, sistem mengirimkan notifikasi ke tutor dan murid terkait.
-5. Sistem menjalankan scheduler berkala untuk mengirimkan pengingat presensi 15 menit sebelum jam bimbingan dimulai.
+5. Sistem menjalankan scheduler berkala untuk mengirimkan:
+   - Pengingat presensi sesi KBM atau shift kerja magang mendatang (15-30 menit sebelum sesi).
+   - Peringatan presensi terlambat (apabila waktu sesi/shift telah melewati jam rencana dan toleransi keterlambatan $\ge 10$ menit namun belum presensi masuk).
+   - Peringatan presensi pulang terlewat (apabila jam sesi KBM telah berakhir namun foto presensi pulang belum diunggah).
+   - Rekapitulasi harian keterlambatan presensi kepada Kepala Sekolah dan Administrator pada pukul 11:30 dan 16:30 WIB.
+6. Sistem memvalidasi kunci throttle cache (deduplication) berdurasi 4 jam per sesi dan per pengguna sebelum pengiriman guna menjamin tidak terjadi duplikasi notifikasi (anti-spam).
 
 **Kriteria Keberterimaan (Acceptance Criteria):**
 1. Pengguna dapat mendaftar dan berhenti berlangganan notifikasi push secara transparan.
 2. Kepala Sekolah menerima notifikasi instan saat ada permohonan baru lupa lapor atau izin.
 3. Tutor dan murid menerima notifikasi real-time saat sesi KBM di-reschedule.
-4. Notifikasi push tetap dapat diterima saat aplikasi berada di latar belakang atau peramban ditutup.
+4. Tutor, murid, dan magang menerima pengingat prediktif 15-30 menit sebelum jam sesi/shift dimulai.
+5. Pengguna yang belum hadir pada sesi aktif $\ge 10$ menit menerima peringatan keterlambatan secara otomatis.
+6. Tutor yang belum mengambil foto selesai setelah jam bimbingan berakhir menerima peringatan checkout.
+7. Kepala Sekolah dan Admin menerima ringkasan rekapitulasi presensi terlambat secara terjadwal.
+8. Notifikasi push tetap dapat diterima saat aplikasi berada di latar belakang atau peramban ditutup, serta kebal terhadap pengiriman ganda berkat sistem deduplication throttle.
 
 **Persyaratan Fungsional:**
 - **REQ-047:** Sistem harus mendukung pendaftaran langganan Web Push Notification berbasis standar VAPID pada peramban web dan aplikasi mobile.
 - **REQ-048:** Sistem harus mengirimkan notifikasi seketika kepada Kepala Sekolah saat terdapat pengajuan baru lupa lapor atau izin.
 - **REQ-049:** Sistem harus mengirimkan notifikasi seketika kepada tutor dan siswa saat terjadi penundaan atau perubahan jadwal belajar mengajar.
-- **REQ-050:** Sistem harus mendukung pengiriman notifikasi pengingat presensi otomatis kepada pengguna sebelum jam kegiatan belajar dimulai.
+- **REQ-050:** Sistem harus mendukung pengiriman notifikasi pengingat presensi otomatis multi-trigger kepada pengguna yang mencakup:
+  1. *Upcoming Schedule*: Pengingat 15-30 menit sebelum jam sesi KBM tutor-murid dan shift magang.
+  2. *Late Warning*: Peringatan keterlambatan presensi $\ge 10$ menit dari jam rencana KBM atau jam 08:15 WIB magang.
+  3. *Clockout Overdue*: Peringatan checkout saat jam selesai sesi KBM berakhir namun foto pulang belum diunggah atau jam operasional magang berakhir (> 16:30 WIB).
+  4. *Late Summary Digest*: Rekapitulasi harian presensi terlambat yang disiarkan kepada Kepala Sekolah dan Super Admin.
+  5. *Anti-Spam Deduplication*: Mekanisme pencegahan notifikasi ganda menggunakan penyimpanan cache berbasis ID sesi dan stempel tanggal.
 
 
 ### 4.12 Pelaporan Presensi Terpadu, Ekspor Rekapitulasi Excel 14 Kolom, Cetak PDF Resmi, dan Jejak Audit (Audit Trail)

@@ -590,15 +590,22 @@ pie title Status Fitur & Pengkondisian Sistem
 - 🟢 **Auto-Sync Token Browser & Client Push Manager**
   - **Status:** **SELESAI**
   - **Rincian Implementasi:** Script `resources/js/push-notification.js` auto-sinkronisasi token browser, auto-reconnect, dan pengujian push mandiri di menu Profil seluruh role (Tutor, Siswa, Magang, Admin, Kepsek).
-- 🟢 **Otomatisasi Trigger Push Notifikasi Sistem Real-Time & Scheduled Cron**
+- 🟢 **Otomatisasi Trigger Push Notifikasi Sistem Real-Time & Scheduled Cron Multi-Trigger**
   - **Status:** **SELESAI**
   - **Rincian Implementasi:**
     - Notifikasi instan presensi masuk/pulang Tutor, Siswa, dan Magang.
     - Notifikasi otomatis ke Siswa saat Tutor menjadwalkan atau mereschedule sesi belajar KBM.
     - Alert instan ke Tutor saat Siswa bimbingan telah tiba dan melakukan check-in di sekolah.
     - Notifikasi pengajuan izin & lupa lapor ke Kepala Sekolah beserta persetujuannya.
-    - Command `presensi:send-reminder` terpadu dengan opsi `--type` (`morning`, `clockout`, `pending-approvals`) dan otomatisasi cron di `routes/console.php`.
+    - **Ekspansi Tipe Notifikasi & Pengingat Terpadu (`SendAbsenReminderCommand` & `WebPushService`)**:
+      1. **Notifikasi Presensi Mendatang (`--type=upcoming`)**: Pengingat prediktif 15-30 menit sebelum jam sesi KBM dimulai untuk Tutor & Murid, serta pengingat shift kerja magang pukul 07:45 WIB.
+      2. **Peringatan Waktu Presensi Terlambat (`--type=late-warning`)**: Peringatan otomatis bagi Tutor/Murid yang belum absen masuk saat sesi KBM telah berjalan $\ge 10$ menit, serta peringatan bagi Mahasiswa Magang yang belum absen setelah pukul 08:15 WIB.
+      3. **Peringatan Checkout Terlewat (`--type=clockout-overdue`)**: Peringatan saat jam selesai rencana KBM telah berakhir namun Tutor belum mengunggah foto presensi pulang, serta peringatan checkout bagi Magang setelah pukul 16:30 WIB.
+      4. **Rekapitulasi Keterlambatan Harian (`--type=late-summary`)**: Ringkasan harian jumlah presensi terlambat (tutor & murid) yang dikirimkan otomatis kepada Kepala Sekolah dan Administrator pada pukul 11:30 dan 16:30 WIB.
+      5. **Mekanisme Anti-Spam / Deduplication Throttling**: Menggunakan cache atomic (`Cache::put($key, true, now()->addHours(4))`) per sesi, per tanggal, dan per blok jam agar pengguna tidak menerima notifikasi berulang untuk sesi yang sama.
+    - Otomatisasi cron scheduler terpadu di `routes/console.php` (menjalankan trigger `upcoming`, `late-warning`, `clockout-overdue`, dan `late-summary` secara berkala).
     - Broadcast pengumuman slip gaji / honorarium kepada tutor.
+    - **Automated QA Verification**: 9 feature tests komprehensif di `tests/Feature/MultiRoleNotificationAndReminderTest.php` lulus 100% (26 assertions).
 
 #### 6.2 Import & Export Massal Data (Bulk Data Management)
 - 🟢 **Import & Export Spreadsheet Excel/CSV**
