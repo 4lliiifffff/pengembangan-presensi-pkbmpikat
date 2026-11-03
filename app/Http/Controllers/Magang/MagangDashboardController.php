@@ -57,6 +57,16 @@ class MagangDashboardController extends Controller
             ->limit(5)
             ->get();
 
+        // Cek sesi lampau yang belum presensi pulang (terlewat checkout)
+        $unclosedPastSession = PresensiKaryawan::with('lokasiPresensi')
+            ->where('user_id', $user->id)
+            ->whereDate('tgl_presensi', '<', $today)
+            ->whereNotNull('foto_mulai')
+            ->whereNull('foto_selesai')
+            ->orderByDesc('tgl_presensi')
+            ->orderByDesc('id')
+            ->first();
+
         return view('magang.dashboard', compact(
             'user',
             'magang',
@@ -67,7 +77,8 @@ class MagangDashboardController extends Controller
             'hadirBulanIni',
             'totalHariKerja',
             'persentaseKehadiran',
-            'recentPresensi'
+            'recentPresensi',
+            'unclosedPastSession'
         ));
     }
 

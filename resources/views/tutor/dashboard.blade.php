@@ -36,6 +36,52 @@
         </div>
     </div>
 
+    {{-- ── PERINGATAN LUPA LAPOR (SESI LAMPAU TANPA CHECKOUT) ── --}}
+    @if (isset($unclosedPastSession) && $unclosedPastSession && $unclosedPastCount > 0)
+        @php
+            $tglUnclosed = \Carbon\Carbon::parse($unclosedPastSession->tgl_presensi, 'Asia/Jakarta');
+            $jamMulaiUnclosed = substr((string) $unclosedPastSession->jam_mulai, 0, 5);
+            $unclosedMuridObj = $unclosedPastSession->murid ?? $unclosedPastSession->siswa;
+            $siswaUnclosed = $unclosedMuridObj->nama_murid ?? ($unclosedMuridObj->nama_siswa ?? 'Murid');
+        @endphp
+        <div id="bannerUnclosedPastDashboard" class="statusBanner mb-4"
+            style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-left: 5px solid #f59e0b; border-radius: 16px; padding: 16px 18px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.08);">
+            <div class="d-flex items-start gap-3">
+                <div class="statusIcon warn"
+                    style="background: rgba(245, 158, 11, 0.18); color: #d97706; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
+                    <ion-icon name="alert-circle"></ion-icon>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="d-flex items-center justify-between gap-2 flex-wrap mb-1">
+                        <div class="statusTitle font-extrabold text-sm" style="color: #b45309; letter-spacing: -0.2px;">
+                            ⚠️ Perlu Pengajuan Lupa Lapor ({{ $unclosedPastCount }} Sesi Terlewat)
+                        </div>
+                        @if ($pendingLupaLaporCount > 0)
+                            <span class="badge"
+                                style="background: rgba(14, 165, 233, 0.12); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.28); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+                                <ion-icon name="time-outline" class="align-middle"></ion-icon> {{ $pendingLupaLaporCount }} Menunggu Persetujuan
+                            </span>
+                        @endif
+                    </div>
+                    <div class="statusSub text-xs text-muted leading-relaxed" style="color: #92400e;">
+                        Sesi KBM bersama <strong>{{ $siswaUnclosed }}</strong> pada <strong>{{ $tglUnclosed->translatedFormat('l, d F Y') }}</strong> (Mulai: {{ $jamMulaiUnclosed }} WIB) belum tercatat selesai (*checkout*). Sesi ini <strong>belum masuk perhitungan honorarium SK</strong> hingga Anda mengajukan Lupa Lapor dan disetujui Kepala Sekolah.
+                    </div>
+                    <div class="statusBannerActions d-flex items-center gap-2 mt-3 flex-wrap">
+                        <a href="{{ route('tutor.lupa-lapor', ['tanggal' => $unclosedPastSession->tgl_presensi, 'siswa_id' => $unclosedPastSession->murid_id ?? $unclosedPastSession->siswa_id, 'jam_mulai' => $jamMulaiUnclosed]) }}"
+                            class="profileBtnPrimary text-xs py-2 px-3.5 d-inline-flex items-center gap-1.5"
+                            style="background: #d97706; border-color: #d97706; border-radius: 10px; font-weight: 700; color: #ffffff !important; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);">
+                            <ion-icon name="paper-plane-outline"></ion-icon> Ajukan Lupa Lapor Sesi Ini
+                        </a>
+                        <a href="{{ route('tutor.lupa-lapor') }}" class="btnOutline text-xs py-2 px-3"
+                            style="background: transparent; border: 1px solid rgba(245, 158, 11, 0.4); color: #b45309; border-radius: 10px; font-weight: 600; text-decoration: none;">
+                            Lihat Semua Pengajuan
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="dashboardGrid">
         {{-- ── KOLOM KIRI: WAKTU & STATUS PRESENSI HARI INI ── --}}
         <div class="dashboardCol">
@@ -243,7 +289,20 @@
                         </div>
                         <div class="quickLabel">Izin via WA</div>
                     </a>
-                    <a href="{{ route('tutor.lupa-lapor') }}" class="quickCard" aria-label="Lupa Lapor">
+                    <a href="{{ route('tutor.lupa-lapor') }}" class="quickCard" aria-label="Lupa Lapor" style="position: relative;">
+                        @if (isset($unclosedPastCount) && $unclosedPastCount > 0)
+                            <span class="badgeAlertPulse"
+                                style="position: absolute; top: -5px; right: -5px; background: #dc2626; color: #ffffff; font-size: 10.5px; font-weight: 800; border-radius: 999px; min-width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; padding: 0 5px; box-shadow: 0 2px 6px rgba(220, 38, 38, 0.4); z-index: 2;"
+                                title="{{ $unclosedPastCount }} sesi perlu pengajuan lupa lapor">
+                                {{ $unclosedPastCount }}
+                            </span>
+                        @elseif (isset($pendingLupaLaporCount) && $pendingLupaLaporCount > 0)
+                            <span class="badgeAlertPulse"
+                                style="position: absolute; top: -5px; right: -5px; background: #0284c7; color: #ffffff; font-size: 10.5px; font-weight: 800; border-radius: 999px; min-width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; padding: 0 5px; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4); z-index: 2;"
+                                title="{{ $pendingLupaLaporCount }} pengajuan sedang ditinjau">
+                                {{ $pendingLupaLaporCount }}
+                            </span>
+                        @endif
                         <div class="quickIcon text-warning bg-warning-light">
                             <ion-icon name="document-text-outline"></ion-icon>
                         </div>

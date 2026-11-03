@@ -37,6 +37,44 @@
         </div>
     </div>
 
+    {{-- ── PERINGATAN PRESENSI PULANG LAMPAU TERLEWAT (MAGANG) ── --}}
+    @if (isset($unclosedPastSession) && $unclosedPastSession)
+        @php
+            $tglUnclosed = \Carbon\Carbon::parse($unclosedPastSession->tgl_presensi, 'Asia/Jakarta');
+            $jamMulaiUnclosed = substr((string) $unclosedPastSession->jam_mulai, 0, 5);
+            $adminWaNumber = preg_replace('/[^0-9]/', '', (string) config('lokasi.admin_wa', '6281234567890'));
+            $pesanWa = urlencode("Halo Admin PKBM Pikat, saya {$displayName} (Mahasiswa Magang) terlewat presensi pulang pada hari {$tglUnclosed->translatedFormat('l, d F Y')} (masuk pukul {$jamMulaiUnclosed} WIB). Mohon bantuan verifikasi/koreksi kehadiran magang di sistem. Terima kasih.");
+        @endphp
+        <div id="bannerUnclosedPastDashboard" class="statusBanner mb-4"
+            style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-left: 5px solid #f59e0b; border-radius: 16px; padding: 16px 18px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.08);">
+            <div class="d-flex items-start gap-3">
+                <div class="statusIcon warn"
+                    style="background: rgba(245, 158, 11, 0.18); color: #d97706; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
+                    <ion-icon name="time-outline"></ion-icon>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="statusTitle font-extrabold text-sm mb-1" style="color: #b45309; letter-spacing: -0.2px;">
+                        ⚠️ Presensi Pulang Terlewat pada {{ $tglUnclosed->translatedFormat('l, d F Y') }}
+                    </div>
+                    <div class="statusSub text-xs text-muted leading-relaxed" style="color: #92400e;">
+                        Anda tercatat masuk pukul <strong>{{ $jamMulaiUnclosed }} WIB</strong> kemarin namun belum melakukan presensi pulang (*checkout*). Kehadiran magang hari ini tetap dapat dicatat normal.
+                    </div>
+                    <div class="statusBannerActions d-flex items-center gap-2 mt-3 flex-wrap">
+                        <a href="https://wa.me/{{ $adminWaNumber }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer"
+                            class="profileBtnPrimary text-xs py-2 px-3.5 d-inline-flex items-center gap-1.5"
+                            style="background: #059669; border-color: #059669; border-radius: 10px; font-weight: 700; color: #ffffff !important; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);">
+                            <ion-icon name="logo-whatsapp"></ion-icon> Konfirmasi ke Pembina / Admin
+                        </a>
+                        <a href="{{ route('magang.presensi.foto') }}" class="btnOutline text-xs py-2 px-3"
+                            style="background: transparent; border: 1px solid rgba(245, 158, 11, 0.4); color: #b45309; border-radius: 10px; font-weight: 600; text-decoration: none;">
+                            Lanjut Presensi Hari Ini
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="dashboardGrid">
         {{-- ── KOLOM KIRI: WAKTU, STATUS HARI INI & INFO INSTANSI ── --}}
         <div class="dashboardCol">

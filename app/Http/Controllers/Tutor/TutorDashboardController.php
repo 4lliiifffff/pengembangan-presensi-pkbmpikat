@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Tutor\Concerns\ResolvesTutor;
 use App\Models\Jadwal;
 use App\Models\JadwalSesi;
+use App\Models\PengajuanLupaLapor;
 use App\Models\Presensi;
 use App\Models\Tutor;
 use App\Services\PayrollService;
@@ -229,6 +230,20 @@ class TutorDashboardController extends Controller
                 $todayStatus = 'selesai';
             }
             // Jika keduanya null → todayStatus tetap 'belum_mulai' (default)
+
+            // ── Cek sesi lampau yang belum presensi pulang (Lupa Absen Pulang) ──
+            $unclosedPastSessionQuery = Presensi::with(['murid', 'siswa'])
+                ->where('tutor_id', $tutor->id)
+                ->whereDate('tgl_presensi', '<', $today)
+                ->whereNotNull('foto_mulai')
+                ->whereNull('foto_selesai');
+
+            $unclosedPastCount = (clone $unclosedPastSessionQuery)->count();
+            $unclosedPastSession = $unclosedPastSessionQuery->orderByDesc('tgl_presensi')->orderByDesc('id')->first();
+
+            $pendingLupaLaporCount = PengajuanLupaLapor::where('tutor_id', $tutor->id)
+                ->where('status', 'pending')
+                ->count();
         }
 
         return view('tutor.dashboard', [
@@ -241,6 +256,9 @@ class TutorDashboardController extends Controller
             'todayStatus' => $todayStatus,
             'sisaDetikPulang' => $sisaDetikPulang, // Digunakan oleh JavaScript countdown di view
             'checkOutEligibility' => $checkOutEligibility, // Info detail waktu buka kepulangan
+            'unclosedPastSession' => $unclosedPastSession ?? null,
+            'unclosedPastCount' => $unclosedPastCount ?? 0,
+            'pendingLupaLaporCount' => $pendingLupaLaporCount ?? 0,
         ]);
     }
 
