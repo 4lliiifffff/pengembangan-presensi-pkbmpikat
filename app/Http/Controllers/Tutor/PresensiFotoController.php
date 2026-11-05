@@ -7,6 +7,7 @@ use App\Http\Controllers\Tutor\Concerns\ResolvesTutor;
 use App\Models\JadwalSesi;
 use App\Models\KategoriTutorial;
 use App\Models\LokasiPresensi;
+use App\Models\PengajuanLupaLapor;
 use App\Models\Presensi;
 use App\Models\Siswa;
 use App\Services\GeofencingService;
@@ -212,11 +213,20 @@ class PresensiFotoController extends Controller
             ?? $selectedJadwalSesi?->jadwalRutin?->lokasiPresensi
             ?? null;
 
-        // Cek apakah ada sesi lampau (sebelum hari ini) yang belum melakukan presensi pulang (unclosed past session)
+        // Cek apakah ada sesi lampau (sebelum hari ini) yang belum melakukan presensi pulang & belum disetujui (unclosed past session)
+        $approvedLupaDates = $hasPresensiTutorId
+            ? PengajuanLupaLapor::where('tutor_id', $tutor->id)->where('status', 'disetujui')->pluck('tanggal')->toArray()
+            : [];
+
         $unclosedPastSessionQuery = Presensi::with(['murid', 'siswa'])
             ->whereDate('tgl_presensi', '<', $today)
-            ->whereNotNull('foto_mulai')
-            ->whereNull('foto_selesai');
+            ->where(function ($q) {
+                $q->whereNotNull('foto_mulai')->orWhereNotNull('jam_mulai');
+            })
+            ->whereNull('jam_selesai')
+            ->whereNull('foto_selesai')
+            ->where('status', '!=', 'hadir')
+            ->whereNotIn('tgl_presensi', $approvedLupaDates);
         if ($hasPresensiTutorId) {
             $unclosedPastSessionQuery->where('tutor_id', $tutor->id);
         }

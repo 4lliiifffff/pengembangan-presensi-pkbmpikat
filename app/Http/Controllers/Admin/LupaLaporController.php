@@ -85,9 +85,7 @@ class LupaLaporController extends Controller
             $presensi->jam_selesai = $item->jam_selesai;
             $presensi->status = 'hadir';
             $presensi->status_kehadiran = 'H';
-            if ($item->foto_bukti) {
-                $presensi->foto_selesai = $presensi->foto_selesai ?: $item->foto_bukti;
-            }
+            $presensi->foto_selesai = $presensi->foto_selesai ?: ($item->foto_bukti ?: ($presensi->foto_mulai ?: 'system_approved'));
             $presensi->save();
 
             // Kirim Web Push ke User Magang

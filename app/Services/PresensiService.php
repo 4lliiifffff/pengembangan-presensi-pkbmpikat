@@ -57,6 +57,12 @@ class PresensiService
                     ]
                 );
 
+                // Pastikan foto_selesai tidak null agar tidak dianggap sesi unclosed
+                if (empty($presensi->foto_selesai)) {
+                    $presensi->foto_selesai = $presensi->foto_mulai ?: 'system_approved';
+                    $presensi->save();
+                }
+
                 // Sinkronisasi status sesi KBM terkait jika ada
                 JadwalSesi::where('tutor_id', $tutorId)
                     ->where('murid_id', $muridId)

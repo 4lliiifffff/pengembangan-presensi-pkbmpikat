@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\LokasiPresensi;
+use App\Models\PengajuanLupaLapor;
 use App\Models\PresensiKaryawan;
 use App\Services\GeofencingService;
 use App\Services\ShiftPresensiService;
@@ -37,11 +38,22 @@ class KaryawanPresensiController extends Controller
         $isBypassRadius = $geofencingService->isExemptFromRadius($user);
         $isBypassWaktuTunggu = in_array($user->role, ['admin', 'kepala_sekolah'], true);
 
+        $approvedLupaDates = PengajuanLupaLapor::where('user_id', $user->id)
+            ->where('status', 'disetujui')
+            ->pluck('tanggal')
+            ->toArray();
+
         $unclosedPastSession = PresensiKaryawan::with('lokasiPresensi')
             ->where('user_id', $user->id)
             ->whereDate('tgl_presensi', '<', $today)
-            ->whereNotNull('foto_mulai')
-            ->whereNull('foto_selesai')
+            ->where(function ($q) {
+                $q->whereNotNull('foto_mulai')->orWhereNotNull('jam_mulai');
+            })
+            ->whereNull('jam_selesai')
+            ->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', '!=', 'hadir');
+            })
+            ->whereNotIn('tgl_presensi', $approvedLupaDates)
             ->orderByDesc('tgl_presensi')
             ->orderByDesc('id')
             ->first();

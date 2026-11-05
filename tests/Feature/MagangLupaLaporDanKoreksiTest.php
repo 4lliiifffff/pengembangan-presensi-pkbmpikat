@@ -178,4 +178,44 @@ class MagangLupaLaporDanKoreksiTest extends TestCase
             'id' => $pengajuan->id,
         ]);
     }
+
+    public function test_setelah_presensi_disetujui_admin_dashboard_magang_tidak_lagi_menampilkan_peringatan_unclosed()
+    {
+        $tanggalKemarin = Carbon::yesterday('Asia/Jakarta')->toDateString();
+
+        $presensi = PresensiKaryawan::create([
+            'user_id' => $this->magangUser->id,
+            'tgl_presensi' => $tanggalKemarin,
+            'jam_mulai' => '08:00:00',
+            'jam_selesai' => null,
+            'status' => 'proses',
+            'status_kehadiran' => 'H',
+        ]);
+
+        $pengajuan = PengajuanLupaLapor::create([
+            'user_id' => $this->magangUser->id,
+            'role' => 'magang',
+            'tanggal' => $tanggalKemarin,
+            'jam_mulai' => '08:00:00',
+            'jam_selesai' => '17:00:00',
+            'alasan' => 'Lupa checkout kemarin sore',
+            'status' => 'pending',
+        ]);
+
+        // Sebelum disetujui, dashboard magang mendeteksi sesi ini
+        $dashSebelum = $this->actingAs($this->magangUser)->get(route('magang.dashboard'));
+        $dashSebelum->assertStatus(200);
+        $dashSebelum->assertSee('Presensi Pulang Terlewat');
+
+        // Admin menyetujui pengajuan lupa lapor
+        $this->actingAs($this->adminUser)->patch(route('admin.lupa-lapor.setujui', $pengajuan->id), [
+            'catatan' => 'Presensi disahkan',
+        ]);
+
+        // Setelah disetujui, dashboard magang TIDAK BOLEH lagi menampilkan banner peringatan
+        $dashSetelah = $this->actingAs($this->magangUser)->get(route('magang.dashboard'));
+        $dashSetelah->assertStatus(200);
+        $dashSetelah->assertDontSee('Presensi Pulang Terlewat');
+        $this->assertNull($dashSetelah->viewData('unclosedPastSession'));
+    }
 }

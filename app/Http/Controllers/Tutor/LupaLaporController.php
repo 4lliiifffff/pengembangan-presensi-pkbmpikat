@@ -32,12 +32,22 @@ class LupaLaporController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        // Sesi lampau yang belum checkout (unclosed past sessions)
+        $approvedLupaDates = PengajuanLupaLapor::where('tutor_id', $tutor->id)
+            ->where('status', 'disetujui')
+            ->pluck('tanggal')
+            ->toArray();
+
+        // Sesi lampau yang belum checkout & belum disetujui
         $unclosedPastPresensis = Presensi::with(['murid', 'siswa'])
             ->where('tutor_id', $tutor->id)
             ->whereDate('tgl_presensi', '<', now('Asia/Jakarta')->toDateString())
-            ->whereNotNull('foto_mulai')
+            ->where(function ($q) {
+                $q->whereNotNull('foto_mulai')->orWhereNotNull('jam_mulai');
+            })
+            ->whereNull('jam_selesai')
             ->whereNull('foto_selesai')
+            ->where('status', '!=', 'hadir')
+            ->whereNotIn('tgl_presensi', $approvedLupaDates)
             ->orderByDesc('tgl_presensi')
             ->get();
 

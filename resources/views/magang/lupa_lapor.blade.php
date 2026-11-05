@@ -53,23 +53,6 @@
         {{-- ═══════════════════ PANEL FORM ═══════════════════ --}}
         <div class="tabPanel active" id="panelForm">
 
-            @if($errors->any())
-                <div class="errorBox mt-3">
-                    <ul>
-                        @foreach($errors->all() as $e)
-                            <li>{{ $e }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            @if(session('success'))
-                <div class="p-3 mb-3 rounded-xl border border-success bg-success-light text-success text-xs d-flex items-center gap-2">
-                    <ion-icon name="checkmark-circle-outline" class="text-lg flex-shrink-0"></ion-icon>
-                    <div>{{ session('success') }}</div>
-                </div>
-            @endif
-
             @php
                 $latestUnclosed = $unclosedPastPresensis->first();
                 $autoTanggal = request('tanggal', $latestUnclosed?->tgl_presensi ?? now()->toDateString());

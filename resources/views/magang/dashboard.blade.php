@@ -62,60 +62,30 @@
                         @endif
                     </div>
                     <div class="statusSub">
-                        Anda tercatat masuk pukul <strong>{{ $jamMulaiUnclosed }} WIB</strong> namun belum melakukan presensi pulang (<em>checkout</em>). Anda dapat mengajukan permohonan <strong>Lupa Lapor Mandiri</strong> di aplikasi atau konfirmasi langsung ke Pembina/Admin. Presensi hari ini tetap dapat dicatat normal.
+                        @if (isset($unclosedSessionHasPending) && $unclosedSessionHasPending)
+                            Pengajuan <strong>Lupa Lapor Mandiri</strong> Anda untuk presensi tanggal ini telah terkirim dan sedang dalam proses peninjauan oleh Pembina / Administrator.
+                        @else
+                            Anda tercatat masuk pukul <strong>{{ $jamMulaiUnclosed }} WIB</strong> namun belum melakukan presensi pulang (<em>checkout</em>). Anda dapat mengajukan permohonan <strong>Lupa Lapor Mandiri</strong> di aplikasi atau konfirmasi langsung ke Pembina/Admin. Presensi hari ini tetap dapat dicatat normal.
+                        @endif
                     </div>
                     <div class="statusBannerActions">
-                        <a href="{{ route('magang.lupa-lapor', ['tanggal' => $unclosedPastSession->tgl_presensi, 'jam_mulai' => $jamMulaiUnclosed]) }}"
-                            class="profileBtnPrimary btnBannerActionPrimary" style="background: #d97706; border-color: #d97706; color: #ffffff !important; font-weight: 700;">
-                            <ion-icon name="paper-plane-outline"></ion-icon> <span>Ajukan Lupa Lapor (Data Terisi Otomatis)</span>
-                        </a>
-                        <a href="https://wa.me/{{ $adminWaNumber }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer"
-                            class="btnOutline btnBannerActionOutline">
-                            <ion-icon name="logo-whatsapp"></ion-icon> <span>Konfirmasi WhatsApp</span>
-                        </a>
+                        @if (isset($unclosedSessionHasPending) && $unclosedSessionHasPending)
+                            <a href="{{ route('magang.lupa-lapor') }}" class="profileBtnPrimary btnBannerActionPrimary" style="background: #2563eb; border-color: #2563eb; color: #fff !important; font-weight: 700;">
+                                <ion-icon name="time-outline"></ion-icon> <span>Lihat Status Pengajuan Lupa Lapor</span>
+                            </a>
+                        @else
+                            <a href="{{ route('magang.lupa-lapor', ['tanggal' => $unclosedPastSession->tgl_presensi, 'jam_mulai' => $jamMulaiUnclosed]) }}"
+                                class="profileBtnPrimary btnBannerActionPrimary" style="background: #d97706; border-color: #d97706; color: #ffffff !important; font-weight: 700;">
+                                <ion-icon name="paper-plane-outline"></ion-icon> <span>Ajukan Lupa Lapor (Data Terisi Otomatis)</span>
+                            </a>
+                            <a href="https://wa.me/{{ $adminWaNumber }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer"
+                                class="btnOutline btnBannerActionOutline">
+                                <ion-icon name="logo-whatsapp"></ion-icon> <span>Konfirmasi WhatsApp</span>
+                            </a>
+                        @endif
                         <a href="{{ route('magang.presensi.foto') }}" class="btnOutline btnBannerActionOutline">
                             <span>Lanjut Presensi Hari Ini</span>
                         </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Modal Prompt Otomatis Presensi Terlewat --}}
-        <div id="modalAutoPromptUnclosed" class="app-modal-backdrop" style="display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;">
-            <div class="app-modal-card p-0 overflow-hidden max-w-md w-full" style="background: var(--card, #ffffff); border-radius: 20px; border: 1px solid rgba(245, 158, 11, 0.4); box-shadow: 0 24px 48px rgba(0,0,0,0.25);">
-                <div class="p-4" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(217, 119, 6, 0.08) 100%); border-bottom: 1px solid rgba(245, 158, 11, 0.25); display: flex; align-items: center; gap: 12px;">
-                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.22); color: #b45309; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
-                        <ion-icon name="time-outline"></ion-icon>
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="text-xs font-bold text-uppercase" style="color: #b45309; letter-spacing: 0.5px;">Pemberitahuan Otomatis</div>
-                        <h4 class="font-extrabold text-base m-0" style="color: #92400e;">Presensi Pulang Terlewat</h4>
-                    </div>
-                    <button type="button" onclick="tutupAutoPromptUnclosed()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #92400e; padding: 4px;">&times;</button>
-                </div>
-                <div class="p-4">
-                    <p class="text-sm text-dark mb-3" style="line-height: 1.6;">
-                        Halo <strong>{{ $displayName }}</strong>, sistem mendeteksi Anda tercatat masuk pada hari
-                        <strong>{{ $tglUnclosed->translatedFormat('l, d F Y') }}</strong> pukul <strong>{{ $jamMulaiUnclosed }} WIB</strong>,
-                        namun belum melakukan presensi pulang (<em>checkout</em>).
-                    </p>
-                    <div class="p-3 rounded-xl mb-4" style="background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); color: #1e40af; font-size: 12px; line-height: 1.5;">
-                        <div class="d-flex items-center gap-1.5 font-bold mb-1">
-                            <ion-icon name="sparkles-outline" style="font-size: 16px; color: #2563eb;"></ion-icon>
-                            <span>Navigasi Otomatis Siap Digunakan</span>
-                        </div>
-                        Klik tombol di bawah untuk langsung menuju formulir Lupa Lapor dengan tanggal dan jam masuk yang sudah terisi otomatis.
-                    </div>
-                    <div class="d-flex flex-col gap-2">
-                        <a href="{{ route('magang.lupa-lapor', ['tanggal' => $unclosedPastSession->tgl_presensi, 'jam_mulai' => $jamMulaiUnclosed]) }}"
-                            class="profileBtnPrimary w-full justify-center text-sm py-2.5"
-                            style="background: #d97706; border-color: #d97706; font-weight: 700; color: #ffffff !important; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35); text-decoration: none;">
-                            <ion-icon name="paper-plane-outline"></ion-icon> <span>Buka &amp; Selesaikan Lupa Lapor Sekarang</span>
-                        </a>
-                        <button type="button" onclick="tutupAutoPromptUnclosed()" class="btnOutline w-full justify-center text-xs py-2">
-                            Nanti Saja (Tetap di Dashboard)
-                        </button>
                     </div>
                 </div>
             </div>
@@ -353,25 +323,21 @@
             }
         })();
 
-        @if(isset($unclosedPastSession) && $unclosedPastSession)
+        @if(isset($unclosedPastSession) && $unclosedPastSession && (!isset($unclosedSessionHasPending) || !$unclosedSessionHasPending))
             document.addEventListener('DOMContentLoaded', function () {
-                const promptKey = 'dismiss_unclosed_prompt_{{ $unclosedPastSession->tgl_presensi }}_{{ $jamMulaiUnclosed }}';
-                if (!sessionStorage.getItem(promptKey)) {
-                    const promptModal = document.getElementById('modalAutoPromptUnclosed');
-                    if (promptModal) {
-                        promptModal.style.display = 'flex';
+                const toastKey = 'toast_unclosed_magang_{{ $unclosedPastSession->tgl_presensi }}';
+                if (!sessionStorage.getItem(toastKey)) {
+                    sessionStorage.setItem(toastKey, '1');
+                    if (window.AppNotification && typeof window.AppNotification.toast === 'function') {
+                        window.AppNotification.toast({
+                            type: 'warning',
+                            title: 'Presensi Pulang Terlewat',
+                            message: 'Presensi piket pada {{ $tglUnclosed->translatedFormat("d M Y") }} belum checkout. Periksa banner untuk menyelesaikan.',
+                            duration: 6000
+                        });
                     }
                 }
             });
-
-            function tutupAutoPromptUnclosed() {
-                const promptKey = 'dismiss_unclosed_prompt_{{ $unclosedPastSession->tgl_presensi }}_{{ $jamMulaiUnclosed }}';
-                sessionStorage.setItem(promptKey, 'dismissed');
-                const promptModal = document.getElementById('modalAutoPromptUnclosed');
-                if (promptModal) {
-                    promptModal.style.display = 'none';
-                }
-            }
         @endif
     </script>
 @endsection

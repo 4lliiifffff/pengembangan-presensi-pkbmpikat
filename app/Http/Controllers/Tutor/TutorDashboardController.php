@@ -231,12 +231,22 @@ class TutorDashboardController extends Controller
             }
             // Jika keduanya null → todayStatus tetap 'belum_mulai' (default)
 
-            // ── Cek sesi lampau yang belum presensi pulang (Lupa Absen Pulang) ──
+            $approvedLupaDates = PengajuanLupaLapor::where('tutor_id', $tutor->id)
+                ->where('status', 'disetujui')
+                ->pluck('tanggal')
+                ->toArray();
+
+            // ── Cek sesi lampau yang belum presensi pulang & belum disetujui ──
             $unclosedPastSessionQuery = Presensi::with(['murid', 'siswa'])
                 ->where('tutor_id', $tutor->id)
                 ->whereDate('tgl_presensi', '<', $today)
-                ->whereNotNull('foto_mulai')
-                ->whereNull('foto_selesai');
+                ->where(function ($q) {
+                    $q->whereNotNull('foto_mulai')->orWhereNotNull('jam_mulai');
+                })
+                ->whereNull('jam_selesai')
+                ->whereNull('foto_selesai')
+                ->where('status', '!=', 'hadir')
+                ->whereNotIn('tgl_presensi', $approvedLupaDates);
 
             $unclosedPastCount = (clone $unclosedPastSessionQuery)->count();
             $unclosedPastSession = $unclosedPastSessionQuery->orderByDesc('tgl_presensi')->orderByDesc('id')->first();
@@ -244,6 +254,14 @@ class TutorDashboardController extends Controller
             $pendingLupaLaporCount = PengajuanLupaLapor::where('tutor_id', $tutor->id)
                 ->where('status', 'pending')
                 ->count();
+
+            $unclosedSessionHasPending = false;
+            if ($unclosedPastSession) {
+                $unclosedSessionHasPending = PengajuanLupaLapor::where('tutor_id', $tutor->id)
+                    ->where('tanggal', $unclosedPastSession->tgl_presensi)
+                    ->where('status', 'pending')
+                    ->exists();
+            }
         }
 
         return view('tutor.dashboard', [
@@ -258,6 +276,8 @@ class TutorDashboardController extends Controller
             'checkOutEligibility' => $checkOutEligibility, // Info detail waktu buka kepulangan
             'unclosedPastSession' => $unclosedPastSession ?? null,
             'unclosedPastCount' => $unclosedPastCount ?? 0,
+            'pendingLupaLaporCount' => $pendingLupaLaporCount ?? 0,
+            'unclosedSessionHasPending' => $unclosedSessionHasPending ?? false,
             'pendingLupaLaporCount' => $pendingLupaLaporCount ?? 0,
         ]);
     }

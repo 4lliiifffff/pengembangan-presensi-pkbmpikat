@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Magang;
 
 use App\Http\Controllers\Controller;
 use App\Models\LokasiPresensi;
+use App\Models\PengajuanLupaLapor;
 use App\Models\PresensiKaryawan;
 use App\Services\GeofencingService;
 use App\Services\ShiftPresensiService;
@@ -57,11 +58,22 @@ class MagangPresensiController extends Controller
             ? $shiftService->calculateMagangCheckOutEligibility($activeSesi)
             : null;
 
+        $approvedLupaDates = PengajuanLupaLapor::where('user_id', $user->id)
+            ->where('status', 'disetujui')
+            ->pluck('tanggal')
+            ->toArray();
+
         $unclosedPastSession = PresensiKaryawan::with('lokasiPresensi')
             ->where('user_id', $user->id)
             ->whereDate('tgl_presensi', '<', $today)
-            ->whereNotNull('foto_mulai')
-            ->whereNull('foto_selesai')
+            ->where(function ($q) {
+                $q->whereNotNull('foto_mulai')->orWhereNotNull('jam_mulai');
+            })
+            ->whereNull('jam_selesai')
+            ->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', '!=', 'hadir');
+            })
+            ->whereNotIn('tgl_presensi', $approvedLupaDates)
             ->orderByDesc('tgl_presensi')
             ->orderByDesc('id')
             ->first();

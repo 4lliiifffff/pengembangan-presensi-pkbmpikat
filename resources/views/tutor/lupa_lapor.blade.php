@@ -54,30 +54,6 @@
         {{-- ═══════════════════ PANEL FORM ═══════════════════ --}}
         <div class="tabPanel active" id="panelForm">
 
-            @if($errors->any())
-                <div class="errorBox mt-3">
-                    <ul>
-                        @foreach($errors->all() as $e)
-                            <li>{{ $e }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            @if(request('tanggal') || request('siswa_id'))
-                <div class="p-3 mb-3 rounded-xl border border-blue bg-blue-subtle text-xs d-flex items-start gap-2"
-                    style="background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); color: #1d4ed8;">
-                    <ion-icon name="information-circle-outline"
-                        style="font-size: 20px; flex-shrink: 0; margin-top: 1px;"></ion-icon>
-                    <div>
-                        <strong>Pemberitahuan:</strong> Formulir telah diisi otomatis berdasarkan sesi mengajar Anda yang belum
-                        melakukan checkout pada
-                        <strong>{{ request('tanggal') ? \Carbon\Carbon::parse(request('tanggal'))->translatedFormat('l, d F Y') : 'sesi sebelumnya' }}</strong>.
-                        Silakan lengkapi jam selesai dan alasan sebelum mengirim ke Kepala Sekolah.
-                    </div>
-                </div>
-            @endif
-
             @php
                 $unclosedList = $unclosedPastPresensis ?? collect();
                 $latestUnclosed = $unclosedList->first();

@@ -29,9 +29,9 @@ class MagangDashboardController extends Controller
 
         $todayStatus = 'belum';
         if ($todayPresensi) {
-            if ($todayPresensi->foto_mulai && $todayPresensi->foto_selesai) {
+            if (($todayPresensi->foto_mulai && $todayPresensi->foto_selesai) || ($todayPresensi->jam_mulai && $todayPresensi->jam_selesai) || $todayPresensi->status === 'hadir') {
                 $todayStatus = 'selesai';
-            } elseif ($todayPresensi->foto_mulai) {
+            } elseif ($todayPresensi->foto_mulai || $todayPresensi->jam_mulai) {
                 $todayStatus = 'proses';
             }
         }
@@ -45,7 +45,12 @@ class MagangDashboardController extends Controller
         $hadirBulanIni = PresensiKaryawan::where('user_id', $user->id)
             ->whereMonth('tgl_presensi', $currentMonth)
             ->whereYear('tgl_presensi', $currentYear)
-            ->whereNotNull('foto_selesai')
+            ->where(function ($q) {
+                $q->whereNotNull('foto_selesai')
+                    ->orWhereNotNull('jam_selesai')
+                    ->orWhere('status', 'hadir')
+                    ->orWhere('status_kehadiran', 'H');
+            })
             ->count();
 
         $totalHariKerja = 22; // Standar hari kerja bulanan
@@ -58,12 +63,24 @@ class MagangDashboardController extends Controller
             ->limit(5)
             ->get();
 
-        // Cek sesi lampau yang belum presensi pulang (terlewat checkout)
+        // Tanggal yang sudah disetujui lupa lapornya oleh Admin
+        $approvedLupaDates = PengajuanLupaLapor::where('user_id', $user->id)
+            ->where('status', 'disetujui')
+            ->pluck('tanggal')
+            ->toArray();
+
+        // Cek sesi lampau yang benar-benar belum presensi pulang (terlewat checkout & belum disetujui)
         $unclosedPastQuery = PresensiKaryawan::with('lokasiPresensi')
             ->where('user_id', $user->id)
             ->whereDate('tgl_presensi', '<', $today)
-            ->whereNotNull('foto_mulai')
-            ->whereNull('foto_selesai')
+            ->where(function ($q) {
+                $q->whereNotNull('foto_mulai')->orWhereNotNull('jam_mulai');
+            })
+            ->whereNull('jam_selesai')
+            ->where(function ($q) {
+                $q->whereNull('status')->orWhere('status', '!=', 'hadir');
+            })
+            ->whereNotIn('tgl_presensi', $approvedLupaDates)
             ->orderByDesc('tgl_presensi')
             ->orderByDesc('id');
 
@@ -74,6 +91,15 @@ class MagangDashboardController extends Controller
         $pendingLupaLaporCount = PengajuanLupaLapor::where('user_id', $user->id)
             ->where('status', 'pending')
             ->count();
+
+        // Cek apakah sesi lampau yang terdeteksi sedang menunggu verifikasi
+        $unclosedSessionHasPending = false;
+        if ($unclosedPastSession) {
+            $unclosedSessionHasPending = PengajuanLupaLapor::where('user_id', $user->id)
+                ->where('tanggal', $unclosedPastSession->tgl_presensi)
+                ->where('status', 'pending')
+                ->exists();
+        }
 
         return view('magang.dashboard', compact(
             'user',
@@ -88,7 +114,8 @@ class MagangDashboardController extends Controller
             'recentPresensi',
             'unclosedPastSession',
             'unclosedPastCount',
-            'pendingLupaLaporCount'
+            'pendingLupaLaporCount',
+            'unclosedSessionHasPending'
         ));
     }
 

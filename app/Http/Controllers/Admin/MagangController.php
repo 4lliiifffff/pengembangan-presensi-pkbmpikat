@@ -348,6 +348,7 @@ class MagangController extends Controller
             'jam_selesai' => $jamSelesai,
             'status' => 'hadir',
             'status_kehadiran' => 'H',
+            'foto_selesai' => $presensi->foto_selesai ?: ($presensi->foto_mulai ?: 'koreksi_admin'),
         ]);
 
         // Sinkronisasi otomatis jika terdapat pengajuan lupa lapor magang berstatus pending
