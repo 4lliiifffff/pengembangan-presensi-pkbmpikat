@@ -228,13 +228,10 @@ class User extends Authenticatable
             return self::formatWhatsappNumber($activeAdmin->no_hp);
         }
 
-        // 2. Fallback: Konfigurasi app.admin_wa atau default
-        $configWa = config('app.admin_wa');
-        if (! empty($configWa)) {
-            return self::formatWhatsappNumber((string) $configWa);
-        }
+        // 2. Fallback: Konfigurasi app.admin_wa (dari .env ADMIN_WA) atau default PKBM Pikat
+        $configWa = config('app.admin_wa', '6285156452939');
 
-        return '6281234567802';
+        return self::formatWhatsappNumber((string) $configWa);
     }
 
     /**

@@ -42,7 +42,7 @@
         @php
             $tglUnclosed = \Carbon\Carbon::parse($unclosedPastSession->tgl_presensi, 'Asia/Jakarta');
             $jamMulaiUnclosed = substr((string) $unclosedPastSession->jam_mulai, 0, 5);
-            $adminWaNumber = preg_replace('/[^0-9]/', '', (string) config('lokasi.admin_wa', '6281234567890'));
+            $adminWaNumber = \App\Models\User::getAdminWaContact();
             $pesanWa = urlencode("Halo Admin PKBM Pikat, saya {$displayName} (Mahasiswa Magang) terlewat presensi pulang pada hari {$tglUnclosed->translatedFormat('l, d F Y')} (masuk pukul {$jamMulaiUnclosed} WIB). Mohon bantuan verifikasi/koreksi kehadiran magang di sistem. Terima kasih.");
         @endphp
         <div class="dashboardBannerWrapper">
