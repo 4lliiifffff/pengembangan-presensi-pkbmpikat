@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\KategoriTutorialController;
 use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LokasiPresensiController;
+use App\Http\Controllers\Admin\LupaLaporController as AdminLupaLaporController;
 use App\Http\Controllers\Admin\MagangController;
 use App\Http\Controllers\Admin\MuridController;
 use App\Http\Controllers\Admin\PayrollController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumenIzinController;
 use App\Http\Controllers\KaryawanPresensiController;
 use App\Http\Controllers\Kepsek\KepsekDashboardController;
+use App\Http\Controllers\Magang\LupaLaporController as MagangLupaLaporController;
 use App\Http\Controllers\Magang\MagangDashboardController;
 use App\Http\Controllers\Magang\MagangPresensiController;
 use App\Http\Controllers\Murid\MuridDashboardController;
@@ -169,6 +171,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/izin/murid/{tutorId}', [IzinController::class, 'getMuridByTutor'])->name('izin.murid');
     Route::get('/izin/siswa/{tutorId}', [IzinController::class, 'getMuridByTutor'])->name('izin.siswa');
 
+    // Kelola & Persetujuan Lupa Lapor Tutor
+    Route::get('/lupa-lapor', [AdminLupaLaporController::class, 'index'])->name('lupa-lapor.index');
+    Route::patch('/lupa-lapor/{id}/setujui', [AdminLupaLaporController::class, 'setujui'])->name('lupa-lapor.setujui');
+    Route::patch('/lupa-lapor/{id}/tolak', [AdminLupaLaporController::class, 'tolak'])->name('lupa-lapor.tolak');
+    Route::delete('/lupa-lapor/{id}', [AdminLupaLaporController::class, 'destroy'])->name('lupa-lapor.destroy');
+
     // Modul Payroll & Honorarium
     Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
     Route::post('/payroll/broadcast-notifikasi', [PayrollController::class, 'broadcastNotifikasi'])->name('payroll.broadcast-notifikasi');
@@ -223,6 +231,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Kelola Mahasiswa / Siswa Magang (PKL)
     Route::get('/magang/presensi', [MagangController::class, 'presensi'])->name('magang.presensi');
+    Route::patch('/magang/presensi/{presensi}/koreksi', [MagangController::class, 'koreksiJamPulang'])->name('magang.presensi.koreksi');
     Route::get('/magang/export/pdf', [MagangController::class, 'exportPdf'])->name('magang.exportPdf');
     Route::resource('magang', MagangController::class);
 });
@@ -230,6 +239,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:magang'])->prefix('magang')->name('magang.')->group(function () {
     Route::get('/dashboard', [MagangDashboardController::class, 'index'])->name('dashboard');
     Route::get('/riwayat', [MagangDashboardController::class, 'riwayat'])->name('riwayat');
+    Route::get('/lupa-lapor', [MagangLupaLaporController::class, 'index'])->name('lupa-lapor');
+    Route::post('/lupa-lapor', [MagangLupaLaporController::class, 'store'])->name('lupa-lapor.store');
+    Route::delete('/lupa-lapor/{id}', [MagangLupaLaporController::class, 'destroy'])->name('lupa-lapor.destroy');
     Route::get('/profil', [MagangDashboardController::class, 'profil'])->name('profil');
     Route::post('/profil/password', [MagangDashboardController::class, 'updatePassword'])->name('profil.password');
     Route::get('/presensi', [MagangPresensiController::class, 'index'])->name('presensi');

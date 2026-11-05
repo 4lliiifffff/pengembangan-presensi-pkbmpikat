@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Magang;
 
 use App\Http\Controllers\Controller;
+use App\Models\PengajuanLupaLapor;
 use App\Models\PresensiKaryawan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -58,14 +59,21 @@ class MagangDashboardController extends Controller
             ->get();
 
         // Cek sesi lampau yang belum presensi pulang (terlewat checkout)
-        $unclosedPastSession = PresensiKaryawan::with('lokasiPresensi')
+        $unclosedPastQuery = PresensiKaryawan::with('lokasiPresensi')
             ->where('user_id', $user->id)
             ->whereDate('tgl_presensi', '<', $today)
             ->whereNotNull('foto_mulai')
             ->whereNull('foto_selesai')
             ->orderByDesc('tgl_presensi')
-            ->orderByDesc('id')
-            ->first();
+            ->orderByDesc('id');
+
+        $unclosedPastSession = (clone $unclosedPastQuery)->first();
+        $unclosedPastCount = (clone $unclosedPastQuery)->count();
+
+        // Hitung pengajuan lupa lapor magang yang sedang diproses (pending)
+        $pendingLupaLaporCount = PengajuanLupaLapor::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->count();
 
         return view('magang.dashboard', compact(
             'user',
@@ -78,7 +86,9 @@ class MagangDashboardController extends Controller
             'totalHariKerja',
             'persentaseKehadiran',
             'recentPresensi',
-            'unclosedPastSession'
+            'unclosedPastSession',
+            'unclosedPastCount',
+            'pendingLupaLaporCount'
         ));
     }
 

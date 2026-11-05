@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
 use App\Models\PengajuanLupaLapor;
+use App\Models\Presensi;
 use App\Models\Siswa;
 use App\Services\WebPushService;
 use Illuminate\Http\Request;
@@ -31,7 +32,16 @@ class LupaLaporController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        return view('tutor.lupa_lapor', compact('siswaList', 'muridList', 'riwayat'));
+        // Sesi lampau yang belum checkout (unclosed past sessions)
+        $unclosedPastPresensis = Presensi::with(['murid', 'siswa'])
+            ->where('tutor_id', $tutor->id)
+            ->whereDate('tgl_presensi', '<', now('Asia/Jakarta')->toDateString())
+            ->whereNotNull('foto_mulai')
+            ->whereNull('foto_selesai')
+            ->orderByDesc('tgl_presensi')
+            ->get();
+
+        return view('tutor.lupa_lapor', compact('siswaList', 'muridList', 'riwayat', 'unclosedPastPresensis'));
     }
 
     /**
@@ -51,6 +61,7 @@ class LupaLaporController extends Controller
             'jam_mulai' => ['required', 'date_format:H:i'],
             'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
             'alasan' => ['required', 'string', 'min:10', 'max:1000'],
+            'foto_bukti' => ['nullable', 'image', 'mimes:jpeg,png,jpg', 'max:3072'],
         ], [
             'siswa_id.required' => 'Pilih murid terlebih dahulu.',
             'siswa_id.exists' => 'Murid tidak ditemukan.',
@@ -61,15 +72,26 @@ class LupaLaporController extends Controller
             'jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
             'alasan.required' => 'Alasan wajib diisi.',
             'alasan.min' => 'Alasan minimal 10 karakter.',
+            'foto_bukti.image' => 'Berkas bukti harus berupa gambar (JPG, PNG).',
+            'foto_bukti.max' => 'Ukuran berkas bukti maksimal 3 MB.',
         ]);
+
+        $fotoPath = null;
+        if ($request->hasFile('foto_bukti')) {
+            $fotoPath = $request->file('foto_bukti')->store('lupa_lapor', 'public');
+        }
 
         PengajuanLupaLapor::create([
             'tutor_id' => $tutor->id,
+            'murid_id' => $data['siswa_id'],
             'siswa_id' => $data['siswa_id'],
+            'user_id' => Auth::id(),
+            'role' => 'tutor',
             'tanggal' => $data['tanggal'],
             'jam_mulai' => $data['jam_mulai'],
             'jam_selesai' => $data['jam_selesai'],
             'alasan' => $data['alasan'],
+            'foto_bukti' => $fotoPath,
             'status' => 'pending',
         ]);
 

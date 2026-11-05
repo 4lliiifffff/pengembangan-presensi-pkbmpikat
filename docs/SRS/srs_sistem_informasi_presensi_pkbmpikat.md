@@ -1,9 +1,9 @@
 # SOFTWARE REQUIREMENTS SPECIFICATION
 ## SISTEM PRESENSI DIGITAL BERBASIS WEB PADA PUSAT KEGIATAN BELAJAR MASYARAKAT (PKBM) PINTAR BERBAKAT
-### Version 1.1.7 approved
+### Version 1.1.9 approved
 ### Penyusun: Tim Pengembang Sistem Presensi PKBM Pintar Berbakat / Mahasiswa Praktik Kerja Lapangan (PKL)
 ### Institusi: Pusat Kegiatan Belajar Masyarakat (PKBM) Pintar Berbakat, Kota Bandung, Jawa Barat
-### Tanggal Pengesahan: 03 November 2026
+### Tanggal Pengesahan: 05 November 2026
 
 ---
 
@@ -70,6 +70,8 @@ Lampiran C: Daftar Keputusan dan Resolusi Teknis (To Be Determined List / TBD)
 | Tim Pengembang Sistem Presensi | 29/10/2026 | Penambahan fitur interoperabilitas rekonsiliasi penggajian SIMPIKAT (REQ-058): ekspor data sesi presensi mengajar ke dalam format JSON dan CSV berstruktur rekonsiliasi yang memuat snapshot nominal honor riil, jenis layanan, durasi aktual, status ABK, rombel, dan deskripsi kategori transparan untuk diimpor langsung oleh sistem SIMPIKAT tanpa distorsi perbedaan SK. | 1.1.5 |
 | Tim Pengembang Sistem Presensi | 30/10/2026 | Harmonisasi Multi-Identitas & Proteksi Anti-Duplikasi Akun SIMPIKAT: pemisahan kolom NIK KTP (16 digit) dan NIS pada profil murid, penambahan kolom `simpikat_id` (Indexed) dan `username` unik pada akun pengguna (`users`), implementasi Multi-Identity Resolver pada autentikasi lokal & JIT SIMPIKAT (mendukung login via Username, NIK KTP, NIS, NISN, atau Email), serta penguncian Immutable Anchor `simpikat_id` guna menjamin kebal duplikasi akun. | 1.1.6 |
 | Tim Pengembang Sistem Presensi | 03/11/2026 | Ekspansi Sistem Notifikasi & Pengingat Otomatis Multi-Trigger: penambahan pengingat sesi presensi mendatang (15-30 menit), peringatan keterlambatan presensi (>= 10 menit), peringatan checkout terlewat saat jam sesi KBM berakhir tanpa foto selesai, rekapitulasi harian keterlambatan presensi ke manajemen (Kepsek & Admin), dan mekanisme deduplication throttling cache anti-spam pada REQ-050. | 1.1.7 |
+| Tim Pengembang Sistem Presensi | 05/11/2026 | Perluasan Wewenang Otoritas Persetujuan Lupa Lapor (Dual-Authority Approval): Pemberian hak verifikasi, persetujuan, dan penolakan permohonan kehadiran retroaktif KBM tutor kepada peran Super Admin di samping Kepala Sekolah, penambahan antarmuka tindakan langsung pada panel laporan perizinan Admin, integrasi notifikasi push, serta pemutakhiran REQ-028 dan Aturan Bisnis Bab 5.5 No. 3 demi menjamin kesinambungan operasional lembaga. | 1.1.8 |
+| Tim Pengembang Sistem Presensi | 05/11/2026 | Ekspansi Lupa Lapor Mandiri Magang & Aksi Koreksi Jam Pulang Admin (Dual Attendance Recovery for Interns): Perluasan skema `pengajuan_lupa_lapor` untuk multi-role (nullable tutor/murid, foreign key `user_id`, kolom `role` & `foto_bukti`), implementasi portal pengajuan lupa lapor mandiri mahasiswa magang (`/magang/lupa-lapor`), penyediaan aksi langsung Koreksi Jam Pulang Magang oleh Admin (`/admin/magang/presensi/{id}/koreksi`), serta sinkronisasi otomatis status kehadiran penuh pada tabel `presensi_karyawan`. | 1.1.9 |
 
 ---
 
@@ -340,31 +342,39 @@ Fitur ini mengelola siklus perencanaan KBM terpadu yang memadukan master pola ja
 - **REQ-026:** Sistem harus menyediakan tampilan kalender terpadu yang memadukan jadwal sesi bimbingan belajar dan agenda kegiatan umum lembaga.
 
 
-### 4.6 Pengajuan dan Verifikasi Lupa Lapor Kehadiran Retroaktif
+### 4.6 Pengajuan dan Verifikasi Lupa Lapor Kehadiran Retroaktif (Tutor & Magang)
 
 **Deskripsi dan Prioritas:**
-Fitur ini menyediakan alur kerja pelaporan kehadiran susulan bagi pendidik yang mengalami kendala teknis (ketiadaan sinyal internet, baterai habis, atau gangguan gawai) saat bimbingan berlangsung, dengan mekanisme pengajuan berlampiran foto bukti dan kewenangan verifikasi mutlak oleh Kepala Sekolah. Prioritas implementasi: Wajib (Sedang).
+Fitur ini menyediakan alur kerja pelaporan kehadiran susulan bagi pendidik (Tutor) dan Mahasiswa Magang (PKL) yang mengalami kendala teknis (ketiadaan sinyal internet, baterai habis, atau kelupaan checkout) saat kegiatan berlangsung, dengan mekanisme pengajuan mandiri berlampiran foto bukti, aksi langsung koreksi jam pulang oleh Administrator, dan kewenangan verifikasi ganda terkoordinasi oleh Kepala Sekolah maupun Super Admin. Prioritas implementasi: Wajib (Sedang).
 
 **User Story:**
-> Sebagai tutor bimbingan belajar, saya ingin mengajukan permohonan lupa lapor kehadiran untuk sesi mengajar masa lalu yang terkendala dengan mengunggah foto bukti dan alasan yang jelas, sehingga kehadiran saya tetap diverifikasi oleh Kepala Sekolah dan hak honorarium saya tidak hilang.
+> Sebagai tutor bimbingan belajar atau mahasiswa magang, saya ingin mengajukan permohonan lupa lapor kehadiran untuk sesi bimbingan atau piket kerja masa lalu yang terkendala dengan mengunggah foto bukti dan alasan yang jelas, sehingga kehadiran saya dapat diverifikasi oleh Kepala Sekolah atau Super Admin dan catatan presensi saya tercatat sah.
 
 **Urutan Stimulus dan Respons:**
-1. Tutor membuka formulir pengajuan Lupa Lapor pada aplikasi.
-2. Tutor memilih tanggal KBM lampau, memilih siswa yang diajar, mengisi jam mulai dan selesai, mengunggah foto bukti bimbingan, serta menuliskan alasan pengajuan.
-3. Pengajuan tersimpan di sistem dengan status 'pending' dan memicu notifikasi Web Push ke akun Kepala Sekolah.
-4. Kepala Sekolah membuka panel 'Verifikasi Lupa Lapor', meninjau bukti foto dan alasan, lalu memilih opsi 'Setujui' atau 'Tolak' disertai catatan resmi.
-5. Jika disetujui, sistem secara otomatis melakukan upsert catatan kehadiran resmi pada tabel presensi, mengubah status sesi KBM terkait menjadi 'selesai', dan memperhitungkan honorarium pada rekapitulasi penggajian.
+1. Pengguna (Tutor atau Magang) membuka formulir pengajuan Lupa Lapor pada aplikasi masing-masing.
+2. Untuk Tutor: Memilih tanggal KBM lampau, memilih siswa yang diajar, mengisi jam mulai dan selesai, mengunggah foto bukti bimbingan, serta menuliskan alasan pengajuan.
+3. Untuk Magang: Memilih tanggal piket kerja, mengisi jam masuk dan jam pulang, melampirkan foto bukti aktivitas opsional, serta menuliskan alasan pengajuan.
+4. Pengajuan tersimpan di sistem dengan status 'pending' dan memicu notifikasi Web Push ke akun Kepala Sekolah dan Super Admin.
+5. Kepala Sekolah atau Super Admin membuka panel verifikasi Lupa Lapor, meninjau bukti foto dan alasan, lalu memilih opsi 'Setujui' atau 'Tolak' disertai catatan resmi.
+6. Pada modul presensi magang, Administrator juga dapat melakukan aksi cepat 'Koreksi Jam Pulang' secara langsung pada baris data presensi yang belum selesai untuk mengesahkan jam checkout tanpa menunggu pengajuan mandiri.
+7. Jika disetujui:
+   - Bagi Tutor: Sistem melakukan upsert catatan kehadiran resmi pada tabel `presensi`, mengubah status sesi KBM menjadi 'selesai', dan memperhitungkan honorarium pada rekapitulasi penggajian SK.
+   - Bagi Magang: Sistem melakukan upsert/update catatan kehadiran pada tabel `presensi_karyawan` dengan mengisi `jam_selesai` dan menetapkan status kehadiran 'Hadir Lengkap' (`status_kehadiran = 'H'`).
 
 **Kriteria Keberterimaan (Acceptance Criteria):**
-1. Formulir lupa lapor memvalidasi kelengkapan berkas bukti foto dan teks alasan pengajuan.
-2. Hanya Kepala Sekolah yang memiliki wewenang memberikan keputusan Setujui atau Tolak terhadap permohonan lupa lapor.
-3. Persetujuan lupa lapor langsung menerbitkan catatan presensi sah berstatus 'hadir' dan mengunci jadwal KBM terkait.
-4. Penolakan lupa lapor menyimpan catatan alasan penolakan dan tidak menerbitkan hak honorarium.
+1. Formulir lupa lapor memvalidasi kelengkapan berkas bukti foto dan teks alasan pengajuan (minimal 10 karakter).
+2. Sistem mendukung pengajuan lupa lapor mandiri bagi peran Tutor KBM maupun Mahasiswa Magang PKL.
+3. Kepala Sekolah dan Super Admin memiliki wewenang sah memberikan keputusan Setujui atau Tolak terhadap permohonan lupa lapor (Dual-Authority Review).
+4. Administrator memiliki antarmuka khusus untuk melakukan koreksi jam pulang magang secara langsung pada tabel log presensi magang.
+5. Persetujuan lupa lapor tutor langsung menerbitkan catatan presensi sah berstatus 'hadir' dan mengunci jadwal KBM terkait.
+6. Persetujuan lupa lapor magang langsung memperbarui catatan presensi kerja magang menjadi berstatus hadir lengkap.
+7. Penolakan lupa lapor menyimpan catatan alasan penolakan dan tidak menerbitkan hak kehadiran/honorarium.
 
 **Persyaratan Fungsional:**
-- **REQ-027:** Sistem harus menyediakan formulir pengajuan lupa lapor untuk tanggal yang telah lewat dengan validasi kelayakan data yang ketat.
-- **REQ-028:** Sistem harus menyediakan antarmuka bagi Kepala Sekolah untuk menyetujui atau menolak permohonan lupa lapor secara interaktif disertai catatan resmi.
-- **REQ-029:** Sistem harus secara otomatis membuat atau memperbarui catatan kehadiran resmi pada tabel presensi dan memperbarui status jadwal sesi menjadi selesai saat pengajuan disetujui.
+- **REQ-027:** Sistem harus menyediakan formulir pengajuan lupa lapor untuk tanggal yang telah lewat bagi tutor dan mahasiswa magang dengan validasi kelayakan data yang ketat.
+- **REQ-028:** Sistem harus menyediakan antarmuka bagi Kepala Sekolah dan Super Admin untuk menyetujui atau menolak permohonan lupa lapor tutor dan magang secara interaktif disertai catatan resmi.
+- **REQ-029:** Sistem harus secara otomatis membuat atau memperbarui catatan kehadiran resmi pada tabel presensi (tutor) atau tabel presensi kerja (magang) saat pengajuan disetujui.
+- **REQ-059:** Sistem harus menyediakan fungsi aksi koreksi jam pulang kerja magang langsung bagi Administrator pada halaman log presensi magang untuk memfasilitasi rekonsiliasi cepat kehadiran terlewat checkout.
 
 
 ### 4.7 Pengajuan dan Persetujuan Dispensasi Izin serta Sakit Mandiri Berlampiran Dokumen Resmi
@@ -611,7 +621,7 @@ Mengacu pada materi standar kualitas perangkat lunak IEEE, sistem presensi ini m
 ### 5.5 Aturan Bisnis (Business Rules)
 - 1. Regulasi Tarif Honorarium SK & Skema Flat Pertemuan Dinamis: Perhitungan honorarium mengajar tutor wajib berpedoman mutlak pada Surat Keputusan Kepala PKBM Pintar Berbakat Nomor 014/SK/PKBM-PIKAT/IX/2026 yang mencakup 6 kategori tutorial, perhitungan tarif kelipatan untuk sesi gabungan multi-rombel, serta pengaturan dinamis Tarif Flat Per Pertemuan (`is_flat_pertemuan`) di mana sesi mengajar bersama banyak murid dihitung 1 kali tarif flat per pertemuan (misal Rp 75.000) dalam 1 baris rincian pertemuan tanpa dikalikan jumlah murid.
 - 2. Kelayakan Kepulangan Berbasis Toleransi Menit Sebelum Selesai: Formulir presensi pulang tutor dan mahasiswa magang dibuka mengacu pada kebijakan toleransi menit sebelum jam selesai/pulang resmi yang ditetapkan Super Admin pada tabel `pengaturan_presensi` (misal: 30 menit sebelum jam selesai), tanpa menggunakan persentase durasi.
-- 3. Hak Otoritas Persetujuan Tunggal: Kewenangan mutlak pemberian persetujuan atau penolakan permohonan lupa lapor retroaktif dan dispensasi izin/sakit berada sepenuhnya pada peran Kepala Sekolah.
+- 3. Hak Otoritas Persetujuan Ganda (Dual-Authority Review): Kewenangan pemberian persetujuan atau penolakan permohonan lupa lapor retroaktif dan dispensasi izin/sakit dipegang secara terkoordinasi oleh Kepala Sekolah (selaku pimpinan supervisi akademik) dan Super Admin (selaku administrator sistem operasional), guna memastikan kesinambungan operasional lembaga saat pimpinan sedang dinas luar atau berhalangan.
 - 4. Pembatasan Presensi Mandiri Siswa: Siswa hanya berhak mencatat presensi kedatangan satu kali per hari dalam radius 100 meter dari sekolah, dengan toleransi keterlambatan 30 menit setelah jam mulai KBM.
 - 5. Kekekalan Data Finansial (Immutability): Setiap transaksi presensi yang telah diverifikasi hadir membekukan nilai nominal honorarium dan durasi mengajar secara permanen sehingga tidak terpengaruh oleh revisi tarif SK di masa depan.
 - 6. Dispensasi Bebas Radius Pimpinan: Peran Administrator dan Kepala Sekolah yang melaksanakan dinas luar diberikan dispensasi presensi bebas batas radius dengan tetap merekam titik koordinat riil di basis data.

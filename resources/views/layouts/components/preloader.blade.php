@@ -19,42 +19,32 @@
 
 <script>
     (function () {
-        var startTime = Date.now();
-        var minDisplay = 400; // Buffer visual minimal 400ms agar animasi bar selalu tampak mengalir mulus
-
         function dismissPreloader() {
             var el = document.getElementById('app-preloader');
             if (el && !el.classList.contains('preloader-hidden')) {
-                var elapsed = Date.now() - startTime;
-                var remaining = Math.max(0, minDisplay - elapsed);
-
+                el.classList.add('preloader-hidden');
                 setTimeout(function () {
-                    el.classList.add('preloader-hidden');
-                    setTimeout(function () {
-                        if (el && el.parentNode) {
-                            el.parentNode.removeChild(el);
-                        }
-                    }, 350);
-                }, remaining);
+                    if (el && el.parentNode) {
+                        el.parentNode.removeChild(el);
+                    }
+                }, 180);
             }
         }
 
-        // Jalankan saat seluruh dokumen & aset selesai dimuat
-        if (document.readyState === 'complete') {
+        // Jalankan seketika saat DOM selesai di-parse tanpa menunggu unduhan aset luar (non-blocking)
+        if (document.readyState === 'interactive' || document.readyState === 'complete') {
             dismissPreloader();
         } else {
-            window.addEventListener('load', dismissPreloader);
-            // Fallback timeout maksimal 2 detik agar tidak menahan pengguna pada koneksi lambat
-            setTimeout(dismissPreloader, 2000);
+            document.addEventListener('DOMContentLoaded', dismissPreloader);
+            // Fallback timeout maksimal 300ms agar sama sekali tidak menahan navigasi pengguna
+            setTimeout(dismissPreloader, 300);
         }
 
         // Antisipasi cache navigasi browser (bfcache)
         window.addEventListener('pageshow', function (e) {
-            if (e.persisted) {
-                var el = document.getElementById('app-preloader');
-                if (el && el.parentNode) {
-                    el.parentNode.removeChild(el);
-                }
+            var el = document.getElementById('app-preloader');
+            if (el && el.parentNode) {
+                el.parentNode.removeChild(el);
             }
         });
     })();

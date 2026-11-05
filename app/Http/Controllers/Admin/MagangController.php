@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Magang;
+use App\Models\PengajuanLupaLapor;
 use App\Models\PresensiKaryawan;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -323,5 +324,42 @@ class MagangController extends Controller
         $filename = 'Laporan_Presensi_Magang_'.Carbon::now('Asia/Jakarta')->format('Ymd_His').'.pdf';
 
         return $pdf->download($filename);
+    }
+
+    /**
+     * Koreksi Jam Pulang Presensi Magang oleh Administrator.
+     */
+    public function koreksiJamPulang(Request $request, PresensiKaryawan $presensi)
+    {
+        $request->validate([
+            'jam_selesai' => 'required|date_format:H:i',
+            'catatan' => 'nullable|string|max:255',
+        ], [
+            'jam_selesai.required' => 'Jam selesai pulang wajib diisi.',
+            'jam_selesai.date_format' => 'Format jam harus HH:MM (contoh: 17:00).',
+        ]);
+
+        $jamSelesaiFormatted = substr((string) $request->jam_selesai, 0, 5);
+        $jamSelesai = $jamSelesaiFormatted.':00';
+        $userName = $presensi->user->nama_lengkap ?? 'Peserta Magang';
+        $tanggal = Carbon::parse($presensi->tgl_presensi)->translatedFormat('d F Y');
+
+        $presensi->update([
+            'jam_selesai' => $jamSelesai,
+            'status' => 'hadir',
+            'status_kehadiran' => 'H',
+        ]);
+
+        // Sinkronisasi otomatis jika terdapat pengajuan lupa lapor magang berstatus pending
+        PengajuanLupaLapor::where('user_id', $presensi->user_id)
+            ->where('tanggal', $presensi->tgl_presensi)
+            ->where('status', 'pending')
+            ->update([
+                'status' => 'disetujui',
+                'catatan_kepsek' => 'Disahkan via Koreksi Jam Pulang Admin: '.($request->catatan ?: 'Presensi diverifikasi langsung oleh Administrator'),
+                'verifikator_id' => auth()->id(),
+            ]);
+
+        return redirect()->back()->with('success', "Presensi pulang {$userName} pada tanggal {$tanggal} berhasil disahkan (Pukul {$jamSelesaiFormatted} WIB).");
     }
 }

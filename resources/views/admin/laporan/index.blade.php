@@ -1243,212 +1243,346 @@
         {{-- ── TAB 5: PERIZINAN & LUPA LAPOR ── --}}
         {{-- ══════════════════════════════════════════════════════════════ --}}
         @if($activeTab === 'perizinan')
+            {{-- 1. Pengajuan Izin & Sakit Mandiri Tutor --}}
             <div class="sectionRow flex-between flex-wrap gap-2">
-                <h2>Pengajuan Izin, Sakit &amp; Rekonsiliasi Lupa Lapor</h2>
+                <h2>Pengajuan Izin &amp; Sakit Mandiri Tutor</h2>
+                <span class="badgeCount">{{ $perizinanData['totalIzinSakit'] }} Permohonan</span>
             </div>
 
-            {{-- 1. Pengajuan Izin & Sakit --}}
-            <div class="card mb-4 mt-2">
-                <div class="cardTitle flex-between flex-wrap gap-2 mb-3">
-                    <div class="d-flex items-center gap-2">
-                        <ion-icon name="medkit-outline"></ion-icon> <span>Pengajuan Izin &amp; Sakit Mandiri Tutor</span>
-                    </div>
-                    <span class="badge text-xs bg-primary-light text-primary font-bold px-3 py-1 rounded-pill">
-                        {{ $perizinanData['totalIzinSakit'] }} Permohonan
-                    </span>
-                </div>
-                
-                {{-- Desktop Table --}}
-                <div class="table-responsive-desktop">
-                    <div class="overflow-x-auto">
-                        <table class="table-compact w-full text-left">
-                            <thead>
+            {{-- Desktop Table --}}
+            <div class="table-responsive-desktop">
+                <div class="tableContainer m-0 mb-4 rounded-xl border-base">
+                    <table class="laporanTable">
+                        <thead>
+                            <tr>
+                                <th class="table-col-num">NO</th>
+                                <th>TUTOR</th>
+                                <th>JENIS</th>
+                                <th>PERIODE IZIN</th>
+                                <th>DURASI</th>
+                                <th>ALASAN &amp; KETERANGAN</th>
+                                <th>BUKTI / SURAT DOKTER</th>
+                                <th class="text-center">STATUS VERIFIKASI</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($perizinanData['izinRecords'] as $idx => $iz)
+                                @php
+                                    $tglMulai = \Carbon\Carbon::parse($iz->tgl_mulai);
+                                    $tglSelesai = \Carbon\Carbon::parse($iz->tgl_selesai);
+                                    $durasiHari = $tglMulai->diffInDays($tglSelesai) + 1;
+                                    $statusBadge = match($iz->status) {
+                                        'disetujui' => 'bg-success-light text-success',
+                                        'ditolak' => 'bg-danger-light text-danger',
+                                        default => 'bg-warning-light text-warning',
+                                    };
+                                @endphp
                                 <tr>
-                                    <th class="p-3 w-10">No</th>
-                                    <th>Tutor</th>
-                                    <th>Jenis</th>
-                                    <th>Periode Izin</th>
-                                    <th>Alasan</th>
-                                    <th>Surat Dokter / Bukti</th>
-                                    <th>Status Verifikasi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($perizinanData['izinRecords'] as $idx => $iz)
-                                    <tr>
-                                        <td class="p-3 font-bold text-muted">{{ $idx + 1 }}</td>
-                                        <td class="font-semibold text-dark">{{ $iz->tutor->nama_lengkap ?? '-' }}</td>
-                                        <td>
-                                            <span class="badge text-xs {{ $iz->jenis === 'sakit' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning' }}">
-                                                {{ $iz->jenis_label }}
-                                            </span>
-                                        </td>
-                                        <td class="font-bold white-space-nowrap">
-                                            {{ \Carbon\Carbon::parse($iz->tgl_mulai)->format('d/m/y') }} s/d {{ \Carbon\Carbon::parse($iz->tgl_selesai)->format('d/m/y') }}
-                                        </td>
-                                        <td class="text-xs text-dark">{{ $iz->alasan }}</td>
-                                        <td>
-                                            @if($iz->dokumen_url)
-                                                <a href="{{ $iz->dokumen_url }}" target="_blank" class="btnNavMaps text-xs py-1 px-2">
-                                                    <ion-icon name="document-attach-outline"></ion-icon> Buka Surat
-                                                </a>
-                                            @else
-                                                <span class="text-muted text-xs">-</span>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <span class="badge text-xs font-bold {{ $iz->status === 'disetujui' ? 'bg-success-light text-success' : ($iz->status === 'ditolak' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning') }}">
+                                    <td class="p-3 font-bold text-muted">{{ $idx + 1 }}</td>
+                                    <td class="font-semibold text-dark">{{ $iz->tutor->nama_lengkap ?? '-' }}</td>
+                                    <td>
+                                        <span class="badge text-xs font-bold {{ $iz->jenis === 'sakit' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning' }}">
+                                            {{ $iz->jenis_label }}
+                                        </span>
+                                    </td>
+                                    <td class="font-bold white-space-nowrap">
+                                        {{ $tglMulai->format('d/m/Y') }} &mdash; {{ $tglSelesai->format('d/m/Y') }}
+                                    </td>
+                                    <td class="font-semibold text-dark">{{ $durasiHari }} Hari</td>
+                                    <td class="text-xs text-dark" style="max-width: 260px;">{{ $iz->alasan }}</td>
+                                    <td>
+                                        @if($iz->dokumen_url)
+                                            <a href="{{ $iz->dokumen_url }}" target="_blank" class="btn-dokumen-lampiran" style="height: 32px; min-height: 32px; padding: 0 12px; font-size: 11.5px; border-radius: 8px;">
+                                                <ion-icon name="document-attach-outline"></ion-icon>
+                                                <span>Buka Dokumen</span>
+                                            </a>
+                                        @else
+                                            <span class="text-muted text-xs font-medium">Tanpa Lampiran</span>
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex items-center justify-center gap-1.5 flex-wrap">
+                                            <span class="badge text-xs font-bold {{ $statusBadge }}">
                                                 {{ ucfirst($iz->status) }}
                                             </span>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="7" class="text-center p-4 text-muted">Tidak ada pengajuan izin/sakit pada periode ini.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                {{-- Mobile Cards Izin & Sakit --}}
-                <div class="mobile-card-list">
-                    @forelse($perizinanData['izinRecords'] as $idx => $iz)
-                        <div class="data-mobile-card">
-                            <div class="dmc-header">
-                                <div>
-                                    <h3 class="dmc-title">{{ $iz->tutor->nama_lengkap ?? '-' }}</h3>
-                                    <div class="dmc-subtitle">{{ \Carbon\Carbon::parse($iz->tgl_mulai)->format('d/m/y') }} s/d {{ \Carbon\Carbon::parse($iz->tgl_selesai)->format('d/m/y') }}</div>
-                                </div>
-                                <span class="badge text-xs font-bold {{ $iz->status === 'disetujui' ? 'bg-success-light text-success' : ($iz->status === 'ditolak' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning') }}">
-                                    {{ ucfirst($iz->status) }}
-                                </span>
-                            </div>
-                            <div class="dmc-grid mb-2">
-                                <div class="dmc-field">
-                                    <div class="dmc-label">Jenis</div>
-                                    <span class="badge text-xs {{ $iz->jenis === 'sakit' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning' }}">
-                                        {{ $iz->jenis_label }}
-                                    </span>
-                                </div>
-                                <div class="dmc-field">
-                                    <div class="dmc-label">Lampiran Bukti</div>
-                                    @if($iz->dokumen_url)
-                                        <a href="{{ $iz->dokumen_url }}" target="_blank" class="btnNavMaps text-xs py-1 px-2">
-                                            <ion-icon name="document-attach-outline"></ion-icon> Buka Surat
-                                        </a>
-                                    @else
-                                        <span class="text-muted text-xs">-</span>
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="dmc-field">
-                                <div class="dmc-label">Alasan</div>
-                                <div class="text-xs text-dark" style="background: var(--bg, #f8fafc); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);">{{ $iz->alasan }}</div>
-                            </div>
-                        </div>
-                    @empty
-                        <div class="tableEmptyCard">
-                            <div class="tableEmptyIconWrap"><ion-icon name="medkit-outline"></ion-icon></div>
-                            <div class="tableEmptyTitle">Tidak Ada Pengajuan Izin/Sakit</div>
-                        </div>
-                    @endforelse
+                                            @if($iz->status === 'pending')
+                                                <form method="POST" action="{{ route('admin.pengajuan-izin.setujui', $iz->id) }}" class="d-inline"
+                                                    data-confirm="Setujui permohonan izin/sakit ini sebagai Administrator?"
+                                                    data-confirm-title="Setujui Izin" data-confirm-type="success" data-confirm-btn="Ya, Setujui">
+                                                    @csrf @method('PATCH')
+                                                    <button type="submit" class="btnNavMaps text-xs py-1 px-2.5" style="background: #10b981; min-height: 28px; height: 28px; border-radius: 6px;" title="Setujui Permohonan">
+                                                        <ion-icon name="checkmark-outline"></ion-icon> Setujui
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="{{ route('admin.pengajuan-izin.tolak', $iz->id) }}" class="d-inline"
+                                                    data-confirm="Tolak permohonan izin/sakit ini?"
+                                                    data-confirm-title="Tolak Izin" data-confirm-type="danger" data-confirm-btn="Ya, Tolak">
+                                                    @csrf @method('PATCH')
+                                                    <button type="submit" class="btnNavMaps text-xs py-1 px-2.5" style="background: #ef4444; min-height: 28px; height: 28px; border-radius: 6px;" title="Tolak Permohonan">
+                                                        <ion-icon name="close-outline"></ion-icon> Tolak
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="8" class="table-empty-cell">
+                                        <div class="tableEmptyState">
+                                            <div class="tableEmptyIconWrap"><ion-icon name="medkit-outline"></ion-icon></div>
+                                            <div class="tableEmptyTitle">Belum Ada Pengajuan Izin / Sakit</div>
+                                            <div class="tableEmptyDesc">Tidak ada data permohonan izin atau surat sakit pada periode yang dipilih.</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
-            {{-- 2. Pengajuan Lupa Lapor --}}
-            <div class="card mb-4">
-                <div class="cardTitle flex-between flex-wrap gap-2 mb-3">
-                    <div class="d-flex items-center gap-2">
-                        <ion-icon name="time-outline"></ion-icon> <span>Pengajuan Lupa Lapor (Retroaktif Tutor)</span>
-                    </div>
-                    <span class="badge text-xs bg-primary-light text-primary font-bold px-3 py-1 rounded-pill">
-                        {{ $perizinanData['totalLupaLapor'] }} Pengajuan
-                    </span>
-                </div>
-                
-                {{-- Desktop Table --}}
-                <div class="table-responsive-desktop">
-                    <div class="overflow-x-auto">
-                        <table class="table-compact w-full text-left">
-                            <thead>
-                                <tr>
-                                    <th class="p-3 w-10">No</th>
-                                    <th>Tutor</th>
-                                    <th>Murid</th>
-                                    <th>Tanggal Mengajar</th>
-                                    <th>Jam Sesi</th>
-                                    <th>Alasan</th>
-                                    <th>Status Kepsek</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($perizinanData['lupaRecords'] as $idx => $lp)
-                                    @php
-                                        $lpMurid = $lp->murid ?? $lp->siswa;
-                                    @endphp
-                                    <tr>
-                                        <td class="p-3 font-bold text-muted">{{ $idx + 1 }}</td>
-                                        <td class="font-semibold text-dark">{{ $lp->tutor->nama_lengkap ?? '-' }}</td>
-                                        <td class="font-semibold">{{ $lpMurid->nama_murid ?? ($lpMurid->nama_siswa ?? '-') }}</td>
-                                        <td class="font-bold white-space-nowrap">{{ \Carbon\Carbon::parse($lp->tanggal)->format('d/m/Y') }}</td>
-                                        <td class="font-bold text-success">{{ $lp->jam_mulai }} - {{ $lp->jam_selesai }}</td>
-                                        <td class="text-xs text-dark">{{ $lp->alasan }}</td>
-                                        <td>
-                                            <span class="badge text-xs font-bold {{ $lp->status === 'disetujui' ? 'bg-success-light text-success' : ($lp->status === 'ditolak' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning') }}">
-                                                {{ ucfirst($lp->status) }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="7" class="text-center p-4 text-muted">Tidak ada data pengajuan lupa lapor pada periode ini.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                {{-- Mobile Cards Lupa Lapor --}}
-                <div class="mobile-card-list">
-                    @forelse($perizinanData['lupaRecords'] as $idx => $lp)
-                        @php
-                            $lpMurid = $lp->murid ?? $lp->siswa;
-                        @endphp
-                        <div class="data-mobile-card">
-                            <div class="dmc-header">
-                                <div>
-                                    <h3 class="dmc-title">{{ $lp->tutor->nama_lengkap ?? '-' }}</h3>
-                                    <div class="dmc-subtitle">Murid: <b class="text-dark">{{ $lpMurid->nama_murid ?? ($lpMurid->nama_siswa ?? '-') }}</b></div>
-                                </div>
-                                <span class="badge text-xs font-bold {{ $lp->status === 'disetujui' ? 'bg-success-light text-success' : ($lp->status === 'ditolak' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning') }}">
-                                    {{ ucfirst($lp->status) }}
+            {{-- Mobile Cards Izin & Sakit --}}
+            <div class="mobile-card-list">
+                @forelse($perizinanData['izinRecords'] as $idx => $iz)
+                    @php
+                        $tglMulai = \Carbon\Carbon::parse($iz->tgl_mulai);
+                        $tglSelesai = \Carbon\Carbon::parse($iz->tgl_selesai);
+                        $durasiHari = $tglMulai->diffInDays($tglSelesai) + 1;
+                        $statusBadge = match($iz->status) {
+                            'disetujui' => 'bg-success-light text-success',
+                            'ditolak' => 'bg-danger-light text-danger',
+                            default => 'bg-warning-light text-warning',
+                        };
+                    @endphp
+                    <div class="data-mobile-card">
+                        <div class="dmc-header">
+                            <div>
+                                <h3 class="dmc-title">{{ $iz->tutor->nama_lengkap ?? '-' }}</h3>
+                                <div class="dmc-subtitle">{{ $tglMulai->format('d/m/Y') }} &mdash; {{ $tglSelesai->format('d/m/Y') }} ({{ $durasiHari }} Hari)</div>
+                            </div>
+                            <span class="badge text-xs font-bold {{ $statusBadge }}">
+                                {{ ucfirst($iz->status) }}
+                            </span>
+                        </div>
+                        <div class="dmc-grid mb-2">
+                            <div class="dmc-field">
+                                <div class="dmc-label">Jenis Permohonan</div>
+                                <span class="badge text-xs font-bold {{ $iz->jenis === 'sakit' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning' }}">
+                                    {{ $iz->jenis_label }}
                                 </span>
                             </div>
-                            <div class="dmc-grid mb-2">
-                                <div class="dmc-field">
-                                    <div class="dmc-label">Tanggal Mengajar</div>
-                                    <div class="dmc-value font-bold">{{ \Carbon\Carbon::parse($lp->tanggal)->format('d/m/Y') }}</div>
-                                </div>
-                                <div class="dmc-field">
-                                    <div class="dmc-label">Jam Sesi</div>
-                                    <div class="dmc-value text-success font-bold">{{ $lp->jam_mulai }} - {{ $lp->jam_selesai }}</div>
-                                </div>
+                            <div class="dmc-field">
+                                <div class="dmc-label">Lampiran Bukti</div>
+                                @if($iz->dokumen_url)
+                                    <a href="{{ $iz->dokumen_url }}" target="_blank" class="btn-dokumen-lampiran" style="height: 32px; min-height: 32px; padding: 0 10px; font-size: 11px; border-radius: 8px;">
+                                        <ion-icon name="document-attach-outline"></ion-icon>
+                                        <span>Buka Surat</span>
+                                    </a>
+                                @else
+                                    <span class="text-muted text-xs">-</span>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="dmc-field">
+                            <div class="dmc-label">Alasan</div>
+                            <div class="text-xs text-dark" style="background: var(--card-alt, #f8fafc); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);">{{ $iz->alasan }}</div>
+                        </div>
+                        @if($iz->status === 'pending')
+                            <div class="d-flex items-center gap-2 mt-2 pt-2 border-t border-border">
+                                <form method="POST" action="{{ route('admin.pengajuan-izin.setujui', $iz->id) }}" class="flex-1"
+                                    data-confirm="Setujui permohonan izin/sakit ini sebagai Administrator?"
+                                    data-confirm-title="Setujui Izin" data-confirm-type="success" data-confirm-btn="Ya, Setujui">
+                                    @csrf @method('PATCH')
+                                    <button type="submit" class="profileBtnPrimary text-xs py-1.5 w-full justify-center" style="background: #10b981; border-color: #10b981;">
+                                        <ion-icon name="checkmark-outline"></ion-icon> Setujui
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.pengajuan-izin.tolak', $iz->id) }}" class="flex-1"
+                                    data-confirm="Tolak permohonan izin/sakit ini?"
+                                    data-confirm-title="Tolak Izin" data-confirm-type="danger" data-confirm-btn="Ya, Tolak">
+                                    @csrf @method('PATCH')
+                                    <button type="submit" class="btnOutlineDanger text-xs py-1.5 w-full justify-center">
+                                        <ion-icon name="close-outline"></ion-icon> Tolak
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                @empty
+                    <div class="tableEmptyCard">
+                        <div class="tableEmptyIconWrap"><ion-icon name="medkit-outline"></ion-icon></div>
+                        <div class="tableEmptyTitle">Belum Ada Pengajuan Izin / Sakit</div>
+                        <div class="tableEmptyDesc">Tidak ada data permohonan izin atau surat sakit pada periode yang dipilih.</div>
+                    </div>
+                @endforelse
+            </div>
+
+            {{-- 2. Pengajuan Lupa Lapor (Retroaktif Tutor) --}}
+            <div class="sectionRow flex-between flex-wrap gap-2 mt-4">
+                <h2>Pengajuan Lupa Lapor (Retroaktif Tutor)</h2>
+                <span class="badgeCount">{{ $perizinanData['totalLupaLapor'] }} Pengajuan</span>
+            </div>
+
+            {{-- Desktop Table --}}
+            <div class="table-responsive-desktop">
+                <div class="tableContainer m-0 mb-4 rounded-xl border-base">
+                    <table class="laporanTable">
+                        <thead>
+                            <tr>
+                                <th class="table-col-num">NO</th>
+                                <th>PEMOHON (TUTOR / MAGANG)</th>
+                                <th>KETERANGAN / MURID</th>
+                                <th>TANGGAL KEGIATAN</th>
+                                <th>JAM SESI</th>
+                                <th>ALASAN KOREKSI</th>
+                                <th class="text-center">STATUS PERSETUJUAN</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($perizinanData['lupaRecords'] as $idx => $lp)
+                                @php
+                                    $isMagang = ($lp->role === 'magang') || empty($lp->tutor_id);
+                                    $pemohonNama = $isMagang ? ($lp->user->nama_lengkap ?? 'Peserta Magang') : ($lp->tutor->nama_lengkap ?? '-');
+                                    $lpMurid = $lp->murid ?? $lp->siswa;
+                                    $keteranganItem = $isMagang ? ('Piket Magang: ' . ($lp->user->magang?->asal_instansi ?: 'Mitra PKBM')) : ($lpMurid->nama_murid ?? ($lpMurid->nama_siswa ?? '-'));
+                                    $statusBadge = match($lp->status) {
+                                        'disetujui' => 'bg-success-light text-success',
+                                        'ditolak' => 'bg-danger-light text-danger',
+                                        default => 'bg-warning-light text-warning',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td class="p-3 font-bold text-muted">{{ $idx + 1 }}</td>
+                                    <td class="font-semibold text-dark">
+                                        <div class="d-flex items-center gap-1.5 flex-wrap">
+                                            <span>{{ $pemohonNama }}</span>
+                                            @if($isMagang)
+                                                <span class="badge text-xs" style="background: rgba(245, 158, 11, 0.15); color: #b45309; padding: 2px 5px; border-radius: 4px;">Magang</span>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    <td class="font-semibold text-dark">{{ $keteranganItem }}</td>
+                                    <td class="font-bold white-space-nowrap">{{ \Carbon\Carbon::parse($lp->tanggal)->format('d/m/Y') }}</td>
+                                    <td class="font-bold text-success">{{ substr((string) $lp->jam_mulai, 0, 5) }} - {{ substr((string) $lp->jam_selesai, 0, 5) }}</td>
+                                    <td class="text-xs text-dark" style="max-width: 300px;">
+                                        {{ $lp->alasan }}
+                                        @if($lp->foto_bukti)
+                                            <div class="mt-1">
+                                                <a href="{{ $lp->foto_bukti_url }}" target="_blank" class="btn-dokumen-lampiran" style="height: 24px; min-height: 24px; font-size: 10px; padding: 0 6px;">
+                                                    <ion-icon name="image-outline"></ion-icon> Foto Bukti
+                                                </a>
+                                            </div>
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex items-center justify-center gap-1.5 flex-wrap">
+                                            <span class="badge text-xs font-bold {{ $statusBadge }}">
+                                                {{ ucfirst($lp->status) }}
+                                            </span>
+                                            @if($lp->status === 'pending')
+                                                <form method="POST" action="{{ route('admin.lupa-lapor.setujui', $lp->id) }}" class="d-inline"
+                                                    data-confirm="{{ $isMagang ? 'Setujui permohonan lupa lapor magang ini? Jam presensi kerja akan disahkan otomatis.' : 'Setujui permohonan lupa lapor sesi ini sebagai Administrator? Sesi KBM akan otomatis tercatat sah.' }}"
+                                                    data-confirm-title="Setujui Lupa Lapor" data-confirm-type="success" data-confirm-btn="Ya, Setujui">
+                                                    @csrf @method('PATCH')
+                                                    <button type="submit" class="btnNavMaps text-xs py-1 px-2.5" style="background: #10b981; min-height: 28px; height: 28px; border-radius: 6px;" title="Setujui Lupa Lapor">
+                                                        <ion-icon name="checkmark-outline"></ion-icon> Setujui
+                                                    </button>
+                                                </form>
+                                                <form method="POST" action="{{ route('admin.lupa-lapor.tolak', $lp->id) }}" class="d-inline"
+                                                    data-confirm="Tolak permohonan lupa lapor ini?"
+                                                    data-confirm-title="Tolak Lupa Lapor" data-confirm-type="danger" data-confirm-btn="Ya, Tolak">
+                                                    @csrf @method('PATCH')
+                                                    <button type="submit" class="btnNavMaps text-xs py-1 px-2.5" style="background: #ef4444; min-height: 28px; height: 28px; border-radius: 6px;" title="Tolak Lupa Lapor">
+                                                        <ion-icon name="close-outline"></ion-icon> Tolak
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="table-empty-cell">
+                                        <div class="tableEmptyState">
+                                            <div class="tableEmptyIconWrap"><ion-icon name="time-outline"></ion-icon></div>
+                                            <div class="tableEmptyTitle">Belum Ada Pengajuan Lupa Lapor</div>
+                                            <div class="tableEmptyDesc">Tidak ada data pengajuan lupa lapor retroaktif pada periode yang dipilih.</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {{-- Mobile Cards Lupa Lapor --}}
+            <div class="mobile-card-list">
+                @forelse($perizinanData['lupaRecords'] as $idx => $lp)
+                    @php
+                        $isMagang = ($lp->role === 'magang') || empty($lp->tutor_id);
+                        $pemohonNama = $isMagang ? ($lp->user->nama_lengkap ?? 'Peserta Magang') : ($lp->tutor->nama_lengkap ?? '-');
+                        $lpMurid = $lp->murid ?? $lp->siswa;
+                        $keteranganItem = $isMagang ? ('Piket Magang: ' . ($lp->user->magang?->asal_instansi ?: 'Mitra PKBM')) : ('Murid: ' . ($lpMurid->nama_murid ?? ($lpMurid->nama_siswa ?? '-')));
+                        $statusBadge = match($lp->status) {
+                            'disetujui' => 'bg-success-light text-success',
+                            'ditolak' => 'bg-danger-light text-danger',
+                            default => 'bg-warning-light text-warning',
+                        };
+                    @endphp
+                    <div class="data-mobile-card">
+                        <div class="dmc-header">
+                            <div>
+                                <h3 class="dmc-title">{{ $pemohonNama }}</h3>
+                                <div class="dmc-subtitle"><b class="text-dark">{{ $keteranganItem }}</b></div>
+                            </div>
+                            <span class="badge text-xs font-bold {{ $statusBadge }}">
+                                {{ ucfirst($lp->status) }}
+                            </span>
+                        </div>
+                        <div class="dmc-grid mb-2">
+                            <div class="dmc-field">
+                                <div class="dmc-label">Tanggal Mengajar</div>
+                                <div class="dmc-value font-bold">{{ \Carbon\Carbon::parse($lp->tanggal)->format('d/m/Y') }}</div>
                             </div>
                             <div class="dmc-field">
-                                <div class="dmc-label">Alasan Koreksi</div>
-                                <div class="text-xs text-dark" style="background: var(--bg, #f8fafc); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);">{{ $lp->alasan }}</div>
+                                <div class="dmc-label">Jam Sesi</div>
+                                <div class="dmc-value text-success font-bold">{{ $lp->jam_mulai }} - {{ $lp->jam_selesai }}</div>
                             </div>
                         </div>
-                    @empty
-                        <div class="tableEmptyCard">
-                            <div class="tableEmptyIconWrap"><ion-icon name="time-outline"></ion-icon></div>
-                            <div class="tableEmptyTitle">Tidak Ada Pengajuan Lupa Lapor</div>
+                        <div class="dmc-field">
+                            <div class="dmc-label">Alasan Koreksi</div>
+                            <div class="text-xs text-dark" style="background: var(--card-alt, #f8fafc); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);">{{ $lp->alasan }}</div>
                         </div>
-                    @endforelse
-                </div>
+                        @if($lp->status === 'pending')
+                            <div class="d-flex items-center gap-2 mt-2 pt-2 border-t border-border">
+                                <form method="POST" action="{{ route('admin.lupa-lapor.setujui', $lp->id) }}" class="flex-1"
+                                    data-confirm="Setujui permohonan lupa lapor sesi ini sebagai Administrator? Sesi KBM akan otomatis tercatat sah."
+                                    data-confirm-title="Setujui Lupa Lapor" data-confirm-type="success" data-confirm-btn="Ya, Setujui">
+                                    @csrf @method('PATCH')
+                                    <button type="submit" class="profileBtnPrimary text-xs py-1.5 w-full justify-center" style="background: #10b981; border-color: #10b981;">
+                                        <ion-icon name="checkmark-outline"></ion-icon> Setujui
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.lupa-lapor.tolak', $lp->id) }}" class="flex-1"
+                                    data-confirm="Tolak permohonan lupa lapor ini?"
+                                    data-confirm-title="Tolak Lupa Lapor" data-confirm-type="danger" data-confirm-btn="Ya, Tolak">
+                                    @csrf @method('PATCH')
+                                    <button type="submit" class="btnOutlineDanger text-xs py-1.5 w-full justify-center">
+                                        <ion-icon name="close-outline"></ion-icon> Tolak
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                @empty
+                    <div class="tableEmptyCard">
+                        <div class="tableEmptyIconWrap"><ion-icon name="time-outline"></ion-icon></div>
+                        <div class="tableEmptyTitle">Belum Ada Pengajuan Lupa Lapor</div>
+                        <div class="tableEmptyDesc">Tidak ada data pengajuan lupa lapor retroaktif pada periode yang dipilih.</div>
+                    </div>
+                @endforelse
             </div>
         @endif
 

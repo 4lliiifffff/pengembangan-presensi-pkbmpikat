@@ -31,16 +31,52 @@ class PengajuanLupaLapor extends Model
      * @var array<string>
      */
     protected $fillable = [
-        'tutor_id',       // ID tutor yang mengajukan
-        'murid_id',       // ID murid yang diajar
+        'user_id',        // ID user yang mengajukan (Tutor, Magang, Karyawan)
+        'role',           // Peran pemohon ('tutor', 'magang', 'karyawan')
+        'tutor_id',       // ID tutor (opsional jika pemohon magang)
+        'murid_id',       // ID murid yang diajar (opsional jika pemohon magang)
         'siswa_id',       // Legacy compatibility
-        'tanggal',        // Tanggal mengajar retroaktif
-        'jam_mulai',      // Jam mulai mengajar (format HH:MM)
-        'jam_selesai',    // Jam selesai mengajar (format HH:MM)
+        'tanggal',        // Tanggal mengajar/piket retroaktif
+        'jam_mulai',      // Jam mulai (format HH:MM)
+        'jam_selesai',    // Jam selesai (format HH:MM)
         'alasan',         // Alasan lupa lapor
+        'foto_bukti',     // Path berkas bukti lampiran/foto presensi
         'status',         // Status persetujuan: 'pending', 'disetujui', 'ditolak'
-        'catatan_kepsek', // Catatan/alasan tanggapan dari Kepala Sekolah
+        'catatan_kepsek', // Catatan/alasan tanggapan dari verifikator (Admin / Kepsek)
+        'verifikator_id', // ID user admin/kepsek yang memverifikasi
     ];
+
+    /**
+     * Relasi: Pengajuan dimiliki oleh satu User akun (BelongsTo).
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Relasi: Verifikator keputusan pengajuan (BelongsTo User).
+     */
+    public function verifikator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verifikator_id');
+    }
+
+    /**
+     * Helper accessor URL foto bukti pengajuan jika ada.
+     */
+    public function getFotoBuktiUrlAttribute(): ?string
+    {
+        if (! $this->foto_bukti) {
+            return null;
+        }
+
+        if (str_starts_with($this->foto_bukti, 'http://') || str_starts_with($this->foto_bukti, 'https://')) {
+            return $this->foto_bukti;
+        }
+
+        return asset('storage/'.$this->foto_bukti);
+    }
 
     protected static function booted(): void
     {

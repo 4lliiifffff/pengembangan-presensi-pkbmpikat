@@ -44,38 +44,72 @@
             $unclosedMuridObj = $unclosedPastSession->murid ?? $unclosedPastSession->siswa;
             $siswaUnclosed = $unclosedMuridObj->nama_murid ?? ($unclosedMuridObj->nama_siswa ?? 'Murid');
         @endphp
-        <div id="bannerUnclosedPastDashboard" class="statusBanner mb-4"
-            style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35); border-left: 5px solid #f59e0b; border-radius: 16px; padding: 16px 18px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(245, 158, 11, 0.08);">
-            <div class="d-flex items-start gap-3">
-                <div class="statusIcon warn"
-                    style="background: rgba(245, 158, 11, 0.18); color: #d97706; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
+        <div class="dashboardBannerWrapper">
+            <div id="bannerUnclosedPastDashboard" class="statusBanner bannerUnclosedPast">
+                <div class="statusIcon warn">
                     <ion-icon name="alert-circle"></ion-icon>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <div class="d-flex items-center justify-between gap-2 flex-wrap mb-1">
-                        <div class="statusTitle font-extrabold text-sm" style="color: #b45309; letter-spacing: -0.2px;">
+                    <div class="bannerTitleRow">
+                        <div class="statusTitle">
                             ⚠️ Perlu Pengajuan Lupa Lapor ({{ $unclosedPastCount }} Sesi Terlewat)
                         </div>
                         @if ($pendingLupaLaporCount > 0)
-                            <span class="badge"
-                                style="background: rgba(14, 165, 233, 0.12); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.28); font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+                            <span class="badge badgePendingLupa">
                                 <ion-icon name="time-outline" class="align-middle"></ion-icon> {{ $pendingLupaLaporCount }} Menunggu Persetujuan
                             </span>
                         @endif
                     </div>
-                    <div class="statusSub text-xs text-muted leading-relaxed" style="color: #92400e;">
-                        Sesi KBM bersama <strong>{{ $siswaUnclosed }}</strong> pada <strong>{{ $tglUnclosed->translatedFormat('l, d F Y') }}</strong> (Mulai: {{ $jamMulaiUnclosed }} WIB) belum tercatat selesai (*checkout*). Sesi ini <strong>belum masuk perhitungan honorarium SK</strong> hingga Anda mengajukan Lupa Lapor dan disetujui Kepala Sekolah.
+                    <div class="statusSub">
+                        Sesi KBM bersama <strong>{{ $siswaUnclosed }}</strong> pada <strong>{{ $tglUnclosed->translatedFormat('l, d F Y') }}</strong> (Mulai: {{ $jamMulaiUnclosed }} WIB) belum tercatat selesai (<em>checkout</em>). Sesi ini <strong>belum masuk perhitungan honorarium SK</strong> hingga Anda mengajukan Lupa Lapor dan disetujui Kepala Sekolah.
                     </div>
-                    <div class="statusBannerActions d-flex items-center gap-2 mt-3 flex-wrap">
+                    <div class="statusBannerActions">
                         <a href="{{ route('tutor.lupa-lapor', ['tanggal' => $unclosedPastSession->tgl_presensi, 'siswa_id' => $unclosedPastSession->murid_id ?? $unclosedPastSession->siswa_id, 'jam_mulai' => $jamMulaiUnclosed]) }}"
-                            class="profileBtnPrimary text-xs py-2 px-3.5 d-inline-flex items-center gap-1.5"
-                            style="background: #d97706; border-color: #d97706; border-radius: 10px; font-weight: 700; color: #ffffff !important; box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);">
-                            <ion-icon name="paper-plane-outline"></ion-icon> Ajukan Lupa Lapor Sesi Ini
+                            class="profileBtnPrimary btnBannerActionPrimary tutorAlert" style="font-weight: 700; color: #ffffff !important;">
+                            <ion-icon name="paper-plane-outline"></ion-icon> <span>Ajukan Lupa Lapor (Data Terisi Otomatis)</span>
                         </a>
-                        <a href="{{ route('tutor.lupa-lapor') }}" class="btnOutline text-xs py-2 px-3"
-                            style="background: transparent; border: 1px solid rgba(245, 158, 11, 0.4); color: #b45309; border-radius: 10px; font-weight: 600; text-decoration: none;">
-                            Lihat Semua Pengajuan
+                        <a href="{{ route('tutor.lupa-lapor') }}" class="btnOutline btnBannerActionOutline">
+                            <span>Lihat Semua Pengajuan</span>
                         </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- Modal Prompt Otomatis Presensi Terlewat Tutor --}}
+        <div id="modalAutoPromptUnclosedTutor" class="app-modal-backdrop" style="display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;">
+            <div class="app-modal-card p-0 overflow-hidden max-w-md w-full" style="background: var(--card, #ffffff); border-radius: 20px; border: 1px solid rgba(245, 158, 11, 0.4); box-shadow: 0 24px 48px rgba(0,0,0,0.25);">
+                <div class="p-4" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(217, 119, 6, 0.08) 100%); border-bottom: 1px solid rgba(245, 158, 11, 0.25); display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(245, 158, 11, 0.22); color: #b45309; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;">
+                        <ion-icon name="time-outline"></ion-icon>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-xs font-bold text-uppercase" style="color: #b45309; letter-spacing: 0.5px;">Pemberitahuan Otomatis</div>
+                        <h4 class="font-extrabold text-base m-0" style="color: #92400e;">Sesi KBM Belum Selesai</h4>
+                    </div>
+                    <button type="button" onclick="tutupAutoPromptUnclosedTutor()" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #92400e; padding: 4px;">&times;</button>
+                </div>
+                <div class="p-4">
+                    <p class="text-sm text-dark mb-3" style="line-height: 1.6;">
+                        Halo <strong>{{ $user->nama_lengkap ?? 'Tutor' }}</strong>, sesi KBM bersama <strong>{{ $siswaUnclosed }}</strong> pada
+                        <strong>{{ $tglUnclosed->translatedFormat('l, d F Y') }}</strong> (Mulai: {{ $jamMulaiUnclosed }} WIB) belum tercatat selesai (<em>checkout</em>).
+                    </p>
+                    <div class="p-3 rounded-xl mb-4" style="background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.2); color: #1e40af; font-size: 12px; line-height: 1.5;">
+                        <div class="d-flex items-center gap-1.5 font-bold mb-1">
+                            <ion-icon name="sparkles-outline" style="font-size: 16px; color: #2563eb;"></ion-icon>
+                            <span>Navigasi Otomatis &amp; Data Terisi</span>
+                        </div>
+                        Klik tombol di bawah untuk langsung menuju formulir Lupa Lapor dengan data murid, tanggal, dan jam mulai yang sudah terisi otomatis.
+                    </div>
+                    <div class="d-flex flex-col gap-2">
+                        <a href="{{ route('tutor.lupa-lapor', ['tanggal' => $unclosedPastSession->tgl_presensi, 'siswa_id' => $unclosedPastSession->murid_id ?? $unclosedPastSession->siswa_id, 'jam_mulai' => $jamMulaiUnclosed]) }}"
+                            class="profileBtnPrimary w-full justify-center text-sm py-2.5"
+                            style="background: #d97706; border-color: #d97706; font-weight: 700; color: #ffffff !important; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35); text-decoration: none;">
+                            <ion-icon name="paper-plane-outline"></ion-icon> <span>Selesaikan Lupa Lapor Sesi Ini</span>
+                        </a>
+                        <button type="button" onclick="tutupAutoPromptUnclosedTutor()" class="btnOutline w-full justify-center text-xs py-2">
+                            Nanti Saja (Tetap di Dashboard)
+                        </button>
                     </div>
                 </div>
             </div>
@@ -434,6 +468,27 @@
                     }, 1000);
                 })();
             @endif
-            })();
+        })();
+
+        @if(isset($unclosedPastSession) && $unclosedPastSession && $unclosedPastCount > 0)
+            document.addEventListener('DOMContentLoaded', function () {
+                const promptKey = 'dismiss_unclosed_prompt_tutor_{{ $unclosedPastSession->id }}';
+                if (!sessionStorage.getItem(promptKey)) {
+                    const promptModal = document.getElementById('modalAutoPromptUnclosedTutor');
+                    if (promptModal) {
+                        promptModal.style.display = 'flex';
+                    }
+                }
+            });
+
+            function tutupAutoPromptUnclosedTutor() {
+                const promptKey = 'dismiss_unclosed_prompt_tutor_{{ $unclosedPastSession->id }}';
+                sessionStorage.setItem(promptKey, 'dismissed');
+                const promptModal = document.getElementById('modalAutoPromptUnclosedTutor');
+                if (promptModal) {
+                    promptModal.style.display = 'none';
+                }
+            }
+        @endif
     </script>
 @endsection

@@ -87,6 +87,16 @@
                             <div class="navCardDesc">Logbook & Jam Kerja</div>
                         </div>
                     </a>
+
+                    <a href="{{ route('magang.lupa-lapor') }}" class="navDrawerCard {{ request()->routeIs('magang.lupa-lapor*') ? 'active' : '' }}">
+                        <div class="navCardIcon amber" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
+                            <ion-icon name="time-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Lupa Lapor</div>
+                            <div class="navCardDesc">Koreksi Presensi Pulang</div>
+                        </div>
+                    </a>
                 </div>
             </div>
         </div>

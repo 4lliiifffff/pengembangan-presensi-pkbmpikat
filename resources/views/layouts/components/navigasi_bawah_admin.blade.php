@@ -42,6 +42,7 @@
                                request()->routeIs('admin.jadwal-kerja.*') ||
                                request()->routeIs('admin.pengaturan-presensi.*') ||
                                request()->routeIs('admin.izin.*') ||
+                               request()->routeIs('admin.lupa-lapor.*') ||
                                request()->routeIs('admin.lokasi-presensi.*') ||
                                request()->routeIs('admin.jenjang-paket.*') ||
                                request()->routeIs('admin.kategori-tutorial.*') ||
@@ -207,6 +208,16 @@
                         <div class="navCardMeta">
                             <div class="navCardTitle">Izin Tutor</div>
                             <div class="navCardDesc">Persetujuan Ketidakhadiran</div>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('admin.lupa-lapor.index') }}" class="navDrawerCard {{ request()->routeIs('admin.lupa-lapor.*') ? 'active' : '' }}">
+                        <div class="navCardIcon orange">
+                            <ion-icon name="time-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Lupa Lapor</div>
+                            <div class="navCardDesc">Koreksi Presensi KBM</div>
                         </div>
                     </a>
 

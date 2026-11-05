@@ -551,6 +551,23 @@
 * 🟢 **Verifikasi Komprehensif Automated Test Suite:** [SELESAI]
   - Memperbarui pengujian `tests/Feature/TutorCheckOutEligibilityTest.php`, `tests/Feature/JadwalKerjaCrudTest.php`, `tests/Feature/ShiftPresensiTest.php`, dan `tests/Feature/JadwalRutinAndPresensiGatingTest.php` untuk memverifikasi logika menit checkout dan sentralisasi toleransi. Seluruh 27 unit/feature tests lulus 100% (139 assertions).
 
+### 9.22 Perluasan Otoritas Lupa Lapor (Dual-Authority Review) & Penyelarasan UI Tab Perizinan Laporan
+* 🟢 **Wewenang Ganda Verifikasi Lupa Lapor (Super Admin & Kepala Sekolah):** [SELESAI]
+  - Membuka wewenang approval pengajuan lupa lapor kehadiran retroaktif tutor kepada peran Super Admin via `Admin\LupaLaporController` (`admin.lupa-lapor.*`) agar kegiatan verifikasi tidak terhambat saat Kepala Sekolah berhalangan.
+* 🟢 **Penyelarasan Desain UI Tab Perizinan pada Laporan Presensi Terpadu:** [SELESAI]
+  - Menghilangkan wrapper ganda, mengadopsi standar `.sectionRow`, `.tableContainer`, `table.laporanTable`, `.btn-dokumen-lampiran`, serta form aksi approval cepat langsung di dalam tabel perizinan dan kartu mobile.
+* 🟢 **Redesain Responsif Banner Sesi Lampau Terlewat:** [SELESAI]
+  - Membungkus `#bannerUnclosedPastDashboard` dengan `.dashboardBannerWrapper` di dashboard Tutor dan Magang dengan padding sisi `16px` (mobile) dan `24px` (desktop), mencegah card menempel ke tepi layar, serta tombol tindakan vertikal adaptif di layar kecil.
+
+### 9.23 Solusi Ganda Pemulihan Presensi Magang (Dual Attendance Recovery for Interns)
+* 🟢 **Portal Pengajuan Lupa Lapor Mandiri Magang (`/magang/lupa-lapor`):** [SELESAI]
+  - Memperluas skema tabel `pengajuan_lupa_lapor` dengan foreign key `user_id`, kolom `role`, `foto_bukti`, serta membuat `tutor_id` & `murid_id` bersifat nullable untuk mengakomodasi presensi piket kerja magang non-murid.
+  - Membangun formulir pengajuan lupa lapor mandiri bagi mahasiswa magang berlampiran foto bukti aktivitas dan alasan terstruktur.
+* 🟢 **Aksi Langsung Koreksi Jam Pulang oleh Administrator (`/admin/magang/presensi/{id}/koreksi`):** [SELESAI]
+  - Menghadirkan tombol aksi cepat dan modal `#modalKoreksiPulang` pada halaman pemantauan presensi magang admin (`admin.magang.presensi`), memungkinkan Admin langsung mengesahkan jam checkout bagi presensi yang belum selesai secara real-time.
+* 🟢 **Sinkronisasi Presensi Kerja & Dual Review:** [SELESAI]
+  - Persetujuan lupa lapor magang atau aksi koreksi admin otomatis menyinkronkan data jam pulang ke tabel `presensi_karyawan` dengan status `'hadir'` dan status kehadiran `'H'`.
+
 ## 10. QUALITY ASSURANCE & TESTING (TEST SUITE)
  
 * 🟢 **Standardisasi Penulisan Kode (Laravel Pint):** [SELESAI] `vendor/bin/pint --format agent` lolos 100% di seluruh file controller, model, view, seeder, dan migration.

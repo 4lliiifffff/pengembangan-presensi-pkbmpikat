@@ -262,9 +262,18 @@
                                             <ion-icon name="checkmark-circle-outline"></ion-icon> Hadir Lengkap
                                         </span>
                                     @else
-                                        <span class="app-badge badge-status-cuti">
-                                            <ion-icon name="time-outline"></ion-icon> Berlangsung
-                                        </span>
+                                        <div class="d-flex items-center gap-1.5 flex-wrap">
+                                            <span class="app-badge badge-status-cuti">
+                                                <ion-icon name="time-outline"></ion-icon> Belum Pulang
+                                            </span>
+                                            <button type="button"
+                                                onclick="bukaModalKoreksiPulang('{{ $p->id }}', '{{ addslashes($displayName) }}', '{{ $tgl }}', '{{ $masuk }}')"
+                                                class="profileBtnPrimary btn-action-info text-xs rounded-md"
+                                                style="height: 28px !important; min-height: 28px !important; padding: 0 10px !important; font-size: 11px !important; width: auto !important;"
+                                                title="Koreksi Jam Pulang Magang">
+                                                <ion-icon name="create-outline"></ion-icon> <span>Koreksi Pulang</span>
+                                            </button>
+                                        </div>
                                     @endif
                                 </td>
                             </tr>
@@ -397,6 +406,16 @@
                             <div class="dmc-label">Asal Instansi</div>
                             <div class="dmc-value text-xs text-muted">{{ $u->magang?->asal_instansi ?: '-' }}</div>
                         </div>
+
+                        @if(!$p->jam_selesai)
+                            <div class="dmc-field w-full mt-2 pt-2 border-t border-border" style="grid-column: 1 / -1;">
+                                <button type="button"
+                                    onclick="bukaModalKoreksiPulang('{{ $p->id }}', '{{ addslashes($displayName) }}', '{{ $tgl }}', '{{ $masuk }}')"
+                                    class="profileBtnPrimary btn-action-info text-xs py-2 w-full justify-center">
+                                    <ion-icon name="create-outline"></ion-icon> <span>Koreksi Jam Pulang Admin</span>
+                                </button>
+                            </div>
+                        @endif
                     </div>
                 </div>
             @empty
@@ -430,7 +449,71 @@
             </div>
         </div>
 
+        {{-- Modal Koreksi Jam Pulang Magang --}}
+        <div id="modalKoreksiPulang" class="app-modal-backdrop" style="display: none; align-items: center; justify-content: center; z-index: 9999;">
+            <div class="app-modal-card p-0 overflow-hidden max-w-md w-full" style="background: var(--card, #ffffff); border-radius: 16px; border: 1px solid var(--border, #cbd5e1); box-shadow: 0 20px 40px rgba(0,0,0,0.25);">
+                <div class="app-modal-header p-3.5 mb-0" style="background: var(--card-alt, #f8fafc); border-bottom: 1px solid var(--border, #cbd5e1); display: flex; align-items: center; justify-content: space-between;">
+                    <h4 class="app-modal-title text-md font-bold m-0 d-flex items-center gap-2" style="color: var(--text, #0f172a);">
+                        <ion-icon name="time-outline" style="color: #0284c7; font-size: 20px;"></ion-icon>
+                        <span>Koreksi Jam Pulang Magang</span>
+                    </h4>
+                    <button type="button" onclick="tutupModalKoreksiPulang()" class="app-modal-close" style="font-size: 22px; cursor: pointer; background: none; border: none; color: var(--muted, #64748b);">&times;</button>
+                </div>
+                <form id="formKoreksiPulang" method="POST" action="" style="padding: 20px;">
+                    @csrf
+                    @method('PATCH')
+                    <div class="mb-3">
+                        <div class="text-xs text-muted mb-1">Peserta Magang:</div>
+                        <div id="modalNamaMagang" class="font-bold text-sm text-dark"></div>
+                        <div id="modalInfoPresensi" class="text-xs text-primary font-bold mt-0.5"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-xs font-bold text-dark mb-1.5">
+                            Jam Selesai Pulang <span class="text-danger">*</span>
+                        </label>
+                        <input type="time" name="jam_selesai" id="modalJamSelesai" class="profileInput w-full" required value="17:00">
+                        <div class="text-xs text-muted mt-1">Format 24 jam (contoh: 17:00 WIB).</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-dark mb-1.5">
+                            Catatan / Keterangan Koreksi <span class="text-xs text-muted font-normal">(Opsional)</span>
+                        </label>
+                        <input type="text" name="catatan" class="profileInput w-full" placeholder="Contoh: Terlewat checkout, konfirmasi via WA...">
+                    </div>
+
+                    <div class="d-flex items-center gap-2 justify-end pt-2 border-t border-border">
+                        <button type="button" onclick="tutupModalKoreksiPulang()" class="btnOutline" style="height: 38px; padding: 0 16px;">Batal</button>
+                        <button type="submit" class="profileBtnPrimary" style="height: 38px; width: auto !important; padding: 0 18px;">
+                            <ion-icon name="checkmark-circle-outline"></ion-icon> <span>Sahkan Jam Pulang</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
         <script>
+            function bukaModalKoreksiPulang(id, nama, tgl, masuk) {
+                const url = "{{ url('/admin/magang/presensi') }}/" + id + "/koreksi";
+                document.getElementById('formKoreksiPulang').action = url;
+                document.getElementById('modalNamaMagang').innerText = nama;
+                document.getElementById('modalInfoPresensi').innerText = tgl + " • Jam Masuk: " + masuk + " WIB";
+                const modal = document.getElementById('modalKoreksiPulang');
+                modal.style.display = 'flex';
+            }
+
+            function tutupModalKoreksiPulang() {
+                const modal = document.getElementById('modalKoreksiPulang');
+                modal.style.display = 'none';
+            }
+
+            document.getElementById('modalKoreksiPulang')?.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    tutupModalKoreksiPulang();
+                }
+            });
+
             function openPreviewModal(imgUrl, title) {
                 document.getElementById('previewModalImg').src = imgUrl;
                 document.getElementById('previewModalTitle').innerText = title || 'Foto Presensi';

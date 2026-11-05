@@ -296,7 +296,7 @@ class LaporanPresensiService
         $izinRecords = $izinQuery->orderByDesc('tgl_mulai')->get();
 
         // 2. Pengajuan Lupa Lapor
-        $lupaQuery = PengajuanLupaLapor::with(['tutor.user', 'murid'])
+        $lupaQuery = PengajuanLupaLapor::with(['tutor.user', 'murid', 'user.magang'])
             ->whereBetween('tanggal', [$startDate->toDateString(), $endDate->toDateString()]);
 
         if ($tutorId) {

@@ -32,7 +32,7 @@
                         <ion-icon name="create-outline"></ion-icon>
                         <span>Beri Izin Manual</span>
                     </a>
-                    <a href="{{ route('admin.laporan.index', ['tab' => 'perizinan']) }}" class="profileBtnPrimary btnOutline btn-header-action">
+                    <a href="{{ route('admin.laporan.index', ['tab' => 'perizinan']) }}" class="btnOutline btn-header-action">
                         <ion-icon name="stats-chart-outline"></ion-icon>
                         <span>Audit &amp; Rekap</span>
                     </a>

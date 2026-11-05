@@ -85,9 +85,14 @@
                         Anda tercatat masuk pukul <strong>{{ $jamMulaiUnclosed }} WIB</strong> kemarin namun belum melakukan presensi pulang (*checkout*). Kehadiran magang hari ini tetap dapat dicatat normal.
                     </div>
                     <div class="statusBannerActions d-flex items-center gap-2 mt-2.5 flex-wrap">
+                        <a href="{{ route('magang.lupa-lapor', ['tanggal' => $unclosedPastSession->tgl_presensi, 'jam_mulai' => $jamMulaiUnclosed]) }}"
+                           class="profileBtnPrimary text-xs py-1.5 px-3 d-inline-flex items-center gap-1.5"
+                           style="background: #d97706; border-color: #d97706; color: #ffffff !important; font-weight: 700; text-decoration: none;">
+                            <ion-icon name="paper-plane-outline"></ion-icon> Ajukan Lupa Lapor (Terisi Otomatis)
+                        </a>
                         <a href="https://wa.me/{{ $adminWaNumber }}?text={{ $pesanWa }}" target="_blank" rel="noopener noreferrer"
-                           class="profileBtnPrimary text-xs py-1.5 px-3 d-inline-flex items-center gap-1"
-                           style="background: #059669; border-color: #059669;">
+                           class="btnOutline text-xs py-1.5 px-3 d-inline-flex items-center gap-1"
+                           style="background: transparent;">
                             <ion-icon name="logo-whatsapp"></ion-icon> Konfirmasi ke Pembina / Admin
                         </a>
                         <button type="button" onclick="document.getElementById('bannerUnclosedPastSession').style.display='none'"

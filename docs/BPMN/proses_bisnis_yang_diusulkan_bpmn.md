@@ -43,7 +43,7 @@ PKBM Pintar Berbakat menyelenggarakan kegiatan belajar mengajar (KBM) multi-jenj
 | **PB-14** | Proses Bisnis Presensi Keluar Karyawan Magang | Magang, Sistem Presensi | Alur clock-out magang dengan evaluasi jam selesai shift harian dan satu titik akhir selesai |
 | **PB-15** | Proses Bisnis Presensi Keluar Admin dan Kepala Sekolah | Super Admin, Kepala Sekolah, Sistem Presensi | Alur checkout instan tanpa batasan waktu tunggu bagi pimpinan operasional PKBM menuju satu titik akhir selesai |
 | **PB-16** | Proses Bisnis Pengajuan dan Verifikasi Izin / Sakit | Tutor, Kepala Sekolah, Sistem Presensi | Alur pengajuan izin atau sakit dengan lampiran dokumen bukti medis oleh Tutor, peninjauan oleh Kepala Sekolah, dengan percabangan terpisah yang bermuara pada satu titik akhir selesai |
-| **PB-17** | Proses Bisnis Pengajuan dan Verifikasi Lupa Lapor Presensi | Tutor, Kepala Sekolah, Sistem Presensi | Alur pengajuan kehadiran retroaktif oleh Tutor akibat kendala teknis (alasan minimal 10 karakter), peninjauan oleh Kepala Sekolah, dengan percabangan terpisah yang bermuara pada satu titik akhir selesai |
+| **PB-17** | Proses Bisnis Pengajuan dan Verifikasi Lupa Lapor Presensi | Tutor, Super Admin, Kepala Sekolah, Sistem Presensi | Alur pengajuan kehadiran retroaktif oleh Tutor akibat kendala teknis (alasan minimal 10 karakter), peninjauan dan persetujuan terkoordinasi oleh Kepala Sekolah atau Super Admin (Dual-Authority Review), dengan percabangan terpisah yang bermuara pada satu titik akhir selesai |
 | **PB-18** | Proses Bisnis Monitoring Kehadiran Real-Time & Papan Pemantauan | Kepala Sekolah, Sistem Presensi | Alur pemantauan live kehadiran harian dengan deteksi anomali keterlambatan/lokasi dan satu titik akhir selesai |
 | **PB-19** | Proses Bisnis Rekapitulasi Laporan Kehadiran & Ekspor Berkas | Super Admin, Sistem Presensi | Alur penyaringan laporan presensi dengan opsi pemilihan format ekspor (Excel atau PDF) menuju satu titik akhir selesai |
 | **PB-20** | Proses Bisnis Perhitungan Penggajian Tutor Berbasis SK | Super Admin, Kepala Sekolah, Tutor, Sistem Presensi | Alur penggajian tutor diawali dari Super Admin yang memilih periode bulan secara vertikal ke bawah di swimlane admin, diproses oleh sistem, disahkan oleh Kepala Sekolah, dan bermuara pada satu titik akhir selesai |
@@ -943,10 +943,10 @@ graph TB
 
 ---
 
-### 3.17. PB-17 Pengajuan & Verifikasi Lupa Lapor
+### 3.17. PB-17 Pengajuan & Verifikasi Lupa Lapor (Tutor & Magang)
 **Kode Proses:** `PB-17`  
 **Halaman Draw.io:** `PB-17 Pengajuan & Verifikasi Lupa Lapor`  
-**Deskripsi Alur:** Alur pengajuan kehadiran retroaktif oleh Tutor akibat kendala teknis (alasan minimal 10 karakter), peninjauan oleh Kepala Sekolah, dengan percabangan terpisah yang bermuara pada satu titik akhir selesai.
+**Deskripsi Alur:** Alur pengajuan kehadiran retroaktif oleh Tutor atau Mahasiswa Magang akibat kendala teknis atau kelupaan checkout (alasan minimal 10 karakter), aksi langsung koreksi jam pulang oleh Super Admin, serta peninjauan berkewenangan ganda (*Dual-Authority Review*) oleh Super Admin atau Kepala Sekolah yang bermuara pada satu titik akhir selesai.
 
 #### A. Struktur Swimlane & Aksi Utama
 - **Lane `Tutor`**:
@@ -954,12 +954,19 @@ graph TB
   - Data Form Lupa Lapor dan Alasan Minimal 10 Karakter
   - Notifikasi Disetujui: Presensi Resmi Disahkan
   - Notifikasi Ditolak: Sesi KBM Dihitung Absen
+- **Lane `Magang`**:
+  - Buka Formulir Lupa Lapor Magang dan Isi Jam Pulang
+  - Form Alasan dan Unggah Foto Bukti Aktivitas
+  - Notifikasi Kehadiran Magang Terverifikasi
+- **Lane `Super Admin`**:
+  - Akses Menu Kelola Lupa Lapor atau Presensi Magang
+  - Lakukan Aksi Koreksi Jam Pulang Langsung atau Berikan Keputusan Verifikasi
 - **Lane `Kepala Sekolah`**:
   - Akses Menu Lupa Lapor dan Tinjau Klarifikasi KBM
-  - Apakah Alasan KBM Valid dan Disetujui?
+  - Tinjau Klarifikasi Akademik dan Berikan Keputusan Verifikasi
 - **Lane `Sistem Presensi`**:
   - Simpan ke pengajuan_lupa_lapor Status Pending
-  - Set Disetujui, Upsert Presensi dan Hitung Honor
+  - Set Disetujui, Upsert Presensi KBM atau Presensi Karyawan
   - Set Ditolak dan Catat Alasan Penolakan
 
 #### B. Diagram Alur BPMN (Mermaid.js Swimlane)
@@ -972,33 +979,66 @@ graph TB
         PB-17_tutor_in_lupa[/"📄 Data Form Lupa Lapor dan Alasan Minimal 10 Karakter"/]
         PB-17_tutor_out_lupa_ok[/"📄 Notifikasi Disetujui: Presensi Resmi Disahkan"/]
         PB-17_tutor_out_lupa_no[/"📄 Notifikasi Ditolak: Sesi KBM Dihitung Absen"/]
-        PB-17_tutor_end(["🔴 Selesai"])
+        PB-17_end(["🔴 Selesai"])
+    end
+
+    subgraph Lane_PB-17_magang [" 🏊 Magang "]
+        direction TB
+        PB-17_magang_start(["🟢 Mulai"])
+        PB-17_magang_fill_lupa["Buka Formulir Lupa Lapor Magang dan Isi Jam Pulang"]
+        PB-17_magang_in_lupa[/"📄 Form Alasan dan Unggah Foto Bukti Aktivitas"/]
+        PB-17_magang_out_ok[/"📄 Notifikasi: Jam Presensi Magang Terverifikasi"/]
+    end
+
+    subgraph Lane_PB-17_admin [" 🏊 Super Admin "]
+        direction TB
+        PB-17_admin_review_lupa["Akses Menu Kelola Lupa Lapor atau Presensi Magang"]
+        PB-17_admin_direct_koreksi{"Aksi Verifikasi atau Koreksi Langsung?"}
+        PB-17_admin_decide_lupa{"Apakah Disetujui Super Admin?"}
     end
 
     subgraph Lane_PB-17_kepsek [" 🏊 Kepala Sekolah "]
         direction TB
         PB-17_kepsek_review_lupa["Akses Menu Lupa Lapor dan Tinjau Klarifikasi KBM"]
-        PB-17_kepsek_decide_lupa{"Apakah Alasan KBM Valid dan Disetujui?"}
+        PB-17_kepsek_decide_lupa{"Apakah Disetujui Kepala Sekolah?"}
     end
 
     subgraph Lane_PB-17_system [" 🏊 Sistem Presensi "]
         direction TB
         PB-17_system_db_lupa_pending[("💾 Simpan ke pengajuan_lupa_lapor Status Pending")]
-        PB-17_system_upsert_presensi[("💾 Set Disetujui, Upsert Presensi dan Hitung Honor")]
+        PB-17_system_upsert_presensi[("💾 Set Disetujui, Upsert Presensi KBM atau Jam Pulang Magang")]
         PB-17_system_reject_lupa[("💾 Set Ditolak dan Catat Alasan Penolakan")]
     end
 
     PB-17_tutor_start --> PB-17_tutor_fill_lupa
     PB-17_tutor_fill_lupa -- "Tulis Klarifikasi" --> PB-17_tutor_in_lupa
     PB-17_tutor_in_lupa -- "Kirimkan Formulir Lupa Lapor" --> PB-17_system_db_lupa_pending
+
+    PB-17_magang_start --> PB-17_magang_fill_lupa
+    PB-17_magang_fill_lupa -- "Isi Jam Pulang dan Alasan" --> PB-17_magang_in_lupa
+    PB-17_magang_in_lupa -- "Kirim Pengajuan Magang" --> PB-17_system_db_lupa_pending
+
+    PB-17_system_db_lupa_pending -- "Notifikasi Masuk ke Admin" --> PB-17_admin_review_lupa
     PB-17_system_db_lupa_pending -- "Notifikasi Masuk ke Kepsek" --> PB-17_kepsek_review_lupa
-    PB-17_kepsek_review_lupa -- "Tinjau Riwayat KBM" --> PB-17_kepsek_decide_lupa
-    PB-17_kepsek_decide_lupa -- "Tidak Alasan Tidak Valid" --> PB-17_system_reject_lupa
-    PB-17_kepsek_decide_lupa -- "Ya KBM Terbukti Ada" --> PB-17_system_upsert_presensi
-    PB-17_system_upsert_presensi -- "Kirim Hasil Persetujuan" --> PB-17_tutor_out_lupa_ok
+
+    PB-17_admin_review_lupa --> PB-17_admin_direct_koreksi
+    PB-17_admin_direct_koreksi -- "Koreksi Langsung di Presensi Magang" --> PB-17_system_upsert_presensi
+    PB-17_admin_direct_koreksi -- "Tinjau Berkas Pengajuan" --> PB-17_admin_decide_lupa
+
+    PB-17_kepsek_review_lupa -- "Verifikasi KBM Lapangan" --> PB-17_kepsek_decide_lupa
+
+    PB-17_admin_decide_lupa -- "Ya Disetujui" --> PB-17_system_upsert_presensi
+    PB-17_admin_decide_lupa -- "Tidak Ditolak" --> PB-17_system_reject_lupa
+    PB-17_kepsek_decide_lupa -- "Ya Disetujui" --> PB-17_system_upsert_presensi
+    PB-17_kepsek_decide_lupa -- "Tidak Ditolak" --> PB-17_system_reject_lupa
+
+    PB-17_system_upsert_presensi -- "Hasil Disetujui Tutor" --> PB-17_tutor_out_lupa_ok
+    PB-17_system_upsert_presensi -- "Hasil Disetujui Magang" --> PB-17_magang_out_ok
     PB-17_system_reject_lupa -- "Kirim Hasil Penolakan" --> PB-17_tutor_out_lupa_no
-    PB-17_tutor_out_lupa_ok -- "Lupa Lapor Disahkan" --> PB-17_tutor_end
-    PB-17_tutor_out_lupa_no -- "Lupa Lapor Ditolak" --> PB-17_tutor_end
+
+    PB-17_tutor_out_lupa_ok --> PB-17_end
+    PB-17_tutor_out_lupa_no --> PB-17_end
+    PB-17_magang_out_ok --> PB-17_end
 ```
 
 ---

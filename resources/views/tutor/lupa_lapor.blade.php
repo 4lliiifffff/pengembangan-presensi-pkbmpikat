@@ -78,7 +78,37 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('tutor.lupa-lapor.store') }}">
+            @php
+                $unclosedList = $unclosedPastPresensis ?? collect();
+                $latestUnclosed = $unclosedList->first();
+                $autoSiswaId = request('siswa_id', $latestUnclosed?->murid_id ?? ($latestUnclosed?->siswa_id ?? ''));
+                $autoTanggal = request('tanggal', $latestUnclosed?->tgl_presensi ?? now()->toDateString());
+                $autoJamMulai = request('jam_mulai', $latestUnclosed ? substr((string) $latestUnclosed->jam_mulai, 0, 5) : '');
+                $selectedSiswaId = old('siswa_id', $autoSiswaId);
+                $selectedTanggal = old('tanggal', $autoTanggal);
+                $selectedJamMulai = old('jam_mulai', $autoJamMulai);
+                $isPrefilled = (bool) (request('tanggal') || ($latestUnclosed && !old('tanggal')));
+                $unclosedMuridNama = $latestUnclosed ? ($latestUnclosed->murid->nama_murid ?? ($latestUnclosed->siswa->nama_siswa ?? 'Murid')) : '';
+            @endphp
+
+            @if($isPrefilled && $selectedTanggal && $selectedJamMulai)
+                <div class="p-3 mb-3 rounded-xl border border-blue bg-blue-subtle text-xs d-flex items-start gap-2.5"
+                    style="background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.28); color: #1e40af; border-left: 4px solid #2563eb;">
+                    <ion-icon name="information-circle-outline" style="font-size: 22px; flex-shrink: 0; margin-top: 1px; color: #2563eb;"></ion-icon>
+                    <div>
+                        <div class="font-extrabold text-sm mb-0.5" style="color: #1e3a8a;">Data Presensi KBM Dimuat Otomatis</div>
+                        <div>
+                            Formulir telah diisi otomatis berdasarkan sesi KBM Anda
+                            @if($unclosedMuridNama) bersama <strong>{{ $unclosedMuridNama }}</strong> @endif
+                            pada <strong>{{ \Carbon\Carbon::parse($selectedTanggal)->translatedFormat('l, d F Y') }}</strong>
+                            (Mulai: <strong>{{ $selectedJamMulai }} WIB</strong>).
+                            Silakan lengkapi jam selesai dan alasan sebelum mengirim ke Kepala Sekolah.
+                        </div>
+                    </div>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('tutor.lupa-lapor.store') }}" enctype="multipart/form-data">
                 @csrf
 
                 <div class="llFormSection">
@@ -97,7 +127,7 @@
                                         $labelAbk = $siswa->is_abk ? ' [ABK]' : '';
                                         $labelLengkap = $labelNama . ($labelKelas ? ' • ' . $labelKelas : '') . $labelAbk;
                                     @endphp
-                                    <option value="{{ $siswa->id }}" {{ (string) old('siswa_id', request('siswa_id')) === (string) $siswa->id ? 'selected' : '' }}>
+                                    <option value="{{ $siswa->id }}" {{ (string) $selectedSiswaId === (string) $siswa->id ? 'selected' : '' }}>
                                         {{ $labelLengkap }}
                                     </option>
                                 @endforeach
@@ -108,7 +138,7 @@
                         <div>
                             <div class="fieldLabel">Tanggal <span class="req">*</span></div>
                             <input type="date" name="tanggal" class="input"
-                                value="{{ old('tanggal', request('tanggal', now()->toDateString())) }}"
+                                value="{{ $selectedTanggal }}"
                                 max="{{ now()->toDateString() }}" required>
                         </div>
 
@@ -117,7 +147,7 @@
                             <div>
                                 <div class="fieldLabel">Jam Mulai <span class="req">*</span></div>
                                 <input type="time" name="jam_mulai" class="input"
-                                    value="{{ old('jam_mulai', request('jam_mulai')) }}" required>
+                                    value="{{ $selectedJamMulai }}" required>
                             </div>
                             <div>
                                 <div class="fieldLabel">Jam Selesai <span class="req">*</span></div>
@@ -131,6 +161,27 @@
                             <div class="fieldLabel">Alasan / Keterangan <span class="req">*</span></div>
                             <textarea name="alasan" class="input" placeholder="Jelaskan alasan lupa lapor..."
                                 required>{{ old('alasan') }}</textarea>
+                        </div>
+
+                        {{-- Foto Bukti (Opsional) --}}
+                        <div>
+                            <label class="fieldLabel" for="fotoBuktiTutorInput">
+                                Foto Bukti / Dokumen Pendukung <span class="text-muted text-xs font-semibold">(Opsional)</span>
+                            </label>
+                            <div class="fileUploadBox">
+                                <input type="file" name="foto_bukti" id="fotoBuktiTutorInput" accept="image/jpeg,image/png,image/jpg"
+                                    onchange="handleFileSelected(this, 'tutorFotoBuktiFeedback', 3)">
+                                <div class="fileUploadIcon">
+                                    <ion-icon name="camera-outline"></ion-icon>
+                                </div>
+                                <div class="fileUploadText">Pilih atau seret foto bukti sesi mengajar</div>
+                                <div class="fileUploadSubtext">
+                                    <span class="fileUploadInfoPill"><ion-icon name="image-outline"></ion-icon> JPG, PNG</span>
+                                    <span class="fileUploadInfoPill"><ion-icon name="hardware-chip-outline"></ion-icon> Maks. 3 MB</span>
+                                </div>
+                            </div>
+                            <div id="tutorFotoBuktiFeedback" class="fileUploadFeedback"></div>
+                            <div class="text-xs text-muted mt-1.5">Dapat melampirkan foto sesi kegiatan belajar, jurnal mengajar, atau logbook.</div>
                         </div>
                     </div>
 
@@ -192,6 +243,16 @@
                             </div>
                             <div class="llAlasanLabel">Alasan / Keterangan</div>
                             <div class="llAlasan">{{ $item->alasan }}</div>
+
+                            @if($item->foto_bukti)
+                                <div class="mt-2">
+                                    <a href="{{ $item->foto_bukti_url }}" target="_blank" class="btn-dokumen-lampiran" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 11.5px; border-radius: 8px; font-weight: 600; text-decoration: none;">
+                                        <ion-icon name="image-outline"></ion-icon>
+                                        <span>Lihat Lampiran Foto Bukti</span>
+                                    </a>
+                                </div>
+                            @endif
+
                             @if($item->catatan_kepsek)
                                 <div class="llAlasanLabel mt-1 text-primary">Catatan Kepala Sekolah</div>
                                 <div class="llAlasan font-italic text-dark">{{ $item->catatan_kepsek }}</div>
