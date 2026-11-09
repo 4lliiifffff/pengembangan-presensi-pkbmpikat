@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\JadwalKerja;
+use App\Models\JadwalKerjaKaryawan;
 use App\Models\JadwalSesi;
 use App\Models\PengaturanPresensi;
 use App\Models\Presensi;
@@ -58,7 +59,7 @@ class ShiftPresensiService
                 $result = [];
                 foreach ($dbShifts as $s) {
                     $key = (string) ($s->kode_shift ?: $s->id);
-                    $result[$key] = [
+                    $shiftData = [
                         'id' => $key,
                         'jadwal_kerja_id' => $s->id,
                         'nama' => $s->nama_shift,
@@ -73,6 +74,10 @@ class ShiftPresensiService
                             : (int) ($s->tolerance_minutes ?? $policy['tolerance_minutes']),
                         'kategori_tutorial_id' => $s->kategori_tutorial_id,
                     ];
+                    $result[$key] = $shiftData;
+                    if (! isset($result[(string) $s->id])) {
+                        $result[(string) $s->id] = $shiftData;
+                    }
                 }
 
                 return $result;
@@ -109,6 +114,12 @@ class ShiftPresensiService
 
         if (isset($shifts[$key])) {
             return $shifts[$key];
+        }
+
+        foreach ($shifts as $s) {
+            if ((string) ($s['jadwal_kerja_id'] ?? '') === (string) $key || (string) ($s['id'] ?? '') === (string) $key) {
+                return $s;
+            }
         }
 
         // Fallback jika ada template di config untuk key tersebut (misal untuk testing)
@@ -155,9 +166,12 @@ class ShiftPresensiService
     {
         $shifts = $this->getShifts();
 
-        // 1. Cek preferred key / kode shift dari DB
-        if ($preferredKey && isset($shifts[$preferredKey])) {
-            return $shifts[$preferredKey];
+        // 1. Cek preferred key / kode shift / ID dari DB
+        if ($preferredKey) {
+            $matched = $this->getShiftByKey($preferredKey);
+            if ($matched) {
+                return $matched;
+            }
         }
 
         // 2. Cek apakah ada shift yang terhubung dengan Kategori Tutorial SK tertentu
@@ -327,6 +341,15 @@ class ShiftPresensiService
         }
 
         // 4. KASUS EVALUASI DENGAN SHIFT (JIKA ADA SHIFT AKTIF DI DB ATAU PREFERRED KEY)
+        if (! $shiftKey && is_object($user) && isset($user->id)) {
+            $jadwalHarian = JadwalKerjaKaryawan::where('user_id', $user->id)
+                ->whereDate('tanggal', $todayDate)
+                ->first();
+            if ($jadwalHarian && $jadwalHarian->jadwal_kerja_id) {
+                $shiftKey = (string) $jadwalHarian->jadwal_kerja_id;
+            }
+        }
+
         $shift = $this->detectShift($now, $shiftKey, $kategoriTutorialId);
 
         if ($shift) {
@@ -561,6 +584,15 @@ class ShiftPresensiService
         $jadwalKerja = $presensi->jadwalKerja;
         if (! $jadwalKerja && $presensi->jadwal_kerja_id) {
             $jadwalKerja = JadwalKerja::find($presensi->jadwal_kerja_id);
+        }
+
+        if (! $jadwalKerja && $presensi->user_id) {
+            $jadwalHarian = JadwalKerjaKaryawan::where('user_id', $presensi->user_id)
+                ->whereDate('tanggal', $tglPresensi)
+                ->first();
+            if ($jadwalHarian && $jadwalHarian->jadwal_kerja_id) {
+                $jadwalKerja = JadwalKerja::find($jadwalHarian->jadwal_kerja_id);
+            }
         }
 
         $jamPulangTarget = null;

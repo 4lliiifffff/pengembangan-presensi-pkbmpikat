@@ -28,7 +28,7 @@
             @if(\App\Models\User::isQuickLoginEnabled())
                 <div class="quick-switcher-wrap" style="position: relative;">
                     <button class="iconBtn quick-switch-trigger" type="button" id="quickRoleSwitcherBtn" aria-label="Ganti Role Cepat (Dev)" title="Ganti Role Cepat (Dev / Testing)">
-                        <ion-icon name="flash"></ion-icon>
+                        <ion-icon name="flash-outline"></ion-icon>
                     </button>
                     <div class="quick-switcher-dropdown" id="quickRoleSwitcherMenu">
                         <div class="qsd-header">

@@ -60,7 +60,7 @@
                 <h3 class="navDrawerTitle">Menu Tambahan Tutor</h3>
             </div>
             <button type="button" class="navDrawerCloseBtn" onclick="toggleNavDrawer('navDrawerTutor')" aria-label="Tutup Menu">
-                <ion-icon name="close"></ion-icon>
+                <ion-icon name="close-outline"></ion-icon>
             </button>
         </div>
 

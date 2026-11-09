@@ -109,7 +109,7 @@
                     </div>
                     <div class="summaryCount">{{ $counts['hadir'] ?? 0 }}</div>
                     <div class="summarySub">Sesi bimbingan selesai</div>
-                    <ion-icon class="summaryBigIcon" name="checkmark-circle"></ion-icon>
+                    <ion-icon class="summaryBigIcon" name="checkmark-circle-outline"></ion-icon>
                 </div>
 
                 <div class="summaryCard">

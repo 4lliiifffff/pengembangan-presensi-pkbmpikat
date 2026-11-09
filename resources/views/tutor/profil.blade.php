@@ -31,7 +31,7 @@
         @endif
 
         <label for="fotoUpload" class="profileCameraBtn" title="Ganti Foto Profil">
-            <ion-icon name="camera"></ion-icon>
+            <ion-icon name="camera-outline"></ion-icon>
         </label>
     </div>
 

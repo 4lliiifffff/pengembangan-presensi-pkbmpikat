@@ -25,7 +25,7 @@
         {{-- ── Banner Informasi Kontekstual ── --}}
         <div class="mb-4 p-4 rounded-xl border-base bg-card-alt flex items-start gap-3">
             <div class="text-primary text-xl mt-0.5">
-                <ion-icon name="information-circle"></ion-icon>
+                <ion-icon name="information-circle-outline"></ion-icon>
             </div>
             <div class="text-sm">
                 <div class="font-bold text-dark">Panduan Master Jenjang &amp; Program:</div>

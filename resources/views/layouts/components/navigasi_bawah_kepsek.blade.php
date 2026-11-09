@@ -59,7 +59,7 @@
                 <h3 class="navDrawerTitle">Fitur Kepala Sekolah</h3>
             </div>
             <button type="button" class="navDrawerCloseBtn" onclick="toggleNavDrawer('navDrawerKepsek')" aria-label="Tutup Menu">
-                <ion-icon name="close"></ion-icon>
+                <ion-icon name="close-outline"></ion-icon>
             </button>
         </div>
 

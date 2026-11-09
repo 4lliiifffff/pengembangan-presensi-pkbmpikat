@@ -310,7 +310,7 @@
                         <div class="agendaNoticeHeader">
                             <div class="d-flex items-center gap-2">
                                 <span class="agendaNoticeBadge">
-                                    <ion-icon name="megaphone"></ion-icon> Agenda / Pengumuman PKBM
+                                    <ion-icon name="megaphone-outline"></ion-icon> Agenda / Pengumuman PKBM
                                 </span>
                                 <span class="text-xs font-bold text-dark">{{ $agendasHariIni->count() }} Kegiatan pada
                                     {{ $selectedDate->translatedFormat('d M Y') }}</span>
@@ -442,7 +442,7 @@
                                                 <div class="dmc-label">Titik Lokasi Presensi KBM</div>
                                                 <div class="dmc-value d-flex items-center justify-between">
                                                     <span class="d-inline-flex items-center gap-1 text-xs font-semibold text-dark">
-                                                        <ion-icon name="location" class="text-danger"></ion-icon>
+                                                        <ion-icon name="location-outline" class="text-danger"></ion-icon>
                                                         {{ $lokasiSesi->nama_lokasi }}
                                                         @if($lokasiSesi->radius_meter)
                                                             <span class="text-muted font-normal">({{ $lokasiSesi->radius_meter }}m)</span>
@@ -681,7 +681,7 @@
                                                 <div class="dmc-label">Titik Lokasi Presensi Rutin</div>
                                                 <div class="dmc-value d-flex items-center justify-between">
                                                     <span class="d-inline-flex items-center gap-1 text-xs font-semibold text-dark">
-                                                        <ion-icon name="location" class="text-danger"></ion-icon>
+                                                        <ion-icon name="location-outline" class="text-danger"></ion-icon>
                                                         {{ $rutin->lokasiPresensi->nama_lokasi }}
                                                         @if($rutin->lokasiPresensi->radius_meter)
                                                             <span class="text-muted font-normal">({{ $rutin->lokasiPresensi->radius_meter }}m)</span>
@@ -1000,7 +1000,7 @@
                     <h3 class="navDrawerTitle" id="modalJadwalTitleAdmin">Buat Jadwal Belajar</h3>
                 </div>
                 <button type="button" class="navDrawerCloseBtn" onclick="tutupModalJadwalAdmin()" aria-label="Tutup">
-                    <ion-icon name="close"></ion-icon>
+                    <ion-icon name="close-outline"></ion-icon>
                 </button>
             </div>
 
@@ -1327,7 +1327,7 @@
                     <h3 class="navDrawerTitle">Bantu Reschedule Sesi KBM</h3>
                 </div>
                 <button type="button" class="navDrawerCloseBtn" onclick="tutupModalRescheduleAdmin()" aria-label="Tutup">
-                    <ion-icon name="close"></ion-icon>
+                    <ion-icon name="close-outline"></ion-icon>
                 </button>
             </div>
 
@@ -1422,7 +1422,7 @@
                     <h3 class="navDrawerTitle">Tambah Agenda &amp; Libur Sekolah</h3>
                 </div>
                 <button type="button" class="navDrawerCloseBtn" onclick="tutupModalAgendaAdmin()" aria-label="Tutup">
-                    <ion-icon name="close"></ion-icon>
+                    <ion-icon name="close-outline"></ion-icon>
                 </button>
             </div>
 
@@ -1512,7 +1512,7 @@
                     <h3 class="navDrawerTitle">Edit Agenda &amp; Libur Sekolah</h3>
                 </div>
                 <button type="button" class="navDrawerCloseBtn" onclick="tutupModalEditAgendaAdmin()" aria-label="Tutup">
-                    <ion-icon name="close"></ion-icon>
+                    <ion-icon name="close-outline"></ion-icon>
                 </button>
             </div>
 
@@ -1601,7 +1601,7 @@
                     <h3 class="navDrawerTitle">Edit Jadwal Sesi KBM</h3>
                 </div>
                 <button type="button" class="navDrawerCloseBtn" onclick="tutupModalEditSesiAdmin()" aria-label="Tutup">
-                    <ion-icon name="close"></ion-icon>
+                    <ion-icon name="close-outline"></ion-icon>
                 </button>
             </div>
 
@@ -1711,7 +1711,7 @@
                     <h3 class="navDrawerTitle">Edit Pola Rutin KBM</h3>
                 </div>
                 <button type="button" class="navDrawerCloseBtn" onclick="tutupModalEditRutinAdmin()" aria-label="Tutup">
-                    <ion-icon name="close"></ion-icon>
+                    <ion-icon name="close-outline"></ion-icon>
                 </button>
             </div>
 
@@ -2449,7 +2449,7 @@
             if (!fb) return;
             if (input.files && input.files[0]) {
                 const f = input.files[0];
-                fb.innerHTML = '<span class="text-success font-semibold" style="font-size: 12px; margin-top: 6px; display: inline-block;">✓ Berkas dipilih: ' + f.name + ' (' + (f.size / 1024).toFixed(1) + ' KB)</span>';
+                fb.innerHTML = '<span class="text-success font-semibold" style="font-size: 12px; margin-top: 6px; display: inline-flex; align-items: center; gap: 4px;"><ion-icon name="checkmark-circle-outline"></ion-icon> Berkas dipilih: ' + f.name + ' (' + (f.size / 1024).toFixed(1) + ' KB)</span>';
             } else {
                 fb.innerHTML = '';
             }

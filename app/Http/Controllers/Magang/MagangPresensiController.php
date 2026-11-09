@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Magang;
 
 use App\Http\Controllers\Controller;
+use App\Models\JadwalKerjaKaryawan;
 use App\Models\LokasiPresensi;
 use App\Models\PengajuanLupaLapor;
 use App\Models\PresensiKaryawan;
@@ -49,11 +50,28 @@ class MagangPresensiController extends Controller
             ->whereDate('tgl_presensi', $today)
             ->first();
 
+        // Cek apakah ada jadwal khusus (WFH/WFO & shift kerja) yang ditetapkan Admin untuk hari ini
+        $jadwalKaryawan = JadwalKerjaKaryawan::with('jadwalKerja')
+            ->where('user_id', $user->id)
+            ->whereDate('tanggal', $today)
+            ->first();
+        $isWfhToday = (bool) ($jadwalKaryawan?->isWfh());
+        $isBypassRadius = $isWfhToday;
+        $preferredShiftKey = $jadwalKaryawan?->jadwal_kerja_id
+            ? (string) $jadwalKaryawan->jadwal_kerja_id
+            : null;
+
         $lokasiPresensis = LokasiPresensi::active()->orderBy('nama_lokasi')->get();
         $kantorLat = (float) config('lokasi.sekolah_lat', -6.9308526492339295);
         $kantorLng = (float) config('lokasi.sekolah_lng', 107.60746330217363);
         $radius = (int) config('lokasi.radius_meter', 100);
-        $shiftEval = $shiftService->evaluateCheckIn(Carbon::now('Asia/Jakarta'), null, null, null, $user);
+        $shiftEval = $shiftService->evaluateCheckIn(
+            Carbon::now('Asia/Jakarta'),
+            $preferredShiftKey,
+            null,
+            null,
+            $user
+        );
         $checkOutEligibility = $activeSesi
             ? $shiftService->calculateMagangCheckOutEligibility($activeSesi)
             : null;
@@ -92,6 +110,9 @@ class MagangPresensiController extends Controller
             'radius' => $radius,
             'shiftEval' => $shiftEval,
             'unclosedPastSession' => $unclosedPastSession,
+            'jadwalKaryawan' => $jadwalKaryawan,
+            'isWfhToday' => $isWfhToday,
+            'isBypassRadius' => $isBypassRadius,
         ]);
     }
 
@@ -129,6 +150,17 @@ class MagangPresensiController extends Controller
         $waktuServer = $now->format('H:i:s');
         $dir = 'presensi_magang/'.$user->id.'/'.$today;
 
+        // Cek apakah ada jadwal khusus (WFH/WFO & shift kerja) yang ditetapkan Admin untuk hari ini
+        $jadwalKaryawan = JadwalKerjaKaryawan::with('jadwalKerja')
+            ->where('user_id', $user->id)
+            ->whereDate('tanggal', $today)
+            ->first();
+        $isWfhToday = (bool) ($jadwalKaryawan?->isWfh());
+        $isBypassRadius = $isWfhToday;
+        $preferredShiftKey = $jadwalKaryawan?->jadwal_kerja_id
+            ? (string) $jadwalKaryawan->jadwal_kerja_id
+            : null;
+
         $existingSesi = PresensiKaryawan::where('user_id', $user->id)
             ->whereDate('tgl_presensi', $today)
             ->orderByDesc('id')
@@ -146,43 +178,69 @@ class MagangPresensiController extends Controller
                 return back()->with('warning', 'Anda sudah menyelesaikan presensi masuk dan pulang hari ini.');
             }
 
-            // Validasi Geofencing berdasarkan titik lokasi yang dipilih
+            // Validasi Geofencing berdasarkan titik lokasi yang dipilih (dibypass jika WFH)
             $lokasiPresensiId = isset($validated['lokasi_presensi_id']) ? (int) $validated['lokasi_presensi_id'] : null;
-            $geofenceCheck = $geofencingService->checkSelectedLokasiRadius($validated['lokasi'] ?? null, $lokasiPresensiId);
+            $geofenceCheck = $geofencingService->checkSelectedLokasiRadius(
+                $validated['lokasi'] ?? null,
+                $lokasiPresensiId,
+                null,
+                null,
+                null,
+                $isBypassRadius
+            );
             if (! $geofenceCheck['is_valid']) {
                 return back()->with('warning', $geofenceCheck['message']);
             }
 
-            $shiftEval = $shiftService->evaluateCheckIn($now, null, null, null, $user);
+            $shiftEval = $shiftService->evaluateCheckIn(
+                $now,
+                $preferredShiftKey,
+                null,
+                null,
+                $user
+            );
 
             $file = $request->file('foto');
             $filename = 'masuk_'.time().'_'.$file->getClientOriginalName();
             $path = Storage::disk('public')->putFileAs($dir, $file, $filename);
 
+            $catatanWfh = $isWfhToday
+                ? ($jadwalKaryawan->keterangan ?: 'Jadwal WFH ditetapkan oleh Administrator')
+                : null;
+            $shiftNama = $isWfhToday
+                ? ($shiftEval['shift_nama'].' (WFH)')
+                : $shiftEval['shift_nama'];
+
             PresensiKaryawan::create([
                 'user_id' => $user->id,
-                'jadwal_kerja_id' => $shiftEval['jadwal_kerja_id'] ?? null,
+                'jadwal_kerja_id' => $jadwalKaryawan?->jadwal_kerja_id ?? ($shiftEval['jadwal_kerja_id'] ?? null),
                 'lokasi_presensi_id' => $lokasiPresensiId,
                 'tgl_presensi' => $today,
                 'jam_mulai' => $waktuServer,
                 'foto_mulai' => $path,
                 'lokasi_mulai' => $validated['lokasi'] ?? null,
                 'status' => 'hadir',
-                'shift_nama' => $shiftEval['shift_nama'],
+                'is_wfh' => $isWfhToday,
+                'catatan_wfh' => $catatanWfh,
+                'shift_nama' => $shiftNama,
                 'status_kehadiran' => $shiftEval['status_kehadiran'],
                 'menit_keterlambatan' => $shiftEval['menit_keterlambatan'],
             ]);
 
+            $modaLabel = $isWfhToday ? ' (WFH)' : '';
+
             // Web Push Notification Konfirmasi ke HP Magang
             $this->webPushService->sendToUser($user, [
-                'title' => '📸 Presensi Masuk Berhasil',
-                'body' => 'Presensi masuk magang/PKL berhasil dicatat pada pukul '.$waktuServer.'. '.$shiftEval['pesan'],
+                'title' => '📸 Presensi Masuk'.$modaLabel.' Berhasil',
+                'body' => 'Presensi masuk magang/PKL'.$modaLabel.' berhasil dicatat pada pukul '.$waktuServer.'. '.$shiftEval['pesan'],
                 'url' => route('magang.presensi'),
             ]);
 
+            $wfhPesan = $isWfhToday ? ' [Moda: Work From Home (Bebas Radius)]' : '';
+
             return redirect()
                 ->route('magang.dashboard')
-                ->with('success', 'Presensi masuk berhasil dicatat pada pukul '.$waktuServer.'. '.$shiftEval['pesan']);
+                ->with('success', 'Presensi masuk'.$modaLabel.' berhasil dicatat pada pukul '.$waktuServer.'.'.$wfhPesan.' '.$shiftEval['pesan']);
         }
 
         // ─────────────────────────────────────────────
@@ -212,15 +270,18 @@ class MagangPresensiController extends Controller
             'lokasi_selesai' => $validated['lokasi'] ?? null,
         ]);
 
+        $isWfhSession = (bool) ($existingSesi->is_wfh || $isWfhToday);
+        $modaLabel = $isWfhSession ? ' (WFH)' : '';
+
         // Web Push Notification Konfirmasi Pulang
         $this->webPushService->sendToUser($user, [
-            'title' => '📸 Presensi Pulang Berhasil',
-            'body' => 'Presensi pulang magang/PKL berhasil dicatat pada pukul '.$waktuServer.'. Terima kasih atas kontribusi Anda hari ini!',
+            'title' => '📸 Presensi Pulang'.$modaLabel.' Berhasil',
+            'body' => 'Presensi pulang magang/PKL'.$modaLabel.' berhasil dicatat pada pukul '.$waktuServer.'. Terima kasih atas kontribusi Anda hari ini!',
             'url' => route('magang.riwayat'),
         ]);
 
         return redirect()
             ->route('magang.dashboard')
-            ->with('success', 'Presensi pulang berhasil dicatat pada pukul '.$waktuServer.'.');
+            ->with('success', 'Presensi pulang'.$modaLabel.' berhasil dicatat pada pukul '.$waktuServer.'.');
     }
 }

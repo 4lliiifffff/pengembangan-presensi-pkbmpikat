@@ -1892,13 +1892,13 @@
 
                 if (isUnrestricted) {
                     badge.classList.add('unrestricted');
-                    badge.innerHTML = '<ion-icon name="information-circle"></ion-icon> <span><b>Moda ' + moda + '</b> (Bebas Radius Geofence &bull; Jarak: ' + distFormatted + ' m)</span>';
+                    badge.innerHTML = '<ion-icon name="information-circle-outline"></ion-icon> <span><b>Moda ' + moda + '</b> (Bebas Radius Geofence &bull; Jarak: ' + distFormatted + ' m)</span>';
                 } else if (isWithin) {
                     badge.classList.add('within');
-                    badge.innerHTML = '<ion-icon name="checkmark-circle"></ion-icon> <span><b>Di Dalam Radius</b> (' + distFormatted + ' m &bull; Batas: ' + targetRadius + ' m)</span>';
+                    badge.innerHTML = '<ion-icon name="checkmark-circle-outline"></ion-icon> <span><b>Di Dalam Radius</b> (' + distFormatted + ' m &bull; Batas: ' + targetRadius + ' m)</span>';
                 } else {
                     badge.classList.add('outside');
-                    badge.innerHTML = '<ion-icon name="alert-circle"></ion-icon> <span><b>Di Luar Radius</b> (' + distFormatted + ' m &bull; Batas: ' + targetRadius + ' m)</span>';
+                    badge.innerHTML = '<ion-icon name="alert-circle-outline"></ion-icon> <span><b>Di Luar Radius</b> (' + distFormatted + ' m &bull; Batas: ' + targetRadius + ' m)</span>';
                 }
             }
 

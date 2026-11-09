@@ -47,12 +47,12 @@
         <div class="dashboardBannerWrapper">
             <div id="bannerUnclosedPastDashboard" class="statusBanner bannerUnclosedPast">
                 <div class="statusIcon warn">
-                    <ion-icon name="alert-circle"></ion-icon>
+                    <ion-icon name="alert-circle-outline"></ion-icon>
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="bannerTitleRow">
                         <div class="statusTitle">
-                            ⚠️ Perlu Pengajuan Lupa Lapor ({{ $unclosedPastCount }} Sesi Terlewat)
+                            Perlu Pengajuan Lupa Lapor ({{ $unclosedPastCount }} Sesi Terlewat)
                         </div>
                         @if ($pendingLupaLaporCount > 0)
                             <span class="badge badgePendingLupa">

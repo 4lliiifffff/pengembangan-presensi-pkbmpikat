@@ -166,6 +166,19 @@ pie title Status Fitur & Pengkondisian Sistem
 - 🟢 **Modul Presensi Khusus Role Karyawan Magang (Mahasiswa Magang / Siswa PKL)**
   - **Status:** **SELESAI**
   - **Rincian Implementasi:** Tabel `magangs`, alur Clock-In/Clock-Out berbasis foto selfie & geofence 100m, dashboard khusus, monitoring admin, dan ekspor Laporan Rekap Presensi Magang ke PDF.
+- 🟢 **Penjadwalan Harian & Fitur Work From Home (WFH) Bebas Radius untuk Mahasiswa Magang / PKL**
+  - **Status:** **SELESAI**
+  - **Rincian Implementasi:**
+    1. **Struktur Basis Data Penugasan Harian (`jadwal_kerja_karyawan`)**: Membuat tabel baru berelasi 1:N ke `users` dengan indeks unik `['user_id', 'tanggal']`, kolom `moda_kerja` (`wfo`/`wfh`), `jadwal_kerja_id` (opsional), `keterangan` penugasan, dan audit `created_by`. Menambahkan kolom `is_wfh` (boolean) dan `catatan_wfh` pada tabel `presensi_karyawan`.
+    2. **Model & Relasi Eloquent**: Membuat model `App\Models\JadwalKerjaKaryawan` dengan helper `isWfh()`, serta menambahkan relasi `jadwalKerjaKaryawans()` dan helper `jadwalKerjaPadaTanggal()` pada model `User`.
+    3. **Modul Pengelolaan Jadwal & WFH oleh Admin (`Admin\MagangJadwalController`)**: Menyediakan antarmuka manajemen jadwal per magang (`admin.magang.jadwal.index`) dengan formulir penetapan tanggal (mendukung single date atau date range rentang tanggal), pemilihan moda WFO/WFH, pemilihan shift, dan catatan penugasan. Dilengkapi tabel riwayat penugasan dan opsi pembatalan/penghapusan.
+    4. **Otomatisasi Bypass Radius di Halaman Absensi Magang (`MagangPresensiController`)**:
+       - Saat magang mengakses halaman presensi kamera (`magang.presensi.foto`), sistem memeriksa apakah ada jadwal WFH aktif untuk hari ini.
+       - Jika WFH aktif: Menampilkan banner notifikasi biru *"Jadwal Work From Home (WFH) Aktif"*, memicu status *Bebas Radius* pada radar Leaflet (`IS_BYPASS_RADIUS = true`), dan meloloskan validasi geofencing (`bypassRadius: true`) pada `GeofencingService::checkSelectedLokasiRadius()`.
+       - Jika hari biasa (WFO): Radius geofencing titik lokasi sekolah tetap ditegakkan secara ketat.
+    5. **Pencatatan Transaksi & Audit Lengkap**: Koordinat GPS kediaman dan foto selfie magang tetap terekam secara otentik, dengan flag `is_wfh = 1` dan `catatan_wfh` tersimpan di `presensi_karyawan`.
+    6. **Tampilan Laporan & Rekap**: Menampilkan badge `WFH` pada tabel riwayat kehadiran magang (`magang/riwayat.blade.php`), monitoring presensi admin (`admin/magang/presensi.blade.php`), dan cetak dokumen PDF (`admin/magang/pdf_presensi.blade.php`).
+    7. **Pengujian Otomatis (Automated Feature Tests)**: `tests/Feature/MagangWfhTest.php` dengan 5 skenario komprehensif (100% pass, 21 assertions).
 - 🟢 **Model Hibrida Cerdas Kelayakan Absen Pulang Tutor (Smart Check-Out Eligibility - Opsi 3)**
   - **Status:** **SELESAI**
   - **Rincian Implementasi:**

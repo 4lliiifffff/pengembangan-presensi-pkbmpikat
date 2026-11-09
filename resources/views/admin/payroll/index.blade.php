@@ -104,7 +104,7 @@
                 <div class="kpi-top">
                     <div class="kpi-label">Total Anggaran Honorarium</div>
                     <div class="kpi-icon-wrap">
-                        <ion-icon name="wallet"></ion-icon>
+                        <ion-icon name="wallet-outline"></ion-icon>
                     </div>
                 </div>
                 <div>
@@ -117,7 +117,7 @@
                 <div class="kpi-top">
                     <div class="kpi-label">Total Jam Mengajar</div>
                     <div class="kpi-icon-wrap">
-                        <ion-icon name="time"></ion-icon>
+                        <ion-icon name="time-outline"></ion-icon>
                     </div>
                 </div>
                 <div>
@@ -130,7 +130,7 @@
                 <div class="kpi-top">
                     <div class="kpi-label">Tutor Penerima Honor</div>
                     <div class="kpi-icon-wrap">
-                        <ion-icon name="people"></ion-icon>
+                        <ion-icon name="people-outline"></ion-icon>
                     </div>
                 </div>
                 <div>

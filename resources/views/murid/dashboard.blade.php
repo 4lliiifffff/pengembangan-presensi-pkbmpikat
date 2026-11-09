@@ -195,7 +195,7 @@
                             @else
                                 <div class="avatar-md bg-success text-white rounded-xl d-flex align-items-center justify-content-center"
                                     style="width: 52px; height: 52px; font-size: 1.4rem;">
-                                    <ion-icon name="checkmark-done"></ion-icon>
+                                    <ion-icon name="checkmark-done-circle-outline"></ion-icon>
                                 </div>
                             @endif
                             <div>
@@ -329,7 +329,7 @@
                         <div class="recentItem">
                             <div class="recentLeft">
                                 <div class="recentCheck">
-                                    <ion-icon name="checkmark" class="text-md"></ion-icon>
+                                    <ion-icon name="checkmark-outline" class="text-md"></ion-icon>
                                 </div>
                                 <div class="recentMeta">
                                     <div class="recentDay font-semibold text-dark">{{ $hari }}</div>

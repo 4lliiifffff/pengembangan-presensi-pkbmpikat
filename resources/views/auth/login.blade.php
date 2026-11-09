@@ -277,7 +277,7 @@
 
                         <div class="login-quick-header-row">
                             <div class="login-quick-badge">
-                                <ion-icon name="flash"></ion-icon>
+                                <ion-icon name="flash-outline"></ion-icon>
                                 <span>Mode Pengujian</span>
                             </div>
                             <div class="login-quick-subtitle">Masuk instan 1-klik atau salin kredensial untuk setiap role:</div>
@@ -301,7 +301,7 @@
                                             @csrf
                                             <input type="hidden" name="role" value="{{ $qr['role'] }}">
                                             <button type="submit" class="qrc-btn-instant" title="Masuk langsung sebagai {{ $qr['fillRole'] }}">
-                                                <ion-icon name="flash"></ion-icon>
+                                                <ion-icon name="flash-outline"></ion-icon>
                                                 <span>Masuk</span>
                                             </button>
                                         </form>

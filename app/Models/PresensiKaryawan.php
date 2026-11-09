@@ -11,6 +11,14 @@ class PresensiKaryawan extends Model
 
     protected $guarded = ['id'];
 
+    protected function casts(): array
+    {
+        return [
+            'is_wfh' => 'boolean',
+            'tgl_presensi' => 'date',
+        ];
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

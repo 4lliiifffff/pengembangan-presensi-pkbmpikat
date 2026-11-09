@@ -99,7 +99,7 @@
             <div id="bannerUnclosedPastSession" class="statusBanner mb-4"
                 style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-left: 4px solid #f59e0b;">
                 <div class="statusIcon warn" style="background: rgba(245, 158, 11, 0.15); color: #d97706;">
-                    <ion-icon name="alert-circle"></ion-icon>
+                    <ion-icon name="alert-circle-outline"></ion-icon>
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="statusTitle" style="color: #b45309;">

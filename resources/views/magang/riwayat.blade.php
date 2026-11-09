@@ -102,9 +102,16 @@
                             <div class="riwayatDateTitle">{{ $hari }}</div>
                             <div class="riwayatDateSub">Durasi: <strong>{{ $durasi }}</strong></div>
                         </div>
-                        <span class="riwayatStatusBadge {{ $statusClass }}">
-                            {{ $statusText }}
-                        </span>
+                        <div class="d-flex items-center gap-1.5 flex-wrap">
+                            @if($p->is_wfh)
+                                <span class="riwayatStatusBadge" style="background: rgba(37, 99, 235, 0.12); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.3);">
+                                    <ion-icon name="home-outline"></ion-icon> WFH
+                                </span>
+                            @endif
+                            <span class="riwayatStatusBadge {{ $statusClass }}">
+                                {{ $statusText }}
+                            </span>
+                        </div>
                     </div>
 
                     <div class="riwayatTimeGrid">

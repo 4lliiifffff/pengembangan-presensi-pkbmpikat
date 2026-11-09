@@ -123,6 +123,16 @@ class MagangController extends Controller
     }
 
     /**
+     * Tampilkan detail peserta magang (dialihkan ke manajemen jadwal & penugasan WFH).
+     */
+    public function show(User|int|string $magang)
+    {
+        $user = $magang instanceof User ? $magang : User::findOrFail($magang);
+
+        return redirect()->route('admin.magang.jadwal.index', $user->id);
+    }
+
+    /**
      * Form edit peserta magang.
      */
     public function edit(User $magang)

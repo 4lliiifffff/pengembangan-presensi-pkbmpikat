@@ -72,6 +72,7 @@ Lampiran C: Daftar Keputusan dan Resolusi Teknis (To Be Determined List / TBD)
 | Tim Pengembang Sistem Presensi | 03/11/2026 | Ekspansi Sistem Notifikasi & Pengingat Otomatis Multi-Trigger: penambahan pengingat sesi presensi mendatang (15-30 menit), peringatan keterlambatan presensi (>= 10 menit), peringatan checkout terlewat saat jam sesi KBM berakhir tanpa foto selesai, rekapitulasi harian keterlambatan presensi ke manajemen (Kepsek & Admin), dan mekanisme deduplication throttling cache anti-spam pada REQ-050. | 1.1.7 |
 | Tim Pengembang Sistem Presensi | 05/11/2026 | Perluasan Wewenang Otoritas Persetujuan Lupa Lapor (Dual-Authority Approval): Pemberian hak verifikasi, persetujuan, dan penolakan permohonan kehadiran retroaktif KBM tutor kepada peran Super Admin di samping Kepala Sekolah, penambahan antarmuka tindakan langsung pada panel laporan perizinan Admin, integrasi notifikasi push, serta pemutakhiran REQ-028 dan Aturan Bisnis Bab 5.5 No. 3 demi menjamin kesinambungan operasional lembaga. | 1.1.8 |
 | Tim Pengembang Sistem Presensi | 05/11/2026 | Ekspansi Lupa Lapor Mandiri Magang & Aksi Koreksi Jam Pulang Admin (Dual Attendance Recovery for Interns): Perluasan skema `pengajuan_lupa_lapor` untuk multi-role (nullable tutor/murid, foreign key `user_id`, kolom `role` & `foto_bukti`), implementasi portal pengajuan lupa lapor mandiri mahasiswa magang (`/magang/lupa-lapor`), penyediaan aksi langsung Koreksi Jam Pulang Magang oleh Admin (`/admin/magang/presensi/{id}/koreksi`), serta sinkronisasi otomatis status kehadiran penuh pada tabel `presensi_karyawan`. | 1.1.9 |
+| Tim Pengembang Sistem Presensi | 08/11/2026 | Penambahan Fitur Penjadwalan Harian & Kebijakan Work From Home (WFH) Mahasiswa Magang / PKL: Pembuatan skema tabel penugasan harian `jadwal_kerja_karyawan` dengan indeks unik komposit `user_id` & `tanggal`, penyediaan antarmuka manajemen jadwal per magang oleh Super Admin (`/admin/magang/{id}/jadwal`) dengan dukungan tanggal tunggal maupun rentang tanggal, integrasi auto-bypass radius geofencing saat jadwal WFH aktif, pencatatan atribut `is_wfh` & `catatan_wfh` pada `presensi_karyawan`, visualisasi badge status WFH pada seluruh laporan dan riwayat, serta penambahan REQ-059 & REQ-060. | 1.2.0 |
 
 ---
 
@@ -582,6 +583,19 @@ Fitur ini memfasilitasi Super Admin untuk mengonfigurasi parameter toleransi wak
 - **REQ-055:** Sistem harus menyediakan panel pengaturan toleransi waktu presensi terpusat yang dapat dikonfigurasi secara mandiri oleh Super Admin untuk mengatur batas buka presensi masuk, toleransi keterlambatan masuk, dan batas kepulangan sebelum jam selesai dalam satuan menit bulat.
 - **REQ-056:** Sistem harus mengevaluasi kelayakan presensi pulang tutor dan mahasiswa magang berdasarkan selisih menit sebelum jam selesai jadwal/shift resmi yang ditetapkan (`jam_selesai - early_checkout_minutes`) tanpa menggunakan persentase durasi.
 - **REQ-057:** Sistem harus menyinkronkan seluruh nilai toleransi waktu presensi ke seluruh data shift kerja operasional saat konfigurasi diperbarui oleh administrator.
+
+### 4.14 Fitur Penjadwalan Kerja Harian & Work From Home (WFH) Mahasiswa Magang / PKL
+Fitur ini memfasilitasi Administrator dalam mengatur jadwal operasional harian bagi peserta magang/PKL, khususnya dalam menetapkan status Work From Home (WFH) pada tanggal tertentu dengan fleksibilitas bebas radius lokasi sekolah tanpa mengorbankan akuntabilitas pencatatan kehadiran.
+
+**Kriteria Keberterimaan (Acceptance Criteria):**
+1. Super Admin dapat menetapkan jadwal kerja magang untuk tanggal tertentu atau rentang tanggal tertentu dengan moda WFH atau WFO beserta catatan penugasan.
+2. Ketika peserta magang membuka formulir presensi pada tanggal yang telah ditetapkan sebagai WFH, sistem menampilkan banner informatif jadwal WFH aktif dan secara otomatis membebaskan validasi batas radius geofencing (*Bypass Radius*).
+3. Peserta magang yang tidak memiliki penetapan jadwal WFH tetap diwajibkan melakukan presensi dalam radius toleransi titik lokasi sekolah (*WFO Enforcement*).
+4. Rekaman presensi magang yang berstatus WFH otomatis ditandai dengan flag `is_wfh = true` dan menampilkan badge WFH pada tabel monitoring admin, riwayat presensi magang, dan ekspor laporan PDF.
+
+**Persyaratan Fungsional:**
+- **REQ-059:** Sistem harus menyediakan modul pengelolaan jadwal kerja harian dan penetapan Work From Home (WFH) bagi peserta magang/PKL oleh Super Admin dengan dukungan pemilihan tanggal tunggal maupun rentang tanggal (date range), pemilihan shift kerja, dan pencatatan keterangan surat tugas penugasan.
+- **REQ-060:** Sistem harus secara otomatis membebaskan batas radius geofencing (*Bypass Radius*) saat mahasiswa magang melakukan presensi masuk dan pulang pada tanggal yang telah ditetapkan sebagai WFH oleh administrator, dengan tetap merekam titik koordinat GPS aktual dan foto kamera selfie demi akuntabilitas kehadiran, serta menandai rekaman dengan status WFH pada seluruh laporan dan dokumen resmi.
 
 
 ---

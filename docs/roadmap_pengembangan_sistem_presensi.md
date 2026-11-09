@@ -568,10 +568,28 @@
 * 🟢 **Sinkronisasi Presensi Kerja & Dual Review:** [SELESAI]
   - Persetujuan lupa lapor magang atau aksi koreksi admin otomatis menyinkronkan data jam pulang ke tabel `presensi_karyawan` dengan status `'hadir'` dan status kehadiran `'H'`.
 
+### 9.24 Penjadwalan Kerja Fleksibel & Penugasan Moda WFH Magang (Dynamic WFH Assignment & Geofence Bypass)
+* 🟢 **Struktur Basis Data Penjadwalan Kerja Karyawan (`jadwal_kerja_karyawan`):** [SELESAI]
+  - Membuat tabel `jadwal_kerja_karyawan` dengan kolom `user_id`, `tanggal`, `moda_kerja` (`wfo`, `wfh`), `jadwal_kerja_id` (nullable shift reference), `keterangan`, `created_by`, dan unique constraint `['user_id', 'tanggal']`.
+  - Memperluas tabel `presensi_karyawan` dengan penambahan kolom `is_wfh` (boolean default false) dan `catatan_wfh` (string nullable) untuk audit trail terverifikasi.
+  - Model Eloquent `JadwalKerjaKaryawan` dengan relasi `user()`, `jadwalKerja()`, `creator()`, helper `isWfh()`, `isWfo()`, serta relasi `jadwalKerjaKaryawans()` dan helper `jadwalKerjaPadaTanggal($date)` pada model `User`.
+* 🟢 **Portal Manajemen Jadwal & Penugasan WFH Magang oleh Administrator (`/admin/magang/{user}/jadwal`):** [SELESAI]
+  - Antarmuka manajemen jadwal magang (`MagangJadwalController`) dengan ringkasan profil, KPI penugasan harian (Total Jadwal, Hari WFH, Hari WFO), formulir penugasan tanggal tunggal maupun rentang tanggal (*Date Range*) berbasis `CarbonPeriod`, pemilihan shift, dan catatan tugas.
+  - Integrasi tombol aksi cepat *"Jadwal / WFH"* pada tabel desktop dan kartu mobile daftar karyawan magang (`/admin/magang`).
+  - Fitur pembatalan/penghapusan penugasan per tanggal kalender dengan konfirmasi aman.
+* 🟢 **Bypass Otomatis Radius Geofence & Transparansi Antarmuka Kamera Presensi:** [SELESAI]
+  - `MagangPresensiController` memeriksa penugasan aktif hari ini; jika terdaftar dengan moda `wfh`, sistem meneruskan `isBypassRadius = true` ke `GeofencingService::checkSelectedLokasiRadius()`.
+  - Batasan radius 100m ke titik sekolah dibebaskan secara otomatis tanpa penolakan absensi masuk/pulang, sementara swafoto kamera depan dan koordinat GPS riil tetap direkam secara transparan untuk kepatuhan audit lembaga.
+  - Kartu radar proximity dan banner kamera presensi magang bertransformasi menyajikan status *"Moda WFH Aktif - Lokasi Bebas Radius"*.
+* 🟢 **Visualisasi Transparan Laporan & Dokumen Ekspor:** [SELESAI]
+  - Penyematan badge status `WFH` (biru indigo) pada tabel pemantauan admin (`/admin/magang/presensi`), riwayat kehadiran pribadi magang (`/magang/riwayat`), dan cetak dokumen PDF rekap presensi magang.
+* 🟢 **Automated Testing Suite:** [SELESAI]
+  - 5 skenario pengujian komprehensif di `tests/Feature/MagangWfhTest.php` (Admin kelola jadwal harian & rentang tanggal, bypass radius saat WFH, penolakan saat WFO di luar radius, presensi masuk & pulang mencatat `is_wfh = 1`) lulus 100% (21 assertions).
+
 ## 10. QUALITY ASSURANCE & TESTING (TEST SUITE)
  
 * 🟢 **Standardisasi Penulisan Kode (Laravel Pint):** [SELESAI] `vendor/bin/pint --format agent` lolos 100% di seluruh file controller, model, view, seeder, dan migration.
-* 🟢 **Automated Testing Suite (PHPUnit):** [SELESAI] Seluruh **212 Feature & Unit Tests** lulus 100% (**1023 assertions**) mencakup seluruh alur presensi tutor, magang, admin, kepsek, murid mandiri single check-in, SSO SIMPIKAT, dan modul Quick Login multi-role.
+* 🟢 **Automated Testing Suite (PHPUnit):** [SELESAI] Seluruh **217 Feature & Unit Tests** lulus 100% (**1044 assertions**) mencakup seluruh alur presensi tutor, magang, admin, kepsek, murid mandiri single check-in, SSO SIMPIKAT, modul Quick Login multi-role, dan penugasan WFH magang.
 * 🟢 **Vite Production Assets:** [SELESAI] Kompilasi CSS & JS (`npm run build`) berjalan bersih tanpa error.
 
 ---
@@ -587,4 +605,5 @@
 | **Fase 5** | **UI/UX Excellence, Unified Modal/Dialog, & Validasi Rombel Paket** | Sticky topbar, spacing dashboard rapi, pop-up dialog modern, form izin lega, & validasi paket gabungan rombel | 🟡 Tinggi (User Experience & Integritas) | 🟢 Selesai |
 | **Fase 6** | **Jadwal Sesi Belajar, Reschedule / Sesi Pengganti & Master Lokasi** | Tabel `jadwal_sesis`, kalender bulanan tutor, evaluasi shift jam fleksibel sesi pengganti, auto-complete sesi di kamera presensi, bottom nav sync, & master lokasi multi-geofence | 🔴 Kritis (Operasional KBM & Fleksibilitas) | 🟢 Selesai |
 | **Fase 7** | **Portal & Presensi Mandiri Siswa PKBM (Student Self-Attendance)** | Autentikasi siswa, dashboard mandiri, absensi foto selfie + Leaflet geofencing, riwayat kehadiran, dan profil akun siswa | 🔴 Kritis (Aktivitas Siswa & Digitalisasi KBM) | 🟢 Selesai |
-| **Fase 8 (Mendatang)** | Single Sign-On (SIM), WhatsApp Gateway, Secure Private Storage, & AI Recognition | Ekosistem terintegrasi utuh dengan SIM lembaga, WA gateway wali murid, & proteksi AI lanjutan | 🔵 Strategis (Skalabilitas Sistem) | ⚪ Pending |
+| **Fase 8** | **Jadwal Kerja Fleksibel, Moda WFH Magang & Pemulihan Presensi** | Penugasan WFH/WFO per tanggal kalender via Admin, bypass radius geofence aman, portal lupa lapor magang, dan koreksi admin | 🟡 Tinggi (Fleksibilitas Operasional) | 🟢 Selesai |
+| **Fase 9 (Mendatang)** | WhatsApp Gateway, Secure Private Storage, & AI Facial Recognition | Ekosistem notifikasi WA gateway wali murid, secure signed URLs, & proteksi AI biometrik lanjutan | 🔵 Strategis (Skalabilitas Sistem) | ⚪ Pending |

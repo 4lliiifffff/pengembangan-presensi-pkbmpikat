@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\LaporanController;
 use App\Http\Controllers\Admin\LokasiPresensiController;
 use App\Http\Controllers\Admin\LupaLaporController as AdminLupaLaporController;
 use App\Http\Controllers\Admin\MagangController;
+use App\Http\Controllers\Admin\MagangJadwalController;
 use App\Http\Controllers\Admin\MuridController;
 use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\PengaturanPresensiController;
@@ -233,6 +234,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/magang/presensi', [MagangController::class, 'presensi'])->name('magang.presensi');
     Route::patch('/magang/presensi/{presensi}/koreksi', [MagangController::class, 'koreksiJamPulang'])->name('magang.presensi.koreksi');
     Route::get('/magang/export/pdf', [MagangController::class, 'exportPdf'])->name('magang.exportPdf');
+    Route::get('/magang/{magang}/jadwal', [MagangJadwalController::class, 'index'])->name('magang.jadwal.index');
+    Route::post('/magang/{magang}/jadwal', [MagangJadwalController::class, 'store'])->name('magang.jadwal.store');
+    Route::delete('/magang/jadwal/{jadwal}', [MagangJadwalController::class, 'destroy'])->name('magang.jadwal.destroy');
     Route::resource('magang', MagangController::class);
 });
 

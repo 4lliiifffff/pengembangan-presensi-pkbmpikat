@@ -125,6 +125,9 @@ erDiagram
     admin ||--o{ jenjang_paket : "mengelola_jenjang"
     admin ||--o{ kelas : "mengorganisasi_rombel"
     admin ||--o{ presensi_karyawan : "mencatat_presensi_pegawai"
+    admin ||--o{ jadwal_kerja_karyawan : "menetapkan_jadwal_harian"
+    users ||--o{ jadwal_kerja_karyawan : "menerima_penugasan_moda"
+    jadwal_kerja ||--o{ jadwal_kerja_karyawan : "mengaitkan_shift"
 
     %% =========================================================================
     %% RELASI DOMAIN 3: PENGAWASAN, VERIFIKASI, & PRESENSI KEPALA SEKOLAH
@@ -465,8 +468,22 @@ erDiagram
         decimal lokasi_akurasi "Akurasi Sinyal GPS (Meter)"
         boolean is_mocked "Deteksi Fake GPS"
         string status "hadir | izin | sakit | alpha"
+        boolean is_wfh "Status Presensi WFH (Bebas Radius)"
+        string catatan_wfh "Salinan Catatan Tugas WFH"
         string status_kehadiran "tepat_waktu | terlambat | lebih_awal"
         int menit_keterlambatan "Menit Keterlambatan"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    jadwal_kerja_karyawan {
+        bigint id PK
+        bigint user_id FK "Relasi ke users (CASCADE)"
+        date tanggal "Tanggal Penugasan Kerja"
+        string moda_kerja "wfo | wfh"
+        bigint jadwal_kerja_id FK "Shift Terkait (Nullable)"
+        string keterangan "Catatan Tugas WFH / Alasan"
+        bigint created_by FK "Admin yang Menetapkan"
         timestamp created_at
         timestamp updated_at
     }

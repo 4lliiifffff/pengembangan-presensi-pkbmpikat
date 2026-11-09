@@ -231,7 +231,7 @@
                                                     <div class="dmc-label">Titik Lokasi Belajar / Absen</div>
                                                     <div class="dmc-value d-flex items-center justify-between">
                                                         <span class="d-inline-flex items-center gap-1 text-xs font-semibold text-dark">
-                                                            <ion-icon name="location" class="text-danger"></ion-icon>
+                                                            <ion-icon name="location-outline" class="text-danger"></ion-icon>
                                                             {{ $lokasiSesi->nama_lokasi }}
                                                             @if($lokasiSesi->radius_meter)
                                                                 <span class="text-muted font-normal">({{ $lokasiSesi->radius_meter }}m)</span>

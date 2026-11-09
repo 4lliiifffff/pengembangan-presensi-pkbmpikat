@@ -104,6 +104,22 @@
             </div>
         @endif
 
+        {{-- ── Banner Jadwal Work From Home (WFH) Aktif ── --}}
+        @if (!empty($isWfhToday) && !$activeSesi)
+            <div class="statusBanner flexible mb-3" style="background: rgba(37, 99, 235, 0.08); border: 1px solid rgba(37, 99, 235, 0.25); border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 14px;">
+                <div class="statusIcon blue" style="background: rgba(37, 99, 235, 0.15); color: #2563eb; width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">
+                    <ion-icon name="home-outline"></ion-icon>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="statusTitle" style="color: #1d4ed8; font-weight: 700; font-size: 15px;">Jadwal Work From Home (WFH) Aktif</div>
+                    <div class="statusSub" style="color: #3b82f6; font-size: 13px; line-height: 1.4; margin-top: 2px;">
+                        Hari ini Anda dijadwalkan WFH oleh Administrator{{ !empty($jadwalKaryawan->keterangan) ? ': "'.$jadwalKaryawan->keterangan.'"' : '.' }}
+                        <strong>Bebas radius aktif</strong> — presensi dapat dilakukan dari kediaman/lokasi Anda saat ini.
+                    </div>
+                </div>
+            </div>
+        @endif
+
         {{-- ── SESI SEDANG BERJALAN (sudah absen masuk, belum absen pulang) ── --}}
         @if ($activeSesi)
             @php
@@ -612,6 +628,8 @@
         let currentTargetNama = DEFAULT_GEOFENCE_NAMA;
         let currentTargetAlamat = '';
 
+        const IS_BYPASS_RADIUS = @json($isBypassRadius ?? false);
+
         let allLokasiPoints = @json($lokasiPresensis ?? []);
 
         let presensiMap = null;
@@ -697,6 +715,11 @@
                             badge.style.border = '1px solid rgba(22, 163, 74, 0.35)';
                             badge.style.color = '#15803d';
                             badge.innerHTML = '<span class="d-inline-flex items-center gap-1"><b>Di Dalam Area ' + state.targetNama + '</b> (' + Math.round(state.distance) + ' m)</span>';
+                        } else if (IS_BYPASS_RADIUS) {
+                            badge.style.background = 'rgba(37, 99, 235, 0.12)';
+                            badge.style.border = '1px solid rgba(37, 99, 235, 0.35)';
+                            badge.style.color = '#2563eb';
+                            badge.innerHTML = '<span class="d-inline-flex items-center gap-1"><b>Bebas Radius (WFH Aktif)</b> (' + Math.round(state.distance) + ' m dari ' + state.targetNama + ')</span>';
                         } else {
                             badge.style.background = 'rgba(220, 38, 38, 0.12)';
                             badge.style.border = '1px solid rgba(220, 38, 38, 0.35)';
@@ -722,6 +745,14 @@
                             if (state.zoneChanged && navigator.vibrate) {
                                 navigator.vibrate([100, 50, 100]);
                             }
+                        } else if (IS_BYPASS_RADIUS) {
+                            radarDot.className = 'radarStatusDot pulse-blue';
+                            radarTitle.textContent = 'Mode WFH Aktif (Bebas Radius)';
+                            radarSub.textContent = 'Presensi diizinkan dari kediaman/lokasi Anda karena jadwal hari ini WFH.';
+                            if (btnMaps) {
+                                btnMaps.classList.add('d-none');
+                                btnMaps.style.display = 'none';
+                            }
                         } else {
                             if (state.distance > 200) {
                                 radarDot.className = 'radarStatusDot pulse-red';
@@ -742,12 +773,28 @@
                     }
 
                     if (state.zoneChanged && window.showAppToast) {
-                        window.showAppToast({
-                            type: state.isWithin ? 'success' : 'warning',
-                            title: state.isWithin ? 'Memasuki Area ' + state.targetNama : 'Keluar Dari Area ' + state.targetNama,
-                            message: state.isWithin ? 'Anda berada dalam jangkauan presensi (' + Math.round(state.distance) + 'm).' : 'Anda berada ' + Math.round(state.distance) + 'm dari titik pusat.',
-                            duration: 3500
-                        });
+                        if (state.isWithin) {
+                            window.showAppToast({
+                                type: 'success',
+                                title: 'Memasuki Area ' + state.targetNama,
+                                message: 'Anda berada dalam jangkauan presensi (' + Math.round(state.distance) + 'm).',
+                                duration: 3500
+                            });
+                        } else if (IS_BYPASS_RADIUS) {
+                            window.showAppToast({
+                                type: 'info',
+                                title: 'Mode WFH Aktif',
+                                message: 'Presensi di luar radius diizinkan untuk jadwal WFH hari ini.',
+                                duration: 3500
+                            });
+                        } else {
+                            window.showAppToast({
+                                type: 'warning',
+                                title: 'Keluar Dari Area ' + state.targetNama,
+                                message: 'Anda berada ' + Math.round(state.distance) + 'm dari titik pusat.',
+                                duration: 3500
+                            });
+                        }
                     }
 
                     if (hint) {

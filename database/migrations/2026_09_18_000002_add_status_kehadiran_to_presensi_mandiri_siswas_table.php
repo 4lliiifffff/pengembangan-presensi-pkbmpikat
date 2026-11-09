@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('presensi_mandiri_siswas', function (Blueprint $table) {
-            $table->string('status_kehadiran', 20)->default('tepat_waktu')->after('status');
-            $table->unsignedInteger('menit_keterlambatan')->default(0)->after('status_kehadiran');
-        });
+        if (Schema::hasTable('presensi_mandiri_siswas') && ! Schema::hasColumn('presensi_mandiri_siswas', 'status_kehadiran')) {
+            Schema::table('presensi_mandiri_siswas', function (Blueprint $table) {
+                $table->string('status_kehadiran', 20)->default('tepat_waktu')->after('status');
+                $table->unsignedInteger('menit_keterlambatan')->default(0)->after('status_kehadiran');
+            });
+        }
     }
 
     /**

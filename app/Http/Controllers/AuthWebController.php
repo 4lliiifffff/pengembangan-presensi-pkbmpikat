@@ -466,7 +466,7 @@ class AuthWebController extends Controller
                         'nim_nisn' => '10111033',
                         'nama_lengkap' => $user->nama_lengkap,
                         'asal_instansi' => 'Politeknik Negeri Subang',
-                        'jurusan_prodi' => 'Manajemen Informatika',
+                        'jurusan_prodi' => 'Teknologi Informasi dan Komputer',
                         'tgl_mulai' => '2026-08-03',
                         'tgl_selesai' => '2027-01-08',
                         'tgl_mulai_magang' => '2026-08-03',

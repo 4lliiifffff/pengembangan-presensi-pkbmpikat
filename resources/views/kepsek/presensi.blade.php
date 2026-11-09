@@ -187,7 +187,7 @@
                                     </div>
                                     @if($item->lokasiPresensi)
                                         <div class="text-xs text-primary font-bold mt-1 d-flex items-center justify-center gap-1">
-                                            <ion-icon name="location-sharp"></ion-icon> {{ $item->lokasiPresensi->nama_lokasi }}
+                                            <ion-icon name="location-outline"></ion-icon> {{ $item->lokasiPresensi->nama_lokasi }}
                                         </div>
                                     @endif
                                 </td>
@@ -237,7 +237,7 @@
                             <h3 class="dmc-title">{{ $tutorName }}</h3>
                             <div class="dmc-subtitle">{{ $tgl }} &bull; Murid: <b class="text-dark">{{ $siswaName }}</b></div>
                             @if($item->lokasiPresensi)
-                                <div class="text-xs text-primary font-bold mt-1"><ion-icon name="location-sharp"></ion-icon> {{ $item->lokasiPresensi->nama_lokasi }}</div>
+                                <div class="text-xs text-primary font-bold mt-1"><ion-icon name="location-outline"></ion-icon> {{ $item->lokasiPresensi->nama_lokasi }}</div>
                             @endif
                         </div>
                         <span class="text-xs font-bold text-muted">
@@ -408,7 +408,7 @@
                                         </div>
                                         @if($kp->lokasiPresensi)
                                             <div class="text-xs text-primary font-bold mt-1 d-flex items-center justify-center gap-1">
-                                                <ion-icon name="location-sharp"></ion-icon> {{ $kp->lokasiPresensi->nama_lokasi }}
+                                                <ion-icon name="location-outline"></ion-icon> {{ $kp->lokasiPresensi->nama_lokasi }}
                                             </div>
                                         @endif
                                     </td>
@@ -442,7 +442,7 @@
                                 <h3 class="dmc-title">{{ $kpName }}</h3>
                                 <div class="dmc-subtitle">{{ $kpTgl }} &bull; <span class="text-muted">{{ $kpRole }}</span></div>
                                 @if($kp->lokasiPresensi)
-                                    <div class="text-xs text-primary font-bold mt-1"><ion-icon name="location-sharp"></ion-icon> {{ $kp->lokasiPresensi->nama_lokasi }}</div>
+                                    <div class="text-xs text-primary font-bold mt-1"><ion-icon name="location-outline"></ion-icon> {{ $kp->lokasiPresensi->nama_lokasi }}</div>
                                 @endif
                             </div>
                             <span class="text-xs font-bold text-muted">
@@ -672,13 +672,13 @@
 
                 if (isUnrestricted) {
                     badge.classList.add('unrestricted');
-                    badge.innerHTML = '<ion-icon name="information-circle"></ion-icon> <span><b>Moda ' + moda + '</b> (Bebas Radius Geofence &bull; Jarak: ' + distFormatted + ' m dari ' + targetNama + ')</span>';
+                    badge.innerHTML = '<ion-icon name="information-circle-outline"></ion-icon> <span><b>Moda ' + moda + '</b> (Bebas Radius Geofence &bull; Jarak: ' + distFormatted + ' m dari ' + targetNama + ')</span>';
                 } else if (isWithin) {
                     badge.classList.add('within');
-                    badge.innerHTML = '<ion-icon name="checkmark-circle"></ion-icon> <span><b>Presensi Terverifikasi di Dalam Radius</b> (' + distFormatted + ' m dari ' + targetNama + ' &bull; Batas Maks: ' + targetRadius + ' m)</span>';
+                    badge.innerHTML = '<ion-icon name="checkmark-circle-outline"></ion-icon> <span><b>Presensi Terverifikasi di Dalam Radius</b> (' + distFormatted + ' m dari ' + targetNama + ' &bull; Batas Maks: ' + targetRadius + ' m)</span>';
                 } else {
                     badge.classList.add('outside');
-                    badge.innerHTML = '<ion-icon name="alert-circle"></ion-icon> <span><b>Presensi Terdeteksi di Luar Radius</b> (' + distFormatted + ' m dari ' + targetNama + ' &bull; Batas Maks: ' + targetRadius + ' m)</span>';
+                    badge.innerHTML = '<ion-icon name="alert-circle-outline"></ion-icon> <span><b>Presensi Terdeteksi di Luar Radius</b> (' + distFormatted + ' m dari ' + targetNama + ' &bull; Batas Maks: ' + targetRadius + ' m)</span>';
                 }
             }
 

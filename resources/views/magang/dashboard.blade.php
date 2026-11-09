@@ -53,7 +53,7 @@
                 <div class="flex-1 min-w-0">
                     <div class="bannerTitleRow">
                         <div class="statusTitle">
-                            ⚠️ Presensi Pulang Terlewat pada {{ $tglUnclosed->translatedFormat('l, d F Y') }}
+                            Presensi Pulang Terlewat pada {{ $tglUnclosed->translatedFormat('l, d F Y') }}
                         </div>
                         @if (isset($pendingLupaLaporCount) && $pendingLupaLaporCount > 0)
                             <span class="badge badgePendingLupa">

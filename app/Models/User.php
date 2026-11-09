@@ -130,6 +130,24 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi: User memiliki banyak penugasan jadwal kerja harian (WFO/WFH).
+     */
+    public function jadwalKerjaKaryawans(): HasMany
+    {
+        return $this->hasMany(JadwalKerjaKaryawan::class, 'user_id');
+    }
+
+    /**
+     * Dapatkan jadwal kerja karyawan pada tanggal tertentu.
+     */
+    public function jadwalKerjaPadaTanggal(string|\DateTimeInterface $tanggal): ?JadwalKerjaKaryawan
+    {
+        $dateStr = $tanggal instanceof \DateTimeInterface ? $tanggal->format('Y-m-d') : (string) $tanggal;
+
+        return $this->jadwalKerjaKaryawans()->whereDate('tanggal', $dateStr)->first();
+    }
+
+    /**
      * Mendefinisikan casting (konversi tipe data) untuk atribut tertentu.
      * Cast ini otomatis diterapkan saat membaca/menulis nilai atribut.
      *

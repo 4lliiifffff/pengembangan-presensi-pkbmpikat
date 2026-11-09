@@ -200,7 +200,7 @@
                                             <div class="text-xs text-muted">{{ $u->magang?->asal_instansi ?: '-' }}</div>
                                             @if($p->lokasiPresensi)
                                                 <div class="text-xs text-primary font-bold mt-1 d-flex items-center gap-1">
-                                                    <ion-icon name="location-sharp"></ion-icon>
+                                                    <ion-icon name="location-outline"></ion-icon>
                                                     {{ $p->lokasiPresensi->nama_lokasi }}
                                                 </div>
                                             @endif
@@ -257,12 +257,12 @@
                                     <div class="font-bold text-sm text-dark">{{ $durasi }}</div>
                                 </td>
                                 <td>
-                                    @if($p->jam_selesai)
-                                        <span class="app-badge badge-status-aktif">
-                                            <ion-icon name="checkmark-circle-outline"></ion-icon> Hadir Lengkap
-                                        </span>
-                                    @else
-                                        <div class="d-flex items-center gap-1.5 flex-wrap">
+                                    <div class="d-flex items-center gap-1.5 flex-wrap">
+                                        @if($p->jam_selesai)
+                                            <span class="app-badge badge-status-aktif">
+                                                <ion-icon name="checkmark-circle-outline"></ion-icon> Hadir Lengkap
+                                            </span>
+                                        @else
                                             <span class="app-badge badge-status-cuti">
                                                 <ion-icon name="time-outline"></ion-icon> Belum Pulang
                                             </span>
@@ -273,8 +273,14 @@
                                                 title="Koreksi Jam Pulang Magang">
                                                 <ion-icon name="create-outline"></ion-icon> <span>Koreksi Pulang</span>
                                             </button>
-                                        </div>
-                                    @endif
+                                        @endif
+
+                                        @if($p->is_wfh)
+                                            <span class="app-badge" style="background: rgba(37, 99, 235, 0.12); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.3);" title="{{ $p->catatan_wfh ?: 'Work From Home' }}">
+                                                <ion-icon name="home-outline"></ion-icon> WFH
+                                            </span>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty
@@ -334,16 +340,22 @@
                                 <div class="dmc-subtitle">{{ $hari }}, {{ $tgl }}</div>
                                 @if($p->lokasiPresensi)
                                     <div class="text-xs text-primary font-bold mt-1 d-flex items-center gap-1">
-                                        <ion-icon name="location-sharp"></ion-icon> {{ $p->lokasiPresensi->nama_lokasi }}
+                                        <ion-icon name="location-outline"></ion-icon> {{ $p->lokasiPresensi->nama_lokasi }}
                                     </div>
                                 @endif
                             </div>
                         </div>
-                        <div>
+                        <div class="d-flex items-center gap-1.5 flex-wrap">
                             @if($p->jam_selesai)
                                 <span class="app-badge badge-status-aktif">Hadir Lengkap</span>
                             @else
                                 <span class="app-badge badge-status-cuti">Berlangsung</span>
+                            @endif
+
+                            @if($p->is_wfh)
+                                <span class="app-badge" style="background: rgba(37, 99, 235, 0.12); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.3);">
+                                    WFH
+                                </span>
                             @endif
                         </div>
                     </div>

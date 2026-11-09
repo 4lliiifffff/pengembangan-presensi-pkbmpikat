@@ -10,8 +10,8 @@
 - **Standar Terminologi Entitas:** Pembakuan sebutan peserta ajar menjadi **Murid** di seluruh aktor, use case, diagram, dan skenario.
 - **Prinsip Perancangan:** **Orthogonal & Zero-Redundancy** (Menghilangkan duplikasi use case dengan memanfaatkan Pewarisan/Generalisasi Aktor serta Use Case Abstraction untuk fungsionalitas bersama seperti Dashboard, Presensi Masuk/Pulang, Riwayat, dan Profil).
 - **Bahasa Notasi:** Bahasa Indonesia Baku
-- **Tanggal Analisis:** 08 Oktober 2026
-- **Status Dokumen:** Resmi & Terverifikasi (Comprehensive System Baseline)
+- **Tanggal Analisis:** 08 November 2026
+- **Status Dokumen:** Resmi & Terverifikasi (Comprehensive System Baseline v1.2.0 - Termasuk Modul WFH Magang)
 
 ---
 
@@ -104,22 +104,22 @@ classDiagram
 
 ---
 
-### 3. KATALOG KASUS PENGGUNAAN BERSIH (26 ORTHOGONAL USE CASES)
+### 3. KATALOG KASUS PENGGUNAAN BERSIH (27 ORTHOGONAL USE CASES)
 
-Dengan mengeliminasi redundansi dan menstandarisasi entitas Murid, sistem direpresentasikan secara elegan oleh **26 Kasus Penggunaan** yang terbagi ke dalam **7 Modul Batasan Sistem**:
+Dengan mengeliminasi redundansi dan menstandarisasi entitas Murid, sistem direpresentasikan secara elegan oleh **27 Kasus Penggunaan** yang terbagi ke dalam **7 Modul Batasan Sistem**:
 
 ```mermaid
-pie title Distribusi 26 Kasus Penggunaan Non-Redundan
+pie title Distribusi 27 Kasus Penggunaan Non-Redundan
     "1. Autentikasi & Akun Umum" : 7
     "2. Presensi Terpadu & Validasi" : 4
     "3. Penjadwalan & Reschedule" : 4
     "4. Pengawasan & Verifikasi Eksekutif" : 3
-    "5. Manajemen Data Master" : 2
+    "5. Manajemen Data Master & Kerja" : 3
     "6. Payroll & Honorarium SK" : 4
     "7. Pelaporan & Rekapitulasi" : 2
 ```
 
-#### Tabel Rinci 26 Kasus Penggunaan Bebas Redundansi
+#### Tabel Rinci 27 Kasus Penggunaan Bebas Redundansi
 
 | ID Use Case | Nama Kasus Penggunaan Baku | Modul Sistem | Aktor Utama yang Berasosiasi | Relasi UML | Penjelasan & Standarisasi Entitas Murid |
 |:---|:---|:---|:---|:---|:---|
@@ -130,9 +130,9 @@ pie title Distribusi 26 Kasus Penggunaan Non-Redundan
 | **UC-05** | Mengelola Profil & Kata Sandi | Autentikasi & Akun | Pengguna Terautentikasi | Asosiasi | **Satu use case terpadu**: Pembaruan biodata, foto, dan kata sandi mandiri. |
 | **UC-06** | Melihat Riwayat Presensi Pribadi | Autentikasi & Akun | Pengguna Terautentikasi | Asosiasi | **Satu use case terpadu**: Log riwayat kehadiran untuk Murid, Tutor, Magang, Pegawai. |
 | **UC-07** | Mengelola Langganan Notifikasi Web Push | Autentikasi & Akun | Pengguna Terautentikasi, Web Push | Asosiasi | Pendaftaran dan pembatalan token langganan VAPID peramban. |
-| **UC-08** | Melakukan Presensi Masuk (Check-In) | Presensi Terpadu | Pengguna Terautentikasi | Asosiasi | **Satu use case terpadu**: Absensi masuk swafoto & GPS (Murid, Tutor, Pegawai, Magang). |
+| **UC-08** | Melakukan Presensi Masuk (Check-In) | Presensi Terpadu | Pengguna Terautentikasi | Asosiasi | **Satu use case terpadu**: Absensi masuk swafoto & GPS (Murid, Tutor, Pegawai, Magang). Mendukung bypass geofence saat jadwal WFH magang aktif. |
 | **UC-09** | Melakukan Presensi Pulang (Check-Out) | Presensi Terpadu | Pengguna Terautentikasi | Asosiasi | **Satu use case terpadu**: Absensi kepulangan swafoto & GPS setelah durasi/shift selesai. |
-| **UC-10** | Memvalidasi Lokasi GPS & Swafoto Kamera Depan | Presensi Terpadu | Sistem Backend | `<<include>>` | Disertakan mutlak oleh `UC-08` dan `UC-09` (Haversine radius & face capture). |
+| **UC-10** | Memvalidasi Lokasi GPS & Swafoto Kamera Depan | Presensi Terpadu | Sistem Backend | `<<include>>` | Disertakan mutlak oleh `UC-08` dan `UC-09` (Haversine radius & face capture; radius dibypass saat WFH magang atau dinas luar admin/kepsek). |
 | **UC-11** | Memvalidasi Ketentuan & Aturan Presensi | Presensi Terpadu | Sistem Backend | `<<include>>` | Disertakan oleh `UC-08`/`UC-09` (Cek durasi 60m tutor, strict gating murid, shift magang). |
 | **UC-12** | Mengelola Pola Jadwal & Sesi Belajar | Penjadwalan & KBM | Tutor Pengajar, Administrator | Asosiasi | Pola rutin mingguan, generate sesi kalender murid, impor/ekspor jadwal Excel. |
 | **UC-13** | Mereschedule Sesi Pembelajaran | Penjadwalan & KBM | Tutor Pengajar | `<<extend>>` | Memperluas `UC-12` (Titik Perluasan: *Bentrok Jam / Tutor Berhalangan*, kirim notifikasi ke Murid). |
@@ -149,6 +149,7 @@ pie title Distribusi 26 Kasus Penggunaan Non-Redundan
 | **UC-24** | Mengirimkan Broadcast Notifikasi Payroll | Payroll & Honorarium | Administrator, Web Push | Asosiasi | Pengiriman notifikasi push peramban saat slip honor bulanan diterbitkan. |
 | **UC-25** | Mengelola Pusat Laporan Presensi Terpadu | Pelaporan Terpadu | Administrator, Kepala Sekolah | Asosiasi | Antarmuka filter multi-entitas (Murid, Tutor, Pegawai, Magang) dan buku induk 1-31. |
 | **UC-26** | Mengunduh Laporan Presensi Format Excel & PDF Resmi | Pelaporan Terpadu | Administrator, Kepala Sekolah | Asosiasi | Ekspor spreadsheet XLSX dan dokumen PDF A4 Landscape legal ber-KOP resmi. |
+| **UC-27** | Mengelola Jadwal Shift & Moda Kerja WFH Magang | Manajemen Master Data | Administrator | Asosiasi | Penugasan jadwal harian/rentang tanggal magang, penetapan moda WFH/WFO, dan pengaktifan bypass radius geofence. |
 
 ---
 
@@ -214,10 +215,11 @@ flowchart TB
             UC_18(["UC-18: Memverifikasi Pengajuan Izin / Sakit"]):::kepsekUC
         end
 
-        %% Paket 5: Manajemen Data Master Lembaga
-        subgraph Paket_Master [" 5. Paket Manajemen Data Master "]
+        %% Paket 5: Manajemen Data Master Lembaga & Penjadwalan
+        subgraph Paket_Master [" 5. Paket Manajemen Data Master & Penjadwalan "]
             UC_19(["UC-19: Mengelola Data Master Lembaga"]):::adminUC
             UC_20(["UC-20: Mencatat Perizinan Pengguna"]):::adminUC
+            UC_27(["UC-27: Mengelola Jadwal & WFH Magang"]):::adminUC
         end
 
         %% Paket 6: Payroll & Honorarium SK
@@ -273,6 +275,7 @@ flowchart TB
     Actor_Admin --- UC_24
     Actor_Admin --- UC_25
     Actor_Admin --- UC_26
+    Actor_Admin --- UC_27
 
     %% Relasi <<include>> (Mandatory Inclusion)
     UC_02 -. "<<include>>" .-> UC_01
@@ -340,7 +343,7 @@ Berikut adalah skenario formal terstandar untuk kasus-kasus penggunaan inti sist
 | **Kondisi Pasca (*Post-Conditions*)** | 1. Record kehadiran baru tersimpan di tabel `presensi` (atau `presensi_mandiri_murid` / `presensi_karyawan`).<br>2. Nilai `jam_mulai` tercatat otomatis menggunakan waktu server WIB (`Asia/Jakarta`).<br>3. Berkas swafoto tersimpan di storage publik dan status presensi disetel aktif/pending. |
 | **Pemicu (*Trigger*)** | Pengguna menekan tombol *"Presensi Masuk (Check-In)"*. |
 | **Alur Utama (*Main Flow*)** | 1. Pengguna membuka form presensi kamera.<br>2. Sistem memuat parameter kontekstual peran:<br>   - **Tutor:** Pilihan sesi terjadwal hari ini (dikelompokkan otomatis untuk sesi multi-murid sehingga mencentang seluruh murid terjadwal dan memfilter daftar murid), pilihan moda pembelajaran (*Sekolah / Kunjungan Rumah / Daring*), dan titik lokasi resmi.<br>   - **Murid:** Penguncian otomatis terhadap jadwal sesi aktif hari ini dan titik lokasi sesi KBM.<br>   - **Pegawai/Magang:** Shift kerja aktif dan titik lokasi tugas.<br>3. Sistem mengaktifkan kamera depan dan mendeteksi koordinat GPS riil pengguna.<br>4. **Include `UC-10 Memvalidasi Lokasi GPS & Swafoto`**: Sistem memeriksa radius lokasi via rumus Haversine.<br>5. **Include `UC-11 Memvalidasi Ketentuan & Aturan Presensi`**: Sistem memvalidasi kelaikan aturan khusus (misal: bebas radius untuk Admin/Kepsek, atau strict gating untuk Murid).<br>6. Pengguna mengambil swafoto dan menekan *"Kirim Presensi"*.<br>7. Sistem menyimpan berkas foto, mencatat timestamp WIB server, menyematkan `kode_pertemuan` dan snapshot tarif (`nominal_honor_snapshot` & `is_flat_pertemuan_snapshot`), serta menyimpan record kehadiran.<br>8. Sistem menampilkan notifikasi sukses dan mengarahkan pengguna ke halaman pemantauan sesi. |
-| **Alur Alternatif (*Alternative Flow*)** | **A-1: Moda Kunjungan Rumah (Tutor ke Rumah Murid)**<br>Tutor memilih moda Kunjungan Rumah. Sistem mencatat titik koordinat GPS rumah murid dan membebaskan batasan radius titik sekolah.<br>**A-2: Pembelajaran Daring (Tutor)**<br>Tutor memilih moda Daring. Sistem menonaktifkan batasan radius GPS dan mewajibkan lampiran link pertemuan (Zoom/GMeet).<br>**A-3: Bebas Radius Dinas Luar (Admin & Kepala Sekolah)**<br>Sistem mendeteksi peran Admin/Kepsek. Sistem mengaktifkan status Bebas Radius Aktif (Tugas Dinas/Rapat) dan tetap mencatat koordinat riil tanpa memblokir absensi. |
+| **Alur Alternatif (*Alternative Flow*)** | **A-1: Moda Kunjungan Rumah (Tutor ke Rumah Murid)**<br>Tutor memilih moda Kunjungan Rumah. Sistem mencatat titik koordinat GPS rumah murid dan membebaskan batasan radius titik sekolah.<br>**A-2: Pembelajaran Daring (Tutor)**<br>Tutor memilih moda Daring. Sistem menonaktifkan batasan radius GPS dan mewajibkan lampiran link pertemuan (Zoom/GMeet).<br>**A-3: Bebas Radius Dinas Luar (Admin & Kepala Sekolah)**<br>Sistem mendeteksi peran Admin/Kepsek. Sistem mengaktifkan status Bebas Radius Aktif (Tugas Dinas/Rapat) dan tetap mencatat koordinat riil tanpa memblokir absensi.<br>**A-4: Penugasan Moda WFH Aktif (Karyawan Magang)**<br>Sistem memeriksa tabel `jadwal_kerja_karyawan` untuk `user_id` magang pada tanggal hari ini. Jika terdaftar dengan `moda_kerja = 'wfh'`, sistem menampilkan banner aktif WFH, otomatis mengaktifkan status *Bebas Radius WFH* (`isBypassRadius = true`), tetap merekam koordinat GPS riil & swafoto kamera depan, menyetel `is_wfh = 1` dan menyematkan `catatan_wfh` pada record `presensi_karyawan`. |
 | **Alur Pengecualian (*Exception Flow*)** | **E-1: Lokasi di Luar Radius Toleransi**<br>Sistem menolak submit dan menampilkan jarak riil pengguna terhadap titik lokasi resmi.<br>**E-2: Murid Tidak Terjadwal Hari Ini**<br>Sistem mengunci form presensi murid dan menampilkan peringatan ketiadaan jadwal KBM aktif. |
 | **Titik Perluasan (*Extension Points*)** | Tidak ada. |
 | **Aturan Bisnis (*Business Rules*)** | 1. Swafoto wajib menggunakan kamera depan (*front-facing camera*).<br>2. Jam masuk wajib bersumber dari jam server internal WIB, bukan jam gawai pengguna. |
@@ -389,6 +392,28 @@ Berikut adalah skenario formal terstandar untuk kasus-kasus penggunaan inti sist
 | **Titik Perluasan (*Extension Points*)** | Tidak ada. |
 | **Aturan Bisnis (*Business Rules*)** | Pengguna hanya dapat melihat data riwayat miliknya sendiri (*Strict Data Isolation*). |
 | **Pemetaan Kode Laravel** | - **Routes:** `GET /tutor/riwayat`, `GET /murid/riwayat` (alias: `GET /siswa/riwayat`), `GET /magang/riwayat`<br>- **Controllers:** `TutorDashboardController.php@riwayat`, `MuridDashboardController.php@riwayat`, `MagangDashboardController.php@riwayat` |
+
+---
+
+#### 5.5. Skenario `UC-27`: Mengelola Jadwal Shift & Moda Kerja WFH Magang
+
+| Elemen Skenario | Rincian Spesifikasi Formal |
+|:---|:---|
+| **ID & Nama Kasus Penggunaan** | **`UC-27` Mengelola Jadwal Shift & Moda Kerja WFH Magang** |
+| **Modul Sistem** | Modul 5: Manajemen Master Data & Penjadwalan Kerja |
+| **Tingkat Prioritas** | **Tinggi (Fleksibilitas Operasional & Kebijakan WFH)** |
+| **Aktor Utama** | Administrator |
+| **Aktor Pendukung** | Sistem Backend (MagangJadwalController, Eloquent JadwalKerjaKaryawan) |
+| **Deskripsi Singkat** | Administrator menetapkan jadwal penugasan kerja harian atau rentang tanggal bagi karyawan magang tertentu, menentukan moda kerja (`WFO` atau `WFH`), shift kerja, serta keterangan penugasan, yang berdampak langsung pada pembebasan batasan radius lokasi geofencing saat absensi. |
+| **Kondisi Prasyarat (*Pre-Conditions*)** | 1. Administrator telah login dengan kredensial sah.<br>2. Data karyawan magang telah terdaftar aktif di sistem. |
+| **Kondisi Pasca (*Post-Conditions*)** | 1. Record jadwal tersimpan/ter-update pada tabel `jadwal_kerja_karyawan` untuk setiap tanggal dalam rentang yang ditentukan.<br>2. Pada tanggal penugasan WFH, sistem secara otomatis mengaktifkan bypass radius geofence untuk karyawan magang tersebut saat melakukan presensi masuk dan pulang. |
+| **Pemicu (*Trigger*)** | Administrator membuka menu data magang lalu mengklik tombol *"Jadwal / WFH"* pada karyawan magang yang dituju. |
+| **Alur Utama (*Main Flow*)** | 1. Administrator mengakses menu daftar magang (`/admin/magang`) dan memilih tombol *"Jadwal / WFH"* (`/admin/magang/{user}/jadwal`).<br>2. Sistem menyajikan informasi profil magang, metrik ringkasan (Total Penugasan, Hari WFH, Hari WFO), form penetapan jadwal baru, dan tabel riwayat penugasan.<br>3. Administrator menentukan jenis rentang tanggal (*Single Date* atau *Date Range*), moda kerja (*WFH - Work From Home* atau *WFO - Work From Office*), shift kerja opsional, dan catatan keterangan.<br>4. Administrator mengklik *"Simpan Jadwal"* (`POST /admin/magang/{user}/jadwal`).<br>5. Sistem memvalidasi input tanggal dan melakukan *upsert* harian menggunakan `CarbonPeriod`.<br>6. Sistem menampilkan pesan sukses *"Jadwal kerja magang berhasil disimpan untuk X hari."* dan memperbarui tabel riwayat penugasan. |
+| **Alur Alternatif (*Alternative Flow*)** | **A-1: Penghapusan Penugasan Khusus**<br>Administrator menekan tombol hapus pada salah satu tanggal penugasan di tabel riwayat. Sistem menghapus record `jadwal_kerja_karyawan` terkait (`DELETE /admin/magang/jadwal/{id}`) dan moda kerja karyawan magang kembali ke default WFO sekolah. |
+| **Alur Pengecualian (*Exception Flow*)** | **E-1: Rentang Tanggal Tidak Valid**<br>Jika tanggal selesai lebih awal daripada tanggal mulai, sistem menolak submit dengan pesan error validasi *"Tanggal akhir tidak boleh mendahului tanggal mulai."* |
+| **Titik Perluasan (*Extension Points*)** | Tidak ada. |
+| **Aturan Bisnis (*Business Rules*)** | 1. Satu karyawan magang hanya dapat memiliki tepat satu record moda kerja per tanggal kalender (`UNIQUE(user_id, tanggal)`).<br>2. Pengaturan WFH bersifat ketat per karyawan dan per tanggal, tidak berlaku otomatis ke karyawan lain.<br>3. Pembebasan radius geofence pada moda WFH tidak meniadakan kewajiban swafoto kamera depan dan perekaman koordinat GPS riil audit. |
+| **Pemetaan Kode Laravel** | - **Routes:** `GET /admin/magang/{user}/jadwal`, `POST /admin/magang/{user}/jadwal`, `DELETE /admin/magang/jadwal/{id}`<br>- **Controller:** `App\Http\Controllers\Admin\MagangJadwalController.php`<br>- **Models:** `App\Models\JadwalKerjaKaryawan.php`, `App\Models\User.php` |
 
 ---
 

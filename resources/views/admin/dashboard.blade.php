@@ -134,7 +134,7 @@
             </div>
             <div class="summaryCount">{{ $counts['total_sesi'] ?? 0 }}</div>
             <div class="summarySub">Sesi bimbingan terjadwal</div>
-            <ion-icon class="summaryBigIcon" name="calendar"></ion-icon>
+            <ion-icon class="summaryBigIcon" name="calendar-outline"></ion-icon>
         </a>
 
         {{-- 2. Sesi Selesai (Hadir) --}}
@@ -147,7 +147,7 @@
             </div>
             <div class="summaryCount">{{ $counts['hadir'] ?? 0 }}</div>
             <div class="summarySub">Presensi KBM terlaksana</div>
-            <ion-icon class="summaryBigIcon" name="checkmark-circle"></ion-icon>
+            <ion-icon class="summaryBigIcon" name="checkmark-circle-outline"></ion-icon>
         </a>
 
         {{-- 3. Izin / Sakit --}}
@@ -173,7 +173,7 @@
             </div>
             <div class="summaryCount" style="{{ ($counts['pending_total'] ?? 0) > 0 ? 'color: #e11d48;' : '' }}">{{ $counts['pending_total'] ?? 0 }}</div>
             <div class="summarySub">Pengajuan izin & lupa lapor</div>
-            <ion-icon class="summaryBigIcon" name="alert-circle"></ion-icon>
+            <ion-icon class="summaryBigIcon" name="alert-circle-outline"></ion-icon>
         </a>
     </div>
 

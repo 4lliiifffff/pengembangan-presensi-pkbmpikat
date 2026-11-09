@@ -15,31 +15,33 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('presensi_mandiri_siswas', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('siswa_id')->constrained('siswas')->onDelete('cascade');
-            $table->foreignId('lokasi_presensi_id')->nullable()->constrained('lokasi_presensis')->nullOnDelete();
+        if (! Schema::hasTable('presensi_mandiri_siswas')) {
+            Schema::create('presensi_mandiri_siswas', function (Blueprint $table) {
+                $table->id();
+                $table->foreignId('siswa_id')->constrained('siswas')->onDelete('cascade');
+                $table->foreignId('lokasi_presensi_id')->nullable()->constrained('lokasi_presensis')->nullOnDelete();
 
-            $table->date('tgl_presensi');
-            $table->time('jam_masuk')->nullable();
-            $table->time('jam_pulang')->nullable();
+                $table->date('tgl_presensi');
+                $table->time('jam_masuk')->nullable();
+                $table->time('jam_pulang')->nullable();
 
-            $table->string('foto_masuk')->nullable();
-            $table->string('foto_pulang')->nullable();
+                $table->string('foto_masuk')->nullable();
+                $table->string('foto_pulang')->nullable();
 
-            $table->string('lokasi_masuk')->nullable();   // "lat,lng,akurasi"
-            $table->string('lokasi_pulang')->nullable();
+                $table->string('lokasi_masuk')->nullable();   // "lat,lng,akurasi"
+                $table->string('lokasi_pulang')->nullable();
 
-            $table->float('lokasi_akurasi')->nullable();  // akurasi GPS terakhir (meter)
-            $table->boolean('is_mocked')->default(false);  // flag fake GPS
+                $table->float('lokasi_akurasi')->nullable();  // akurasi GPS terakhir (meter)
+                $table->boolean('is_mocked')->default(false);  // flag fake GPS
 
-            // Status: hadir, izin, sakit, alpha
-            $table->string('status', 20)->default('hadir');
+                // Status: hadir, izin, sakit, alpha
+                $table->string('status', 20)->default('hadir');
 
-            $table->timestamps();
+                $table->timestamps();
 
-            $table->unique(['siswa_id', 'tgl_presensi'], 'unique_siswa_presensi_per_hari');
-        });
+                $table->unique(['siswa_id', 'tgl_presensi'], 'unique_siswa_presensi_per_hari');
+            });
+        }
     }
 
     public function down(): void

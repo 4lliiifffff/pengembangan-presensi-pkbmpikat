@@ -182,6 +182,9 @@
                         @else
                             Proses
                         @endif
+                        @if($p->is_wfh)
+                            <br><span style="color: #2563eb; font-weight: bold; font-size: 8px;">(WFH)</span>
+                        @endif
                     </td>
                 </tr>
             @empty

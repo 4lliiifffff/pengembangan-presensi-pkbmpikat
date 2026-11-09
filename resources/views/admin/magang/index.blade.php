@@ -203,6 +203,9 @@
                             </td>
                             <td class="text-right">
                                 <div class="table-actions-group">
+                                    <a href="{{ route('admin.magang.jadwal.index', $m->id) }}" class="smallBtn btn-action-info btn-table-action" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.25);" title="Atur Jadwal & Status WFH">
+                                        <ion-icon name="calendar-outline"></ion-icon> Jadwal / WFH
+                                    </a>
                                     <a href="{{ route('admin.magang.edit', $m->id) }}" class="smallBtn edit btn-table-action" title="Edit Data Magang">
                                         <ion-icon name="create-outline"></ion-icon> Edit
                                     </a>
@@ -308,6 +311,9 @@
 
                 <div class="dmc-footer">
                     <div class="dmc-actions">
+                        <a href="{{ route('admin.magang.jadwal.index', $m->id) }}" class="smallBtn btn-action-info btn-table-action" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; border: 1px solid rgba(37, 99, 235, 0.25);" title="Atur Jadwal & Status WFH">
+                            <ion-icon name="calendar-outline"></ion-icon> Jadwal / WFH
+                        </a>
                         <a href="{{ route('admin.magang.edit', $m->id) }}" class="smallBtn edit btn-table-action" title="Edit Data Magang">
                             <ion-icon name="create-outline"></ion-icon> Edit
                         </a>

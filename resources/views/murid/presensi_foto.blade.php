@@ -107,7 +107,7 @@
                         @else
                             <div class="avatar-lg bg-success-light text-success font-extrabold rounded-xl d-flex align-items-center justify-content-center shadow-sm"
                                 style="width: 72px; height: 72px; font-size: 1.8rem;">
-                                ✓
+                                <ion-icon name="checkmark-outline"></ion-icon>
                             </div>
                         @endif
                     </div>
@@ -294,7 +294,7 @@
                                 <div class="dmc-label">Titik Lokasi KBM</div>
                                 <div class="dmc-value font-bold text-dark d-flex items-center justify-between">
                                     <span class="d-inline-flex items-center gap-1">
-                                        <ion-icon name="location" class="text-danger"></ion-icon>
+                                        <ion-icon name="location-outline" class="text-danger"></ion-icon>
                                         {{ $todaySesi->lokasiPresensi->nama_lokasi }}
                                     </span>
                                     @if($todaySesi->lokasiPresensi->latitude && $todaySesi->lokasiPresensi->longitude)
