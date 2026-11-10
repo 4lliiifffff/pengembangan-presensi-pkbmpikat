@@ -17,7 +17,6 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Schema;
 
 class KepsekDashboardController extends Controller
 {
@@ -56,12 +55,26 @@ class KepsekDashboardController extends Controller
         ];
 
         $weekStart = Carbon::now()->startOfWeek(Carbon::MONDAY);
+        $weekEnd = $weekStart->copy()->addDays(6);
         $days = [];
         $max = 0;
 
+        $weekRows = Presensi::whereBetween('tgl_presensi', [$weekStart->toDateString(), $weekEnd->toDateString()])
+            ->whereNotNull('jam_selesai')
+            ->get(['id', 'tgl_presensi', 'kode_pertemuan', 'is_flat_pertemuan_snapshot', 'foto_mulai'])
+            ->groupBy(fn (Presensi $p) => $p->tgl_presensi instanceof Carbon ? $p->tgl_presensi->toDateString() : substr((string) $p->tgl_presensi, 0, 10));
+
         for ($i = 0; $i < 7; $i++) {
             $date = $weekStart->copy()->addDays($i)->toDateString();
-            $count = $this->countHadir($date);
+            $dayRows = $weekRows->get($date, collect());
+            $count = $dayRows->groupBy(function (Presensi $p) {
+                if ($p->is_flat_pertemuan_snapshot || ! empty($p->kode_pertemuan)) {
+                    return 'PRT:'.($p->kode_pertemuan ?: ($p->foto_mulai ?: $p->id));
+                }
+
+                return 'ROW:'.$p->id;
+            })->count();
+
             $days[] = [
                 'label' => ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'][$i],
                 'isoDay' => $date,
@@ -158,83 +171,17 @@ class KepsekDashboardController extends Controller
     {
         $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
         $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
-        $tutorId = $request->get('tutor_id');
-        $siswaId = $request->get('siswa_id');
+        $tutorId = $request->get('tutor_id') ? (int) $request->get('tutor_id') : null;
+        $siswaId = $request->get('murid_id', $request->get('siswa_id')) ? (int) $request->get('murid_id', $request->get('siswa_id')) : null;
 
-        $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfDay();
-        $endDate = $startDate->copy()->endOfMonth()->endOfDay();
+        $rekapData = $this->laporanService->getRekapTutorBulanan($bulan, $tahun, $tutorId, $siswaId);
 
-        $hasJamMulai = Schema::hasColumn((new Presensi)->getTable(), 'jam_mulai');
-
-        $baseQuery = Presensi::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
-        if ($tutorId) {
-            $baseQuery->where('tutor_id', $tutorId);
-        }
-        if ($siswaId) {
-            $baseQuery->where('murid_id', $siswaId);
-        }
-
-        $totalHadir = (clone $baseQuery)->whereNotNull('jam_selesai')->count();
-        $totalSesi = (clone $baseQuery)->count();
-
-        $hariKerja = 0;
-        $cursor = $startDate->copy();
-        while ($cursor->lte($endDate)) {
-            if ($cursor->dayOfWeek !== Carbon::SUNDAY) {
-                $hariKerja++;
-            }
-            $cursor->addDay();
-        }
-
-        $tutorsQuery = Tutor::orderBy('nama_lengkap');
-        if ($tutorId) {
-            $tutorsQuery->where('id', $tutorId);
-        }
-        $tutors = $tutorsQuery->get();
-
-        $rekapTutor = $tutors->map(function (Tutor $tutor) use ($startDate, $endDate, $hariKerja, $hasJamMulai, $siswaId) {
-            $tutorPresensi = Presensi::where('tutor_id', $tutor->id)
-                ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
-
-            if ($siswaId) {
-                $tutorPresensi->where('murid_id', $siswaId);
-            }
-            $totalSesiTutor = (clone $tutorPresensi)->count();
-            $hadirCount = (clone $tutorPresensi)->whereNotNull('jam_selesai')->count();
-
-            $jamMengajar = 0;
-            if ($hasJamMulai) {
-                $rows = (clone $tutorPresensi)
-                    ->whereNotNull('jam_mulai')->whereNotNull('jam_selesai')
-                    ->get(['jam_mulai', 'jam_selesai']);
-                foreach ($rows as $row) {
-                    try {
-                        $m = Carbon::parse($row->jam_mulai);
-                        $s = Carbon::parse($row->jam_selesai);
-                        if ($s->gt($m)) {
-                            $jamMengajar += $m->diffInMinutes($s);
-                        }
-                    } catch (\Throwable) {
-                    }
-                }
-            }
-
-            $pctHadir = $totalSesiTutor > 0
-                ? round($hadirCount / $totalSesiTutor * 100) : 0;
-
-            return [
-                'tutor' => $tutor,
-                'total_sesi' => $totalSesiTutor,
-                'hadir' => $hadirCount,
-                'pct_hadir' => $pctHadir,
-                'jam_mengajar' => round($jamMengajar / 60, 1),
-                'hari_kerja' => $hariKerja,
-            ];
-        })->filter(fn ($r) => $r['total_sesi'] > 0)
-            ->sortByDesc('hadir')
-            ->values();
-
-        $totalTutorAktif = $rekapTutor->count();
+        $startDate = $rekapData['startDate'];
+        $endDate = $rekapData['endDate'];
+        $totalHadir = $rekapData['totalHadir'];
+        $totalSesi = $rekapData['totalSesi'];
+        $rekapTutor = $rekapData['rekapTutor'];
+        $totalTutorAktif = $rekapData['totalTutorAktif'];
 
         // Waktu cetak eksplisit WIB (timezone app default sering UTC)
         $tanggalCetak = Carbon::now('Asia/Jakarta');
@@ -254,9 +201,13 @@ class KepsekDashboardController extends Controller
      ───────────────────────────────────────────── */
     public function lupaLapor(Request $request)
     {
-        $query = PengajuanLupaLapor::with(['tutor', 'siswa'])
+        $query = PengajuanLupaLapor::with(['tutor.user', 'murid', 'siswa', 'user.magang'])
             ->orderByDesc('tanggal')
             ->orderByDesc('id');
+
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -270,13 +221,16 @@ class KepsekDashboardController extends Controller
             $cari = $request->cari;
             $query->where(function ($q) use ($cari) {
                 $q->whereHas('tutor', fn ($t) => $t->where('nama_lengkap', 'like', "%{$cari}%"))
-                    ->orWhereHas('siswa', fn ($s) => $s->where('nama_murid', 'like', "%{$cari}%"));
+                    ->orWhereHas('murid', fn ($m) => $m->where('nama_murid', 'like', "%{$cari}%"))
+                    ->orWhereHas('siswa', fn ($s) => $s->where('nama_murid', 'like', "%{$cari}%"))
+                    ->orWhereHas('user', fn ($u) => $u->where('nama_lengkap', 'like', "%{$cari}%")->orWhere('nik', 'like', "%{$cari}%"))
+                    ->orWhere('alasan', 'like', "%{$cari}%");
             });
         }
 
         $total = (clone $query)->count();
         $totalPending = PengajuanLupaLapor::where('status', 'pending')->count();
-        $items = $query->paginate(15);
+        $items = $query->paginate(15)->withQueryString();
 
         return view('kepsek.lupa_lapor', compact('items', 'total', 'totalPending'));
     }
@@ -422,7 +376,7 @@ class KepsekDashboardController extends Controller
 
         $this->presensiService->syncApprovedAttendance(
             tutorId: $item->tutor_id,
-            siswaIds: [],
+            muridIds: [],
             startDateStr: $item->tgl_mulai,
             endDateStr: $item->tgl_selesai,
             status: $item->jenis
@@ -514,7 +468,7 @@ class KepsekDashboardController extends Controller
         $murids = $siswas;
 
         $karyawanPresensi = PresensiKaryawan::with('user')
-            ->whereBetween('tgl_presensi', [$startDate, $endDate])
+            ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
             ->orderByDesc('tgl_presensi')
             ->orderByDesc('id')
             ->get();

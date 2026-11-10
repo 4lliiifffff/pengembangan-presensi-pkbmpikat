@@ -13,6 +13,7 @@ use Carbon\CarbonPeriod;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class MagangJadwalController extends Controller
@@ -71,24 +72,32 @@ class MagangJadwalController extends Controller
             ? Carbon::parse($validated['tanggal_selesai'])->startOfDay()
             : $startDate->copy();
 
+        if ($startDate->diffInDays($endDate) > 366) {
+            return back()->withInput()->withErrors([
+                'tanggal_selesai' => 'Rentang tanggal penugasan jadwal tidak boleh melebihi 366 hari sekaligus.',
+            ]);
+        }
+
         $period = CarbonPeriod::create($startDate, $endDate);
         $count = 0;
 
-        foreach ($period as $date) {
-            JadwalKerjaKaryawan::updateOrCreate(
-                [
-                    'user_id' => $magang->id,
-                    'tanggal' => $date->toDateString(),
-                ],
-                [
-                    'moda_kerja' => $validated['moda_kerja'],
-                    'jadwal_kerja_id' => $validated['jadwal_kerja_id'] ?? null,
-                    'keterangan' => $validated['keterangan'] ?? null,
-                    'created_by' => Auth::id(),
-                ]
-            );
-            $count++;
-        }
+        DB::transaction(function () use ($period, $magang, $validated, &$count) {
+            foreach ($period as $date) {
+                JadwalKerjaKaryawan::updateOrCreate(
+                    [
+                        'user_id' => $magang->id,
+                        'tanggal' => $date->toDateString(),
+                    ],
+                    [
+                        'moda_kerja' => $validated['moda_kerja'],
+                        'jadwal_kerja_id' => $validated['jadwal_kerja_id'] ?? null,
+                        'keterangan' => $validated['keterangan'] ?? null,
+                        'created_by' => Auth::id(),
+                    ]
+                );
+                $count++;
+            }
+        });
 
         $modaLabel = strtoupper($validated['moda_kerja']);
         $magangNama = $magang->nama_lengkap ?? 'Peserta Magang';

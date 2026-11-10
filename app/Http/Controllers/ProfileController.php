@@ -8,7 +8,6 @@ use App\Http\Controllers\Tutor\Concerns\ResolvesTutor;
 use App\Models\Presensi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -72,16 +71,14 @@ class ProfileController extends Controller
             // Hapus foto lama jika ada
             if ($user->foto) {
                 $cleanPath = ltrim(str_replace('storage/', '', $user->foto), '/');
-                if (Storage::disk('public')->exists($cleanPath)) {
+                if (! str_contains($cleanPath, '..') && Storage::disk('public')->exists($cleanPath)) {
                     Storage::disk('public')->delete($cleanPath);
-                }
-                if (File::exists(public_path($user->foto))) {
-                    File::delete(public_path($user->foto));
                 }
             }
             // Simpan foto menggunakan Laravel Storage disk 'public'
             $file = $request->file('foto');
-            $filename = 'foto_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
+            $ext = strtolower($file->extension() ?: 'jpg');
+            $filename = 'foto_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
             $path = Storage::disk('public')->putFileAs('foto_karyawan', $file, $filename);
             $data['foto'] = $path;
         }

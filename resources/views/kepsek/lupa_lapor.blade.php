@@ -53,6 +53,15 @@
             <form method="GET" action="{{ route('kepsek.lupa-lapor') }}" class="laporanFilterFormBody">
                 <div class="laporanFilterGrid">
                     <div class="filterField">
+                        <label class="filterFieldLabel">Kategori Peran</label>
+                        <select name="role" class="filterSelect" onchange="this.form.submit()">
+                            <option value="">Semua Peran</option>
+                            <option value="tutor" {{ request('role') === 'tutor' ? 'selected' : '' }}>Tutor KBM</option>
+                            <option value="magang" {{ request('role') === 'magang' ? 'selected' : '' }}>Mahasiswa Magang</option>
+                        </select>
+                    </div>
+
+                    <div class="filterField">
                         <label class="filterFieldLabel">Status</label>
                         <select name="status" class="filterSelect" onchange="this.form.submit()">
                             <option value="">Semua Status</option>
@@ -70,9 +79,9 @@
                     </div>
 
                     <div class="filterField">
-                        <label class="filterFieldLabel">Cari Tutor / Murid</label>
+                        <label class="filterFieldLabel">Cari Pemohon / Murid</label>
                         <input type="text" name="cari" class="profileInput" value="{{ request('cari') }}"
-                            placeholder="Nama tutor atau murid...">
+                            placeholder="Ketik nama tutor, murid, atau magang...">
                     </div>
 
                     <div class="filter-actions-full">
@@ -100,19 +109,33 @@
                     $tgl = \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d M Y');
                     $jMulai = substr((string) $item->jam_mulai, 0, 5);
                     $jSelesai = substr((string) $item->jam_selesai, 0, 5);
-                    $tutorNama = $item->tutor->nama_lengkap ?? 'Tutor #' . $item->tutor_id;
+                    $isMagang = ($item->role === 'magang') || empty($item->tutor_id);
+                    $namaPemohon = $isMagang
+                        ? ($item->user->nama_lengkap ?? 'Peserta Magang')
+                        : ($item->tutor->nama_lengkap ?? 'Tutor #' . $item->tutor_id);
                     $itemMurid = $item->murid ?? $item->siswa;
                     $siswaNama = $itemMurid->nama_murid ?? ($itemMurid->nama_siswa ?? ('Murid #' . ($item->murid_id ?? $item->siswa_id)));
                     $status = $item->status ?? 'pending';
-                    $initials = strtoupper(substr($tutorNama, 0, 2));
+                    $initials = strtoupper(substr($namaPemohon, 0, 2));
                 @endphp
                 <div class="kllCard">
                     {{-- Header Card --}}
                     <div class="kllCardStrip">
                         <div class="d-flex items-center gap-2 min-w-0 flex-1">
-                            <div class="tutorAvatar text-sm avatar-icon-36">{{ $initials }}</div>
+                            <div class="tutorAvatar text-sm avatar-icon-36 {{ $isMagang ? 'bg-amber-100 text-amber-800' : '' }}">{{ $initials }}</div>
                             <div class="kllTutorInfo">
-                                <div class="kllTutorName">{{ $tutorNama }}</div>
+                                <div class="d-flex items-center gap-2 flex-wrap">
+                                    <span class="kllTutorName">{{ $namaPemohon }}</span>
+                                    @if($isMagang)
+                                        <span class="badge text-xs font-bold" style="background: rgba(245, 158, 11, 0.15); color: #b45309; border-radius: 6px; padding: 2px 6px;">
+                                            Mahasiswa Magang
+                                        </span>
+                                    @else
+                                        <span class="badge text-xs font-bold" style="background: rgba(59, 130, 246, 0.15); color: #1d4ed8; border-radius: 6px; padding: 2px 6px;">
+                                            Tutor KBM
+                                        </span>
+                                    @endif
+                                </div>
                                 <div class="kllTutorId">
                                     <ion-icon name="calendar-outline"></ion-icon> {{ $tgl }}
                                 </div>
@@ -139,18 +162,37 @@
                     <div class="kllCardBody">
                         <div class="kllRow">
                             <div class="kllLeft">
-                                <div class="kllSiswaLabel">Murid yang Diajar:</div>
-                                <div class="kllSiswaVal">{{ $siswaNama }}</div>
-                                <div class="kllJamBox">
-                                    <span>Jam KBM:</span>
-                                    <span class="kllJamChip">{{ $jMulai }} - {{ $jSelesai }} WIB</span>
-                                </div>
+                                @if($isMagang)
+                                    <div class="kllSiswaLabel">Asal Instansi / Universitas:</div>
+                                    <div class="kllSiswaVal text-dark font-bold">{{ $item->user->magang?->asal_instansi ?: 'Lembaga Mitra PKBM' }}</div>
+                                    <div class="kllJamBox">
+                                        <span>Jam Piket Magang:</span>
+                                        <span class="kllJamChip" style="background: rgba(245, 158, 11, 0.15); color: #b45309;">{{ $jMulai }} - {{ $jSelesai }} WIB</span>
+                                    </div>
+                                @else
+                                    <div class="kllSiswaLabel">Murid yang Diajar:</div>
+                                    <div class="kllSiswaVal">{{ $siswaNama }}</div>
+                                    <div class="kllJamBox">
+                                        <span>Jam KBM:</span>
+                                        <span class="kllJamChip">{{ $jMulai }} - {{ $jSelesai }} WIB</span>
+                                    </div>
+                                @endif
                             </div>
                         </div>
 
                         <div class="kllAlasanWrap">
                             <div class="kllAlasanLbl">Alasan Lupa Lapor:</div>
                             <div class="kllAlasanTxt">{{ $item->alasan }}</div>
+
+                            @if($item->foto_bukti)
+                                <div class="mt-2">
+                                    <a href="{{ $item->foto_bukti_url }}" target="_blank" class="btn-dokumen-lampiran" style="height: 32px; min-height: 32px; padding: 0 10px; font-size: 11px; border-radius: 8px;">
+                                        <ion-icon name="image-outline"></ion-icon>
+                                        <span>Buka Lampiran Bukti Foto</span>
+                                    </a>
+                                </div>
+                            @endif
+
                             @if($item->catatan_kepsek)
                                 <div class="mt-2 text-sm text-primary border-t-dashed pt-1">
                                     <strong>Catatan Respon:</strong> {{ $item->catatan_kepsek }}
@@ -163,7 +205,7 @@
                             @if($status === 'pending')
                                 <form method="POST" action="{{ route('kepsek.lupa-lapor.setujui', $item->id) }}"
                                     class="kllActionForm"
-                                    data-confirm="Setujui permohonan lupa lapor ini? Presensi mengajar tutor akan otomatis dicatat."
+                                    data-confirm="{{ $isMagang ? 'Setujui permohonan lupa lapor magang ini? Jam presensi kerja akan disahkan otomatis.' : 'Setujui permohonan lupa lapor ini? Presensi mengajar tutor akan otomatis dicatat.' }}"
                                     data-confirm-title="Setujui Lupa Lapor" data-confirm-type="success"
                                     data-confirm-btn="Ya, Setujui">
                                     @csrf @method('PATCH')

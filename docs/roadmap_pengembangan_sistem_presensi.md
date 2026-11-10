@@ -586,10 +586,27 @@
 * 🟢 **Automated Testing Suite:** [SELESAI]
   - 5 skenario pengujian komprehensif di `tests/Feature/MagangWfhTest.php` (Admin kelola jadwal harian & rentang tanggal, bypass radius saat WFH, penolakan saat WFO di luar radius, presensi masuk & pulang mencatat `is_wfh = 1`) lulus 100% (21 assertions).
 
+### 9.25 Comprehensive System Audit, Security Hardening & Data Integrity Standardization
+* 🟢 **Proteksi Database Produksi & Isolasi Test Suite (`phpunit.xml` & `RefreshDatabase`):** [SELESAI]
+  - Mengaktifkan kembali `<env name="DB_CONNECTION" value="sqlite"/>` dan `<env name="DB_DATABASE" value=":memory:"/>` pada `phpunit.xml` untuk mencegah penghapusan/manipulasi database MySQL lokal saat pengujian dijalankan.
+  - Menstandarisasi seluruh 47 file pengujian Feature/Unit menggunakan `RefreshDatabase` dan membuat custom cast `App\Casts\DateOnlyCast` agar format tanggal `Y-m-d` 100% konsisten lintas MySQL dan SQLite.
+* 🟢 **Penguatan Autentikasi, Quick-Login Guard, Nonce Anti-Replay SSO & Revokasi Sesi Nonaktif:** [SELESAI]
+  - Menghapus fallback berbahaya `|| (bool) config('app.debug', false)` pada `User::isQuickLoginEnabled()` sehingga fitur Quick Login hanya aktif di environment `local`/`testing` atau jika flag eksplisit `AUTH_QUICK_LOGIN=true` diaktifkan.
+  - Menambahkan pengecekan real-time `if (! auth()->user()->is_active)` di `RoleMiddleware` dan revokasi sesi tabel `sessions` saat akun dinonaktifkan/dihapus oleh Admin.
+  - Mengimplementasikan proteksi *One-Time Nonce Replay* (`Cache::add('sso_nonce:'.$nonce, ...)`) pada `SimpikatAuthService::verifySsoToken()`, menambahkan trait `Laravel\Sanctum\HasApiTokens` pada model `User` dengan masa kedaluwarsa token Sanctum 7 hari, serta memasang rate-limiting (`throttle`) pada rute SSO dan ganti password.
+* 🟢 **Keamanan Upload File, Anti-Fake GPS Karyawan, Validasi Koordinat & Sanitasi DOM XSS:** [SELESAI]
+  - Mengganti penggunaan `$file->getClientOriginalName()` pada seluruh controller presensi (`PresensiFotoController`, `MuridPresensiController`, `MagangPresensiController`, `KaryawanPresensiController`, `ProfileController`) dengan nama file acak kriptografis (`bin2hex(random_bytes(4))`) dan ekstensi tervalidasi MIME untuk menutup celah *Path Traversal* dan *Stored XSS*.
+  - Menambahkan validasi `validateGpsIntegrity()` pada `KaryawanPresensiController::store()` dan validasi batas koordinat geografis (`[-90, 90]`, `[-180, 180]`) pada `GeofencingService::parseCoordinates()`.
+  - Memvalidasi redirect eksternal pada `DokumenIzinController` terhadap daftar *trusted hosts* untuk mencegah *Open Redirect*, serta memperbaiki celah *DOM XSS* (`innerHTML`) pada `admin/lokasi_presensi/index.blade.php`, `admin/izin/index.blade.php`, `resources/js/searchable-select.js`, dan `resources/js/file-uploader.js`.
+* 🟢 **Integritas Transaksi Bisnis, Role Guard IDOR, & Optimasi Performa Query (N+1):** [SELESAI]
+  - Membungkus penyimpanan presensi multi-murid dan sinkronisasi izin/lupa lapor dalam `DB::transaction()`, mendeduplikasi `siswa_id[]` (`distinct`), serta memperbaiki `PresensiService::syncApprovedAttendance()` agar hanya menyinkronkan murid bimbingan tutor yang bersangkutan (bukan `Murid::pluck('id')->take(1)` acak) dan hanya menandai `JadwalSesi` sebagai `'selesai'` ketika status `'hadir'`.
+  - Menangani pengajuan Lupa Lapor Magang (`role === 'magang'`) secara utuh pada `KepsekDashboardController` dan `kepsek/lupa_lapor.blade.php`, memperbaiki target `user_id` pada `WebPushService::sendToUser()`, menambahkan guard `abort_if($magang->role !== 'magang', 404)` di `MagangController`, serta mencegah penghapusan/deaktivasi akun sendiri di `KaryawanController`.
+  - Mengeliminasi N+1 query pada `LaporanPresensiService`, `AnalyticsService`, `PayrollService`, `PresensiExport`, dan `KepsekDashboardController`.
+
 ## 10. QUALITY ASSURANCE & TESTING (TEST SUITE)
  
 * 🟢 **Standardisasi Penulisan Kode (Laravel Pint):** [SELESAI] `vendor/bin/pint --format agent` lolos 100% di seluruh file controller, model, view, seeder, dan migration.
-* 🟢 **Automated Testing Suite (PHPUnit):** [SELESAI] Seluruh **217 Feature & Unit Tests** lulus 100% (**1044 assertions**) mencakup seluruh alur presensi tutor, magang, admin, kepsek, murid mandiri single check-in, SSO SIMPIKAT, modul Quick Login multi-role, dan penugasan WFH magang.
+* 🟢 **Automated Testing Suite (PHPUnit):** [SELESAI] Seluruh **285 Feature & Unit Tests** lulus 100% (**1349 assertions**) mencakup seluruh alur presensi tutor, magang, admin, kepsek, murid mandiri single check-in, SSO SIMPIKAT, modul Quick Login multi-role, penugasan WFH magang, dan verifikasi audit keamanan menyeluruh (`ComprehensiveSystemAuditVerificationTest`).
 * 🟢 **Vite Production Assets:** [SELESAI] Kompilasi CSS & JS (`npm run build`) berjalan bersih tanpa error.
 
 ---

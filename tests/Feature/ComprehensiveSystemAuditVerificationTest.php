@@ -229,6 +229,13 @@ class ComprehensiveSystemAuditVerificationTest extends TestCase
             'jam_selesai' => '16:00',
             'status' => 'hadir',
         ]);
+
+        // Verifikasi halaman daftar Lupa Lapor Kepsek menampilkan nama Magang & instansi dengan benar serta dapat dicari
+        $listResponse = $this->actingAs($kepsek)->get(route('kepsek.lupa-lapor', ['cari' => $magangUser->nama_lengkap]));
+        $listResponse->assertStatus(200);
+        $listResponse->assertSee($magangUser->nama_lengkap);
+        $listResponse->assertSee('Universitas Audit');
+        $listResponse->assertSee('Mahasiswa Magang');
     }
 
     public function test_admin_magang_controller_blocks_operating_on_non_magang_user_and_prevents_self_delete(): void
