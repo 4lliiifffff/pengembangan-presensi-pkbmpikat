@@ -7,6 +7,7 @@ use App\Models\Presensi;
 use App\Models\Siswa;
 use App\Models\Tutor;
 use Carbon\Carbon;
+use Illuminate\Support\Collection;
 
 class PayrollService
 {
@@ -90,21 +91,25 @@ class PayrollService
     /**
      * Kalkulasi honorarium bulanan untuk seorang tutor spesifik berbasis tarif sesi SK.
      */
-    public function calculateTutorPayroll(Tutor $tutor, int $bulan, int $tahun): array
+    public function calculateTutorPayroll(Tutor $tutor, int $bulan, int $tahun, ?Collection $preloadedPresensis = null): array
     {
         $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfDay();
         $endDate = $startDate->copy()->endOfMonth()->endOfDay();
 
-        // Ambil presensi valid tutor ini (hadir + punya jam_selesai)
-        $presensis = Presensi::with(['murid', 'siswa', 'kategoriTutorial'])
-            ->where('tutor_id', $tutor->id)
-            ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
-            ->where('status', 'hadir')
-            ->whereNotNull('jam_selesai')
-            ->orderBy('tgl_presensi')
-            ->orderBy('jam_mulai')
-            ->orderBy('id')
-            ->get();
+        // Gunakan presensi yang telah di-preload secara batch jika tersedia, atau query mandiri jika satuan
+        if ($preloadedPresensis !== null) {
+            $presensis = $preloadedPresensis;
+        } else {
+            $presensis = Presensi::with(['murid', 'siswa', 'kategoriTutorial'])
+                ->where('tutor_id', $tutor->id)
+                ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+                ->where('status', 'hadir')
+                ->whereNotNull('jam_selesai')
+                ->orderBy('tgl_presensi')
+                ->orderBy('jam_mulai')
+                ->orderBy('id')
+                ->get();
+        }
 
         // Kelompokkan presensi: jika kategori/sesi bertipe Flat Pertemuan, gabungkan murid dalam 1 pertemuan yang sama
         $groupedSessions = [];
@@ -338,7 +343,21 @@ class PayrollService
      */
     public function generatePayrollSummary(int $bulan, int $tahun): array
     {
+        $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfDay();
+        $endDate = $startDate->copy()->endOfMonth()->endOfDay();
+
         $tutors = Tutor::orderBy('nama_lengkap')->get();
+
+        // Batch preload seluruh presensi seluruh tutor dalam 1 query optimal
+        $allPresensis = Presensi::with(['murid', 'siswa', 'kategoriTutorial'])
+            ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->where('status', 'hadir')
+            ->whereNotNull('jam_selesai')
+            ->orderBy('tgl_presensi')
+            ->orderBy('jam_mulai')
+            ->orderBy('id')
+            ->get()
+            ->groupBy('tutor_id');
 
         $payrollList = [];
         $totalAnggaranGlobal = 0.0;
@@ -346,7 +365,8 @@ class PayrollService
         $totalSesiGlobal = 0;
 
         foreach ($tutors as $tutor) {
-            $payroll = $this->calculateTutorPayroll($tutor, $bulan, $tahun);
+            $tutorPresensis = $allPresensis->get($tutor->id, collect());
+            $payroll = $this->calculateTutorPayroll($tutor, $bulan, $tahun, $tutorPresensis);
             $payrollList[] = $payroll;
 
             $totalAnggaranGlobal += $payroll['total_honor'];

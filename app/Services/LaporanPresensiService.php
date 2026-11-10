@@ -20,7 +20,7 @@ class LaporanPresensiService
     /**
      * Dapatkan data lengkap laporan presensi Tutor & KBM.
      */
-    public function getLaporanTutorData(array $filters): array
+    public function getLaporanTutorData(array $filters, bool $summaryOnly = false): array
     {
         $startDate = Carbon::parse($filters['start_date'] ?? Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString())->startOfDay();
         $endDate = Carbon::parse($filters['end_date'] ?? Carbon::now('Asia/Jakarta')->endOfDay()->toDateString())->endOfDay();
@@ -32,6 +32,50 @@ class LaporanPresensiService
         $lokasiId = $filters['lokasi_presensi_id'] ?? null;
         $jenjangId = $filters['jenjang_paket_id'] ?? null;
         $kelasId = $filters['kelas_id'] ?? null;
+
+        if ($summaryOnly) {
+            $countQuery = Presensi::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
+            if ($tutorId) {
+                $countQuery->where('tutor_id', $tutorId);
+            }
+            if ($muridId) {
+                $countQuery->where('murid_id', $muridId);
+            }
+            if ($modaFilter) {
+                $countQuery->where('moda_pembelajaran', $modaFilter);
+            }
+            if ($lokasiId) {
+                $countQuery->where('lokasi_presensi_id', $lokasiId);
+            }
+            if ($kelasId) {
+                $countQuery->whereHas('murid', fn ($q) => $q->where('kelas_id', $kelasId));
+            }
+            if ($jenjangId) {
+                $countQuery->whereHas('murid.relKelas', fn ($q) => $q->where('jenjang_paket_id', $jenjangId));
+            }
+            if ($statusFilter) {
+                if ($statusFilter === 'hadir') {
+                    $countQuery->where('status', 'hadir')->whereNotNull('foto_selesai');
+                } elseif ($statusFilter === 'proses') {
+                    $countQuery->whereNotNull('foto_mulai')->whereNull('foto_selesai');
+                } elseif ($statusFilter === 'izin') {
+                    $countQuery->whereIn('status', ['izin', 'sakit']);
+                } elseif ($statusFilter === 'alpha') {
+                    $countQuery->where('status', 'alpha');
+                }
+            }
+
+            return [
+                'totalSesi' => $countQuery->count(),
+                'totalHadir' => 0,
+                'totalProses' => 0,
+                'totalIzin' => 0,
+                'totalAlpha' => 0,
+                'totalJamKbm' => 0,
+                'totalHonorEstimasi' => 0,
+                'records' => collect(),
+            ];
+        }
 
         $query = Presensi::with(['tutor.user', 'murid.relKelas.masterJenjang', 'lokasiPresensi', 'kategoriTutorial'])
             ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
@@ -112,7 +156,7 @@ class LaporanPresensiService
     /**
      * Dapatkan data lengkap laporan presensi mandiri Murid.
      */
-    public function getLaporanMuridData(array $filters): array
+    public function getLaporanMuridData(array $filters, bool $summaryOnly = false): array
     {
         $startDate = Carbon::parse($filters['start_date'] ?? Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString())->startOfDay();
         $endDate = Carbon::parse($filters['end_date'] ?? Carbon::now('Asia/Jakarta')->endOfDay()->toDateString())->endOfDay();
@@ -122,6 +166,41 @@ class LaporanPresensiService
         $jenjangId = $filters['jenjang_paket_id'] ?? null;
         $statusFilter = $filters['status'] ?? null;
         $lokasiId = $filters['lokasi_presensi_id'] ?? null;
+
+        if ($summaryOnly) {
+            $countQuery = PresensiMandiriMurid::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
+            if ($muridId) {
+                $countQuery->where('murid_id', $muridId);
+            }
+            if ($kelasId) {
+                $countQuery->whereHas('murid', fn ($q) => $q->where('kelas_id', $kelasId));
+            }
+            if ($jenjangId) {
+                $countQuery->whereHas('murid.relKelas', fn ($q) => $q->where('jenjang_paket_id', $jenjangId));
+            }
+            if ($lokasiId) {
+                $countQuery->where('lokasi_presensi_id', $lokasiId);
+            }
+            if ($statusFilter) {
+                if ($statusFilter === 'hadir') {
+                    $countQuery->where('status', 'hadir');
+                } elseif ($statusFilter === 'terlambat') {
+                    $countQuery->where('status_kehadiran', 'terlambat');
+                } elseif (in_array($statusFilter, ['izin', 'sakit', 'alpha'])) {
+                    $countQuery->where('status', $statusFilter);
+                }
+            }
+
+            return [
+                'records' => collect(),
+                'totalPresensi' => $countQuery->count(),
+                'totalHadir' => 0,
+                'totalTerlambat' => 0,
+                'totalIzin' => 0,
+                'totalSakit' => 0,
+                'totalAlpha' => 0,
+            ];
+        }
 
         $query = PresensiMandiriMurid::with(['murid.relKelas.masterJenjang', 'lokasiPresensi'])
             ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
@@ -169,15 +248,15 @@ class LaporanPresensiService
     }
 
     /** Alias untuk backward compatibility */
-    public function getLaporanSiswaData(array $filters): array
+    public function getLaporanSiswaData(array $filters, bool $summaryOnly = false): array
     {
-        return $this->getLaporanMuridData($filters);
+        return $this->getLaporanMuridData($filters, $summaryOnly);
     }
 
     /**
      * Dapatkan data presensi Karyawan, Admin & Kepala Sekolah.
      */
-    public function getLaporanPegawaiData(array $filters): array
+    public function getLaporanPegawaiData(array $filters, bool $summaryOnly = false): array
     {
         $startDate = Carbon::parse($filters['start_date'] ?? Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString())->startOfDay();
         $endDate = Carbon::parse($filters['end_date'] ?? Carbon::now('Asia/Jakarta')->endOfDay()->toDateString())->endOfDay();
@@ -185,6 +264,30 @@ class LaporanPresensiService
         $userId = $filters['user_id'] ?? null;
         $roleFilter = $filters['role'] ?? null;
         $lokasiId = $filters['lokasi_presensi_id'] ?? null;
+
+        if ($summaryOnly) {
+            $countQuery = PresensiKaryawan::whereHas('user', function ($q) use ($roleFilter) {
+                if ($roleFilter) {
+                    $q->where('role', $roleFilter);
+                } else {
+                    $q->whereIn('role', ['admin', 'kepala_sekolah', 'karyawan']);
+                }
+            })->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
+
+            if ($userId) {
+                $countQuery->where('user_id', $userId);
+            }
+            if ($lokasiId) {
+                $countQuery->where('lokasi_presensi_id', $lokasiId);
+            }
+
+            return [
+                'records' => collect(),
+                'totalPresensi' => $countQuery->count(),
+                'totalHadir' => 0,
+                'totalProses' => 0,
+            ];
+        }
 
         $query = PresensiKaryawan::with(['user', 'lokasiPresensi'])
             ->whereHas('user', function ($q) use ($roleFilter) {
@@ -220,13 +323,33 @@ class LaporanPresensiService
     /**
      * Dapatkan data presensi Mahasiswa Magang / Siswa PKL.
      */
-    public function getLaporanMagangData(array $filters): array
+    public function getLaporanMagangData(array $filters, bool $summaryOnly = false): array
     {
         $startDate = Carbon::parse($filters['start_date'] ?? Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString())->startOfDay();
         $endDate = Carbon::parse($filters['end_date'] ?? Carbon::now('Asia/Jakarta')->endOfDay()->toDateString())->endOfDay();
 
         $userId = $filters['user_id'] ?? null;
         $lokasiId = $filters['lokasi_presensi_id'] ?? null;
+
+        if ($summaryOnly) {
+            $countQuery = PresensiKaryawan::whereHas('user', fn ($q) => $q->where('role', 'magang'))
+                ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
+
+            if ($userId) {
+                $countQuery->where('user_id', $userId);
+            }
+            if ($lokasiId) {
+                $countQuery->where('lokasi_presensi_id', $lokasiId);
+            }
+
+            return [
+                'records' => collect(),
+                'totalPresensi' => $countQuery->count(),
+                'totalHadir' => 0,
+                'totalProses' => 0,
+                'totalJamKerja' => 0,
+            ];
+        }
 
         $query = PresensiKaryawan::with(['user.magang', 'lokasiPresensi'])
             ->whereHas('user', fn ($q) => $q->where('role', 'magang'))
@@ -271,7 +394,7 @@ class LaporanPresensiService
     /**
      * Dapatkan data rekapitulasi perizinan dan pengajuan lupa lapor.
      */
-    public function getLaporanPerizinanData(array $filters): array
+    public function getLaporanPerizinanData(array $filters, bool $summaryOnly = false): array
     {
         $startDate = Carbon::parse($filters['start_date'] ?? Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString())->startOfDay();
         $endDate = Carbon::parse($filters['end_date'] ?? Carbon::now('Asia/Jakarta')->endOfDay()->toDateString())->endOfDay();
@@ -280,11 +403,10 @@ class LaporanPresensiService
         $status = $filters['status'] ?? null;
 
         // 1. Pengajuan Izin & Sakit
-        $izinQuery = PengajuanIzinSakit::with(['tutor.user', 'verifikator'])
-            ->where(function ($q) use ($startDate, $endDate) {
-                $q->whereBetween('tgl_mulai', [$startDate->toDateString(), $endDate->toDateString()])
-                    ->orWhereBetween('tgl_selesai', [$startDate->toDateString(), $endDate->toDateString()]);
-            });
+        $izinQuery = PengajuanIzinSakit::where(function ($q) use ($startDate, $endDate) {
+            $q->whereBetween('tgl_mulai', [$startDate->toDateString(), $endDate->toDateString()])
+                ->orWhereBetween('tgl_selesai', [$startDate->toDateString(), $endDate->toDateString()]);
+        });
 
         if ($tutorId) {
             $izinQuery->where('tutor_id', $tutorId);
@@ -293,11 +415,8 @@ class LaporanPresensiService
             $izinQuery->where('status', $status);
         }
 
-        $izinRecords = $izinQuery->orderByDesc('tgl_mulai')->get();
-
         // 2. Pengajuan Lupa Lapor
-        $lupaQuery = PengajuanLupaLapor::with(['tutor.user', 'murid', 'user.magang'])
-            ->whereBetween('tanggal', [$startDate->toDateString(), $endDate->toDateString()]);
+        $lupaQuery = PengajuanLupaLapor::whereBetween('tanggal', [$startDate->toDateString(), $endDate->toDateString()]);
 
         if ($tutorId) {
             $lupaQuery->where('tutor_id', $tutorId);
@@ -306,7 +425,20 @@ class LaporanPresensiService
             $lupaQuery->where('status', $status);
         }
 
-        $lupaRecords = $lupaQuery->orderByDesc('tanggal')->get();
+        if ($summaryOnly) {
+            return [
+                'izinRecords' => collect(),
+                'lupaRecords' => collect(),
+                'totalIzinSakit' => (clone $izinQuery)->count(),
+                'totalLupaLapor' => (clone $lupaQuery)->count(),
+                'totalPending' => 0,
+                'totalDisetujui' => 0,
+                'totalDitolak' => 0,
+            ];
+        }
+
+        $izinRecords = (clone $izinQuery)->with(['tutor.user', 'verifikator'])->orderByDesc('tgl_mulai')->get();
+        $lupaRecords = (clone $lupaQuery)->with(['tutor.user', 'murid', 'user.magang'])->orderByDesc('tanggal')->get();
 
         $totalIzinSakit = $izinRecords->count();
         $totalLupaLapor = $lupaRecords->count();
@@ -329,15 +461,13 @@ class LaporanPresensiService
     /**
      * Dapatkan data matriks presensi bulanan (Buku Induk Ledger Tanggal 1-31).
      */
-    public function getMatriksBulananMurid(int $bulan, int $tahun, ?int $kelasId = null, ?int $jenjangId = null): array
+    public function getMatriksBulananMurid(int $bulan, int $tahun, ?int $kelasId = null, ?int $jenjangId = null, bool $summaryOnly = false): array
     {
         $start = Carbon::createFromDate($tahun, $bulan, 1)->startOfDay();
         $end = $start->copy()->endOfMonth()->endOfDay();
         $daysInMonth = $start->daysInMonth;
 
-        $muridQuery = Murid::with(['relKelas.masterJenjang'])
-            ->where('status_murid', 'aktif')
-            ->orderBy('nama_murid');
+        $muridQuery = Murid::where('status_murid', 'aktif');
 
         if ($kelasId) {
             $muridQuery->where('kelas_id', $kelasId);
@@ -346,7 +476,20 @@ class LaporanPresensiService
             $muridQuery->whereHas('relKelas', fn ($q) => $q->where('jenjang_paket_id', $jenjangId));
         }
 
-        $murids = $muridQuery->get();
+        if ($summaryOnly) {
+            $totalCount = $muridQuery->count();
+
+            return [
+                'bulan' => $bulan,
+                'tahun' => $tahun,
+                'daysInMonth' => $daysInMonth,
+                'matrix' => [],
+                'totalMurid' => $totalCount,
+                'totalSiswa' => $totalCount,
+            ];
+        }
+
+        $murids = (clone $muridQuery)->with(['relKelas.masterJenjang'])->orderBy('nama_murid')->get();
 
         // Ambil data presensi mandiri dalam bulan ini dan indeks O(1)
         $presensis = PresensiMandiriMurid::whereBetween('tgl_presensi', [$start->toDateString(), $end->toDateString()])
@@ -447,9 +590,9 @@ class LaporanPresensiService
     }
 
     /** Alias untuk backward compatibility */
-    public function getMatriksBulananSiswa(int $bulan, int $tahun, ?int $kelasId = null, ?int $jenjangId = null): array
+    public function getMatriksBulananSiswa(int $bulan, int $tahun, ?int $kelasId = null, ?int $jenjangId = null, bool $summaryOnly = false): array
     {
-        return $this->getMatriksBulananMurid($bulan, $tahun, $kelasId, $jenjangId);
+        return $this->getMatriksBulananMurid($bulan, $tahun, $kelasId, $jenjangId, $summaryOnly);
     }
 
     /**

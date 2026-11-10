@@ -49,13 +49,13 @@ class LaporanController extends Controller
             'kelas_id' => $request->get('kelas_id'),
         ];
 
-        // 1. Ambil Data Tab Spesifik & Agregat
-        $tutorData = $this->laporanService->getLaporanTutorData($filters);
-        $siswaData = $this->laporanService->getLaporanSiswaData($filters);
-        $pegawaiData = $this->laporanService->getLaporanPegawaiData($filters);
-        $magangData = $this->laporanService->getLaporanMagangData($filters);
-        $perizinanData = $this->laporanService->getLaporanPerizinanData($filters);
-        $matriksData = $this->laporanService->getMatriksBulananSiswa($bulan, $tahun, $filters['kelas_id'], $filters['jenjang_paket_id']);
+        // 1. Ambil Data Tab Spesifik (full data hanya untuk tab yang aktif, tab lain diringkas untuk badge count)
+        $tutorData = $this->laporanService->getLaporanTutorData($filters, $activeTab !== 'tutor');
+        $siswaData = $this->laporanService->getLaporanSiswaData($filters, ! in_array($activeTab, ['murid', 'siswa']));
+        $pegawaiData = $this->laporanService->getLaporanPegawaiData($filters, $activeTab !== 'pegawai');
+        $magangData = $this->laporanService->getLaporanMagangData($filters, $activeTab !== 'magang');
+        $perizinanData = $this->laporanService->getLaporanPerizinanData($filters, $activeTab !== 'perizinan');
+        $matriksData = $this->laporanService->getMatriksBulananSiswa($bulan, $tahun, $filters['kelas_id'], $filters['jenjang_paket_id'], $activeTab !== 'matriks');
 
         // 2. Data Visual Charts
         $chartData = $this->laporanService->getVisualChartData($startDate, $endDate);
@@ -165,12 +165,12 @@ class LaporanController extends Controller
             'kelas_id' => $request->get('kelas_id'),
         ];
 
-        $tutorData = $this->laporanService->getLaporanTutorData($filters);
-        $siswaData = $this->laporanService->getLaporanSiswaData($filters);
-        $pegawaiData = $this->laporanService->getLaporanPegawaiData($filters);
-        $magangData = $this->laporanService->getLaporanMagangData($filters);
-        $perizinanData = $this->laporanService->getLaporanPerizinanData($filters);
-        $matriksData = $this->laporanService->getMatriksBulananSiswa($bulan, $tahun, $filters['kelas_id'], $filters['jenjang_paket_id']);
+        $tutorData = $this->laporanService->getLaporanTutorData($filters, $tab !== 'tutor');
+        $siswaData = $this->laporanService->getLaporanSiswaData($filters, ! in_array($tab, ['murid', 'siswa']));
+        $pegawaiData = $this->laporanService->getLaporanPegawaiData($filters, $tab !== 'pegawai');
+        $magangData = $this->laporanService->getLaporanMagangData($filters, $tab !== 'magang');
+        $perizinanData = $this->laporanService->getLaporanPerizinanData($filters, $tab !== 'perizinan');
+        $matriksData = $this->laporanService->getMatriksBulananSiswa($bulan, $tahun, $filters['kelas_id'], $filters['jenjang_paket_id'], $tab !== 'matriks');
 
         $tanggalCetak = Carbon::now('Asia/Jakarta');
 

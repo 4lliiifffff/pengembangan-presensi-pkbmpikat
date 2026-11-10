@@ -46,7 +46,7 @@ class JadwalSesiKbmController extends Controller
         }
 
         // ── TAB 1: Query Sesi KBM Harian seluruh tutor pada tanggal terpilih ──
-        $query = JadwalSesi::with(['siswa.relKelas.jenjangPaket', 'tutor.user', 'kategoriTutorial', 'presensi', 'lokasiPresensi'])
+        $query = JadwalSesi::with(['murid.relKelas.jenjangPaket', 'tutor.user', 'kategoriTutorial', 'presensi', 'lokasiPresensi'])
             ->whereDate('tanggal_rencana', $selectedDate);
 
         if ($request->filled('tutor_id')) {
@@ -86,7 +86,7 @@ class JadwalSesiKbmController extends Controller
         ];
 
         // ── TAB 2: Query Master Pola Rutin KBM ──
-        $rutinQuery = JadwalRutin::with(['siswa.relKelas.jenjangPaket', 'tutor.user', 'kategoriTutorial', 'lokasiPresensi'])
+        $rutinQuery = JadwalRutin::with(['murid.relKelas.jenjangPaket', 'tutor.user', 'kategoriTutorial', 'lokasiPresensi'])
             ->withCount('jadwalSesis');
 
         if ($request->filled('tutor_id')) {
@@ -100,7 +100,7 @@ class JadwalSesiKbmController extends Controller
         if ($request->filled('search')) {
             $search = $request->input('search');
             $rutinQuery->where(function ($q) use ($search) {
-                $q->whereHas('siswa', fn ($s) => $s->where('nama_murid', 'like', "%{$search}%"))
+                $q->whereHas('murid', fn ($s) => $s->where('nama_murid', 'like', "%{$search}%"))
                     ->orWhereHas('tutor', fn ($t) => $t->where('nama_lengkap', 'like', "%{$search}%"))
                     ->orWhere('keterangan', 'like', "%{$search}%");
             });
@@ -133,7 +133,8 @@ class JadwalSesiKbmController extends Controller
         ])->count();
 
         // ── Data Pendukung untuk Form / Modal Terpadu ──
-        $tutors = Tutor::whereHas('user', fn ($u) => $u->where('is_active', true))
+        $tutors = Tutor::with('user')
+            ->whereHas('user', fn ($u) => $u->where('is_active', true))
             ->orderBy('nama_lengkap')
             ->get();
 
