@@ -74,7 +74,7 @@
                                 <ion-icon name="time-outline"></ion-icon> <span>Lihat Status Pengajuan Lupa Lapor</span>
                             </a>
                         @else
-                            <a href="{{ route('magang.lupa-lapor', ['tanggal' => $unclosedPastSession->tgl_presensi, 'jam_mulai' => $jamMulaiUnclosed]) }}"
+                            <a href="{{ route('magang.lupa-lapor', ['tanggal' => $tglUnclosed->toDateString(), 'jam_mulai' => $jamMulaiUnclosed]) }}"
                                 class="profileBtnPrimary btnBannerActionPrimary" style="background: #d97706; border-color: #d97706; color: #ffffff !important; font-weight: 700;">
                                 <ion-icon name="paper-plane-outline"></ion-icon> <span>Ajukan Lupa Lapor (Data Terisi Otomatis)</span>
                             </a>

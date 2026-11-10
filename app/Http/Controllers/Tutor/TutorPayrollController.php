@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Tutor\Concerns\ResolvesTutor;
 use App\Services\PayrollService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class TutorPayrollController extends Controller
 {
+    use ResolvesTutor;
+
     public function __construct(protected PayrollService $payrollService) {}
 
     /**
@@ -18,7 +20,11 @@ class TutorPayrollController extends Controller
      */
     public function index(Request $request)
     {
-        $tutor = Auth::user()->tutor;
+        $tutor = $this->resolveTutor();
+        if (! $tutor) {
+            return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
+        }
+
         $bulan = (int) $request->get('bulan', Carbon::now()->month);
         $tahun = (int) $request->get('tahun', Carbon::now()->year);
 
@@ -33,7 +39,11 @@ class TutorPayrollController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        $tutor = Auth::user()->tutor;
+        $tutor = $this->resolveTutor();
+        if (! $tutor) {
+            return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
+        }
+
         $bulan = (int) $request->get('bulan', Carbon::now()->month);
         $tahun = (int) $request->get('tahun', Carbon::now()->year);
 

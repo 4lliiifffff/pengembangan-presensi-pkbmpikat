@@ -41,6 +41,10 @@ class ProfileController extends Controller
             return redirect()->route('magang.profil');
         }
 
+        if (in_array($user->role, ['murid', 'siswa'], true)) {
+            return redirect()->route('murid.profil');
+        }
+
         return view('tutor.profil', compact('hadirCount', 'izinCount'));
     }
 

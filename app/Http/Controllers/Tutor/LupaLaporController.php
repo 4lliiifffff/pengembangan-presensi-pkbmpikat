@@ -52,7 +52,9 @@ class LupaLaporController extends Controller
             })
             ->whereNull('jam_selesai')
             ->whereNull('foto_selesai')
-            ->where('status', '!=', 'hadir')
+            ->where(function ($q) {
+                $q->whereNull('status')->orWhereNotIn('status', ['izin', 'sakit', 'alpha']);
+            })
             ->whereNotIn('tgl_presensi', $approvedLupaDates)
             ->orderByDesc('tgl_presensi')
             ->get();

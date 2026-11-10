@@ -33,7 +33,8 @@
 
     {{-- 5. Menu Lainnya (Buka Bottom Drawer) --}}
     @php
-        $isMagangDrawerActive = request()->routeIs('magang.profil*') && request()->has('tab');
+        $isMagangDrawerActive = request()->routeIs('magang.lupa-lapor*') ||
+                                (request()->routeIs('magang.profil*') && request()->has('tab'));
     @endphp
     <button type="button" class="navItem {{ $isMagangDrawerActive ? 'active' : '' }}" onclick="toggleNavDrawer('navDrawerMagang')" aria-label="Menu Lainnya">
         <div class="navIconWrap">
@@ -89,7 +90,7 @@
                     </a>
 
                     <a href="{{ route('magang.lupa-lapor') }}" class="navDrawerCard {{ request()->routeIs('magang.lupa-lapor*') ? 'active' : '' }}">
-                        <div class="navCardIcon amber" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">
+                        <div class="navCardIcon amber">
                             <ion-icon name="time-outline"></ion-icon>
                         </div>
                         <div class="navCardMeta">

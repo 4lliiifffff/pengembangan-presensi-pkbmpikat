@@ -64,7 +64,7 @@
                         Sesi KBM bersama <strong>{{ $siswaUnclosed }}</strong> pada <strong>{{ $tglUnclosed->translatedFormat('l, d F Y') }}</strong> (Mulai: {{ $jamMulaiUnclosed }} WIB) belum tercatat selesai (<em>checkout</em>). Sesi ini <strong>belum masuk perhitungan honorarium SK</strong> hingga Anda mengajukan Lupa Lapor dan disetujui Kepala Sekolah.
                     </div>
                     <div class="statusBannerActions">
-                        <a href="{{ route('tutor.lupa-lapor', ['tanggal' => $unclosedPastSession->tgl_presensi, 'siswa_id' => $unclosedPastSession->murid_id ?? $unclosedPastSession->siswa_id, 'jam_mulai' => $jamMulaiUnclosed]) }}"
+                        <a href="{{ route('tutor.lupa-lapor', ['tanggal' => $tglUnclosed->toDateString(), 'siswa_id' => $unclosedPastSession->murid_id ?? $unclosedPastSession->siswa_id, 'jam_mulai' => $jamMulaiUnclosed]) }}"
                             class="profileBtnPrimary btnBannerActionPrimary tutorAlert" style="font-weight: 700; color: #ffffff !important;">
                             <ion-icon name="paper-plane-outline"></ion-icon> <span>Ajukan Lupa Lapor (Data Terisi Otomatis)</span>
                         </a>

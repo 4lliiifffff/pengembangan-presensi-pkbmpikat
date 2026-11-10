@@ -245,7 +245,9 @@ class TutorDashboardController extends Controller
                 })
                 ->whereNull('jam_selesai')
                 ->whereNull('foto_selesai')
-                ->where('status', '!=', 'hadir')
+                ->where(function ($q) {
+                    $q->whereNull('status')->orWhereNotIn('status', ['izin', 'sakit', 'alpha']);
+                })
                 ->whereNotIn('tgl_presensi', $approvedLupaDates);
 
             $unclosedPastCount = (clone $unclosedPastSessionQuery)->count();
@@ -258,7 +260,7 @@ class TutorDashboardController extends Controller
             $unclosedSessionHasPending = false;
             if ($unclosedPastSession) {
                 $unclosedSessionHasPending = PengajuanLupaLapor::where('tutor_id', $tutor->id)
-                    ->where('tanggal', $unclosedPastSession->tgl_presensi)
+                    ->whereDate('tanggal', Carbon::parse($unclosedPastSession->tgl_presensi)->toDateString())
                     ->where('status', 'pending')
                     ->exists();
             }
@@ -278,7 +280,6 @@ class TutorDashboardController extends Controller
             'unclosedPastCount' => $unclosedPastCount ?? 0,
             'pendingLupaLaporCount' => $pendingLupaLaporCount ?? 0,
             'unclosedSessionHasPending' => $unclosedSessionHasPending ?? false,
-            'pendingLupaLaporCount' => $pendingLupaLaporCount ?? 0,
         ]);
     }
 
@@ -336,8 +337,8 @@ class TutorDashboardController extends Controller
             // Proses = sudah masuk tapi belum pulang
             $query->whereNotNull('foto_mulai')->whereNull('foto_selesai');
         } elseif ($statusFilter === 'izin') {
-            // Izin = status izin (ditetapkan oleh admin)
-            $query->where('status', 'izin');
+            // Izin/Sakit = status izin atau sakit (ditetapkan oleh admin/kepsek)
+            $query->whereIn('status', ['izin', 'sakit']);
         }
 
         // Ambil data dengan relasi siswa, diurutkan terbaru dulu, dengan pagination
@@ -355,7 +356,7 @@ class TutorDashboardController extends Controller
             ->whereYear('tgl_presensi', $date->year);
 
         $hadir = (clone $qBase)->where('status', 'hadir')->whereNotNull('foto_selesai')->count();
-        $izin = (clone $qBase)->where('status', 'izin')->count();
+        $izin = (clone $qBase)->whereIn('status', ['izin', 'sakit'])->count();
         $total = (clone $qBase)->count();
         // Persentase kehadiran: hadir / total × 100, rounded ke integer
         $persentase = $total > 0 ? round(($hadir / $total) * 100) : 0;

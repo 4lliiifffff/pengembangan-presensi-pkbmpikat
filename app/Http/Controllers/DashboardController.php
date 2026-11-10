@@ -58,7 +58,7 @@ class DashboardController extends Controller
         $counts = [
             'total_sesi' => $totalSesiHariIni,
             'hadir' => $this->countHadir($today),
-            'izin' => Presensi::where('status', 'izin')
+            'izin' => Presensi::whereIn('status', ['izin', 'sakit'])
                 ->whereDate('tgl_presensi', $today)
                 ->count(),
             'pending_total' => $pendingTotal,
@@ -142,8 +142,8 @@ class DashboardController extends Controller
                 } elseif ($p->foto_mulai) {
                     $p->status_label = 'SEDANG BERJALAN';
                     $p->status_class = 'pending';
-                } elseif ($p->status === 'izin') {
-                    $p->status_label = 'IZIN';
+                } elseif (in_array($p->status, ['izin', 'sakit'], true)) {
+                    $p->status_label = strtoupper($p->status);
                     $p->status_class = 'izin';
                 } else {
                     $p->status_label = 'BELUM ABSEN';

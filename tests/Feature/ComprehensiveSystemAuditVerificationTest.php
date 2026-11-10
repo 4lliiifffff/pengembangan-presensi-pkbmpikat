@@ -297,4 +297,54 @@ class ComprehensiveSystemAuditVerificationTest extends TestCase
         $response->assertSessionHas('warning');
         $this->assertDatabaseCount('presensi_karyawan', 0);
     }
+
+    public function test_magang_clock_in_sets_dashboard_status_to_proses_and_detects_unclosed_past_hadir_session(): void
+    {
+        $magangUser = User::factory()->create(['role' => 'magang', 'is_active' => true]);
+        Magang::create([
+            'user_id' => $magangUser->id,
+            'asal_instansi' => 'Universitas Audit Magang',
+            'status' => 'aktif',
+        ]);
+
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
+        $yesterday = Carbon::yesterday('Asia/Jakarta')->toDateString();
+
+        // Sesi kemarin yang masuk melalui kamera (status = 'hadir') namun lupa absen pulang
+        PresensiKaryawan::create([
+            'user_id' => $magangUser->id,
+            'tgl_presensi' => $yesterday,
+            'jam_mulai' => '08:00:00',
+            'foto_mulai' => 'presensi_magang/1/kemarin.jpg',
+            'jam_selesai' => null,
+            'foto_selesai' => null,
+            'status' => 'hadir',
+        ]);
+
+        // Sesi hari ini yang baru absen masuk melalui kamera (status = 'hadir', foto_selesai = null)
+        PresensiKaryawan::create([
+            'user_id' => $magangUser->id,
+            'tgl_presensi' => $today,
+            'jam_mulai' => '08:10:00',
+            'foto_mulai' => 'presensi_magang/1/hari_ini.jpg',
+            'jam_selesai' => null,
+            'foto_selesai' => null,
+            'status' => 'hadir',
+        ]);
+
+        $response = $this->actingAs($magangUser)->get(route('magang.dashboard'));
+        $response->assertStatus(200);
+        $response->assertViewHas('todayStatus', 'proses');
+        $response->assertViewHas('unclosedPastSession', function ($session) use ($yesterday) {
+            return $session !== null && Carbon::parse($session->tgl_presensi)->toDateString() === $yesterday;
+        });
+    }
+
+    public function test_murid_accessing_generic_profil_route_is_redirected_to_murid_profil(): void
+    {
+        $muridUser = User::factory()->create(['role' => 'murid', 'is_active' => true]);
+
+        $response = $this->actingAs($muridUser)->get(route('profil.index'));
+        $response->assertRedirect(route('murid.profil'));
+    }
 }

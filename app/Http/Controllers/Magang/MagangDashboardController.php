@@ -29,10 +29,12 @@ class MagangDashboardController extends Controller
 
         $todayStatus = 'belum';
         if ($todayPresensi) {
-            if (($todayPresensi->foto_mulai && $todayPresensi->foto_selesai) || ($todayPresensi->jam_mulai && $todayPresensi->jam_selesai) || $todayPresensi->status === 'hadir') {
+            if (($todayPresensi->foto_mulai && $todayPresensi->foto_selesai) || ($todayPresensi->jam_mulai && $todayPresensi->jam_selesai)) {
                 $todayStatus = 'selesai';
             } elseif ($todayPresensi->foto_mulai || $todayPresensi->jam_mulai) {
                 $todayStatus = 'proses';
+            } elseif ($todayPresensi->status === 'hadir') {
+                $todayStatus = 'selesai';
             }
         }
 
@@ -47,9 +49,7 @@ class MagangDashboardController extends Controller
             ->whereYear('tgl_presensi', $currentYear)
             ->where(function ($q) {
                 $q->whereNotNull('foto_selesai')
-                    ->orWhereNotNull('jam_selesai')
-                    ->orWhere('status', 'hadir')
-                    ->orWhere('status_kehadiran', 'H');
+                    ->orWhereNotNull('jam_selesai');
             })
             ->count();
 
@@ -67,6 +67,7 @@ class MagangDashboardController extends Controller
         $approvedLupaDates = PengajuanLupaLapor::where('user_id', $user->id)
             ->where('status', 'disetujui')
             ->pluck('tanggal')
+            ->map(fn ($d) => Carbon::parse($d)->toDateString())
             ->toArray();
 
         // Cek sesi lampau yang benar-benar belum presensi pulang (terlewat checkout & belum disetujui)
@@ -77,8 +78,9 @@ class MagangDashboardController extends Controller
                 $q->whereNotNull('foto_mulai')->orWhereNotNull('jam_mulai');
             })
             ->whereNull('jam_selesai')
+            ->whereNull('foto_selesai')
             ->where(function ($q) {
-                $q->whereNull('status')->orWhere('status', '!=', 'hadir');
+                $q->whereNull('status')->orWhereNotIn('status', ['izin', 'sakit', 'alpha']);
             })
             ->whereNotIn('tgl_presensi', $approvedLupaDates)
             ->orderByDesc('tgl_presensi')
@@ -96,7 +98,7 @@ class MagangDashboardController extends Controller
         $unclosedSessionHasPending = false;
         if ($unclosedPastSession) {
             $unclosedSessionHasPending = PengajuanLupaLapor::where('user_id', $user->id)
-                ->where('tanggal', $unclosedPastSession->tgl_presensi)
+                ->whereDate('tanggal', Carbon::parse($unclosedPastSession->tgl_presensi)->toDateString())
                 ->where('status', 'pending')
                 ->exists();
         }

@@ -8,7 +8,7 @@
             @endif
             <a href="{{ route('profil.index') }}" aria-label="Buka Profil" class="text-no-decor flex-shrink-0">
                 @if(auth()->check() && auth()->user()->foto)
-                    <img src="{{ auth()->user()->foto_url }}" class="avatar" alt="Avatar" class="object-cover" />
+                    <img src="{{ auth()->user()->foto_url }}" class="avatar object-cover" alt="Avatar" />
                 @else
                     <div class="avatar" title="{{ $roleTitle ?? 'Profil' }}">
                         {{ strtoupper(substr(auth()->user()->nama_lengkap ?? auth()->user()->name ?? 'U', 0, 1)) }}
@@ -20,7 +20,16 @@
                     {{ $titleName ?? (auth()->check() ? (auth()->user()->nama_lengkap ?? (auth()->user()->name ?? 'Pengguna')) : 'Pengguna') }}
                 </div>
                 <div class="sub">
-                    {{ $subTitle ?? (auth()->check() ? (auth()->user()->role === 'admin' ? 'Admin PKBM' : (auth()->user()->role === 'kepala_sekolah' ? 'Kepala Sekolah' : 'Tutor PKBM')) : 'Sistem Presensi PKBM Pikat') }}
+                    @php
+                        $defaultRoleSubtitle = match (auth()->user()?->role) {
+                            'admin' => 'Admin PKBM',
+                            'kepala_sekolah' => 'Kepala Sekolah',
+                            'magang' => 'Mahasiswa Magang',
+                            'murid', 'siswa' => 'Murid PKBM',
+                            default => 'Tutor PKBM',
+                        };
+                    @endphp
+                    {{ $subTitle ?? (auth()->check() ? $defaultRoleSubtitle : 'Sistem Presensi PKBM Pikat') }}
                 </div>
             </div>
         </div>

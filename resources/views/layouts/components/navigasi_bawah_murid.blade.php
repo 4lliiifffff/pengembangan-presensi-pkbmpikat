@@ -1,39 +1,39 @@
 <nav class="bottomNavAdmin">
     {{-- 1. Absen Murid --}}
-    <a href="{{ route('murid.presensi') }}" class="navItem {{ request()->routeIs('murid.presensi*') ? 'active' : '' }}" aria-label="Absen Murid">
+    <a href="{{ route('murid.presensi') }}" class="navItem {{ request()->routeIs('murid.presensi*') || request()->routeIs('siswa.presensi*') ? 'active' : '' }}" aria-label="Absen Murid">
         <div class="navIconWrap">
-            <ion-icon name="{{ request()->routeIs('murid.presensi*') ? 'camera' : 'camera-outline' }}"></ion-icon>
+            <ion-icon name="{{ request()->routeIs('murid.presensi*') || request()->routeIs('siswa.presensi*') ? 'camera' : 'camera-outline' }}"></ion-icon>
         </div>
         <span>Absen</span>
     </a>
 
     {{-- 2. Riwayat Presensi --}}
-    <a href="{{ route('murid.riwayat') }}" class="navItem {{ request()->routeIs('murid.riwayat*') ? 'active' : '' }}" aria-label="Riwayat Murid">
+    <a href="{{ route('murid.riwayat') }}" class="navItem {{ request()->routeIs('murid.riwayat*') || request()->routeIs('siswa.riwayat*') ? 'active' : '' }}" aria-label="Riwayat Murid">
         <div class="navIconWrap">
-            <ion-icon name="{{ request()->routeIs('murid.riwayat*') ? 'time' : 'time-outline' }}"></ion-icon>
+            <ion-icon name="{{ request()->routeIs('murid.riwayat*') || request()->routeIs('siswa.riwayat*') ? 'time' : 'time-outline' }}"></ion-icon>
         </div>
         <span>Riwayat</span>
     </a>
 
     {{-- 3. DASHBOARD (CENTER PROMINENT HERO ANCHOR) --}}
-    <a href="{{ route('murid.dashboard') }}" class="navItemCenter {{ request()->routeIs('murid.dashboard') ? 'active' : '' }}" aria-label="Dashboard Murid">
+    <a href="{{ route('murid.dashboard') }}" class="navItemCenter {{ request()->routeIs('murid.dashboard') || request()->routeIs('siswa.dashboard') ? 'active' : '' }}" aria-label="Dashboard Murid">
         <div class="navCenterCircle">
-            <ion-icon name="{{ request()->routeIs('murid.dashboard') ? 'grid' : 'grid-outline' }}"></ion-icon>
+            <ion-icon name="{{ request()->routeIs('murid.dashboard') || request()->routeIs('siswa.dashboard') ? 'grid' : 'grid-outline' }}"></ion-icon>
         </div>
         <span class="navCenterLabel">Dashboard</span>
     </a>
 
     {{-- 4. Jadwal & Agenda Murid --}}
-    <a href="{{ route('murid.jadwal') }}" class="navItem {{ request()->routeIs('murid.jadwal*') ? 'active' : '' }}" aria-label="Jadwal Murid">
+    <a href="{{ route('murid.jadwal') }}" class="navItem {{ request()->routeIs('murid.jadwal*') || request()->routeIs('siswa.jadwal*') ? 'active' : '' }}" aria-label="Jadwal Murid">
         <div class="navIconWrap">
-            <ion-icon name="{{ request()->routeIs('murid.jadwal*') ? 'calendar' : 'calendar-outline' }}"></ion-icon>
+            <ion-icon name="{{ request()->routeIs('murid.jadwal*') || request()->routeIs('siswa.jadwal*') ? 'calendar' : 'calendar-outline' }}"></ion-icon>
         </div>
         <span>Jadwal</span>
     </a>
 
     {{-- 5. Menu Lainnya (Buka Bottom Drawer) --}}
     @php
-        $isMuridDrawerActive = request()->routeIs('murid.profil*');
+        $isMuridDrawerActive = request()->routeIs('murid.profil*') || request()->routeIs('siswa.profil*');
     @endphp
     <button type="button" class="navItem {{ $isMuridDrawerActive ? 'active' : '' }}" onclick="toggleNavDrawer('navDrawerMurid')" aria-label="Menu Lainnya">
         <div class="navIconWrap">
