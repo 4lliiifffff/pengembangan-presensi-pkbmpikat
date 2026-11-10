@@ -45,8 +45,15 @@ class PresensiExport implements FromCollection, WithCustomStartCell, WithEvents,
 
     public function collection()
     {
+        $startStr = $this->startDate instanceof \DateTimeInterface
+            ? $this->startDate->format('Y-m-d')
+            : Carbon::parse((string) $this->startDate)->toDateString();
+        $endStr = $this->endDate instanceof \DateTimeInterface
+            ? $this->endDate->format('Y-m-d')
+            : Carbon::parse((string) $this->endDate)->toDateString();
+
         $query = Presensi::with(['siswa.relKelas', 'tutor'])
-            ->whereBetween('tgl_presensi', [$this->startDate, $this->endDate]);
+            ->whereBetween('tgl_presensi', [$startStr, $endStr]);
 
         if ($this->tutorId) {
             $query->where('tutor_id', $this->tutorId);

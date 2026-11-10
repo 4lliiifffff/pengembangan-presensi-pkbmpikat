@@ -27,8 +27,15 @@ trait ResolvesKepsek
 
         if (($hasNik && $nik !== '') || ($hasEmail && $email !== '')) {
             $kepsek = KepalaSekolah::query()
-                ->where(fn ($q) => $hasNik && $nik !== '' ? $q->where('nik', $nik) : $q)
-                ->where(fn ($q) => $hasEmail && $email !== '' ? $q->orWhere('email', $email) : $q)
+                ->whereNull('user_id')
+                ->where(function ($q) use ($nik, $email, $hasNik, $hasEmail) {
+                    if ($hasNik && $nik !== '') {
+                        $q->where('nik', $nik);
+                    }
+                    if ($hasEmail && $email !== '') {
+                        $q->orWhere('email', $email);
+                    }
+                })
                 ->first();
         }
 

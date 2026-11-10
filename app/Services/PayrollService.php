@@ -98,7 +98,7 @@ class PayrollService
         // Ambil presensi valid tutor ini (hadir + punya jam_selesai)
         $presensis = Presensi::with(['murid', 'siswa', 'kategoriTutorial'])
             ->where('tutor_id', $tutor->id)
-            ->whereBetween('tgl_presensi', [$startDate, $endDate])
+            ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
             ->where('status', 'hadir')
             ->whereNotNull('jam_selesai')
             ->orderBy('tgl_presensi')

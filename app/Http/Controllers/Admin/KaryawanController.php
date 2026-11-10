@@ -14,6 +14,7 @@ use App\Models\Murid;
 use App\Models\Tutor;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
@@ -315,14 +316,31 @@ class KaryawanController extends Controller
 
     public function destroy($id)
     {
-        User::findOrFail($id)->delete();
+        $user = User::findOrFail($id);
 
-        return back();
+        if ((int) $user->id === (int) auth()->id()) {
+            return back()->with('warning', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif.');
+        }
+
+        if (Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+        }
+
+        $user->delete();
+
+        return back()->with('success', 'Akun pengguna berhasil dihapus.');
     }
 
     public function status(Request $request, $id)
     {
         $data = User::findOrFail($id);
+
+        if ((int) $data->id === (int) auth()->id()) {
+            return redirect()
+                ->route('admin.karyawan.index')
+                ->with('warning', 'Anda tidak dapat menonaktifkan akun Anda sendiri yang sedang digunakan.');
+        }
+
         if (! Schema::hasColumn('users', 'is_active')) {
             return redirect()
                 ->route('admin.karyawan.index')
@@ -334,6 +352,10 @@ class KaryawanController extends Controller
             : ($data->is_active ? 0 : 1);
 
         $data->update(['is_active' => $newStatus]);
+
+        if (! $newStatus && Schema::hasTable('sessions')) {
+            DB::table('sessions')->where('user_id', $data->id)->delete();
+        }
 
         $statusText = $newStatus ? 'diaktifkan' : 'dinonaktifkan';
 

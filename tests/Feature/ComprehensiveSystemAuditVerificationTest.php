@@ -1,0 +1,293 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Kelas;
+use App\Models\LokasiPresensi;
+use App\Models\Magang;
+use App\Models\PengajuanIzinSakit;
+use App\Models\PengajuanLupaLapor;
+use App\Models\Presensi;
+use App\Models\PresensiKaryawan;
+use App\Models\Siswa;
+use App\Models\Tutor;
+use App\Models\User;
+use App\Services\GeofencingService;
+use App\Services\SimpikatAuthService;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class ComprehensiveSystemAuditVerificationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('public');
+        Cache::flush();
+    }
+
+    public function test_quick_login_is_disabled_even_when_app_debug_is_true_if_explicit_flag_is_false(): void
+    {
+        $originalEnv = $this->app['env'];
+        try {
+            $this->app['env'] = 'production';
+            Config::set('app.env', 'production');
+            Config::set('app.debug', true);
+            Config::set('auth.quick_login', false);
+
+            $this->assertFalse(User::isQuickLoginEnabled());
+
+            $response = $this->get('/quick-login/admin');
+            $response->assertRedirect(route('login'));
+            $this->assertGuest();
+        } finally {
+            $this->app['env'] = $originalEnv;
+        }
+    }
+
+    public function test_deactivated_user_is_logged_out_immediately_by_role_middleware(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'is_active' => false,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.dashboard'));
+
+        $response->assertRedirect('/login');
+        $this->assertGuest();
+    }
+
+    public function test_sso_token_cannot_be_replayed_a_second_time(): void
+    {
+        $ssoService = app(SimpikatAuthService::class);
+        DB::connection('simpikat')->table('pengguna')->updateOrInsert(
+            ['nama_pengguna' => 'admin_replay_test'],
+            [
+                'nama' => 'Admin Replay Test',
+                'email' => 'admin_replay_test@simpikat.sch.id',
+                'kata_sandi' => bcrypt('12345678'),
+                'peran' => 'admin',
+                'status' => 'aktif',
+            ]
+        );
+
+        $token = $ssoService->generateSsoToken('admin_replay_test', 'presensi', 120);
+
+        // Penggunaan pertama harus berhasil
+        $firstResponse = $this->get(route('sso.simpikat', ['token' => $token]));
+        $firstResponse->assertRedirect(route('admin.dashboard'));
+
+        auth()->logout();
+
+        // Penggunaan kedua (replay attack) dengan token yang sama harus ditolak
+        $replayResponse = $this->get(route('sso.simpikat', ['token' => $token]));
+        $replayResponse->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_tutor_presensi_deduplicates_duplicate_siswa_ids_and_sanitizes_filename(): void
+    {
+        $tutorUser = User::factory()->create(['role' => 'tutor', 'is_active' => true]);
+        $tutor = Tutor::create([
+            'user_id' => $tutorUser->id,
+            'nik' => 'TUTOR-AUDIT-01',
+            'nama_lengkap' => 'Tutor Audit',
+            'email' => 'tutor_audit@pkbmpikat.com',
+        ]);
+
+        $kelas = Kelas::create(['nama_kelas' => 'Paket C Audit']);
+        $siswa = Siswa::create([
+            'nama_murid' => 'Siswa Audit',
+            'no_absen' => 'AUD-01',
+            'nama_wali' => 'Wali Audit',
+            'no_hp' => '081234567890',
+            'kelas_id' => $kelas->id,
+            'tutor_id' => $tutor->id,
+        ]);
+
+        $lokasi = LokasiPresensi::create([
+            'nama_lokasi' => 'Kampus Audit',
+            'latitude' => -7.8011945,
+            'longitude' => 110.364917,
+            'radius_meter' => 200,
+            'is_active' => true,
+        ]);
+
+        $maliciousFile = UploadedFile::fake()->image('../../evil<script>.jpg');
+
+        $response = $this->actingAs($tutorUser)->post(route('tutor.presensi.store'), [
+            'mode' => 'mulai',
+            'siswa_id' => [$siswa->id],
+            'moda_pembelajaran' => 'online',
+            'lokasi' => '-7.8011945,110.364917',
+            'lokasi_presensi_id' => $lokasi->id,
+            'foto' => $maliciousFile,
+        ]);
+
+        $response->assertRedirect(route('tutor.dashboard'));
+
+        $this->assertSame(1, Presensi::where('tutor_id', $tutor->id)->where('murid_id', $siswa->id)->count());
+
+        $presensi = Presensi::where('tutor_id', $tutor->id)->first();
+        $this->assertNotNull($presensi);
+        $this->assertStringNotContainsString('..', (string) $presensi->foto_mulai);
+        $this->assertStringNotContainsString('<script>', (string) $presensi->foto_mulai);
+    }
+
+    public function test_tutor_cannot_delete_already_approved_lupa_lapor(): void
+    {
+        $tutorUser = User::factory()->create(['role' => 'tutor', 'is_active' => true]);
+        $tutor = Tutor::create([
+            'user_id' => $tutorUser->id,
+            'nik' => 'TUTOR-LL-01',
+            'nama_lengkap' => 'Tutor Lupa Lapor',
+            'email' => 'tutor_ll@pkbmpikat.com',
+        ]);
+        $kelas = Kelas::create(['nama_kelas' => 'Paket B Audit']);
+        $siswa = Siswa::create([
+            'nama_murid' => 'Siswa LL',
+            'no_absen' => 'LL-01',
+            'nama_wali' => 'Wali LL',
+            'no_hp' => '081234567891',
+            'kelas_id' => $kelas->id,
+            'tutor_id' => $tutor->id,
+        ]);
+
+        $approved = PengajuanLupaLapor::create([
+            'tutor_id' => $tutor->id,
+            'murid_id' => $siswa->id,
+            'tanggal' => Carbon::yesterday('Asia/Jakarta')->toDateString(),
+            'jam_mulai' => '09:00',
+            'jam_selesai' => '11:00',
+            'alasan' => 'Sudah disetujui oleh kepala sekolah',
+            'status' => 'disetujui',
+        ]);
+
+        $response = $this->actingAs($tutorUser)->delete(route('tutor.lupa-lapor.destroy', $approved->id));
+        $response->assertStatus(404);
+
+        $this->assertDatabaseHas('pengajuan_lupa_lapor', [
+            'id' => $approved->id,
+            'status' => 'disetujui',
+        ]);
+    }
+
+    public function test_kepsek_can_approve_magang_lupa_lapor_without_type_error(): void
+    {
+        $kepsek = User::factory()->create(['role' => 'kepala_sekolah', 'is_active' => true]);
+        $magangUser = User::factory()->create(['role' => 'magang', 'is_active' => true]);
+        Magang::create([
+            'user_id' => $magangUser->id,
+            'asal_instansi' => 'Universitas Audit',
+            'status' => 'aktif',
+        ]);
+
+        $yesterday = Carbon::yesterday('Asia/Jakarta')->toDateString();
+
+        PresensiKaryawan::create([
+            'user_id' => $magangUser->id,
+            'tgl_presensi' => $yesterday,
+            'jam_mulai' => '08:00:00',
+            'foto_mulai' => 'presensi_magang/1/masuk.jpg',
+        ]);
+
+        $lupaLapor = PengajuanLupaLapor::create([
+            'user_id' => $magangUser->id,
+            'tutor_id' => null,
+            'role' => 'magang',
+            'tanggal' => $yesterday,
+            'jam_mulai' => '08:00',
+            'jam_selesai' => '16:00',
+            'alasan' => 'Baterai HP habis saat pulang magang.',
+            'status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($kepsek)->patch(route('kepsek.lupa-lapor.setujui', $lupaLapor->id), [
+            'catatan_kepsek' => 'Disetujui untuk peserta magang.',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+
+        $this->assertDatabaseHas('pengajuan_lupa_lapor', [
+            'id' => $lupaLapor->id,
+            'status' => 'disetujui',
+        ]);
+
+        $this->assertDatabaseHas('presensi_karyawan', [
+            'user_id' => $magangUser->id,
+            'tgl_presensi' => $yesterday,
+            'jam_selesai' => '16:00',
+            'status' => 'hadir',
+        ]);
+    }
+
+    public function test_admin_magang_controller_blocks_operating_on_non_magang_user_and_prevents_self_delete(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $otherAdmin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        // MagangController::destroy pada akun admin lain harus 404
+        $response = $this->actingAs($admin)->delete(route('admin.magang.destroy', $otherAdmin->id));
+        $response->assertStatus(404);
+        $this->assertDatabaseHas('users', ['id' => $otherAdmin->id]);
+
+        // KaryawanController::destroy pada akun sendiri harus ditolak
+        $selfDeleteResponse = $this->actingAs($admin)->delete(route('admin.karyawan.destroy', $admin->id));
+        $selfDeleteResponse->assertSessionHas('warning');
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+    }
+
+    public function test_dokumen_izin_controller_blocks_open_redirect_to_untrusted_host(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $tutorUser = User::factory()->create(['role' => 'tutor', 'is_active' => true]);
+        $tutor = Tutor::create([
+            'user_id' => $tutorUser->id,
+            'nik' => 'TUTOR-DOC-01',
+            'nama_lengkap' => 'Tutor Dokumen',
+            'email' => 'tutor_doc@pkbmpikat.com',
+        ]);
+
+        $izin = PengajuanIzinSakit::create([
+            'tutor_id' => $tutor->id,
+            'jenis' => 'sakit',
+            'tgl_mulai' => Carbon::today('Asia/Jakarta')->toDateString(),
+            'tgl_selesai' => Carbon::today('Asia/Jakarta')->toDateString(),
+            'alasan' => 'Demam tinggi',
+            'dokumen_surat' => 'https://evil-phishing.example.com/malware.pdf',
+            'status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('pengajuan-izin.dokumen', $izin->id));
+        $response->assertStatus(403);
+    }
+
+    public function test_geofencing_rejects_out_of_range_coordinates_and_karyawan_blocks_mock_gps(): void
+    {
+        $geofencing = app(GeofencingService::class);
+        $this->assertNull($geofencing->parseCoordinates('999.999,999.999'));
+        $this->assertNull($geofencing->parseCoordinates('-95.0,110.0'));
+        $this->assertNotNull($geofencing->parseCoordinates('-7.8011945,110.364917'));
+
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $response = $this->actingAs($admin)->post(route('admin.presensi.store'), [
+            'mode' => 'mulai',
+            'lokasi' => '-7.8011945,110.364917',
+            'is_mock_location' => true,
+            'foto' => UploadedFile::fake()->image('mock.jpg'),
+        ]);
+
+        $response->assertSessionHas('warning');
+        $this->assertDatabaseCount('presensi_karyawan', 0);
+    }
+}

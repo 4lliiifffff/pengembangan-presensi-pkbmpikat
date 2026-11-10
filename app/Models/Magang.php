@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnlyCast;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,10 +39,10 @@ class Magang extends Model
     protected function casts(): array
     {
         return [
-            'tgl_mulai' => 'date',
-            'tgl_selesai' => 'date',
-            'tgl_mulai_magang' => 'date',
-            'tgl_selesai_magang' => 'date',
+            'tgl_mulai' => DateOnlyCast::class,
+            'tgl_selesai' => DateOnlyCast::class,
+            'tgl_mulai_magang' => DateOnlyCast::class,
+            'tgl_selesai_magang' => DateOnlyCast::class,
         ];
     }
 

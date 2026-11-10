@@ -35,13 +35,14 @@ class LupaLaporController extends Controller
         // Deteksi daftar presensi lampau peserta magang yang belum di-checkout & belum disetujui
         $today = Carbon::today('Asia/Jakarta')->toDateString();
         $unclosedPastPresensis = PresensiKaryawan::where('user_id', $user->id)
-            ->where('tgl_presensi', '<', $today)
+            ->whereDate('tgl_presensi', '<', $today)
             ->where(function ($q) {
                 $q->whereNotNull('foto_mulai')->orWhereNotNull('jam_mulai');
             })
             ->whereNull('jam_selesai')
+            ->whereNull('foto_selesai')
             ->where(function ($q) {
-                $q->whereNull('status')->orWhere('status', '!=', 'hadir');
+                $q->whereNull('status')->orWhereNotIn('status', ['izin', 'sakit']);
             })
             ->whereNotIn('tgl_presensi', $approvedLupaDates)
             ->orderByDesc('tgl_presensi')

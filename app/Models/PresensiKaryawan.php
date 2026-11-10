@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnlyCast;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -9,13 +10,39 @@ class PresensiKaryawan extends Model
 {
     protected $table = 'presensi_karyawan';
 
-    protected $guarded = ['id'];
+    protected $fillable = [
+        'user_id',
+        'tgl_presensi',
+        'jam_mulai',
+        'jam_selesai',
+        'foto_mulai',
+        'foto_selesai',
+        'lokasi_mulai',
+        'lokasi_selesai',
+        'lokasi_akurasi',
+        'is_mocked',
+        'koordinat_mulai',
+        'koordinat_selesai',
+        'jarak_meter',
+        'lokasi_presensi_id',
+        'jadwal_kerja_id',
+        'shift',
+        'shift_nama',
+        'status',
+        'status_kehadiran',
+        'menit_terlambat',
+        'menit_keterlambatan',
+        'durasi_kerja_menit',
+        'is_wfh',
+        'catatan_wfh',
+        'keterangan',
+    ];
 
     protected function casts(): array
     {
         return [
             'is_wfh' => 'boolean',
-            'tgl_presensi' => 'date',
+            'tgl_presensi' => DateOnlyCast::class,
         ];
     }
 

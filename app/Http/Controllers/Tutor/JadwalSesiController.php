@@ -369,8 +369,11 @@ class JadwalSesiController extends Controller
             $itemData = $validated;
             unset($itemData['siswa_ids']);
             $itemData['siswa_id'] = $sid;
+            $itemData['murid_id'] = $sid;
             $itemData['tutor_id'] = $tutor->id;
             $itemData['jadwal_kerja_id'] = $jadwalKerja?->id;
+            $itemData['jam_masuk_rencana'] = strlen($itemData['jam_masuk_rencana']) === 5 ? $itemData['jam_masuk_rencana'].':00' : $itemData['jam_masuk_rencana'];
+            $itemData['jam_pulang_rencana'] = strlen($itemData['jam_pulang_rencana']) === 5 ? $itemData['jam_pulang_rencana'].':00' : $itemData['jam_pulang_rencana'];
             $itemData['status'] = 'terjadwal';
             $itemData['status_kehadiran_siswa'] = 'belum_presensi';
 

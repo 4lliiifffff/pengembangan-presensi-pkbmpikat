@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnlyCast;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -46,13 +47,22 @@ class JadwalRutin extends Model
         return [
             'durasi_jam' => 'decimal:2',
             'is_active' => 'boolean',
-            'berlaku_mulai' => 'date',
-            'berlaku_sampai' => 'date',
+            'berlaku_mulai' => DateOnlyCast::class,
+            'berlaku_sampai' => DateOnlyCast::class,
         ];
     }
 
     protected static function booted(): void
     {
+        static::saving(function (JadwalRutin $rutin) {
+            if (! empty($rutin->attributes['jam_masuk']) && strlen((string) $rutin->attributes['jam_masuk']) === 5) {
+                $rutin->attributes['jam_masuk'] .= ':00';
+            }
+            if (! empty($rutin->attributes['jam_pulang']) && strlen((string) $rutin->attributes['jam_pulang']) === 5) {
+                $rutin->attributes['jam_pulang'] .= ':00';
+            }
+        });
+
         static::creating(function (JadwalRutin $rutin) {
             if (empty($rutin->attributes['murid_id']) && ! empty($rutin->attributes['siswa_id'])) {
                 $rutin->attributes['murid_id'] = $rutin->attributes['siswa_id'];

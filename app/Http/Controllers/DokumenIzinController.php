@@ -32,6 +32,17 @@ class DokumenIzinController extends Controller
         }
 
         if (str_starts_with($pengajuan->dokumen_surat, 'http://') || str_starts_with($pengajuan->dokumen_surat, 'https://')) {
+            $targetHost = strtolower((string) parse_url($pengajuan->dokumen_surat, PHP_URL_HOST));
+            $allowedHosts = array_filter([
+                strtolower((string) parse_url((string) config('app.url'), PHP_URL_HOST)),
+                strtolower((string) parse_url((string) config('auth.simpikat_sso.base_url'), PHP_URL_HOST)),
+                strtolower((string) request()->getHost()),
+            ]);
+
+            if ($targetHost === '' || ! in_array($targetHost, $allowedHosts, true)) {
+                abort(403, 'Tautan dokumen eksternal tidak diizinkan.');
+            }
+
             return redirect()->away($pengajuan->dokumen_surat);
         }
 

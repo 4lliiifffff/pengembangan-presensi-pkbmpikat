@@ -12,6 +12,11 @@ class PengajuanIzinSakit extends Model
 
     protected $table = 'pengajuan_izin_sakit';
 
+    protected $attributes = [
+        'jenis' => 'izin',
+        'status' => 'pending',
+    ];
+
     protected $fillable = [
         'tutor_id',
         'jenis',

@@ -169,10 +169,13 @@ class JadwalSesiImport implements ToCollection, WithHeadingRow, WithValidation
                 }
 
                 // 7. Cek Sesi Duplikat (Idempotensi)
+                $jamMasukShort = substr($parsedJamMasuk, 0, 5);
+                $jamMasukFull = strlen($parsedJamMasuk) === 5 ? $parsedJamMasuk.':00' : $parsedJamMasuk;
+
                 $existing = JadwalSesi::where('tutor_id', $tutorId)
                     ->where('murid_id', $siswa->id)
                     ->whereDate('tanggal_rencana', $parsedTanggal)
-                    ->where('jam_masuk_rencana', $parsedJamMasuk)
+                    ->whereIn('jam_masuk_rencana', [$jamMasukShort, $jamMasukFull])
                     ->first();
 
                 if ($existing) {

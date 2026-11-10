@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Tutor\Concerns\ResolvesTutor;
 use App\Models\PengajuanLupaLapor;
 use App\Models\Presensi;
 use App\Models\Siswa;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Auth;
 
 class LupaLaporController extends Controller
 {
+    use ResolvesTutor;
+
     public function __construct(protected WebPushService $webPushService) {}
 
     /**
@@ -19,7 +22,10 @@ class LupaLaporController extends Controller
      */
     public function index()
     {
-        $tutor = Auth::user()->tutor;
+        $tutor = $this->resolveTutor();
+        if (! $tutor) {
+            return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
+        }
 
         // Daftar murid untuk pilihan (semua murid)
         $siswaList = Siswa::with('relKelas')->orderBy('nama_murid')->get();
@@ -59,7 +65,10 @@ class LupaLaporController extends Controller
      */
     public function store(Request $request)
     {
-        $tutor = Auth::user()->tutor;
+        $tutor = $this->resolveTutor();
+        if (! $tutor) {
+            return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
+        }
 
         if (! $request->filled('siswa_id') && $request->filled('murid_id')) {
             $request->merge(['siswa_id' => $request->input('murid_id')]);
@@ -121,10 +130,14 @@ class LupaLaporController extends Controller
      */
     public function destroy(int $id)
     {
-        $tutor = Auth::user()->tutor;
+        $tutor = $this->resolveTutor();
+        if (! $tutor) {
+            return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
+        }
 
         $item = PengajuanLupaLapor::where('id', $id)
             ->where('tutor_id', $tutor->id)
+            ->where('status', 'pending')
             ->firstOrFail();
 
         $item->delete();

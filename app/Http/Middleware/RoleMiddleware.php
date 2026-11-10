@@ -50,6 +50,15 @@ class RoleMiddleware
             return redirect('/login');
         }
 
+        // Langkah 1b: Pastikan akun masih berstatus aktif selama sesi berjalan
+        if (! auth()->user()->is_active) {
+            auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect('/login')->with('warning', 'Akun Anda telah dinonaktifkan. Silakan hubungi Administrator.');
+        }
+
         // Langkah 2: Cek apakah role pengguna saat ini ada dalam daftar role yang diizinkan
         // Mendukung sinonim 'murid' dan 'siswa' untuk kompatibilitas penuh
         $userRole = auth()->user()->role;

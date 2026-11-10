@@ -156,8 +156,8 @@ class KepsekDashboardController extends Controller
      ───────────────────────────────────────────── */
     public function exportPdf(Request $request)
     {
-        $bulan = (int) $request->get('bulan', Carbon::now()->month);
-        $tahun = (int) $request->get('tahun', Carbon::now()->year);
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
         $tutorId = $request->get('tutor_id');
         $siswaId = $request->get('siswa_id');
 
@@ -166,7 +166,7 @@ class KepsekDashboardController extends Controller
 
         $hasJamMulai = Schema::hasColumn((new Presensi)->getTable(), 'jam_mulai');
 
-        $baseQuery = Presensi::whereBetween('tgl_presensi', [$startDate, $endDate]);
+        $baseQuery = Presensi::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
         if ($tutorId) {
             $baseQuery->where('tutor_id', $tutorId);
         }
@@ -194,7 +194,7 @@ class KepsekDashboardController extends Controller
 
         $rekapTutor = $tutors->map(function (Tutor $tutor) use ($startDate, $endDate, $hariKerja, $hasJamMulai, $siswaId) {
             $tutorPresensi = Presensi::where('tutor_id', $tutor->id)
-                ->whereBetween('tgl_presensi', [$startDate, $endDate]);
+                ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
 
             if ($siswaId) {
                 $tutorPresensi->where('murid_id', $siswaId);
@@ -284,12 +284,44 @@ class KepsekDashboardController extends Controller
     public function setujuiLupaLapor(Request $request, int $id)
     {
         $item = PengajuanLupaLapor::findOrFail($id);
+
+        if ($item->role === 'magang' || ! $item->tutor_id) {
+            $item->status = 'disetujui';
+            $item->catatan_kepsek = $request->input('catatan_kepsek', 'Pengajuan disetujui oleh Kepala Sekolah');
+            $item->verifikator_id = auth()->id();
+            $item->save();
+
+            $presensi = PresensiKaryawan::where('user_id', $item->user_id)
+                ->whereDate('tgl_presensi', $item->tanggal)
+                ->first() ?? new PresensiKaryawan([
+                    'user_id' => $item->user_id,
+                    'tgl_presensi' => $item->tanggal,
+                ]);
+            $presensi->jam_mulai = $presensi->jam_mulai ?: $item->jam_mulai;
+            $presensi->jam_selesai = $item->jam_selesai;
+            $presensi->status = 'hadir';
+            $presensi->status_kehadiran = 'H';
+            $presensi->foto_selesai = $presensi->foto_selesai ?: ($item->foto_bukti ?: ($presensi->foto_mulai ?: 'system_approved'));
+            $presensi->save();
+
+            if ($item->user_id) {
+                $this->webPushService->sendToUser($item->user_id, [
+                    'title' => '✅ Pengajuan Lupa Lapor Magang Disetujui',
+                    'body' => 'Pengajuan kehadiran retroaktif Anda untuk tanggal '.$item->tanggal.' telah disahkan oleh Kepala Sekolah.',
+                    'url' => route('magang.lupa-lapor'),
+                ]);
+            }
+
+            return back()->with('success', 'Pengajuan Lupa Lapor Magang disetujui & data presensi berhasil dicatat.');
+        }
+
         $item->status = 'disetujui';
         $item->catatan_kepsek = $request->input('catatan_kepsek', 'Pengajuan disetujui');
+        $item->verifikator_id = auth()->id();
         $item->save();
 
         $this->presensiService->syncApprovedAttendance(
-            tutorId: $item->tutor_id,
+            tutorId: (int) $item->tutor_id,
             muridIds: (int) ($item->murid_id ?: $item->siswa_id),
             startDateStr: $item->tanggal,
             status: 'hadir',
@@ -299,11 +331,14 @@ class KepsekDashboardController extends Controller
         );
 
         // Kirim Web Push Notification ke Tutor
-        $this->webPushService->sendToUser($item->tutor_id, [
-            'title' => '✅ Pengajuan Lupa Lapor Disetujui',
-            'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal '.$item->tanggal.' telah disetujui oleh Kepala Sekolah.',
-            'url' => route('tutor.lupa-lapor'),
-        ]);
+        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        if ($tutorUserId) {
+            $this->webPushService->sendToUser($tutorUserId, [
+                'title' => '✅ Pengajuan Lupa Lapor Disetujui',
+                'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal '.$item->tanggal.' telah disetujui oleh Kepala Sekolah.',
+                'url' => route('tutor.lupa-lapor'),
+            ]);
+        }
 
         return back()->with('success', 'Pengajuan Lupa Lapor disetujui & data presensi berhasil dicatat.');
     }
@@ -313,14 +348,30 @@ class KepsekDashboardController extends Controller
         $item = PengajuanLupaLapor::findOrFail($id);
         $item->status = 'ditolak';
         $item->catatan_kepsek = $request->input('catatan_kepsek', 'Pengajuan ditolak oleh Kepala Sekolah');
+        $item->verifikator_id = auth()->id();
         $item->save();
 
+        if ($item->role === 'magang' || ! $item->tutor_id) {
+            if ($item->user_id) {
+                $this->webPushService->sendToUser($item->user_id, [
+                    'title' => '❌ Pengajuan Lupa Lapor Magang Ditolak',
+                    'body' => 'Pengajuan kehadiran Anda untuk tanggal '.$item->tanggal.' ditolak oleh Kepala Sekolah. Catatan: '.$item->catatan_kepsek,
+                    'url' => route('magang.lupa-lapor'),
+                ]);
+            }
+
+            return back()->with('warning', 'Pengajuan Lupa Lapor Magang ditolak.');
+        }
+
         // Kirim Web Push Notification ke Tutor
-        $this->webPushService->sendToUser($item->tutor_id, [
-            'title' => '❌ Pengajuan Lupa Lapor Ditolak',
-            'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal '.$item->tanggal.' ditolak. Catatan: '.$item->catatan_kepsek,
-            'url' => route('tutor.lupa-lapor'),
-        ]);
+        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        if ($tutorUserId) {
+            $this->webPushService->sendToUser($tutorUserId, [
+                'title' => '❌ Pengajuan Lupa Lapor Ditolak',
+                'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal '.$item->tanggal.' ditolak. Catatan: '.$item->catatan_kepsek,
+                'url' => route('tutor.lupa-lapor'),
+            ]);
+        }
 
         return back()->with('warning', 'Pengajuan Lupa Lapor ditolak.');
     }
@@ -378,11 +429,14 @@ class KepsekDashboardController extends Controller
         );
 
         // Kirim Web Push Notification ke Tutor
-        $this->webPushService->sendToUser($item->tutor_id, [
-            'title' => '✅ Pengajuan '.ucfirst($item->jenis).' Disetujui',
-            'body' => 'Pengajuan '.$item->jenis.' Anda untuk tanggal '.$item->tgl_mulai.' telah disetujui oleh Kepala Sekolah.',
-            'url' => route('tutor.pengajuan-izin'),
-        ]);
+        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        if ($tutorUserId) {
+            $this->webPushService->sendToUser($tutorUserId, [
+                'title' => '✅ Pengajuan '.ucfirst($item->jenis).' Disetujui',
+                'body' => 'Pengajuan '.$item->jenis.' Anda untuk tanggal '.$item->tgl_mulai.' telah disetujui oleh Kepala Sekolah.',
+                'url' => route('tutor.pengajuan-izin'),
+            ]);
+        }
 
         return back()->with('success', 'Pengajuan '.ucfirst($item->jenis).' disetujui & data presensi disinkronkan.');
     }
@@ -396,11 +450,14 @@ class KepsekDashboardController extends Controller
         $item->save();
 
         // Kirim Web Push Notification ke Tutor
-        $this->webPushService->sendToUser($item->tutor_id, [
-            'title' => '❌ Pengajuan '.ucfirst($item->jenis).' Ditolak',
-            'body' => 'Pengajuan '.$item->jenis.' Anda telah ditolak. Catatan: '.$item->catatan_verifikasi,
-            'url' => route('tutor.pengajuan-izin'),
-        ]);
+        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        if ($tutorUserId) {
+            $this->webPushService->sendToUser($tutorUserId, [
+                'title' => '❌ Pengajuan '.ucfirst($item->jenis).' Ditolak',
+                'body' => 'Pengajuan '.$item->jenis.' Anda telah ditolak. Catatan: '.$item->catatan_verifikasi,
+                'url' => route('tutor.pengajuan-izin'),
+            ]);
+        }
 
         return back()->with('warning', 'Pengajuan '.ucfirst($item->jenis).' ditolak.');
     }
@@ -428,7 +485,7 @@ class KepsekDashboardController extends Controller
         $statusFilter = $request->get('status');
 
         $query = Presensi::with(['siswa', 'tutor'])
-            ->whereBetween('tgl_presensi', [$startDate, $endDate]);
+            ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
 
         if ($tutorId) {
             $query->where('tutor_id', $tutorId);

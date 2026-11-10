@@ -11,6 +11,7 @@ use App\Models\Murid;
 use App\Models\Siswa;
 use App\Models\Tutor;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -227,6 +228,14 @@ class SimpikatAuthService
             return null;
         }
 
+        // Validasi anti-replay one-time nonce
+        $nonce = trim((string) ($data['nonce'] ?? ''));
+        if ($nonce === '' || ! Cache::add('sso_nonce:'.$nonce, true, max(60, $expiresAt - time() + 30))) {
+            Log::warning('SimpikatAuthService: SSO token replay terdeteksi atau nonce kosong.');
+
+            return null;
+        }
+
         $identifier = trim((string) ($data['identifier'] ?? ''));
 
         return $identifier !== '' ? $identifier : null;
@@ -287,6 +296,46 @@ class SimpikatAuthService
     }
 
     /**
+     * Mengambil data peserta didik dari tabel peserta_didik atau murid di database SIMPIKAT.
+     */
+    protected function findSimpikatPesertaByPenggunaId(int|string $penggunaId): ?object
+    {
+        $pesertaDidik = null;
+        $muridRow = null;
+
+        try {
+            $pesertaDidik = DB::connection($this->connection)
+                ->table('peserta_didik')
+                ->where('pengguna_id', $penggunaId)
+                ->first();
+        } catch (\Throwable) {
+            // Abaikan jika tabel peserta_didik tidak tersedia
+        }
+
+        try {
+            $muridRow = DB::connection($this->connection)
+                ->table('murid')
+                ->where('pengguna_id', $penggunaId)
+                ->first();
+        } catch (\Throwable) {
+            // Abaikan jika tabel murid tidak tersedia
+        }
+
+        if ($pesertaDidik && $muridRow) {
+            $merged = (array) $muridRow;
+            foreach ((array) $pesertaDidik as $k => $v) {
+                if ($v !== null && $v !== '') {
+                    $merged[$k] = $v;
+                }
+            }
+
+            return (object) $merged;
+        }
+
+        return $pesertaDidik ?? $muridRow;
+    }
+
+    /**
      * Melakukan sinkronisasi atau pembuatan user di tabel lokal users dan tabel profil pendampingnya.
      */
     protected function provisionUserToPresensi(object $simpikatUser, ?string $plainPassword = null): User
@@ -320,31 +369,23 @@ class SimpikatAuthService
 
         // 5. Prioritas Kelima (Khusus Murid): Cari relasi dari tabel murid via NIS/NISN atau NIK KTP
         if (! $user && ($mappedRole === 'murid' || $mappedRole === 'siswa')) {
-            try {
-                $peserta = DB::connection($this->connection)
-                    ->table('peserta_didik')
-                    ->where('pengguna_id', $simpikatUser->id)
-                    ->first();
-
-                if ($peserta) {
-                    $existingMurid = Murid::where(function ($q) use ($peserta) {
-                        if (! empty($peserta->nomor_induk)) {
-                            $q->orWhere('nis', (string) $peserta->nomor_induk);
-                        }
-                        if (! empty($peserta->nisn)) {
-                            $q->orWhere('nisn', (string) $peserta->nisn);
-                        }
-                        if (! empty($peserta->nik)) {
-                            $q->orWhere('nik', (string) $peserta->nik);
-                        }
-                    })->first();
-
-                    if ($existingMurid && $existingMurid->user_id) {
-                        $user = User::find($existingMurid->user_id);
+            $peserta = $this->findSimpikatPesertaByPenggunaId($simpikatUser->id);
+            if ($peserta) {
+                $existingMurid = Murid::where(function ($q) use ($peserta) {
+                    if (! empty($peserta->nomor_induk)) {
+                        $q->orWhere('nis', (string) $peserta->nomor_induk);
                     }
+                    if (! empty($peserta->nisn)) {
+                        $q->orWhere('nisn', (string) $peserta->nisn);
+                    }
+                    if (! empty($peserta->nik)) {
+                        $q->orWhere('nik', (string) $peserta->nik);
+                    }
+                })->first();
+
+                if ($existingMurid && $existingMurid->user_id) {
+                    $user = User::find($existingMurid->user_id);
                 }
-            } catch (\Throwable) {
-                // Abaikan jika query cross-db gagal
             }
         }
 
@@ -396,25 +437,17 @@ class SimpikatAuthService
 
         // 2. Jika murid / peserta didik, periksa apakah ada NIK / NISN di tabel peserta_didik SIMPIKAT
         if ($role === 'murid' || $role === 'siswa') {
-            try {
-                $peserta = DB::connection($this->connection)
-                    ->table('peserta_didik')
-                    ->where('pengguna_id', $simpikatUser->id)
-                    ->first();
-
-                if ($peserta) {
-                    if (! empty($peserta->nik)) {
-                        return substr((string) $peserta->nik, 0, 20);
-                    }
-                    if (! empty($peserta->nisn)) {
-                        return substr('MRD'.(string) $peserta->nisn, 0, 20);
-                    }
-                    if (! empty($peserta->nomor_induk)) {
-                        return substr('MRD'.(string) $peserta->nomor_induk, 0, 20);
-                    }
+            $peserta = $this->findSimpikatPesertaByPenggunaId($simpikatUser->id);
+            if ($peserta) {
+                if (! empty($peserta->nik)) {
+                    return substr((string) $peserta->nik, 0, 20);
                 }
-            } catch (\Throwable) {
-                // Abaikan jika tabel tidak ditemukan
+                if (! empty($peserta->nisn)) {
+                    return substr('MRD'.(string) $peserta->nisn, 0, 20);
+                }
+                if (! empty($peserta->nomor_induk)) {
+                    return substr('MRD'.(string) $peserta->nomor_induk, 0, 20);
+                }
             }
 
             return 'MRD'.str_pad((string) $simpikatUser->id, 4, '0', STR_PAD_LEFT);
@@ -460,16 +493,8 @@ class SimpikatAuthService
                 ]
             );
         } elseif (($user->role === 'murid' || $user->role === 'siswa') && (Schema::hasTable('murid') || Schema::hasTable('siswa') || Schema::hasTable('siswas'))) {
-            // Coba ambil detail dari peserta_didik SIMPIKAT jika ada
-            $peserta = null;
-            try {
-                $peserta = DB::connection($this->connection)
-                    ->table('peserta_didik')
-                    ->where('pengguna_id', $simpikatUser->id)
-                    ->first();
-            } catch (\Throwable) {
-                // Abaikan jika query gagal
-            }
+            // Coba ambil detail dari peserta_didik / murid SIMPIKAT jika ada
+            $peserta = $this->findSimpikatPesertaByPenggunaId($simpikatUser->id);
 
             // Dapatkan ID kelas yang sesuai berdasarkan data jenjang & tingkat di SIMPIKAT
             $kelasId = $this->resolveKelasForSimpikatPeserta($peserta);
@@ -658,7 +683,19 @@ class SimpikatAuthService
             }
         }
 
-        $jenjang = $jenjangKode ? JenjangPaket::where('kode', $jenjangKode)->first() : null;
+        $jenjang = null;
+        if ($jenjangKode) {
+            $defaultNamaJenjang = match ($jenjangKode) {
+                'paket_a' => 'Paket A (Setara SD)',
+                'paket_b' => 'Paket B (Setara SMP)',
+                'paket_c' => 'Paket C (Setara SMA)',
+                default => strtoupper($jenjangKode),
+            };
+            $jenjang = JenjangPaket::firstOrCreate(
+                ['kode' => $jenjangKode],
+                ['nama_jenjang' => $defaultNamaJenjang, 'is_aktif' => true]
+            );
+        }
 
         // 1. Pencarian presisi: Jenjang Paket + Tingkat
         if ($jenjang && $tingkatNum) {
@@ -680,7 +717,6 @@ class SimpikatAuthService
                 'jenjang_paket_id' => $jenjang->id,
                 'nama_kelas' => "{$namaJenjang} - Kelas {$tingkatNum}",
                 'tingkat' => (string) $tingkatNum,
-                'jenjang_paket' => $jenjangKode,
                 'keterangan' => "Kelas {$namaJenjang} Tingkat {$tingkatNum} sinkronisasi SIMPIKAT",
             ]);
 
@@ -704,7 +740,6 @@ class SimpikatAuthService
                 'jenjang_paket_id' => $jenjang?->id,
                 'nama_kelas' => "{$namaJenjang} - Kelas {$tingkatNum}",
                 'tingkat' => (string) $tingkatNum,
-                'jenjang_paket' => $jenjangKode ?? 'paket_c',
                 'keterangan' => "Kelas {$namaJenjang} Tingkat {$tingkatNum} sinkronisasi SIMPIKAT",
             ]);
 

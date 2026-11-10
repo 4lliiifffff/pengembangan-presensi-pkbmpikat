@@ -199,6 +199,12 @@ class JadwalRutinService
         $data['tutor_id'] = $tutorId;
         $data['is_active'] = $data['is_active'] ?? true;
         $data['berlaku_mulai'] = $data['berlaku_mulai'] ?? $today;
+        if (! empty($data['jam_masuk']) && strlen((string) $data['jam_masuk']) === 5) {
+            $data['jam_masuk'] .= ':00';
+        }
+        if (! empty($data['jam_pulang']) && strlen((string) $data['jam_pulang']) === 5) {
+            $data['jam_pulang'] .= ':00';
+        }
         if (isset($data['siswa_id']) && ! isset($data['murid_id'])) {
             $data['murid_id'] = $data['siswa_id'];
         } elseif (isset($data['murid_id']) && ! isset($data['siswa_id'])) {
@@ -268,14 +274,17 @@ class JadwalRutinService
         $newDateStr = Carbon::parse($newDate)->toDateString();
         $isSameDay = ($oldDateStr === $newDateStr);
 
+        $normalizedJamMasuk = strlen($newJamMasuk) === 5 ? $newJamMasuk.':00' : $newJamMasuk;
+        $normalizedJamPulang = strlen($newJamPulang) === 5 ? $newJamPulang.':00' : $newJamPulang;
+
         // Jika di-reschedule pada HARI YANG SAMA: timpa jadwal sesi lama secara langsung
         if ($isSameDay) {
             $oldJamMasuk = substr((string) $oldSesi->jam_masuk_rencana, 0, 5);
             $oldJamPulang = substr((string) $oldSesi->jam_pulang_rencana, 0, 5);
 
             $oldSesi->update([
-                'jam_masuk_rencana' => $newJamMasuk,
-                'jam_pulang_rencana' => $newJamPulang,
+                'jam_masuk_rencana' => $normalizedJamMasuk,
+                'jam_pulang_rencana' => $normalizedJamPulang,
                 'durasi_jam' => $durasiJam,
                 'lokasi_presensi_id' => $lokasiPresensiId ?? $oldSesi->lokasi_presensi_id,
                 'jenis_sesi' => 'pengganti',
@@ -310,8 +319,8 @@ class JadwalRutinService
             'jadwal_kerja_id' => $oldSesi->jadwal_kerja_id,
             'lokasi_presensi_id' => $lokasiPresensiId ?? $oldSesi->lokasi_presensi_id,
             'tanggal_rencana' => $newDate,
-            'jam_masuk_rencana' => $newJamMasuk,
-            'jam_pulang_rencana' => $newJamPulang,
+            'jam_masuk_rencana' => $normalizedJamMasuk,
+            'jam_pulang_rencana' => $normalizedJamPulang,
             'durasi_jam' => $durasiJam,
             'jenis_sesi' => 'pengganti',
             'status' => 'terjadwal',

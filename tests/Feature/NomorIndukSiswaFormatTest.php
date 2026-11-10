@@ -6,12 +6,12 @@ use App\Models\Kelas;
 use App\Models\Murid;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class NomorIndukSiswaFormatTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected Kelas $kelas;
 

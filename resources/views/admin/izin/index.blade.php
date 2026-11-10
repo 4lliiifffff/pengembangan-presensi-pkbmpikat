@@ -468,10 +468,17 @@
                             return;
                         }
 
+                        const escapeHtml = (str) => String(str ?? '')
+                            .replace(/&/g, '&amp;')
+                            .replace(/</g, '&lt;')
+                            .replace(/>/g, '&gt;')
+                            .replace(/"/g, '&quot;')
+                            .replace(/'/g, '&#039;');
+
                         siswaList.innerHTML = data.map(s => `
                             <label class="siswaCheckItem">
-                                <input type="checkbox" name="siswa_ids[]" value="${s.id}" onchange="checkSubmit()">
-                                <span class="siswaCheckName">${s.nama_murid || s.nama_siswa}</span>
+                                <input type="checkbox" name="siswa_ids[]" value="${Number(s.id) || 0}" onchange="checkSubmit()">
+                                <span class="siswaCheckName">${escapeHtml(s.nama_murid || s.nama_siswa)}</span>
                             </label>
                         `).join('');
 

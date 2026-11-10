@@ -11,14 +11,14 @@ use App\Models\User;
 use App\Services\PayrollService;
 use Carbon\Carbon;
 use Database\Seeders\KategoriTutorialSeeder;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class DynamicKategoriTutorialPayrollTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected User $admin;
 

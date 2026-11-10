@@ -28,6 +28,7 @@ trait ResolvesTutor
 
         if (($hasTutorNik && $nik !== '') || ($hasTutorEmail && $email !== '')) {
             $tutor = Tutor::query()
+                ->whereNull('user_id')
                 ->where(function ($q) use ($nik, $email, $hasTutorNik, $hasTutorEmail) {
                     if ($hasTutorNik && $nik !== '') {
                         $q->where('nik', $nik);

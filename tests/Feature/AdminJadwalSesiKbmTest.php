@@ -11,12 +11,12 @@ use App\Models\Siswa;
 use App\Models\Tutor;
 use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AdminJadwalSesiKbmTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected User $adminUser;
 
@@ -175,14 +175,14 @@ class AdminJadwalSesiKbmTest extends TestCase
             'tutor_id' => $this->tutor->id,
             'murid_id' => $this->siswa1->id,
             'tanggal_rencana' => $tanggalRencana,
-            'jam_masuk_rencana' => '13:00',
+            'jam_masuk_rencana' => '13:00:00',
             'status' => 'terjadwal',
         ]);
         $this->assertDatabaseHas('jadwal_sesi', [
             'tutor_id' => $this->tutor->id,
             'murid_id' => $this->siswa2->id,
             'tanggal_rencana' => $tanggalRencana,
-            'jam_masuk_rencana' => '13:00',
+            'jam_masuk_rencana' => '13:00:00',
             'status' => 'terjadwal',
         ]);
     }
@@ -297,8 +297,8 @@ class AdminJadwalSesiKbmTest extends TestCase
         $response->assertStatus(302);
         $this->assertDatabaseHas('jadwal_sesi', [
             'id' => $sesi->id,
-            'jam_masuk_rencana' => '09:00',
-            'jam_pulang_rencana' => '11:00',
+            'jam_masuk_rencana' => '09:00:00',
+            'jam_pulang_rencana' => '11:00:00',
             'catatan' => 'Catatan diupdate oleh admin via modal in-page',
         ]);
     }
@@ -330,8 +330,8 @@ class AdminJadwalSesiKbmTest extends TestCase
         $this->assertDatabaseHas('jadwal_rutin', [
             'id' => $rutin->id,
             'hari' => 'rabu',
-            'jam_masuk' => '13:00',
-            'jam_pulang' => '15:00',
+            'jam_masuk' => '13:00:00',
+            'jam_pulang' => '15:00:00',
             'keterangan' => 'Pola rutin dipindah ke Rabu siang',
         ]);
     }

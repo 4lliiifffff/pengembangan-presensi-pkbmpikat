@@ -28,7 +28,7 @@ class AnalyticsService
             $monthLabel = $date->translatedFormat('M Y');
             $shortLabel = $date->translatedFormat('M');
 
-            $query = Presensi::whereBetween('tgl_presensi', [$startOfMonth, $endOfMonth]);
+            $query = Presensi::whereBetween('tgl_presensi', [$startOfMonth->toDateString(), $endOfMonth->toDateString()]);
 
             $allRows = (clone $query)->get(['id', 'status', 'jam_mulai', 'jam_selesai', 'kode_pertemuan', 'is_flat_pertemuan_snapshot', 'foto_mulai']);
             $groupedMeetings = $allRows->groupBy(function (Presensi $p) {
@@ -103,11 +103,14 @@ class AnalyticsService
         $hasJamMulai = Schema::hasColumn((new Presensi)->getTable(), 'jam_mulai');
         $tutors = Tutor::orderBy('nama_lengkap')->get();
 
-        $ranked = $tutors->map(function (Tutor $tutor) use ($startDate, $endDate, $hasJamMulai) {
-            $tutorPresensi = Presensi::where('tutor_id', $tutor->id)
-                ->whereBetween('tgl_presensi', [$startDate, $endDate]);
+        // Pre-fetch seluruh presensi bulan ini dalam 1 query (mencegah N+1 query per tutor)
+        $presensiByTutor = Presensi::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->get(['id', 'tutor_id', 'status', 'jam_mulai', 'jam_selesai', 'kode_pertemuan', 'is_flat_pertemuan_snapshot', 'foto_mulai'])
+            ->groupBy('tutor_id');
 
-            $allTutorRows = (clone $tutorPresensi)->get(['id', 'status', 'jam_mulai', 'jam_selesai', 'kode_pertemuan', 'is_flat_pertemuan_snapshot', 'foto_mulai']);
+        $ranked = $tutors->map(function (Tutor $tutor) use ($presensiByTutor, $hasJamMulai) {
+            /** @var Collection<int, Presensi> $allTutorRows */
+            $allTutorRows = $presensiByTutor->get($tutor->id, collect());
             $groupedTutorMeetings = $allTutorRows->groupBy(function (Presensi $p) {
                 if ($p->is_flat_pertemuan_snapshot || ! empty($p->kode_pertemuan)) {
                     return 'PRT:'.($p->kode_pertemuan ?: ($p->foto_mulai ?: $p->id));

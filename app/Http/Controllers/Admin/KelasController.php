@@ -124,10 +124,12 @@ class KelasController extends Controller
 
     public function destroy(Kelas $kelas)
     {
-        if ($kelas->siswas()->exists()) {
+        if ($kelas->siswas()->withTrashed()->exists()) {
+            $count = $kelas->siswas()->withTrashed()->count();
+
             return redirect()
                 ->route('admin.kelas.index')
-                ->with('warning', 'Kelas tidak bisa dihapus karena masih dipakai oleh '.$kelas->siswas()->count().' data murid.');
+                ->with('warning', 'Kelas tidak bisa dihapus karena masih dipakai oleh '.$count.' data murid (termasuk riwayat arsip).');
         }
 
         $kelas->delete();

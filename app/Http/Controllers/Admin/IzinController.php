@@ -181,11 +181,14 @@ class IzinController extends Controller
         );
 
         // Kirim Web Push Notification ke Tutor
-        $this->webPushService->sendToUser($item->tutor_id, [
-            'title' => '✅ Pengajuan '.ucfirst($item->jenis).' Disetujui',
-            'body' => 'Pengajuan '.$item->jenis.' Anda untuk tanggal '.$item->tgl_mulai.' telah disetujui oleh Administrator.',
-            'url' => route('tutor.pengajuan-izin'),
-        ]);
+        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        if ($tutorUserId) {
+            $this->webPushService->sendToUser($tutorUserId, [
+                'title' => '✅ Pengajuan '.ucfirst($item->jenis).' Disetujui',
+                'body' => 'Pengajuan '.$item->jenis.' Anda untuk tanggal '.$item->tgl_mulai.' telah disetujui oleh Administrator.',
+                'url' => route('tutor.pengajuan-izin'),
+            ]);
+        }
 
         return back()->with('success', 'Pengajuan '.ucfirst($item->jenis).' berhasil disetujui & presensi disinkronkan.');
     }
@@ -202,11 +205,14 @@ class IzinController extends Controller
         $item->save();
 
         // Kirim Web Push Notification ke Tutor
-        $this->webPushService->sendToUser($item->tutor_id, [
-            'title' => '❌ Pengajuan '.ucfirst($item->jenis).' Ditolak',
-            'body' => 'Pengajuan '.$item->jenis.' Anda telah ditolak. Catatan: '.$item->catatan_verifikasi,
-            'url' => route('tutor.pengajuan-izin'),
-        ]);
+        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        if ($tutorUserId) {
+            $this->webPushService->sendToUser($tutorUserId, [
+                'title' => '❌ Pengajuan '.ucfirst($item->jenis).' Ditolak',
+                'body' => 'Pengajuan '.$item->jenis.' Anda telah ditolak. Catatan: '.$item->catatan_verifikasi,
+                'url' => route('tutor.pengajuan-izin'),
+            ]);
+        }
 
         return back()->with('warning', 'Pengajuan '.ucfirst($item->jenis).' ditolak.');
     }

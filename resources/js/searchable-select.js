@@ -285,8 +285,16 @@ class SearchableSelect {
             textSpan.className = 'ss-option-text';
 
             if (term && opt.text.toLowerCase().includes(term)) {
-                const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-                textSpan.innerHTML = opt.text.replace(regex, '<span class="ss-highlight">$1</span>');
+                const escapeHtml = (str) => String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+                const safeText = escapeHtml(opt.text);
+                const safeTerm = escapeHtml(term);
+                const regex = new RegExp(`(${safeTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+                textSpan.innerHTML = safeText.replace(regex, '<span class="ss-highlight">$1</span>');
             } else {
                 textSpan.textContent = opt.text;
             }

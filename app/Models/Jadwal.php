@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnlyCast;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -45,7 +46,7 @@ class Jadwal extends Model
     protected function casts(): array
     {
         return [
-            'tanggal' => 'date:Y-m-d',
+            'tanggal' => DateOnlyCast::class,
         ];
     }
 

@@ -18,6 +18,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -284,7 +285,7 @@ class PresensiFotoController extends Controller
 
         $validated = $request->validate([
             'siswa_id' => ['required', 'array', 'min:1'],
-            'siswa_id.*' => ['integer'],
+            'siswa_id.*' => ['integer', 'distinct', 'exists:murid,id'],
             'mode' => ['required', Rule::in(['mulai', 'selesai'])], // Mode: clock-in atau clock-out
             'jadwal_sesi_id' => ['nullable', 'exists:jadwal_sesi,id'],
             'lokasi_presensi_id' => ['nullable', 'exists:lokasi_presensi,id'],
@@ -293,11 +294,14 @@ class PresensiFotoController extends Controller
             'durasi_pilihan' => ['nullable', 'numeric', 'min:0.5', 'max:12'],
             'is_gabungan' => ['nullable', 'boolean'],
             'link_daring' => ['nullable', 'string', 'max:255'],
-            'foto' => ['required', 'image', 'max:5120'],        // Foto wajib, maks 5MB (5120KB)
+            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'], // Foto wajib, maks 5MB (5120KB)
             'lokasi' => ['nullable', 'string', 'max:255'],        // Lokasi GPS opsional
             'lokasi_akurasi' => ['nullable', 'numeric', 'min:0'],
             'is_mock_location' => ['nullable', 'boolean'],
         ]);
+
+        // Deduplikasi array siswa_id guna mencegah duplikasi baris presensi (dan penggandaan honor payroll)
+        $validated['siswa_id'] = array_values(array_unique(array_map('intval', $validated['siswa_id'])));
 
         // Validasi Anti Fake GPS & Integrity Sinyal GPS
         $isMocked = (bool) ($validated['is_mock_location'] ?? false);
@@ -362,9 +366,10 @@ class PresensiFotoController extends Controller
 
             $shiftEval = $shiftService->evaluateCheckIn($now, null, null, $jadwalSesi, auth()->user());
 
-            // Upload foto masuk ke storage disk 'public'
+            // Upload foto masuk ke storage disk 'public' dengan nama file aman tanpa karakter user
             $file = $request->file('foto');
-            $filename = 'masuk_'.time().'_'.$file->getClientOriginalName();
+            $ext = strtolower($file->extension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+            $filename = 'masuk_'.time().'_'.substr(md5(uniqid((string) $tutor->id, true)), 0, 8).'.'.$ext;
             $path = Storage::disk('public')->putFileAs($dir, $file, $filename);
             $waktuServer = $now->format('H:i:s');
 
@@ -409,66 +414,87 @@ class PresensiFotoController extends Controller
                 ->get()
                 ->keyBy(fn (JadwalSesi $s) => (int) ($s->murid_id ?? $s->siswa_id));
 
-            // Buat record presensi baru untuk tiap siswa
-            foreach ($validated['siswa_id'] as $sId) {
-                $siswa = Siswa::find($sId);
-                /** @var JadwalSesi|null $muridJadwalSesi */
-                $muridJadwalSesi = $scheduledByMurid->get((int) $sId) ?? $jadwalSesi;
+            // Buat record presensi baru untuk tiap siswa dalam transaksi database
+            DB::transaction(function () use (
+                $validated,
+                $scheduledByMurid,
+                $jadwalSesi,
+                $payrollService,
+                $moda,
+                $durasiPilihan,
+                $isGabungan,
+                $explicitKategori,
+                $hasPresensiTutorId,
+                $tutor,
+                $resolvedLokasiId,
+                $kodePertemuan,
+                $today,
+                $waktuServer,
+                $path,
+                $accuracy,
+                $isMocked,
+                $shiftEval
+            ): void {
+                foreach ($validated['siswa_id'] as $sId) {
+                    $siswa = Siswa::find($sId);
+                    /** @var JadwalSesi|null $muridJadwalSesi */
+                    $muridJadwalSesi = $scheduledByMurid->get((int) $sId) ?? $jadwalSesi;
 
-                $honorInfo = $payrollService->resolveHonorSesi(
-                    $moda,
-                    $durasiPilihan,
-                    $siswa,
-                    $isGabungan,
-                    $explicitKategori?->id
-                );
+                    $honorInfo = $payrollService->resolveHonorSesi(
+                        $moda,
+                        $durasiPilihan,
+                        $siswa,
+                        $isGabungan,
+                        $explicitKategori?->id
+                    );
 
-                // Jika sesi terikat jadwal sesi terjadwal yang memiliki kategori tutorial khusus, warisi kategori tersebut
-                if (! $explicitKategori && $muridJadwalSesi && $muridJadwalSesi->kategori_tutorial_id && $muridJadwalSesi->kategoriTutorial) {
-                    $honorInfo['kategori_tutorial_id'] = $muridJadwalSesi->kategori_tutorial_id;
-                    $honorInfo['nominal_honor'] = (float) $muridJadwalSesi->kategoriTutorial->nominal_honor;
-                    $honorInfo['is_flat_pertemuan'] = (bool) $muridJadwalSesi->kategoriTutorial->is_flat_pertemuan;
+                    // Jika sesi terikat jadwal sesi terjadwal yang memiliki kategori tutorial khusus, warisi kategori tersebut
+                    if (! $explicitKategori && $muridJadwalSesi && $muridJadwalSesi->kategori_tutorial_id && $muridJadwalSesi->kategoriTutorial) {
+                        $honorInfo['kategori_tutorial_id'] = $muridJadwalSesi->kategori_tutorial_id;
+                        $honorInfo['nominal_honor'] = (float) $muridJadwalSesi->kategoriTutorial->nominal_honor;
+                        $honorInfo['is_flat_pertemuan'] = (bool) $muridJadwalSesi->kategoriTutorial->is_flat_pertemuan;
+                    }
+
+                    $presensi = new Presensi;
+                    if ($hasPresensiTutorId) {
+                        $presensi->tutor_id = $tutor->id;
+                    }
+                    $presensi->siswa_id = (int) $sId;
+                    $presensi->lokasi_presensi_id = $resolvedLokasiId;
+                    $presensi->moda_pembelajaran = $moda;
+                    $presensi->link_daring = $validated['link_daring'] ?? null;
+                    $presensi->durasi_pilihan = $durasiPilihan;
+                    $presensi->kategori_tutorial_id = $honorInfo['kategori_tutorial_id'];
+                    $presensi->nominal_honor_snapshot = $honorInfo['nominal_honor'];
+                    $presensi->is_flat_pertemuan_snapshot = $honorInfo['is_flat_pertemuan'] ?? false;
+                    $presensi->kode_pertemuan = $kodePertemuan;
+                    $presensi->tgl_presensi = $today;
+                    $presensi->jam_mulai = $waktuServer;
+                    $presensi->foto_mulai = $path;
+                    $presensi->lokasi_mulai = $validated['lokasi'] ?? null;
+                    $presensi->lokasi_akurasi = $accuracy;
+                    $presensi->is_mocked = $isMocked;
+                    $presensi->status = 'hadir';
+                    $presensi->shift_nama = $shiftEval['shift_nama'];
+                    $presensi->status_kehadiran = $shiftEval['status_kehadiran'];
+                    $presensi->menit_keterlambatan = $shiftEval['menit_keterlambatan'];
+                    $presensi->jadwal_kerja_id = $shiftEval['jadwal_kerja_id'];
+                    $presensi->jadwal_sesi_id = $muridJadwalSesi?->id ?? $shiftEval['jadwal_sesi_id'];
+                    $presensi->save();
+
+                    if ($muridJadwalSesi && (int) ($muridJadwalSesi->murid_id ?? $muridJadwalSesi->siswa_id) === (int) $sId) {
+                        $muridJadwalSesi->update([
+                            'status' => 'berlangsung',
+                            'presensi_id' => $presensi->id,
+                        ]);
+                    } elseif ($jadwalSesi && count($validated['siswa_id']) === 1) {
+                        $jadwalSesi->update([
+                            'status' => 'berlangsung',
+                            'presensi_id' => $presensi->id,
+                        ]);
+                    }
                 }
-
-                $presensi = new Presensi;
-                if ($hasPresensiTutorId) {
-                    $presensi->tutor_id = $tutor->id;
-                }
-                $presensi->siswa_id = (int) $sId;
-                $presensi->lokasi_presensi_id = $resolvedLokasiId;
-                $presensi->moda_pembelajaran = $moda;
-                $presensi->link_daring = $validated['link_daring'] ?? null;
-                $presensi->durasi_pilihan = $durasiPilihan;
-                $presensi->kategori_tutorial_id = $honorInfo['kategori_tutorial_id'];
-                $presensi->nominal_honor_snapshot = $honorInfo['nominal_honor'];
-                $presensi->is_flat_pertemuan_snapshot = $honorInfo['is_flat_pertemuan'] ?? false;
-                $presensi->kode_pertemuan = $kodePertemuan;
-                $presensi->tgl_presensi = $today;
-                $presensi->jam_mulai = $waktuServer;
-                $presensi->foto_mulai = $path;
-                $presensi->lokasi_mulai = $validated['lokasi'] ?? null;
-                $presensi->lokasi_akurasi = $accuracy;
-                $presensi->is_mocked = $isMocked;
-                $presensi->status = 'hadir';
-                $presensi->shift_nama = $shiftEval['shift_nama'];
-                $presensi->status_kehadiran = $shiftEval['status_kehadiran'];
-                $presensi->menit_keterlambatan = $shiftEval['menit_keterlambatan'];
-                $presensi->jadwal_kerja_id = $shiftEval['jadwal_kerja_id'];
-                $presensi->jadwal_sesi_id = $muridJadwalSesi?->id ?? $shiftEval['jadwal_sesi_id'];
-                $presensi->save();
-
-                if ($muridJadwalSesi && (int) ($muridJadwalSesi->murid_id ?? $muridJadwalSesi->siswa_id) === (int) $sId) {
-                    $muridJadwalSesi->update([
-                        'status' => 'berlangsung',
-                        'presensi_id' => $presensi->id,
-                    ]);
-                } elseif ($jadwalSesi && count($validated['siswa_id']) === 1) {
-                    $jadwalSesi->update([
-                        'status' => 'berlangsung',
-                        'presensi_id' => $presensi->id,
-                    ]);
-                }
-            }
+            });
 
             // Kirim konfirmasi Web Push Notification ke Tutor
             $user = Auth::user();
@@ -533,24 +559,27 @@ class PresensiFotoController extends Controller
 
         // Jika semua validasi lulus, baru proses upload foto dan update data
         $file = $request->file('foto');
-        $filename = 'keluar_'.time().'_'.$file->getClientOriginalName();
+        $ext = strtolower($file->extension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+        $filename = 'keluar_'.time().'_'.substr(md5(uniqid((string) $tutor->id, true)), 0, 8).'.'.$ext;
         $path = Storage::disk('public')->putFileAs($dir, $file, $filename);
         $waktuServer = $now->format('H:i:s');
 
-        foreach ($presensisToUpdate as $presensi) {
-            $presensi->jam_selesai = $waktuServer;
-            $presensi->foto_selesai = $path;
-            $presensi->lokasi_selesai = $validated['lokasi'] ?? null;
-            $presensi->lokasi_akurasi = $accuracy;
-            $presensi->is_mocked = $isMocked;
-            $presensi->save();
+        DB::transaction(function () use ($presensisToUpdate, $waktuServer, $path, $validated, $accuracy, $isMocked): void {
+            foreach ($presensisToUpdate as $presensi) {
+                $presensi->jam_selesai = $waktuServer;
+                $presensi->foto_selesai = $path;
+                $presensi->lokasi_selesai = $validated['lokasi'] ?? null;
+                $presensi->lokasi_akurasi = $accuracy;
+                $presensi->is_mocked = $isMocked;
+                $presensi->save();
 
-            if ($presensi->jadwal_sesi_id) {
-                JadwalSesi::where('id', $presensi->jadwal_sesi_id)->update(['status' => 'selesai']);
-            } else {
-                JadwalSesi::where('presensi_id', $presensi->id)->update(['status' => 'selesai']);
+                if ($presensi->jadwal_sesi_id) {
+                    JadwalSesi::where('id', $presensi->jadwal_sesi_id)->update(['status' => 'selesai']);
+                } else {
+                    JadwalSesi::where('presensi_id', $presensi->id)->update(['status' => 'selesai']);
+                }
             }
-        }
+        });
 
         // Kirim konfirmasi Web Push Notification ke Tutor
         $user = Auth::user();

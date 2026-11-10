@@ -378,7 +378,7 @@
                 return;
             }
 
-            const locations = {!! json_encode($allActiveLokasis) !!};
+            const locations = @json($allActiveLokasis);
 
             const defaultLat = {{ config('lokasi.sekolah_lat', -7.8011945) }};
             const defaultLng = {{ config('lokasi.sekolah_lng', 110.364917) }};

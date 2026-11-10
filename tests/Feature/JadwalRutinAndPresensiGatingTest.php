@@ -12,7 +12,7 @@ use App\Models\Tutor;
 use App\Models\User;
 use App\Services\JadwalRutinService;
 use Carbon\Carbon;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Storage;
@@ -20,7 +20,7 @@ use Tests\TestCase;
 
 class JadwalRutinAndPresensiGatingTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected User $adminUser;
 

@@ -96,13 +96,13 @@ Route::post('/quick-login', [AuthWebController::class, 'quickLogin'])->name('log
 Route::get('/quick-login/{role}', [AuthWebController::class, 'quickLoginGet'])->name('login.quick.get');
 
 // Single Sign-On (SSO) Terpadu SIMPIKAT
-Route::get('/sso/simpikat', [SimpikatSsoController::class, 'handle'])->name('sso.simpikat');
+Route::get('/sso/simpikat', [SimpikatSsoController::class, 'handle'])->middleware('throttle:15,1')->name('sso.simpikat');
 Route::middleware('auth')->get('/sso/ke-simpikat', [SimpikatSsoController::class, 'redirectToSimpikat'])->name('sso.ke-simpikat');
 
 Route::middleware('auth')->prefix('profil')->name('profil.')->group(function () {
     Route::get('/', [ProfileController::class, 'index'])->name('index');
     Route::patch('/update', [ProfileController::class, 'update'])->name('update');
-    Route::patch('/password', [ProfileController::class, 'updatePassword'])->name('password');
+    Route::patch('/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password');
 });
 
 Route::middleware('auth')->get('/pengajuan-izin/{id}/dokumen', [DokumenIzinController::class, 'show'])->name('pengajuan-izin.dokumen');
@@ -247,7 +247,7 @@ Route::middleware(['auth', 'role:magang'])->prefix('magang')->name('magang.')->g
     Route::post('/lupa-lapor', [MagangLupaLaporController::class, 'store'])->name('lupa-lapor.store');
     Route::delete('/lupa-lapor/{id}', [MagangLupaLaporController::class, 'destroy'])->name('lupa-lapor.destroy');
     Route::get('/profil', [MagangDashboardController::class, 'profil'])->name('profil');
-    Route::post('/profil/password', [MagangDashboardController::class, 'updatePassword'])->name('profil.password');
+    Route::post('/profil/password', [MagangDashboardController::class, 'updatePassword'])->middleware('throttle:6,1')->name('profil.password');
     Route::get('/presensi', [MagangPresensiController::class, 'index'])->name('presensi');
     Route::get('/presensi/foto', [MagangPresensiController::class, 'foto'])->name('presensi.foto');
     Route::post('/presensi', [MagangPresensiController::class, 'store'])->name('presensi.store');
@@ -259,7 +259,7 @@ Route::middleware(['auth', 'role:murid,siswa'])->prefix('murid')->name('murid.')
     Route::get('/jadwal', [MuridDashboardController::class, 'jadwal'])->name('jadwal');
     Route::get('/riwayat', [MuridDashboardController::class, 'riwayat'])->name('riwayat');
     Route::get('/profil', [MuridDashboardController::class, 'profil'])->name('profil');
-    Route::post('/profil/password', [MuridDashboardController::class, 'updatePassword'])->name('profil.password');
+    Route::post('/profil/password', [MuridDashboardController::class, 'updatePassword'])->middleware('throttle:6,1')->name('profil.password');
     Route::get('/presensi', [MuridPresensiController::class, 'index'])->name('presensi');
     Route::get('/presensi/foto', [MuridPresensiController::class, 'foto'])->name('presensi.foto');
     Route::post('/presensi', [MuridPresensiController::class, 'store'])->name('presensi.store');
@@ -271,7 +271,7 @@ Route::middleware(['auth', 'role:murid,siswa'])->prefix('siswa')->name('siswa.')
     Route::get('/jadwal', [MuridDashboardController::class, 'jadwal'])->name('jadwal');
     Route::get('/riwayat', [MuridDashboardController::class, 'riwayat'])->name('riwayat');
     Route::get('/profil', [MuridDashboardController::class, 'profil'])->name('profil');
-    Route::post('/profil/password', [MuridDashboardController::class, 'updatePassword'])->name('profil.password');
+    Route::post('/profil/password', [MuridDashboardController::class, 'updatePassword'])->middleware('throttle:6,1')->name('profil.password');
     Route::get('/presensi', [MuridPresensiController::class, 'index'])->name('presensi');
     Route::get('/presensi/foto', [MuridPresensiController::class, 'foto'])->name('presensi.foto');
     Route::post('/presensi', [MuridPresensiController::class, 'store'])->name('presensi.store');

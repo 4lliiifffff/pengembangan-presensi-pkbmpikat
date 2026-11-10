@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Tutor;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Tutor\Concerns\ResolvesTutor;
 use App\Models\PengajuanIzinSakit;
 use App\Services\WebPushService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
 class PengajuanIzinController extends Controller
 {
+    use ResolvesTutor;
+
     public function __construct(protected WebPushService $webPushService) {}
 
     /**
@@ -18,7 +20,10 @@ class PengajuanIzinController extends Controller
      */
     public function index()
     {
-        $tutor = Auth::user()->tutor;
+        $tutor = $this->resolveTutor();
+        if (! $tutor) {
+            return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
+        }
 
         $riwayat = PengajuanIzinSakit::where('tutor_id', $tutor->id)
             ->orderByDesc('tgl_mulai')
@@ -33,7 +38,10 @@ class PengajuanIzinController extends Controller
      */
     public function store(Request $request)
     {
-        $tutor = Auth::user()->tutor;
+        $tutor = $this->resolveTutor();
+        if (! $tutor) {
+            return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
+        }
 
         $data = $request->validate([
             'jenis' => ['required', 'in:izin,sakit'],
@@ -84,7 +92,10 @@ class PengajuanIzinController extends Controller
      */
     public function destroy(int $id)
     {
-        $tutor = Auth::user()->tutor;
+        $tutor = $this->resolveTutor();
+        if (! $tutor) {
+            return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
+        }
 
         $pengajuan = PengajuanIzinSakit::where('id', $id)
             ->where('tutor_id', $tutor->id)

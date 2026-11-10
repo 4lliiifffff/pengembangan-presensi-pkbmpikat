@@ -256,13 +256,14 @@ class MuridPresensiController extends Controller
             'mode' => ['nullable', Rule::in(['mulai', 'masuk'])],
             'jadwal_sesi_id' => ['nullable', 'exists:jadwal_sesi,id'],
             'lokasi_presensi_id' => ['nullable', 'exists:lokasi_presensi,id'],
-            'foto' => ['required', 'image', 'max:5120'],
+            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'lokasi_akurasi' => ['nullable', 'numeric'],
             'is_mocked' => ['nullable', 'boolean'],
         ], [
             'foto.required' => 'Silahkan ambil foto kehadiran terlebih dahulu.',
             'foto.image' => 'Berkas foto tidak valid.',
+            'foto.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
             'foto.max' => 'Ukuran foto maksimal 5MB.',
         ]);
 
@@ -286,7 +287,8 @@ class MuridPresensiController extends Controller
 
         $dir = 'presensi_murid/'.$murid->id.'/'.$today;
         $file = $request->file('foto');
-        $filename = 'masuk_'.time().'_'.$file->getClientOriginalName();
+        $ext = strtolower($file->extension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+        $filename = 'masuk_'.time().'_'.substr(md5(uniqid((string) $murid->id, true)), 0, 8).'.'.$ext;
         $path = Storage::disk('public')->putFileAs($dir, $file, $filename);
 
         // Hitung evaluasi keterlambatan berdasarkan sesi aktif hari ini

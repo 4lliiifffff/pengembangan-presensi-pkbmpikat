@@ -6,6 +6,7 @@ use App\Models\JadwalSesi;
 use App\Models\Murid;
 use App\Models\Presensi;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class PresensiService
 {
@@ -30,53 +31,106 @@ class PresensiService
         $startDate = Carbon::parse($startDateStr ?: now()->toDateString());
         $endDate = $endDateStr ? Carbon::parse($endDateStr) : $startDate->copy();
 
-        $targetMuridIds = is_array($muridIds) ? $muridIds : [$muridIds];
+        $explicitMuridIds = array_values(array_filter(
+            is_array($muridIds) ? $muridIds : [$muridIds],
+            fn ($id) => (int) $id > 0
+        ));
 
-        if (empty($targetMuridIds)) {
-            $targetMuridIds = Presensi::where('tutor_id', $tutorId)->distinct()->pluck('murid_id')->filter()->toArray();
-            if (empty($targetMuridIds)) {
-                $targetMuridIds = Murid::pluck('id')->take(1)->toArray();
-            }
-        }
+        return DB::transaction(function () use (
+            $tutorId,
+            $explicitMuridIds,
+            $startDate,
+            $endDate,
+            $status,
+            $jamMulai,
+            $jamSelesai,
+            $materi
+        ) {
+            $count = 0;
 
-        $count = 0;
-        for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
-            foreach ($targetMuridIds as $muridId) {
-                $presensi = Presensi::updateOrCreate(
-                    [
-                        'tutor_id' => $tutorId,
-                        'murid_id' => $muridId,
-                        'tgl_presensi' => $date->toDateString(),
-                    ],
-                    [
-                        'siswa_id' => $muridId,
-                        'jam_mulai' => $jamMulai,
-                        'jam_selesai' => $jamSelesai,
-                        'status' => $status,
-                        'materi' => $materi,
-                    ]
-                );
+            for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
+                $dateStr = $date->toDateString();
+                $targetMuridIds = $explicitMuridIds;
 
-                // Pastikan foto_selesai tidak null agar tidak dianggap sesi unclosed
-                if (empty($presensi->foto_selesai)) {
-                    $presensi->foto_selesai = $presensi->foto_mulai ?: 'system_approved';
-                    $presensi->save();
+                if (empty($targetMuridIds)) {
+                    $targetMuridIds = JadwalSesi::where('tutor_id', $tutorId)
+                        ->whereDate('tanggal_rencana', $dateStr)
+                        ->where('status', '!=', 'dibatalkan')
+                        ->pluck('murid_id')
+                        ->filter()
+                        ->unique()
+                        ->values()
+                        ->toArray();
+
+                    if (empty($targetMuridIds)) {
+                        $targetMuridIds = Murid::where('tutor_id', $tutorId)
+                            ->pluck('id')
+                            ->toArray();
+                    }
+
+                    if (empty($targetMuridIds)) {
+                        $targetMuridIds = Presensi::where('tutor_id', $tutorId)
+                            ->distinct()
+                            ->pluck('murid_id')
+                            ->filter()
+                            ->toArray();
+                    }
                 }
 
-                // Sinkronisasi status sesi KBM terkait jika ada
-                JadwalSesi::where('tutor_id', $tutorId)
-                    ->where('murid_id', $muridId)
-                    ->whereDate('tanggal_rencana', $date->toDateString())
-                    ->where('status', '!=', 'dibatalkan')
-                    ->update([
-                        'status' => 'selesai',
-                        'presensi_id' => $presensi->id,
-                    ]);
+                foreach ($targetMuridIds as $muridId) {
+                    $matchedSesi = JadwalSesi::where('tutor_id', $tutorId)
+                        ->where('murid_id', $muridId)
+                        ->whereDate('tanggal_rencana', $dateStr)
+                        ->where('status', '!=', 'dibatalkan')
+                        ->first();
 
-                $count++;
+                    $updatePayload = [
+                        'siswa_id' => $muridId,
+                        'jam_mulai' => $jamMulai ?? $matchedSesi?->jam_masuk_rencana,
+                        'jam_selesai' => $jamSelesai ?? $matchedSesi?->jam_pulang_rencana,
+                        'status' => $status,
+                        'keterangan' => $materi,
+                    ];
+
+                    if ($matchedSesi) {
+                        $updatePayload['jadwal_sesi_id'] = $matchedSesi->id;
+                        if ($matchedSesi->kategori_tutorial_id) {
+                            $updatePayload['kategori_tutorial_id'] = $matchedSesi->kategori_tutorial_id;
+                        }
+                    }
+
+                    $presensi = Presensi::updateOrCreate(
+                        [
+                            'tutor_id' => $tutorId,
+                            'murid_id' => $muridId,
+                            'tgl_presensi' => $dateStr,
+                        ],
+                        $updatePayload
+                    );
+
+                    // Pastikan foto_selesai tidak null agar tidak dianggap sesi unclosed
+                    if (empty($presensi->foto_selesai)) {
+                        $presensi->foto_selesai = $presensi->foto_mulai ?: 'system_approved';
+                        $presensi->save();
+                    }
+
+                    // Sinkronisasi status sesi KBM terkait jika ada
+                    if ($status === 'hadir') {
+                        JadwalSesi::where('tutor_id', $tutorId)
+                            ->where('murid_id', $muridId)
+                            ->whereDate('tanggal_rencana', $dateStr)
+                            ->where('status', '!=', 'dibatalkan')
+                            ->update([
+                                'status' => 'selesai',
+                                'presensi_id' => $presensi->id,
+                            ]);
+                    }
+
+                    $count++;
+                }
             }
-        }
 
-        return $count;
+            return $count;
+        });
     }
 }

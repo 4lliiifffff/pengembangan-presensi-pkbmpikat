@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\DateOnlyCast;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,14 +42,23 @@ class JadwalSesi extends Model
     protected function casts(): array
     {
         return [
-            'tanggal_rencana' => 'date',
-            'tanggal_asli' => 'date',
+            'tanggal_rencana' => DateOnlyCast::class,
+            'tanggal_asli' => DateOnlyCast::class,
             'durasi_jam' => 'decimal:2',
         ];
     }
 
     protected static function booted(): void
     {
+        static::saving(function (JadwalSesi $sesi) {
+            if (! empty($sesi->attributes['jam_masuk_rencana']) && strlen((string) $sesi->attributes['jam_masuk_rencana']) === 5) {
+                $sesi->attributes['jam_masuk_rencana'] .= ':00';
+            }
+            if (! empty($sesi->attributes['jam_pulang_rencana']) && strlen((string) $sesi->attributes['jam_pulang_rencana']) === 5) {
+                $sesi->attributes['jam_pulang_rencana'] .= ':00';
+            }
+        });
+
         static::creating(function (JadwalSesi $sesi) {
             if (empty($sesi->attributes['murid_id']) && ! empty($sesi->attributes['siswa_id'])) {
                 $sesi->attributes['murid_id'] = $sesi->attributes['siswa_id'];

@@ -28,6 +28,7 @@ trait ResolvesAdmin
 
         if (($hasAdminNik && $nik !== '') || ($hasAdminEmail && $email !== '')) {
             $admin = Admin::query()
+                ->whereNull('user_id')
                 ->where(function ($q) use ($nik, $email, $hasAdminNik, $hasAdminEmail) {
                     if ($hasAdminNik && $nik !== '') {
                         $q->where('nik', $nik);

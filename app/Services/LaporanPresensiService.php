@@ -348,14 +348,26 @@ class LaporanPresensiService
 
         $murids = $muridQuery->get();
 
-        // Ambil data presensi mandiri dalam bulan ini
+        // Ambil data presensi mandiri dalam bulan ini dan indeks O(1)
         $presensis = PresensiMandiriMurid::whereBetween('tgl_presensi', [$start->toDateString(), $end->toDateString()])
             ->get();
+        $presensiMap = [];
+        foreach ($presensis as $p) {
+            $mId = (int) ($p->murid_id ?: $p->siswa_id);
+            $dStr = $p->tgl_presensi instanceof \DateTimeInterface ? $p->tgl_presensi->format('Y-m-d') : substr((string) $p->tgl_presensi, 0, 10);
+            $presensiMap[$mId.'_'.$dStr] = $p;
+        }
 
         // Ambil juga data presensi tutor (kegiatan KBM) sebagai fallback jika presensi mandiri belum ada
         $presensiTutor = Presensi::whereBetween('tgl_presensi', [$start->toDateString(), $end->toDateString()])
             ->where('status', 'hadir')
             ->get();
+        $presensiTutorMap = [];
+        foreach ($presensiTutor as $pt) {
+            $mId = (int) ($pt->murid_id ?: $pt->siswa_id);
+            $dStr = $pt->tgl_presensi instanceof \DateTimeInterface ? $pt->tgl_presensi->format('Y-m-d') : substr((string) $pt->tgl_presensi, 0, 10);
+            $presensiTutorMap[$mId.'_'.$dStr] = $pt;
+        }
 
         $matrix = [];
 
@@ -371,8 +383,8 @@ class LaporanPresensiService
                 $dayCarbon = Carbon::parse($dateStr);
                 $isSunday = ($dayCarbon->dayOfWeek === Carbon::SUNDAY);
 
-                // Cek presensi mandiri
-                $pRecord = $presensis->first(fn ($p) => ($p->murid_id === $murid->id || $p->siswa_id === $murid->id) && $p->tgl_presensi === $dateStr);
+                // Cek presensi mandiri O(1)
+                $pRecord = $presensiMap[$murid->id.'_'.$dateStr] ?? null;
 
                 $status = '-';
                 if ($pRecord) {
@@ -390,8 +402,8 @@ class LaporanPresensiService
                         $alphaCount++;
                     }
                 } else {
-                    // Cek presensi KBM dari tutor
-                    $pTutorRecord = $presensiTutor->first(fn ($p) => ($p->murid_id === $murid->id || $p->siswa_id === $murid->id) && $p->tgl_presensi === $dateStr);
+                    // Cek presensi KBM dari tutor O(1)
+                    $pTutorRecord = $presensiTutorMap[$murid->id.'_'.$dateStr] ?? null;
                     if ($pTutorRecord) {
                         $status = 'H';
                         $hadirCount++;
@@ -508,13 +520,15 @@ class LaporanPresensiService
 
         $hasJamMulai = Schema::hasColumn((new Presensi)->getTable(), 'jam_mulai');
 
-        $baseQuery = Presensi::whereBetween('tgl_presensi', [$startDate, $endDate]);
+        $baseQuery = Presensi::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()]);
         if ($tutorId) {
             $baseQuery->where('tutor_id', $tutorId);
         }
         if ($muridId) {
             $baseQuery->where('murid_id', $muridId);
         }
+
+        $allMonthPresensi = $baseQuery->get()->groupBy('tutor_id');
 
         $totalHadir = (clone $baseQuery)->whereNotNull('jam_selesai')->count();
         $totalSesi = (clone $baseQuery)->count();
@@ -534,32 +548,24 @@ class LaporanPresensiService
         }
         $tutors = $tutorsQuery->get();
 
-        $rekapTutor = $tutors->map(function (Tutor $tutor) use ($startDate, $endDate, $hariKerja, $hasJamMulai, $muridId) {
-            $tutorPresensi = Presensi::where('tutor_id', $tutor->id)
-                ->whereBetween('tgl_presensi', [$startDate, $endDate]);
+        $rekapTutor = $tutors->map(function (Tutor $tutor) use ($allMonthPresensi, $hariKerja, $hasJamMulai) {
+            $tutorRows = $allMonthPresensi->get($tutor->id, collect());
 
-            if ($muridId) {
-                $tutorPresensi->where('murid_id', $muridId);
-            }
-
-            $totalSesiTutor = (clone $tutorPresensi)->count();
-            $hadirCount = (clone $tutorPresensi)->whereNotNull('jam_selesai')->count();
+            $totalSesiTutor = $tutorRows->count();
+            $hadirCount = $tutorRows->whereNotNull('jam_selesai')->count();
 
             $jamMengajar = 0;
             if ($hasJamMulai) {
-                $rows = (clone $tutorPresensi)
-                    ->whereNotNull('jam_mulai')
-                    ->whereNotNull('jam_selesai')
-                    ->get(['jam_mulai', 'jam_selesai']);
-
-                foreach ($rows as $row) {
-                    try {
-                        $mulai = Carbon::parse($row->jam_mulai);
-                        $selesai = Carbon::parse($row->jam_selesai);
-                        if ($selesai->gt($mulai)) {
-                            $jamMengajar += $mulai->diffInMinutes($selesai);
+                foreach ($tutorRows as $row) {
+                    if ($row->jam_mulai && $row->jam_selesai) {
+                        try {
+                            $mulai = Carbon::parse($row->jam_mulai);
+                            $selesai = Carbon::parse($row->jam_selesai);
+                            if ($selesai->gt($mulai)) {
+                                $jamMengajar += $mulai->diffInMinutes($selesai);
+                            }
+                        } catch (\Throwable) {
                         }
-                    } catch (\Throwable) {
                     }
                 }
             }

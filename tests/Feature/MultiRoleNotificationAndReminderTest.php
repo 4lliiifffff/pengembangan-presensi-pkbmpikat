@@ -14,7 +14,7 @@ use App\Models\Tutor;
 use App\Models\User;
 use App\Services\WebPushService;
 use Carbon\Carbon;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
@@ -23,7 +23,7 @@ use Tests\TestCase;
 
 class MultiRoleNotificationAndReminderTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {

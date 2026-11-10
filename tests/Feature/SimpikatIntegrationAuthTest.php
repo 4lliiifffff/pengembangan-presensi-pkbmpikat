@@ -6,13 +6,14 @@ use App\Models\Admin;
 use App\Models\Siswa;
 use App\Models\Tutor;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class SimpikatIntegrationAuthTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected function setUp(): void
     {
@@ -93,31 +94,50 @@ class SimpikatIntegrationAuthTest extends TestCase
             }
         }
 
+        $pesertaTable = Schema::connection('simpikat')->hasTable('peserta_didik') ? 'peserta_didik' : 'murid';
+
         if ($budiUser) {
-            $db->table('murid')->updateOrInsert(
+            $budiPayload = [
+                'nama_lengkap' => 'Budi Santoso',
+                'program_pendidikan' => 'Paket C',
+                'tingkat_kelas' => '12',
+            ];
+            if (Schema::connection('simpikat')->hasColumn($pesertaTable, 'nomor_register')) {
+                $budiPayload['nomor_register'] = 'REG-TEST-BUDI';
+            }
+            if (Schema::connection('simpikat')->hasColumn($pesertaTable, 'status_murid')) {
+                $budiPayload['status_murid'] = 'aktif';
+            }
+            if (Schema::connection('simpikat')->hasColumn($pesertaTable, 'is_abk')) {
+                $budiPayload['is_abk'] = 0;
+            }
+            if (Schema::connection('simpikat')->hasColumn($pesertaTable, 'kelainan_jasmani')) {
+                $budiPayload['kelainan_jasmani'] = 'Tidak ada';
+            }
+            $db->table($pesertaTable)->updateOrInsert(
                 ['pengguna_id' => $budiUser->id],
-                [
-                    'nomor_register' => 'REG-TEST-BUDI',
-                    'nama_lengkap' => 'Budi Santoso',
-                    'program_pendidikan' => 'Paket C',
-                    'tingkat_kelas' => '12',
-                    'status_murid' => 'aktif',
-                    'is_abk' => 0,
-                ]
+                $budiPayload
             );
         }
 
         if ($sitiUser) {
-            $db->table('murid')->updateOrInsert(
+            $sitiPayload = [
+                'nama_lengkap' => 'Siti Nurhaliza',
+                'program_pendidikan' => 'Paket B',
+                'tingkat_kelas' => '9',
+            ];
+            if (Schema::connection('simpikat')->hasColumn($pesertaTable, 'nomor_register')) {
+                $sitiPayload['nomor_register'] = 'REG-TEST-SITI';
+            }
+            if (Schema::connection('simpikat')->hasColumn($pesertaTable, 'status_murid')) {
+                $sitiPayload['status_murid'] = 'aktif';
+            }
+            if (Schema::connection('simpikat')->hasColumn($pesertaTable, 'is_abk')) {
+                $sitiPayload['is_abk'] = 0;
+            }
+            $db->table($pesertaTable)->updateOrInsert(
                 ['pengguna_id' => $sitiUser->id],
-                [
-                    'nomor_register' => 'REG-TEST-SITI',
-                    'nama_lengkap' => 'Siti Nurhaliza',
-                    'program_pendidikan' => 'Paket B',
-                    'tingkat_kelas' => '9',
-                    'status_murid' => 'aktif',
-                    'is_abk' => 0,
-                ]
+                $sitiPayload
             );
         }
     }

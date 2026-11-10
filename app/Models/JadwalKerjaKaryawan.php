@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Casts\DateOnlyCast;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -19,12 +20,19 @@ class JadwalKerjaKaryawan extends Model
 
     protected $table = 'jadwal_kerja_karyawan';
 
-    protected $guarded = ['id'];
+    protected $fillable = [
+        'user_id',
+        'tanggal',
+        'jadwal_kerja_id',
+        'moda_kerja',
+        'keterangan',
+        'created_by',
+    ];
 
     protected function casts(): array
     {
         return [
-            'tanggal' => 'date',
+            'tanggal' => DateOnlyCast::class,
         ];
     }
 

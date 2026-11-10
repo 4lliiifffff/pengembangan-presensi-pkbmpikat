@@ -36,9 +36,16 @@ class GeofencingService
             return null;
         }
 
+        $latFloat = (float) $lat;
+        $lngFloat = (float) $lng;
+
+        if (! is_finite($latFloat) || ! is_finite($lngFloat) || $latFloat < -90.0 || $latFloat > 90.0 || $lngFloat < -180.0 || $lngFloat > 180.0) {
+            return null;
+        }
+
         return [
-            'lat' => (float) $lat,
-            'lng' => (float) $lng,
+            'lat' => $latFloat,
+            'lng' => $lngFloat,
         ];
     }
 

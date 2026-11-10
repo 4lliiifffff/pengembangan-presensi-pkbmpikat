@@ -11,6 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * Model User - Pengguna Sistem (Akun Login)
@@ -21,7 +22,7 @@ use Illuminate\Support\Facades\Schema;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * Kolom yang boleh diisi secara massal (Mass Assignment Whitelist).
@@ -182,8 +183,7 @@ class User extends Authenticatable
      */
     public function getIsActiveAttribute($value)
     {
-        // Jika kolom is_active belum ada di tabel (database lama), anggap semua pengguna aktif
-        if (! Schema::hasColumn('users', 'is_active')) {
+        if ($value === null) {
             return true;
         }
 
@@ -303,7 +303,7 @@ class User extends Authenticatable
      */
     public static function isQuickLoginEnabled(): bool
     {
-        $configured = config('auth.quick_login');
+        $configured = config('auth.quick_login') ?? config('auth.quick_login_enabled');
 
         if ($configured !== null) {
             return filter_var($configured, FILTER_VALIDATE_BOOLEAN);
@@ -314,6 +314,6 @@ class User extends Authenticatable
             return filter_var($envVal, FILTER_VALIDATE_BOOLEAN);
         }
 
-        return app()->environment('local', 'testing') || (bool) config('app.debug', false);
+        return app()->environment('local', 'testing');
     }
 }

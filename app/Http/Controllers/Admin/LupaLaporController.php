@@ -77,10 +77,12 @@ class LupaLaporController extends Controller
             $item->save();
 
             // Upsert presensi_karyawan untuk peserta magang
-            $presensi = PresensiKaryawan::firstOrNew([
-                'user_id' => $item->user_id,
-                'tgl_presensi' => $item->tanggal,
-            ]);
+            $presensi = PresensiKaryawan::where('user_id', $item->user_id)
+                ->whereDate('tgl_presensi', $item->tanggal)
+                ->first() ?? new PresensiKaryawan([
+                    'user_id' => $item->user_id,
+                    'tgl_presensi' => $item->tanggal,
+                ]);
             $presensi->jam_mulai = $presensi->jam_mulai ?: $item->jam_mulai;
             $presensi->jam_selesai = $item->jam_selesai;
             $presensi->status = 'hadir';
@@ -116,11 +118,14 @@ class LupaLaporController extends Controller
         );
 
         // Kirim Web Push Notification ke Tutor
-        $this->webPushService->sendToUser($item->tutor_id, [
-            'title' => '✅ Pengajuan Lupa Lapor Disetujui',
-            'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal '.$item->tanggal.' telah disetujui oleh Administrator.',
-            'url' => route('tutor.lupa-lapor'),
-        ]);
+        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        if ($tutorUserId) {
+            $this->webPushService->sendToUser($tutorUserId, [
+                'title' => '✅ Pengajuan Lupa Lapor Disetujui',
+                'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal '.$item->tanggal.' telah disetujui oleh Administrator.',
+                'url' => route('tutor.lupa-lapor'),
+            ]);
+        }
 
         return back()->with('success', 'Pengajuan Lupa Lapor berhasil disetujui & presensi disinkronkan.');
     }
@@ -149,11 +154,14 @@ class LupaLaporController extends Controller
         }
 
         // Kirim Web Push Notification ke Tutor
-        $this->webPushService->sendToUser($item->tutor_id, [
-            'title' => '❌ Pengajuan Lupa Lapor Ditolak',
-            'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal '.$item->tanggal.' ditolak oleh Administrator. Catatan: '.$item->catatan_kepsek,
-            'url' => route('tutor.lupa-lapor'),
-        ]);
+        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        if ($tutorUserId) {
+            $this->webPushService->sendToUser($tutorUserId, [
+                'title' => '❌ Pengajuan Lupa Lapor Ditolak',
+                'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal '.$item->tanggal.' ditolak oleh Administrator. Catatan: '.$item->catatan_kepsek,
+                'url' => route('tutor.lupa-lapor'),
+            ]);
+        }
 
         return back()->with('warning', 'Pengajuan Lupa Lapor ditolak oleh Administrator.');
     }

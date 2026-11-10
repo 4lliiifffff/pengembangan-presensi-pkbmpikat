@@ -112,11 +112,18 @@
             `;
         }
 
+        const safeFileName = String(file.name ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+
         container.innerHTML = `
             <div class="fileUploadFeedback__inner">
                 ${previewBadgeHtml}
                 <div class="fileUploadFeedback__meta">
-                    <div class="fileUploadFeedback__name" title="${file.name}">${file.name}</div>
+                    <div class="fileUploadFeedback__name" title="${safeFileName}">${safeFileName}</div>
                     <div class="fileUploadFeedback__details">
                         <span class="fileUploadFeedback__sizePill">${formattedSize}</span>
                         <span class="fileUploadFeedback__statusPill">

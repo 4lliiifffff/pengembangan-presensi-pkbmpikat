@@ -8,13 +8,13 @@ use App\Models\Admin;
 use App\Models\Tutor;
 use App\Models\User;
 use App\Services\SimpikatAuthService;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class SimpikatSsoAuthTest extends TestCase
 {
-    use DatabaseTransactions;
+    use RefreshDatabase;
 
     protected SimpikatAuthService $ssoService;
 

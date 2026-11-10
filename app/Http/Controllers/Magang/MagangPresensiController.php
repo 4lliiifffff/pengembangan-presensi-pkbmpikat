@@ -88,8 +88,9 @@ class MagangPresensiController extends Controller
                 $q->whereNotNull('foto_mulai')->orWhereNotNull('jam_mulai');
             })
             ->whereNull('jam_selesai')
+            ->whereNull('foto_selesai')
             ->where(function ($q) {
-                $q->whereNull('status')->orWhere('status', '!=', 'hadir');
+                $q->whereNull('status')->orWhereNotIn('status', ['izin', 'sakit']);
             })
             ->whereNotIn('tgl_presensi', $approvedLupaDates)
             ->orderByDesc('tgl_presensi')
@@ -126,13 +127,14 @@ class MagangPresensiController extends Controller
         $validated = $request->validate([
             'mode' => ['required', Rule::in(['mulai', 'selesai'])],
             'lokasi_presensi_id' => ['nullable', 'exists:lokasi_presensi,id'],
-            'foto' => ['required', 'image', 'max:5120'],
+            'foto' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'lokasi' => ['nullable', 'string', 'max:255'],
             'lokasi_akurasi' => ['nullable', 'numeric'],
             'is_mocked' => ['nullable', 'boolean'],
         ], [
             'foto.required' => 'Silahkan ambil foto kehadiran terlebih dahulu.',
             'foto.image' => 'Berkas foto tidak valid.',
+            'foto.mimes' => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
             'foto.max' => 'Ukuran foto maksimal 5MB.',
         ]);
 
@@ -201,7 +203,8 @@ class MagangPresensiController extends Controller
             );
 
             $file = $request->file('foto');
-            $filename = 'masuk_'.time().'_'.$file->getClientOriginalName();
+            $ext = strtolower($file->extension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+            $filename = 'masuk_'.time().'_'.substr(md5(uniqid((string) $user->id, true)), 0, 8).'.'.$ext;
             $path = Storage::disk('public')->putFileAs($dir, $file, $filename);
 
             $catatanWfh = $isWfhToday
@@ -261,7 +264,8 @@ class MagangPresensiController extends Controller
         }
 
         $file = $request->file('foto');
-        $filename = 'keluar_'.time().'_'.$file->getClientOriginalName();
+        $ext = strtolower($file->extension() ?: $file->getClientOriginalExtension() ?: 'jpg');
+        $filename = 'keluar_'.time().'_'.substr(md5(uniqid((string) $user->id, true)), 0, 8).'.'.$ext;
         $path = Storage::disk('public')->putFileAs($dir, $file, $filename);
 
         $existingSesi->update([

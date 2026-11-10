@@ -111,6 +111,9 @@ class JadwalKerjaController extends Controller
             $validated['durasi_jam'] = round($diffHours, 2);
         }
 
+        $validated['jam_masuk'] = strlen($validated['jam_masuk']) === 5 ? $validated['jam_masuk'].':00' : $validated['jam_masuk'];
+        $validated['jam_pulang'] = strlen($validated['jam_pulang']) === 5 ? $validated['jam_pulang'].':00' : $validated['jam_pulang'];
+
         JadwalKerja::create($validated);
 
         return redirect()->route('admin.jadwal-kerja.index')
@@ -172,6 +175,9 @@ class JadwalKerjaController extends Controller
             $diffHours = $tMasuk->diffInMinutes($tPulang) / 60;
             $validated['durasi_jam'] = round($diffHours, 2);
         }
+
+        $validated['jam_masuk'] = strlen($validated['jam_masuk']) === 5 ? $validated['jam_masuk'].':00' : $validated['jam_masuk'];
+        $validated['jam_pulang'] = strlen($validated['jam_pulang']) === 5 ? $validated['jam_pulang'].':00' : $validated['jam_pulang'];
 
         $jadwalKerja->update($validated);
 

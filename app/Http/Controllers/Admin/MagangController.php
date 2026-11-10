@@ -128,6 +128,7 @@ class MagangController extends Controller
     public function show(User|int|string $magang)
     {
         $user = $magang instanceof User ? $magang : User::findOrFail($magang);
+        abort_if($user->role !== 'magang', 404);
 
         return redirect()->route('admin.magang.jadwal.index', $user->id);
     }
@@ -137,6 +138,7 @@ class MagangController extends Controller
      */
     public function edit(User $magang)
     {
+        abort_if($magang->role !== 'magang', 404);
         $magang->load('magang');
 
         return view('admin.magang.edit', compact('magang'));
@@ -147,6 +149,8 @@ class MagangController extends Controller
      */
     public function update(Request $request, User $magang)
     {
+        abort_if($magang->role !== 'magang', 404);
+
         $request->validate([
             'nama_lengkap' => 'required|string|max:255',
             'nik' => 'required|string|max:50|unique:users,nik,'.$magang->id,
@@ -214,6 +218,8 @@ class MagangController extends Controller
      */
     public function destroy(User $magang)
     {
+        abort_if($magang->role !== 'magang', 404);
+
         try {
             DB::beginTransaction();
 

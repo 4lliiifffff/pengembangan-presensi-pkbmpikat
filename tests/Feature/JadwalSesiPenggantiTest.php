@@ -350,14 +350,14 @@ class JadwalSesiPenggantiTest extends TestCase
             'tutor_id' => $this->tutor->id,
             'murid_id' => $this->siswa->id,
             'hari' => 'selasa',
-            'jam_masuk' => '13:00',
+            'jam_masuk' => '13:00:00',
         ]);
 
         $this->assertDatabaseHas('jadwal_rutin', [
             'tutor_id' => $this->tutor->id,
             'murid_id' => $siswa2->id,
             'hari' => 'selasa',
-            'jam_masuk' => '13:00',
+            'jam_masuk' => '13:00:00',
         ]);
     }
 
