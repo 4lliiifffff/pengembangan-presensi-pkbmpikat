@@ -303,6 +303,10 @@ class User extends Authenticatable
      */
     public static function isQuickLoginEnabled(): bool
     {
+        if (app()->environment('production')) {
+            return false;
+        }
+
         $configured = config('auth.quick_login') ?? config('auth.quick_login_enabled');
 
         if ($configured !== null) {

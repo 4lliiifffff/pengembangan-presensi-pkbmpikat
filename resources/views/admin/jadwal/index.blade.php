@@ -77,19 +77,7 @@
 
 
 
-        @if ($errors->any())
-            <div class="max-w-4xl mx-auto mb-3 p-3 rounded-xl border border-danger bg-danger-subtle text-danger text-sm">
-                <div class="font-bold d-flex items-center gap-2 mb-1">
-                    <ion-icon name="alert-circle-outline" style="font-size: 20px; flex-shrink: 0;"></ion-icon>
-                    <span>Jadwal gagal disimpan karena kesalahan validasi:</span>
-                </div>
-                <ul class="mb-0 ps-4 text-xs">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+        <x-validation-errors class="max-w-4xl mx-auto" title="Jadwal gagal disimpan karena kesalahan validasi:" />
 
         {{-- ── Tab Switcher Navigasi Terpadu Admin (Unified Schedule Hub) ── --}}
         <div class="calendarNavTabsContainer">

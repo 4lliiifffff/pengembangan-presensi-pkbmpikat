@@ -46,6 +46,7 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
+    @stack('styles')
 </head>
 <body >
     @include('layouts.components.preloader')
@@ -72,6 +73,7 @@
 
     <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
     <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+    @stack('scripts')
 
 </body>
 </html>

@@ -480,7 +480,16 @@ class JadwalSesiController extends Controller
         }
 
         $validated = $request->validate([
-            'siswa_id' => ['required', 'exists:murid,id'],
+            'siswa_id' => [
+                'required',
+                'exists:murid,id',
+                function (string $attribute, mixed $value, \Closure $fail) use ($tutor): void {
+                    $murid = Siswa::find($value);
+                    if (! $murid || (int) $murid->tutor_id !== (int) $tutor->id) {
+                        $fail('Anda hanya dapat menjadwalkan murid bimbingan yang Anda ampu.');
+                    }
+                },
+            ],
             'kategori_tutorial_id' => ['nullable', 'exists:kategori_tutorial,id'],
             'lokasi_presensi_id' => ['nullable', 'exists:lokasi_presensi,id'],
             'tanggal_rencana' => ['required', 'date'],
@@ -552,7 +561,14 @@ class JadwalSesiController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
-        $jadwalRutin->update(['is_active' => ! $jadwalRutin->is_active]);
+        $newStatus = ! $jadwalRutin->is_active;
+        $jadwalRutin->update(['is_active' => $newStatus]);
+
+        if (! $newStatus) {
+            $this->jadwalRutinService->cleanupFutureSessions($jadwalRutin);
+        } else {
+            $this->jadwalRutinService->syncSingleRutinToHorizon($jadwalRutin);
+        }
 
         $statusText = $jadwalRutin->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
@@ -569,6 +585,7 @@ class JadwalSesiController extends Controller
             abort(403, 'Akses ditolak.');
         }
 
+        $this->jadwalRutinService->cleanupFutureSessions($jadwalRutin);
         $jadwalRutin->delete();
 
         return redirect()->back()->with('success', 'Master jadwal rutin mingguan berhasil dihapus.');

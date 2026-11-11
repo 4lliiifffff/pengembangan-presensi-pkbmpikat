@@ -347,4 +347,148 @@ class ComprehensiveSystemAuditVerificationTest extends TestCase
         $response = $this->actingAs($muridUser)->get(route('profil.index'));
         $response->assertRedirect(route('murid.profil'));
     }
+
+    public function test_tutor_cannot_submit_presensi_or_lupa_lapor_for_another_tutors_student(): void
+    {
+        $tutorAUser = User::factory()->create(['role' => 'tutor', 'is_active' => true]);
+        $tutorA = Tutor::create([
+            'user_id' => $tutorAUser->id,
+            'nik' => 'TUTOR-IDOR-A',
+            'nama_lengkap' => 'Tutor IDOR A',
+            'email' => 'tutor_idor_a@pkbmpikat.com',
+        ]);
+
+        $tutorBUser = User::factory()->create(['role' => 'tutor', 'is_active' => true]);
+        $tutorB = Tutor::create([
+            'user_id' => $tutorBUser->id,
+            'nik' => 'TUTOR-IDOR-B',
+            'nama_lengkap' => 'Tutor IDOR B',
+            'email' => 'tutor_idor_b@pkbmpikat.com',
+        ]);
+
+        $kelas = Kelas::create(['nama_kelas' => 'Paket C IDOR']);
+        $siswaB = Siswa::create([
+            'nama_murid' => 'Siswa Milik Tutor B',
+            'no_absen' => 'IDOR-B01',
+            'nama_wali' => 'Wali B',
+            'no_hp' => '081234560001',
+            'kelas_id' => $kelas->id,
+            'tutor_id' => $tutorB->id,
+        ]);
+
+        // 1. Tutor A mencoba clock-in menggunakan siswa milik Tutor B
+        $presensiResp = $this->actingAs($tutorAUser)->post(route('tutor.presensi.store'), [
+            'mode' => 'mulai',
+            'siswa_id' => [$siswaB->id],
+            'moda_pembelajaran' => 'online',
+            'lokasi' => '-7.8011945,110.364917',
+            'foto' => UploadedFile::fake()->image('attempt.jpg'),
+        ]);
+        $presensiResp->assertSessionHasErrors('siswa_id');
+        $this->assertDatabaseMissing('presensi', [
+            'tutor_id' => $tutorA->id,
+            'murid_id' => $siswaB->id,
+        ]);
+
+        // 2. Tutor A mencoba mengajukan Lupa Lapor menggunakan siswa milik Tutor B
+        $llResp = $this->actingAs($tutorAUser)->post(route('tutor.lupa-lapor.store'), [
+            'siswa_id' => $siswaB->id,
+            'tanggal' => Carbon::yesterday('Asia/Jakarta')->toDateString(),
+            'jam_mulai' => '09:00',
+            'jam_selesai' => '11:00',
+            'alasan' => 'Mencoba akses murid tutor lain secara tidak sah.',
+        ]);
+        $llResp->assertSessionHasErrors('siswa_id');
+        $this->assertDatabaseMissing('pengajuan_lupa_lapor', [
+            'tutor_id' => $tutorA->id,
+            'murid_id' => $siswaB->id,
+        ]);
+    }
+
+    public function test_push_notification_subscribe_blocks_ssrf_localhost_and_non_https_endpoints(): void
+    {
+        $tutorUser = User::factory()->create(['role' => 'tutor', 'is_active' => true]);
+
+        // HTTP non-TLS harus ditolak
+        $httpResp = $this->actingAs($tutorUser)->postJson(route('push.subscribe'), [
+            'endpoint' => 'http://fcm.googleapis.com/fcm/send/abc',
+            'keys' => ['p256dh' => 'key1', 'auth' => 'auth1'],
+        ]);
+        $httpResp->assertStatus(422);
+
+        // Localhost / loopback harus ditolak
+        $localResp = $this->actingAs($tutorUser)->postJson(route('push.subscribe'), [
+            'endpoint' => 'https://127.0.0.1/internal-admin',
+            'keys' => ['p256dh' => 'key1', 'auth' => 'auth1'],
+        ]);
+        $localResp->assertStatus(422);
+
+        // Private IP (169.254.169.254 metadata / 10.x / 192.168.x) harus ditolak
+        $metaResp = $this->actingAs($tutorUser)->postJson(route('push.subscribe'), [
+            'endpoint' => 'https://169.254.169.254/latest/meta-data',
+            'keys' => ['p256dh' => 'key1', 'auth' => 'auth1'],
+        ]);
+        $metaResp->assertStatus(422);
+    }
+
+    public function test_approved_lupa_lapor_populates_payroll_honor_snapshot_and_blocks_reverification(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $tutorUser = User::factory()->create(['role' => 'tutor', 'is_active' => true]);
+        $tutor = Tutor::create([
+            'user_id' => $tutorUser->id,
+            'nik' => 'TUTOR-PAY-LL',
+            'nama_lengkap' => 'Tutor Payroll LL',
+            'email' => 'tutor_pay_ll@pkbmpikat.com',
+        ]);
+        $kelas = Kelas::create(['nama_kelas' => 'Paket C Payroll']);
+        $siswa = Siswa::create([
+            'nama_murid' => 'Siswa Payroll LL',
+            'no_absen' => 'PAY-01',
+            'nama_wali' => 'Wali Payroll',
+            'no_hp' => '081234560099',
+            'kelas_id' => $kelas->id,
+            'tutor_id' => $tutor->id,
+        ]);
+
+        $yesterday = Carbon::yesterday('Asia/Jakarta')->toDateString();
+
+        $ll = PengajuanLupaLapor::create([
+            'tutor_id' => $tutor->id,
+            'murid_id' => $siswa->id,
+            'siswa_id' => $siswa->id,
+            'role' => 'tutor',
+            'tanggal' => $yesterday,
+            'jam_mulai' => '08:00',
+            'jam_selesai' => '10:00',
+            'alasan' => 'Kendala sinyal saat mengunggah foto selesai belajar.',
+            'status' => 'pending',
+        ]);
+
+        // Setujui oleh Admin
+        $approveResp = $this->actingAs($admin)->patch(route('admin.lupa-lapor.setujui', $ll->id), [
+            'catatan_admin' => 'Diverifikasi oleh admin.',
+        ]);
+        $approveResp->assertSessionHas('success');
+
+        $presensi = Presensi::where('tutor_id', $tutor->id)
+            ->where('murid_id', $siswa->id)
+            ->whereDate('tgl_presensi', $yesterday)
+            ->first();
+
+        $this->assertNotNull($presensi);
+        $this->assertSame('hadir', $presensi->status);
+        $this->assertNotNull($presensi->nominal_honor_snapshot);
+        $this->assertGreaterThan(0, (float) $presensi->nominal_honor_snapshot);
+
+        // Percobaan menolak pengajuan yang sudah disetujui harus diblokir (idempotency guard)
+        $reRejectResp = $this->actingAs($admin)->patch(route('admin.lupa-lapor.tolak', $ll->id), [
+            'catatan_admin' => 'Coba ubah ke tolak.',
+        ]);
+        $reRejectResp->assertSessionHas('warning');
+        $this->assertDatabaseHas('pengajuan_lupa_lapor', [
+            'id' => $ll->id,
+            'status' => 'disetujui',
+        ]);
+    }
 }

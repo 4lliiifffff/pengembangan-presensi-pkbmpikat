@@ -31,7 +31,26 @@ class PushNotificationController extends Controller
     public function subscribe(Request $request): JsonResponse
     {
         $request->validate([
-            'endpoint' => 'required|string',
+            'endpoint' => [
+                'required',
+                'string',
+                'max:2000',
+                'url',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $scheme = strtolower((string) parse_url((string) $value, PHP_URL_SCHEME));
+                    $host = strtolower((string) parse_url((string) $value, PHP_URL_HOST));
+                    if ($scheme !== 'https' || $host === '' || in_array($host, ['localhost', '127.0.0.1', '::1', '0.0.0.0'], true)) {
+                        $fail('Endpoint push notification harus menggunakan HTTPS publik yang valid.');
+
+                        return;
+                    }
+                    if (filter_var($host, FILTER_VALIDATE_IP)) {
+                        if (! filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                            $fail('Endpoint push notification tidak boleh mengarah ke jaringan internal/privat.');
+                        }
+                    }
+                },
+            ],
             'keys.p256dh' => 'nullable|string',
             'keys.auth' => 'nullable|string',
             'contentEncoding' => 'nullable|string',

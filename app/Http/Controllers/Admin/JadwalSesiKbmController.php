@@ -525,7 +525,14 @@ class JadwalSesiKbmController extends Controller
      */
     public function toggleStatusRutin(JadwalRutin $jadwalRutin): RedirectResponse
     {
-        $jadwalRutin->update(['is_active' => ! $jadwalRutin->is_active]);
+        $newStatus = ! $jadwalRutin->is_active;
+        $jadwalRutin->update(['is_active' => $newStatus]);
+
+        if (! $newStatus) {
+            $this->jadwalRutinService->cleanupFutureSessions($jadwalRutin);
+        } else {
+            $this->jadwalRutinService->syncSingleRutinToHorizon($jadwalRutin);
+        }
 
         $statusText = $jadwalRutin->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
@@ -537,6 +544,7 @@ class JadwalSesiKbmController extends Controller
      */
     public function destroyRutin(JadwalRutin $jadwalRutin): RedirectResponse
     {
+        $this->jadwalRutinService->cleanupFutureSessions($jadwalRutin);
         $jadwalRutin->delete();
 
         return redirect()->back()->with('success', 'Master pola rutin KBM berhasil dihapus.');

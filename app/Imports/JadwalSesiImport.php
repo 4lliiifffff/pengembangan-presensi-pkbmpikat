@@ -158,6 +158,13 @@ class JadwalSesiImport implements ToCollection, WithHeadingRow, WithValidation
                     continue;
                 }
 
+                if ($siswa->tutor_id !== null && (int) $siswa->tutor_id !== (int) $tutorId) {
+                    $this->skippedCount++;
+                    $this->importErrors[] = "Baris {$rowNumber}: Murid '{$siswa->nama_murid}' sudah ditugaskan ke tutor lain.";
+
+                    continue;
+                }
+
                 // 6. Resolusi Kategori Tutorial (opsional)
                 $kategoriId = null;
                 if ($rawKategori) {

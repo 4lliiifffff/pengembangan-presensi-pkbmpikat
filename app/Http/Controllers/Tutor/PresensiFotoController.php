@@ -305,6 +305,17 @@ class PresensiFotoController extends Controller
         // Deduplikasi array siswa_id guna mencegah duplikasi baris presensi (dan penggandaan honor payroll)
         $validated['siswa_id'] = array_values(array_unique(array_map('intval', $validated['siswa_id'])));
 
+        // Validasi kepemilikan murid: tolak jika murid sudah ditugaskan ke tutor lain
+        $foreignMuridExists = Siswa::whereIn('id', $validated['siswa_id'])
+            ->whereNotNull('tutor_id')
+            ->where('tutor_id', '!=', $tutor->id)
+            ->exists();
+
+        if ($foreignMuridExists) {
+            return redirect()->back()->withInput()
+                ->withErrors(['siswa_id' => 'Anda tidak memiliki otorisasi untuk mencatat presensi murid milik tutor lain.']);
+        }
+
         // Validasi Anti Fake GPS & Integrity Sinyal GPS
         $isMocked = (bool) ($validated['is_mock_location'] ?? false);
         $accuracy = isset($validated['lokasi_akurasi']) ? (float) $validated['lokasi_akurasi'] : null;

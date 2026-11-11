@@ -183,6 +183,9 @@ class MagangController extends Controller
             }
 
             if ($request->hasFile('foto')) {
+                if ($magang->foto && Storage::disk('public')->exists($magang->foto)) {
+                    Storage::disk('public')->delete($magang->foto);
+                }
                 $file = $request->file('foto');
                 $filename = 'foto_magang_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
                 $userData['foto'] = Storage::disk('public')->putFileAs('foto_karyawan', $file, $filename);
@@ -224,6 +227,9 @@ class MagangController extends Controller
             DB::beginTransaction();
 
             // Hapus file foto profil jika ada
+            if ($magang->foto && Storage::disk('public')->exists($magang->foto)) {
+                Storage::disk('public')->delete($magang->foto);
+            }
             if ($magang->magang && $magang->magang->foto && Storage::disk('public')->exists($magang->magang->foto)) {
                 Storage::disk('public')->delete($magang->magang->foto);
             }

@@ -69,6 +69,9 @@ class LupaLaporController extends Controller
     public function setujui(Request $request, int $id)
     {
         $item = PengajuanLupaLapor::findOrFail($id);
+        if ($item->status !== 'pending') {
+            return back()->with('warning', 'Pengajuan Lupa Lapor ini sudah diverifikasi sebelumnya.');
+        }
 
         if ($item->role === 'magang' || ! $item->tutor_id) {
             $item->status = 'disetujui';
@@ -136,6 +139,10 @@ class LupaLaporController extends Controller
     public function tolak(Request $request, int $id)
     {
         $item = PengajuanLupaLapor::findOrFail($id);
+        if ($item->status !== 'pending') {
+            return back()->with('warning', 'Pengajuan Lupa Lapor ini sudah diverifikasi sebelumnya.');
+        }
+
         $item->status = 'ditolak';
         $item->catatan_kepsek = $request->input('catatan', 'Pengajuan ditolak oleh Administrator');
         $item->verifikator_id = auth()->id();

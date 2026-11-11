@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\KategoriTutorial;
+use App\Models\Murid;
 use App\Models\Presensi;
 use App\Models\Siswa;
 use App\Models\Tutor;
@@ -17,7 +18,7 @@ class PayrollService
     public function resolveHonorSesi(
         string $moda,
         float $durasiJam,
-        ?Siswa $siswa = null,
+        Murid|Siswa|null $siswa = null,
         bool $isGabungan = false,
         ?int $kategoriTutorialId = null
     ): array {
@@ -93,6 +94,8 @@ class PayrollService
      */
     public function calculateTutorPayroll(Tutor $tutor, int $bulan, int $tahun, ?Collection $preloadedPresensis = null): array
     {
+        $bulan = max(1, min(12, $bulan));
+        $tahun = max(2020, min(2100, $tahun));
         $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfDay();
         $endDate = $startDate->copy()->endOfMonth()->endOfDay();
 
@@ -343,6 +346,8 @@ class PayrollService
      */
     public function generatePayrollSummary(int $bulan, int $tahun): array
     {
+        $bulan = max(1, min(12, $bulan));
+        $tahun = max(2020, min(2100, $tahun));
         $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfDay();
         $endDate = $startDate->copy()->endOfMonth()->endOfDay();
 

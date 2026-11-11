@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -214,21 +215,36 @@ class MagangPresensiController extends Controller
                 ? ($shiftEval['shift_nama'].' (WFH)')
                 : $shiftEval['shift_nama'];
 
-            PresensiKaryawan::create([
-                'user_id' => $user->id,
-                'jadwal_kerja_id' => $jadwalKaryawan?->jadwal_kerja_id ?? ($shiftEval['jadwal_kerja_id'] ?? null),
-                'lokasi_presensi_id' => $lokasiPresensiId,
-                'tgl_presensi' => $today,
-                'jam_mulai' => $waktuServer,
-                'foto_mulai' => $path,
-                'lokasi_mulai' => $validated['lokasi'] ?? null,
-                'status' => 'hadir',
-                'is_wfh' => $isWfhToday,
-                'catatan_wfh' => $catatanWfh,
-                'shift_nama' => $shiftNama,
-                'status_kehadiran' => $shiftEval['status_kehadiran'],
-                'menit_keterlambatan' => $shiftEval['menit_keterlambatan'],
-            ]);
+            $created = DB::transaction(function () use ($user, $today, $jadwalKaryawan, $shiftEval, $lokasiPresensiId, $waktuServer, $path, $validated, $isWfhToday, $catatanWfh, $shiftNama) {
+                $lockedExisting = PresensiKaryawan::where('user_id', $user->id)
+                    ->whereDate('tgl_presensi', $today)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($lockedExisting) {
+                    return null;
+                }
+
+                return PresensiKaryawan::create([
+                    'user_id' => $user->id,
+                    'jadwal_kerja_id' => $jadwalKaryawan?->jadwal_kerja_id ?? ($shiftEval['jadwal_kerja_id'] ?? null),
+                    'lokasi_presensi_id' => $lokasiPresensiId,
+                    'tgl_presensi' => $today,
+                    'jam_mulai' => $waktuServer,
+                    'foto_mulai' => $path,
+                    'lokasi_mulai' => $validated['lokasi'] ?? null,
+                    'status' => 'hadir',
+                    'is_wfh' => $isWfhToday,
+                    'catatan_wfh' => $catatanWfh,
+                    'shift_nama' => $shiftNama,
+                    'status_kehadiran' => $shiftEval['status_kehadiran'],
+                    'menit_keterlambatan' => $shiftEval['menit_keterlambatan'],
+                ]);
+            });
+
+            if (! $created) {
+                return back()->with('warning', 'Presensi masuk hari ini sudah tercatat.');
+            }
 
             $modaLabel = $isWfhToday ? ' (WFH)' : '';
 

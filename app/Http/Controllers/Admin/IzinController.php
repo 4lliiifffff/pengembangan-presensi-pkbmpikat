@@ -167,6 +167,10 @@ class IzinController extends Controller
     public function setujuiPengajuanIzin(Request $request, int $id)
     {
         $item = PengajuanIzinSakit::findOrFail($id);
+        if ($item->status !== 'pending') {
+            return back()->with('warning', 'Pengajuan izin ini sudah diverifikasi sebelumnya.');
+        }
+
         $item->status = 'disetujui';
         $item->disetujui_oleh = Auth::id();
         $item->catatan_verifikasi = $request->input('catatan_verifikasi', 'Pengajuan disetujui oleh Administrator');
@@ -199,6 +203,10 @@ class IzinController extends Controller
     public function tolakPengajuanIzin(Request $request, int $id)
     {
         $item = PengajuanIzinSakit::findOrFail($id);
+        if ($item->status !== 'pending') {
+            return back()->with('warning', 'Pengajuan izin ini sudah diverifikasi sebelumnya.');
+        }
+
         $item->status = 'ditolak';
         $item->disetujui_oleh = Auth::id();
         $item->catatan_verifikasi = $request->input('catatan_verifikasi', 'Pengajuan ditolak oleh Administrator');

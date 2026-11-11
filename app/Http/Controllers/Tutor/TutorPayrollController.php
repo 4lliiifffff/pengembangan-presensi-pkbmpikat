@@ -25,8 +25,8 @@ class TutorPayrollController extends Controller
             return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
         }
 
-        $bulan = (int) $request->get('bulan', Carbon::now()->month);
-        $tahun = (int) $request->get('tahun', Carbon::now()->year);
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
 
         $payroll = $this->payrollService->calculateTutorPayroll($tutor, $bulan, $tahun);
         $tahunOptions = range(Carbon::now()->year, Carbon::now()->year - 3);
@@ -44,8 +44,8 @@ class TutorPayrollController extends Controller
             return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
         }
 
-        $bulan = (int) $request->get('bulan', Carbon::now()->month);
-        $tahun = (int) $request->get('tahun', Carbon::now()->year);
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
 
         $payroll = $this->payrollService->calculateTutorPayroll($tutor, $bulan, $tahun);
         $tanggalCetak = Carbon::now('Asia/Jakarta');

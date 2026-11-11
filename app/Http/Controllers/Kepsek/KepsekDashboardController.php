@@ -146,7 +146,11 @@ class KepsekDashboardController extends Controller
         $startDate = $rekapData['startDate'];
         $endDate = $rekapData['endDate'];
         $totalHadir = $rekapData['totalHadir'];
-        $totalIzin = 0;
+        $totalIzin = Presensi::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->whereIn('status', ['izin', 'sakit'])
+            ->when($tutorId, fn ($q) => $q->where('tutor_id', $tutorId))
+            ->when($siswaId, fn ($q) => $q->where('murid_id', $siswaId))
+            ->count();
         $totalSesi = $rekapData['totalSesi'];
         $rekapTutor = $rekapData['rekapTutor'];
         $totalTutorAktif = $rekapData['totalTutorAktif'];
@@ -238,6 +242,9 @@ class KepsekDashboardController extends Controller
     public function setujuiLupaLapor(Request $request, int $id)
     {
         $item = PengajuanLupaLapor::findOrFail($id);
+        if ($item->status !== 'pending') {
+            return back()->with('warning', 'Pengajuan Lupa Lapor ini sudah diverifikasi sebelumnya.');
+        }
 
         if ($item->role === 'magang' || ! $item->tutor_id) {
             $item->status = 'disetujui';
@@ -300,6 +307,10 @@ class KepsekDashboardController extends Controller
     public function tolakLupaLapor(Request $request, int $id)
     {
         $item = PengajuanLupaLapor::findOrFail($id);
+        if ($item->status !== 'pending') {
+            return back()->with('warning', 'Pengajuan Lupa Lapor ini sudah diverifikasi sebelumnya.');
+        }
+
         $item->status = 'ditolak';
         $item->catatan_kepsek = $request->input('catatan_kepsek', 'Pengajuan ditolak oleh Kepala Sekolah');
         $item->verifikator_id = auth()->id();
@@ -369,6 +380,10 @@ class KepsekDashboardController extends Controller
     public function setujuiPengajuanIzin(Request $request, int $id)
     {
         $item = PengajuanIzinSakit::findOrFail($id);
+        if ($item->status !== 'pending') {
+            return back()->with('warning', 'Pengajuan izin ini sudah diverifikasi sebelumnya.');
+        }
+
         $item->status = 'disetujui';
         $item->disetujui_oleh = Auth::id();
         $item->catatan_verifikasi = $request->input('catatan_verifikasi', 'Pengajuan disetujui');
@@ -398,6 +413,10 @@ class KepsekDashboardController extends Controller
     public function tolakPengajuanIzin(Request $request, int $id)
     {
         $item = PengajuanIzinSakit::findOrFail($id);
+        if ($item->status !== 'pending') {
+            return back()->with('warning', 'Pengajuan izin ini sudah diverifikasi sebelumnya.');
+        }
+
         $item->status = 'ditolak';
         $item->disetujui_oleh = Auth::id();
         $item->catatan_verifikasi = $request->input('catatan_verifikasi', 'Pengajuan ditolak');

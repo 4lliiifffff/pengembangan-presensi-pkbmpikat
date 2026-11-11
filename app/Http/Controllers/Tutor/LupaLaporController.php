@@ -27,8 +27,13 @@ class LupaLaporController extends Controller
             return redirect()->route('tutor.dashboard')->with('warning', 'Profil tutor belum terhubung ke akun ini.');
         }
 
-        // Daftar murid untuk pilihan (semua murid)
-        $siswaList = Siswa::with('relKelas')->orderBy('nama_murid')->get();
+        // Daftar murid bimbingan tutor ini (atau yang belum memiliki tutor tetap)
+        $siswaList = Siswa::with('relKelas')
+            ->where(function ($q) use ($tutor) {
+                $q->where('tutor_id', $tutor->id)->orWhereNull('tutor_id');
+            })
+            ->orderBy('nama_murid')
+            ->get();
         $muridList = $siswaList;
 
         // Riwayat pengajuan milik tutor ini, terbaru dulu
@@ -77,7 +82,16 @@ class LupaLaporController extends Controller
         }
 
         $data = $request->validate([
-            'siswa_id' => ['required', 'exists:murid,id'],
+            'siswa_id' => [
+                'required',
+                'exists:murid,id',
+                function (string $attribute, mixed $value, \Closure $fail) use ($tutor): void {
+                    $murid = Siswa::find($value);
+                    if ($murid && $murid->tutor_id !== null && (int) $murid->tutor_id !== (int) $tutor->id) {
+                        $fail('Anda tidak dapat mengajukan lupa lapor untuk murid milik tutor lain.');
+                    }
+                },
+            ],
             'tanggal' => ['required', 'date', 'before_or_equal:today'],
             'jam_mulai' => ['required', 'date_format:H:i'],
             'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],

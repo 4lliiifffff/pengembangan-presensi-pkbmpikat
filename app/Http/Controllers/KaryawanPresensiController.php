@@ -9,6 +9,7 @@ use App\Services\GeofencingService;
 use App\Services\ShiftPresensiService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -140,18 +141,35 @@ class KaryawanPresensiController extends Controller
             $filename = 'masuk_'.time().'_'.substr(md5(uniqid((string) $user->id, true)), 0, 8).'.'.$ext;
             $path = Storage::disk('public')->putFileAs($dir, $file, $filename);
 
-            PresensiKaryawan::create([
-                'user_id' => $user->id,
-                'lokasi_presensi_id' => $lokasiPresensiId,
-                'tgl_presensi' => $today,
-                'jam_mulai' => $waktuServer,
-                'foto_mulai' => $path,
-                'lokasi_mulai' => $validated['lokasi'] ?? null,
-                'status' => 'hadir',
-                'shift_nama' => $shiftEval['shift_nama'],
-                'status_kehadiran' => $shiftEval['status_kehadiran'],
-                'menit_keterlambatan' => $shiftEval['menit_keterlambatan'],
-            ]);
+            $created = DB::transaction(function () use ($user, $today, $lokasiPresensiId, $waktuServer, $path, $validated, $shiftEval) {
+                $lockedActive = PresensiKaryawan::where('user_id', $user->id)
+                    ->whereDate('tgl_presensi', $today)
+                    ->whereNotNull('foto_mulai')
+                    ->whereNull('foto_selesai')
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($lockedActive) {
+                    return null;
+                }
+
+                return PresensiKaryawan::create([
+                    'user_id' => $user->id,
+                    'lokasi_presensi_id' => $lokasiPresensiId,
+                    'tgl_presensi' => $today,
+                    'jam_mulai' => $waktuServer,
+                    'foto_mulai' => $path,
+                    'lokasi_mulai' => $validated['lokasi'] ?? null,
+                    'status' => 'hadir',
+                    'shift_nama' => $shiftEval['shift_nama'],
+                    'status_kehadiran' => $shiftEval['status_kehadiran'],
+                    'menit_keterlambatan' => $shiftEval['menit_keterlambatan'],
+                ]);
+            });
+
+            if (! $created) {
+                return back()->with('warning', 'Presensi masuk masih berjalan. Silahkan absen pulang dulu.');
+            }
 
             $catatanBypass = ($isBypassRadius && ($geofenceCheck['distance'] > $geofenceCheck['max_radius'] || empty($validated['lokasi'])))
                 ? ' (Mode Bebas Radius / Rapat Dinas Luar)'

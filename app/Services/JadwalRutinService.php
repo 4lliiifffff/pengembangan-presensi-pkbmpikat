@@ -186,6 +186,36 @@ class JadwalRutinService
     }
 
     /**
+     * Hapus sesi masa depan yang belum terlaksana saat master jadwal rutin dinonaktifkan atau dihapus.
+     */
+    public function cleanupFutureSessions(JadwalRutin $jadwalRutin): int
+    {
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
+
+        return JadwalSesi::where('jadwal_rutin_id', $jadwalRutin->id)
+            ->whereDate('tanggal_rencana', '>=', $today)
+            ->where('status', 'terjadwal')
+            ->whereNull('presensi_id')
+            ->whereNull('presensi_murid_id')
+            ->whereNull('presensi_siswa_id')
+            ->delete();
+    }
+
+    /**
+     * Generate sesi masa depan untuk satu master jadwal rutin yang baru diaktifkan kembali.
+     */
+    public function syncSingleRutinToHorizon(JadwalRutin $jadwalRutin, int $weeks = 4): array
+    {
+        $targetMuridId = (int) ($jadwalRutin->murid_id ?: $jadwalRutin->siswa_id);
+
+        return $this->generateForNextWeeks(
+            $weeks,
+            $targetMuridId ?: null,
+            (int) $jadwalRutin->tutor_id ?: null
+        );
+    }
+
+    /**
      * Buat master jadwal rutin baru langsung oleh Tutor untuk murid bimbingannya.
      *
      * @param  array<string, mixed>  $data
