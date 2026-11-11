@@ -51,6 +51,8 @@ class Presensi extends Model
             'menit_keterlambatan',     // Selisih keterlambatan dalam menit
             'jadwal_kerja_id',        // ID jadwal shift yang berlaku
             'jadwal_sesi_id',         // ID jadwal sesi rencana / pengganti
+            'pengajuan_izin_sakit_id', // ID referensi pengajuan izin/sakit yang disetujui
+            'pengajuan_lupa_lapor_id', // ID referensi pengajuan lupa lapor yang disetujui
         ];
 
     /**
@@ -255,5 +257,21 @@ class Presensi extends Model
     public function jadwalSesi(): BelongsTo
     {
         return $this->belongsTo(JadwalSesi::class, 'jadwal_sesi_id');
+    }
+
+    /**
+     * Relasi: Presensi terhubung ke Pengajuan Izin/Sakit jika berasal dari persetujuan izin.
+     */
+    public function pengajuanIzinSakit(): BelongsTo
+    {
+        return $this->belongsTo(PengajuanIzinSakit::class, 'pengajuan_izin_sakit_id');
+    }
+
+    /**
+     * Relasi: Presensi terhubung ke Pengajuan Lupa Lapor jika berasal dari persetujuan lupa lapor.
+     */
+    public function pengajuanLupaLapor(): BelongsTo
+    {
+        return $this->belongsTo(PengajuanLupaLapor::class, 'pengajuan_lupa_lapor_id');
     }
 }

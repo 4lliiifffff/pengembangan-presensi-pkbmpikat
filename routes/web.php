@@ -30,7 +30,6 @@ use App\Http\Controllers\Murid\MuridDashboardController;
 use App\Http\Controllers\Murid\MuridPresensiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushNotificationController;
-use App\Http\Controllers\Tutor\JadwalController as TutorJadwalController;
 use App\Http\Controllers\Tutor\JadwalSesiController;
 use App\Http\Controllers\Tutor\LupaLaporController;
 use App\Http\Controllers\Tutor\PengajuanIzinController;
@@ -50,9 +49,11 @@ Route::get('/sw.js', function () {
 // Push Notification Routes
 Route::get('/push/key', [PushNotificationController::class, 'getPublicKey'])->name('push.key');
 Route::middleware('auth')->prefix('push')->name('push.')->group(function () {
-    Route::post('/subscribe', [PushNotificationController::class, 'subscribe'])->name('subscribe');
-    Route::post('/unsubscribe', [PushNotificationController::class, 'unsubscribe'])->name('unsubscribe');
-    Route::post('/test', [PushNotificationController::class, 'sendTest'])->name('test');
+    // Rate limiting: subscribe/unsubscribe adalah endpoint mutasi anti-abuse (max 10x/menit),
+    // sendTest terbatas 3x/menit untuk mencegah spam notifikasi & penyalahgunaan kirim push.
+    Route::post('/subscribe', [PushNotificationController::class, 'subscribe'])->middleware('throttle:10,1')->name('subscribe');
+    Route::post('/unsubscribe', [PushNotificationController::class, 'unsubscribe'])->middleware('throttle:10,1')->name('unsubscribe');
+    Route::post('/test', [PushNotificationController::class, 'sendTest'])->middleware('throttle:3,1')->name('test');
 });
 
 Route::match(['get', 'post'], '/logout', [AuthWebController::class, 'logout'])->name('logout');
@@ -127,7 +128,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/siswa/template/excel', [MuridController::class, 'downloadTemplate'])->name('siswa.downloadTemplate');
     Route::post('/siswa/import/excel', [MuridController::class, 'importExcel'])->name('siswa.importExcel');
     Route::post('/siswa/{siswa}/reset-password', [MuridController::class, 'resetPassword'])->name('siswa.resetPassword');
-    Route::resource('siswa', MuridController::class);
 
     Route::resource('kelas', KelasController::class)->parameters(['kelas' => 'kelas']);
 
@@ -180,6 +180,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Modul Payroll & Honorarium
     Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
+    Route::post('/payroll/period/draft', [PayrollController::class, 'generateDraft'])->name('payroll.period.draft');
+    Route::post('/payroll/period/verify', [PayrollController::class, 'verifyPeriod'])->name('payroll.period.verify');
+    Route::post('/payroll/period/publish', [PayrollController::class, 'publishPeriod'])->name('payroll.period.publish');
+    Route::post('/payroll/period/correction', [PayrollController::class, 'recordCorrection'])->name('payroll.period.correction');
     Route::post('/payroll/broadcast-notifikasi', [PayrollController::class, 'broadcastNotifikasi'])->name('payroll.broadcast-notifikasi');
     Route::get('/payroll/rekap/excel', [PayrollController::class, 'exportRekapExcel'])->name('payroll.rekap-excel');
     Route::get('/payroll/rekap/pdf', [PayrollController::class, 'exportRekapPdf'])->name('payroll.rekap-pdf');
@@ -218,17 +222,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Legacy Aliases for /admin/jadwal-sesi-kbm (Zero Breaking Changes)
     Route::get('/jadwal-sesi-kbm', [JadwalSesiKbmController::class, 'index'])->name('jadwal-sesi-kbm.index');
-    Route::post('/jadwal-sesi-kbm', [JadwalSesiKbmController::class, 'store'])->name('jadwal-sesi-kbm.store');
-    Route::delete('/jadwal-sesi-kbm/{jadwalSesi}', [JadwalSesiKbmController::class, 'destroy'])->name('jadwal-sesi-kbm.destroy');
     Route::post('/jadwal-sesi-kbm/{jadwalSesi}/reschedule', [JadwalSesiKbmController::class, 'reschedule'])->name('jadwal-sesi-kbm.reschedule');
-    Route::patch('/jadwal-sesi-kbm/rutin/{jadwalRutin}/toggle-status', [JadwalSesiKbmController::class, 'toggleStatusRutin'])->name('jadwal-sesi-kbm.toggleStatusRutin');
-    Route::match(['put', 'patch'], '/jadwal-sesi-kbm/rutin/{jadwalRutin}', [JadwalSesiKbmController::class, 'updateRutin'])->name('jadwal-sesi-kbm.updateRutin');
-    Route::delete('/jadwal-sesi-kbm/rutin/{jadwalRutin}', [JadwalSesiKbmController::class, 'destroyRutin'])->name('jadwal-sesi-kbm.destroyRutin');
-    Route::post('/jadwal-sesi-kbm/rutin/generate-manual', [JadwalSesiKbmController::class, 'generateManualRutin'])->name('jadwal-sesi-kbm.generateManualRutin');
-    Route::match(['put', 'patch'], '/jadwal-sesi-kbm/{jadwalSesi}', [JadwalSesiKbmController::class, 'update'])->name('jadwal-sesi-kbm.update');
-    Route::post('/jadwal-sesi-kbm/agenda', [JadwalSesiKbmController::class, 'storeAgenda'])->name('jadwal-sesi-kbm.storeAgenda');
-    Route::match(['put', 'patch'], '/jadwal-sesi-kbm/agenda/{jadwal}', [JadwalSesiKbmController::class, 'updateAgenda'])->name('jadwal-sesi-kbm.updateAgenda');
-    Route::delete('/jadwal-sesi-kbm/agenda/{jadwal}', [JadwalSesiKbmController::class, 'destroyAgenda'])->name('jadwal-sesi-kbm.destroyAgenda');
 
     // Kelola Mahasiswa / Siswa Magang (PKL)
     Route::get('/magang/presensi', [MagangController::class, 'presensi'])->name('magang.presensi');
@@ -271,7 +265,6 @@ Route::middleware(['auth', 'role:murid,siswa'])->prefix('siswa')->name('siswa.')
     Route::get('/jadwal', [MuridDashboardController::class, 'jadwal'])->name('jadwal');
     Route::get('/riwayat', [MuridDashboardController::class, 'riwayat'])->name('riwayat');
     Route::get('/profil', [MuridDashboardController::class, 'profil'])->name('profil');
-    Route::post('/profil/password', [MuridDashboardController::class, 'updatePassword'])->middleware('throttle:6,1')->name('profil.password');
     Route::get('/presensi', [MuridPresensiController::class, 'index'])->name('presensi');
     Route::get('/presensi/foto', [MuridPresensiController::class, 'foto'])->name('presensi.foto');
     Route::post('/presensi', [MuridPresensiController::class, 'store'])->name('presensi.store');
@@ -281,17 +274,17 @@ Route::middleware(['auth', 'role:tutor'])->prefix('tutor')->name('tutor.')->grou
     Route::get('/dashboard', [TutorDashboardController::class, 'index'])->name('dashboard');
     Route::get('/riwayat', [TutorDashboardController::class, 'riwayat'])->name('riwayat');
     // Unified Schedule Hub Tutor: Kalender Sesi Belajar, Pola Rutin & Agenda Acara
-    Route::get('/jadwal', [TutorJadwalController::class, 'index'])->name('jadwal');
-    Route::get('/jadwal/index', [TutorJadwalController::class, 'index'])->name('jadwal.index');
-    Route::post('/jadwal', [TutorJadwalController::class, 'store'])->name('jadwal.store');
-    Route::match(['put', 'patch'], '/jadwal/{jadwalSesi}', [TutorJadwalController::class, 'update'])->name('jadwal.update');
-    Route::delete('/jadwal/{jadwalSesi}', [TutorJadwalController::class, 'destroy'])->name('jadwal.destroy');
-    Route::post('/jadwal/{jadwalSesi}/reschedule', [TutorJadwalController::class, 'reschedule'])->name('jadwal.reschedule');
-    Route::patch('/jadwal/rutin/{jadwalRutin}/toggle-status', [TutorJadwalController::class, 'toggleStatusRutin'])->name('jadwal.toggleStatusRutin');
-    Route::delete('/jadwal/rutin/{jadwalRutin}', [TutorJadwalController::class, 'destroyRutin'])->name('jadwal.destroyRutin');
-    Route::post('/jadwal/import', [TutorJadwalController::class, 'importExcel'])->name('jadwal.import');
-    Route::get('/jadwal/template', [TutorJadwalController::class, 'downloadTemplate'])->name('jadwal.template');
-    Route::get('/jadwal/export', [TutorJadwalController::class, 'exportExcel'])->name('jadwal.export');
+    Route::get('/jadwal', [JadwalSesiController::class, 'index'])->name('jadwal');
+    Route::get('/jadwal/index', [JadwalSesiController::class, 'index'])->name('jadwal.index');
+    Route::post('/jadwal', [JadwalSesiController::class, 'store'])->name('jadwal.store');
+    Route::match(['put', 'patch'], '/jadwal/{jadwalSesi}', [JadwalSesiController::class, 'update'])->name('jadwal.update');
+    Route::delete('/jadwal/{jadwalSesi}', [JadwalSesiController::class, 'destroy'])->name('jadwal.destroy');
+    Route::post('/jadwal/{jadwalSesi}/reschedule', [JadwalSesiController::class, 'reschedule'])->name('jadwal.reschedule');
+    Route::patch('/jadwal/rutin/{jadwalRutin}/toggle-status', [JadwalSesiController::class, 'toggleStatusRutin'])->name('jadwal.toggleStatusRutin');
+    Route::delete('/jadwal/rutin/{jadwalRutin}', [JadwalSesiController::class, 'destroyRutin'])->name('jadwal.destroyRutin');
+    Route::post('/jadwal/import', [JadwalSesiController::class, 'importExcel'])->name('jadwal.import');
+    Route::get('/jadwal/template', [JadwalSesiController::class, 'downloadTemplate'])->name('jadwal.template');
+    Route::get('/jadwal/export', [JadwalSesiController::class, 'exportExcel'])->name('jadwal.export');
 
     // Legacy Aliases for /tutor/jadwal-sesi (Backward Compatibility)
     Route::post('/jadwal-sesi/{jadwalSesi}/reschedule', [JadwalSesiController::class, 'reschedule'])->name('jadwal-sesi.reschedule');
@@ -300,7 +293,7 @@ Route::middleware(['auth', 'role:tutor'])->prefix('tutor')->name('tutor.')->grou
     Route::post('/jadwal-sesi/import', [JadwalSesiController::class, 'importExcel'])->name('jadwal-sesi.import');
     Route::get('/jadwal-sesi/template', [JadwalSesiController::class, 'downloadTemplate'])->name('jadwal-sesi.template');
     Route::get('/jadwal-sesi/export', [JadwalSesiController::class, 'exportExcel'])->name('jadwal-sesi.export');
-    Route::resource('jadwal-sesi', JadwalSesiController::class)->only(['index', 'store', 'update', 'destroy']);
+    Route::resource('jadwal-sesi', JadwalSesiController::class)->only(['index', 'store', 'destroy']);
     Route::get('/presensi', [PresensiFotoController::class, 'index'])->name('presensi');
     Route::post('/presensi', [PresensiFotoController::class, 'store'])->name('presensi.store');
     Route::get('/lupa-lapor', [LupaLaporController::class, 'index'])->name('lupa-lapor');
@@ -330,6 +323,8 @@ Route::middleware(['auth', 'role:kepala_sekolah'])->prefix('kepsek')->name('keps
     Route::patch('/pengajuan-izin/{id}/tolak', [KepsekDashboardController::class, 'tolakPengajuanIzin'])->name('pengajuan-izin.tolak');
     Route::delete('/pengajuan-izin/{id}', [KepsekDashboardController::class, 'destroyPengajuanIzin'])->name('pengajuan-izin.destroy');
     Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
+    Route::post('/payroll/period/lock', [PayrollController::class, 'lockPeriod'])->name('payroll.period.lock');
+    Route::post('/payroll/period/correction', [PayrollController::class, 'recordCorrection'])->name('payroll.period.correction');
     Route::get('/payroll/rekap/excel', [PayrollController::class, 'exportRekapExcel'])->name('payroll.rekap-excel');
     Route::get('/payroll/rekap/pdf', [PayrollController::class, 'exportRekapPdf'])->name('payroll.rekap-pdf');
     Route::get('/payroll/tarif/template', [PayrollController::class, 'downloadTarifTemplate'])->name('payroll.download-tarif-template');

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Model PengajuanLupaLapor - Pengajuan Lupa Lapor (Retroactive Attendance Request)
@@ -129,5 +130,21 @@ class PengajuanLupaLapor extends Model
     public function siswa(): BelongsTo
     {
         return $this->murid();
+    }
+
+    /**
+     * Relasi ke data Presensi tutor hasil sinkronisasi lupa lapor.
+     */
+    public function presensis(): HasMany
+    {
+        return $this->hasMany(Presensi::class, 'pengajuan_lupa_lapor_id');
+    }
+
+    /**
+     * Relasi ke data PresensiKaryawan hasil sinkronisasi lupa lapor magang/karyawan.
+     */
+    public function presensiKaryawans(): HasMany
+    {
+        return $this->hasMany(PresensiKaryawan::class, 'pengajuan_lupa_lapor_id');
     }
 }

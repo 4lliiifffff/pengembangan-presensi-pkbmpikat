@@ -17,6 +17,8 @@ class PwaOfflineTest extends TestCase
         $manifestContent = json_decode(File::get(public_path('manifest.json')), true);
         $this->assertEquals('Presensi PKBM Pikat', $manifestContent['name']);
         $this->assertEquals('Presensi Pikat', $manifestContent['short_name']);
+        $this->assertEquals('/', $manifestContent['start_url']);
+        $this->assertEquals('/', $manifestContent['scope']);
         $this->assertEquals('standalone', $manifestContent['display']);
     }
 

@@ -8,6 +8,8 @@ use App\Models\PresensiKaryawan;
 use App\Services\PresensiService;
 use App\Services\WebPushService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class LupaLaporController extends Controller
 {
@@ -68,31 +70,66 @@ class LupaLaporController extends Controller
      */
     public function setujui(Request $request, int $id)
     {
-        $item = PengajuanLupaLapor::findOrFail($id);
-        if ($item->status !== 'pending') {
-            return back()->with('warning', 'Pengajuan Lupa Lapor ini sudah diverifikasi sebelumnya.');
-        }
+        $result = DB::transaction(function () use ($request, $id) {
+            $item = PengajuanLupaLapor::where('id', $id)->lockForUpdate()->firstOrFail();
+            if (! in_array($item->status, ['pending', 'menunggu'], true)) {
+                return ['already_processed' => true, 'item' => $item, 'is_magang' => false];
+            }
 
-        if ($item->role === 'magang' || ! $item->tutor_id) {
+            if ($item->role === 'magang' || ! $item->tutor_id) {
+                $item->status = 'disetujui';
+                $item->catatan_kepsek = $request->input('catatan', 'Pengajuan disetujui oleh Administrator');
+                $item->verifikator_id = auth()->id();
+                $item->save();
+
+                // Upsert presensi_karyawan untuk peserta magang
+                $presensi = PresensiKaryawan::where('user_id', $item->user_id)
+                    ->whereDate('tgl_presensi', $item->tanggal)
+                    ->lockForUpdate()
+                    ->first() ?? new PresensiKaryawan([
+                        'user_id' => $item->user_id,
+                        'tgl_presensi' => $item->tanggal,
+                    ]);
+                $presensi->jam_mulai = $presensi->jam_mulai ?: $item->jam_mulai;
+                $presensi->jam_selesai = $item->jam_selesai;
+                $presensi->status = 'hadir';
+                $presensi->status_kehadiran = 'H';
+                $presensi->foto_selesai = $presensi->foto_selesai ?: ($item->foto_bukti ?: ($presensi->foto_mulai ?: 'system_approved'));
+                if (Schema::hasColumn($presensi->getTable(), 'pengajuan_lupa_lapor_id')) {
+                    $presensi->pengajuan_lupa_lapor_id = $item->id;
+                }
+                $presensi->save();
+
+                return ['already_processed' => false, 'item' => $item, 'is_magang' => true];
+            }
+
             $item->status = 'disetujui';
             $item->catatan_kepsek = $request->input('catatan', 'Pengajuan disetujui oleh Administrator');
             $item->verifikator_id = auth()->id();
             $item->save();
 
-            // Upsert presensi_karyawan untuk peserta magang
-            $presensi = PresensiKaryawan::where('user_id', $item->user_id)
-                ->whereDate('tgl_presensi', $item->tanggal)
-                ->first() ?? new PresensiKaryawan([
-                    'user_id' => $item->user_id,
-                    'tgl_presensi' => $item->tanggal,
-                ]);
-            $presensi->jam_mulai = $presensi->jam_mulai ?: $item->jam_mulai;
-            $presensi->jam_selesai = $item->jam_selesai;
-            $presensi->status = 'hadir';
-            $presensi->status_kehadiran = 'H';
-            $presensi->foto_selesai = $presensi->foto_selesai ?: ($item->foto_bukti ?: ($presensi->foto_mulai ?: 'system_approved'));
-            $presensi->save();
+            $this->presensiService->syncApprovedAttendance(
+                tutorId: $item->tutor_id,
+                muridIds: (int) ($item->murid_id ?: $item->siswa_id),
+                startDateStr: $item->tanggal,
+                status: 'hadir',
+                jamMulai: $item->jam_mulai,
+                jamSelesai: $item->jam_selesai,
+                materi: 'Pengajuan Lupa Lapor Disetujui Administrator: '.$item->alasan,
+                pengajuanLupaLaporId: $item->id
+            );
 
+            return ['already_processed' => false, 'item' => $item, 'is_magang' => false];
+        });
+
+        if ($result['already_processed']) {
+            return back()->with('warning', 'Pengajuan Lupa Lapor ini sudah diverifikasi sebelumnya.');
+        }
+
+        /** @var PengajuanLupaLapor $item */
+        $item = $result['item'];
+
+        if ($result['is_magang']) {
             // Kirim Web Push ke User Magang
             if ($item->user_id) {
                 $this->webPushService->sendToUser($item->user_id, [
@@ -104,21 +141,6 @@ class LupaLaporController extends Controller
 
             return back()->with('success', 'Pengajuan Lupa Lapor Magang berhasil disetujui & presensi kerja disahkan.');
         }
-
-        $item->status = 'disetujui';
-        $item->catatan_kepsek = $request->input('catatan', 'Pengajuan disetujui oleh Administrator');
-        $item->verifikator_id = auth()->id();
-        $item->save();
-
-        $this->presensiService->syncApprovedAttendance(
-            tutorId: $item->tutor_id,
-            muridIds: (int) ($item->murid_id ?: $item->siswa_id),
-            startDateStr: $item->tanggal,
-            status: 'hadir',
-            jamMulai: $item->jam_mulai,
-            jamSelesai: $item->jam_selesai,
-            materi: 'Pengajuan Lupa Lapor Disetujui Administrator: '.$item->alasan
-        );
 
         // Kirim Web Push Notification ke Tutor
         $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
@@ -138,15 +160,26 @@ class LupaLaporController extends Controller
      */
     public function tolak(Request $request, int $id)
     {
-        $item = PengajuanLupaLapor::findOrFail($id);
-        if ($item->status !== 'pending') {
+        $result = DB::transaction(function () use ($request, $id) {
+            $item = PengajuanLupaLapor::where('id', $id)->lockForUpdate()->firstOrFail();
+            if (! in_array($item->status, ['pending', 'menunggu'], true)) {
+                return ['already_processed' => true, 'item' => $item];
+            }
+
+            $item->status = 'ditolak';
+            $item->catatan_kepsek = $request->input('catatan', 'Pengajuan ditolak oleh Administrator');
+            $item->verifikator_id = auth()->id();
+            $item->save();
+
+            return ['already_processed' => false, 'item' => $item];
+        });
+
+        if ($result['already_processed']) {
             return back()->with('warning', 'Pengajuan Lupa Lapor ini sudah diverifikasi sebelumnya.');
         }
 
-        $item->status = 'ditolak';
-        $item->catatan_kepsek = $request->input('catatan', 'Pengajuan ditolak oleh Administrator');
-        $item->verifikator_id = auth()->id();
-        $item->save();
+        /** @var PengajuanLupaLapor $item */
+        $item = $result['item'];
 
         if ($item->role === 'magang' || ! $item->tutor_id) {
             if ($item->user_id) {
@@ -178,7 +211,15 @@ class LupaLaporController extends Controller
      */
     public function destroy(int $id)
     {
-        PengajuanLupaLapor::findOrFail($id)->delete();
+        DB::transaction(function () use ($id) {
+            $item = PengajuanLupaLapor::where('id', $id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($item->status, ['disetujui', 'approved'], true)) {
+                $this->presensiService->revertApprovedPengajuanLupaLapor($item);
+            }
+
+            $item->delete();
+        });
 
         return back()->with('success', 'Data pengajuan Lupa Lapor berhasil dihapus.');
     }

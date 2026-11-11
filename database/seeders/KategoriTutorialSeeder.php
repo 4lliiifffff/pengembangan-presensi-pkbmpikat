@@ -52,7 +52,7 @@ class KategoriTutorialSeeder extends Seeder
                 'durasi_jam' => 2.00,
                 'is_abk' => false,
                 'is_gabungan' => true,
-                'is_flat_pertemuan' => true,
+                'is_flat_pertemuan' => false,
                 'nominal_honor' => 50000.00,
                 'is_aktif' => true,
                 'urutan' => 4,
@@ -86,7 +86,7 @@ class KategoriTutorialSeeder extends Seeder
                 'is_abk' => false,
                 'is_gabungan' => false,
                 'is_flat_pertemuan' => true,
-                'nominal_honor' => 75000.00,
+                'nominal_honor' => 50000.00,
                 'is_aktif' => true,
                 'urutan' => 7,
             ],
@@ -99,7 +99,6 @@ class KategoriTutorialSeeder extends Seeder
                     'durasi_jam' => $kategori['durasi_jam'],
                     'is_abk' => $kategori['is_abk'],
                     'is_gabungan' => $kategori['is_gabungan'],
-                    'is_flat_pertemuan' => $kategori['is_flat_pertemuan'],
                 ],
                 $kategori
             );

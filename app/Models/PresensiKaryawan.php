@@ -26,6 +26,7 @@ class PresensiKaryawan extends Model
         'jarak_meter',
         'lokasi_presensi_id',
         'jadwal_kerja_id',
+        'pengajuan_lupa_lapor_id',
         'shift',
         'shift_nama',
         'status',
@@ -59,6 +60,11 @@ class PresensiKaryawan extends Model
     public function jadwalKerja(): BelongsTo
     {
         return $this->belongsTo(JadwalKerja::class, 'jadwal_kerja_id');
+    }
+
+    public function pengajuanLupaLapor(): BelongsTo
+    {
+        return $this->belongsTo(PengajuanLupaLapor::class, 'pengajuan_lupa_lapor_id');
     }
 
     /**

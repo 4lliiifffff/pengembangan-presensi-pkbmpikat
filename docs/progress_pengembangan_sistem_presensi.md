@@ -64,6 +64,16 @@ pie title Status Fitur & Pengkondisian Sistem
 - 🟢 **Konfigurasi Reverse Proxy & HTTPS Enforcement**
   - **Status:** **SELESAI**
   - **Rincian Implementasi:** Menambahkan `$middleware->trustProxies(at: '*')` di `bootstrap/app.php` dan `URL::forceScheme('https')` pada `AppServiceProvider` saat request memiliki header SSL/Proxy (`x-forwarded-proto === 'https'`) untuk mencegah terjadinya *Mixed Content Block* pada PWA dan Web Push Notification di reverse proxy/tunnel.
+- 🟢 **Hardening Integritas Presensi & Anti Race Condition (Phase 1 P0)**
+  - **Status:** **SELESAI**
+  - **Rincian Implementasi:**
+    1. **Unique Constraint Anti Duplikasi:** Migration `2026_11_11_150000_add_integrity_signal_and_unique_attendance_constraints` menambahkan unique index `presensi_mandiri_unik_harian` (murid_id + tgl_presensi), `presensi_karyawan_unik_harian` (user_id + tgl_presensi), dan `presensi_unik_per_sesi` (tutor_id + murid_id + tgl_presensi + jam_mulai — multi-sesi per hari tetap diizinkan selama jam_mulai berbeda). Migration aman (tidak destruktif, idempotent, portable MySQL/SQLite).
+    2. **Row Locking Idempotent:** `Tutor/PresensiFotoController` (clock-in & clock-out), `Murid/MuridPresensiController` (check-in), serta `KaryawanPresensiController` kini melakukan re-verifikasi `lockForUpdate()` di dalam transaksi atomik sehingga dua request paralel tidak dapat menghasilkan baris duplikat.
+    3. **Kolom Integritas GPS PresensiKaryawan:** Menambahkan `lokasi_akurasi` & `is_mocked` yang kini diisi pada presensi Karyawan/Magang/Admin/Kepsek sesuai sinyal klien.
+  - **Pengujian:** 4 regresi baru di `tests/Feature/AttendanceIntegrityGuardTest.php` (unique constraint murid/karyawan/tutor & fail-closed SSO).
+- 🟢 **SSO SIMPIKAT Fail Closed & Rate Limiting Push**
+  - **Status:** **SELESAI**
+  - **Rincian Implementasi:** Fallback diam-diam `APP_KEY` pada secret SSO dihapus (`config/auth.php` → hanya `SIMPIKAT_SSO_SECRET`); pada production tanpa secret, verifikasi SSO gagal tertutup (token ditolak) dan generasi token gagal aman. Route `push.subscribe`/`push.unsubscribe` dibatasi `throttle:10,1` dan `push.test` `throttle:3,1`.
 - ⚪ **Secure Storage Foto Presensi (Private Storage & Signed URLs)**
   - **Status:** **PENDING**
   - **Rincian Implementasi:** Pemindahan direktori foto presensi sensitif ke `storage/app/private/` dengan pengaksesan via *Temporary Signed URL* yang mewajibkan autentikasi pengguna dan pembatasan waktu akses.

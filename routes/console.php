@@ -57,3 +57,8 @@ Schedule::command('presensi:send-reminder --type=pending-approvals')
 Schedule::command('jadwal:generate-sesi --weeks=4')
     ->weeklyOn(0, '23:00')
     ->timezone('Asia/Jakarta');
+
+// 9. Resolusi Status Kehadiran Harian: Tandai Sesi KBM Terlewat Tanpa Presensi/Izin Menjadi Alpha (Setiap Hari 23:30 WIB)
+Schedule::command('presensi:resolve-daily-status')
+    ->dailyAt('23:30')
+    ->timezone('Asia/Jakarta');

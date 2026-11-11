@@ -34,10 +34,48 @@
                         class="profileBtnPrimary btn-action-primary btn-header-action">
                         <ion-icon name="document-text-outline"></ion-icon> Export PDF
                     </a>
+                    @php
+                        $periodStatus = $period?->status ?? 'belum_dibuat';
+                        $isPublishedPeriod = $periodStatus === 'published';
+                    @endphp
                     @if($rolePrefix === 'admin')
                         <a href="{{ route('admin.kategori-tutorial.index') }}" class="profileBtnPrimary btn-action-purple btn-header-action">
                             <ion-icon name="options-outline"></ion-icon> Master Tarif SK
                         </a>
+
+                        @if(in_array($periodStatus, ['belum_dibuat', 'draft', 'review'], true))
+                            <form method="POST" action="{{ route('admin.payroll.period.draft') }}" class="payroll-action-form">
+                                @csrf
+                                <input type="hidden" name="bulan" value="{{ $bulan }}">
+                                <input type="hidden" name="tahun" value="{{ $tahun }}">
+                                <button type="submit" class="profileBtnPrimary btn-action-info btn-header-action">
+                                    <ion-icon name="create-outline"></ion-icon> {{ $period ? 'Perbarui Draft' : 'Buat Draft Periode' }}
+                                </button>
+                            </form>
+                        @endif
+
+                        @if(in_array($periodStatus, ['draft', 'review'], true))
+                            <form method="POST" action="{{ route('admin.payroll.period.verify') }}" class="payroll-action-form">
+                                @csrf
+                                <input type="hidden" name="bulan" value="{{ $bulan }}">
+                                <input type="hidden" name="tahun" value="{{ $tahun }}">
+                                <button type="submit" class="profileBtnPrimary btn-action-success btn-header-action">
+                                    <ion-icon name="checkmark-done-outline"></ion-icon> Verifikasi Periode
+                                </button>
+                            </form>
+                        @endif
+
+                        @if($periodStatus === 'locked')
+                            <form method="POST" action="{{ route('admin.payroll.period.publish') }}" class="payroll-action-form">
+                                @csrf
+                                <input type="hidden" name="bulan" value="{{ $bulan }}">
+                                <input type="hidden" name="tahun" value="{{ $tahun }}">
+                                <button type="submit" class="profileBtnPrimary btn-action-success btn-header-action">
+                                    <ion-icon name="megaphone-outline"></ion-icon> Publikasikan Slip
+                                </button>
+                            </form>
+                        @endif
+
                         <form method="POST" action="{{ route('admin.payroll.broadcast-notifikasi') }}"
                             data-confirm="Kirim notifikasi pengumuman slip gaji periode ini ke seluruh perangkat tutor yang terdaftar?"
                             data-confirm-title="Broadcast Slip Gaji" data-confirm-type="info"
@@ -45,8 +83,19 @@
                             @csrf
                             <input type="hidden" name="bulan" value="{{ $bulan }}">
                             <input type="hidden" name="tahun" value="{{ $tahun }}">
-                            <button type="submit" class="profileBtnPrimary btn-action-purple-light btn-header-action">
+                            <button type="submit"
+                                class="profileBtnPrimary btn-action-purple-light btn-header-action"
+                                @if(! $isPublishedPeriod) disabled title="Periode harus dipublikasikan (published) terlebih dahulu sebelum broadcast slip gaji" @endif>
                                 <ion-icon name="notifications-outline"></ion-icon> Umumkan ke Tutor
+                            </button>
+                        </form>
+                    @elseif($rolePrefix === 'kepsek' && $periodStatus === 'terverifikasi')
+                        <form method="POST" action="{{ route('kepsek.payroll.period.lock') }}" class="payroll-action-form">
+                            @csrf
+                            <input type="hidden" name="bulan" value="{{ $bulan }}">
+                            <input type="hidden" name="tahun" value="{{ $tahun }}">
+                            <button type="submit" class="profileBtnPrimary btn-action-success btn-header-action">
+                                <ion-icon name="lock-closed-outline"></ion-icon> Setujui &amp; Kunci Periode
                             </button>
                         </form>
                     @endif

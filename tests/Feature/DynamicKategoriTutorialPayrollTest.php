@@ -639,4 +639,174 @@ class DynamicKategoriTutorialPayrollTest extends TestCase
         $adminCounts = $adminDash->viewData('counts');
         $this->assertEquals(1, $adminCounts['total_sesi']);
     }
+
+    public function test_three_core_payroll_rules_gabungan_per_rombel_same_class_per_murid_and_flat_pertemuan(): void
+    {
+        Storage::fake('public');
+
+        $now = Carbon::now('Asia/Jakarta');
+        $kelas1 = Kelas::create(['nama_kelas' => 'Paket B - Kelas 7']);
+        $kelas2 = Kelas::create(['nama_kelas' => 'Paket B - Kelas 8']);
+
+        // ── SKENARIO 1: Sesi Gabungan Komunitas (Kelas 7 dan Kelas 8 @ Rp 50.000/rombel = Rp 100.000) ──
+        $muridK1A = Siswa::create([
+            'no_absen' => 'GAB-K1A',
+            'nama_siswa' => 'Murid Kelas 1A',
+            'is_abk' => false,
+            'no_hp' => '081234560101',
+            'nama_wali' => 'Wali K1A',
+            'kelas_id' => $kelas1->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+        $muridK1B = Siswa::create([
+            'no_absen' => 'GAB-K1B',
+            'nama_siswa' => 'Murid Kelas 1B',
+            'is_abk' => false,
+            'no_hp' => '081234560102',
+            'nama_wali' => 'Wali K1B',
+            'kelas_id' => $kelas1->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+        $muridK2A = Siswa::create([
+            'no_absen' => 'GAB-K2A',
+            'nama_siswa' => 'Murid Kelas 2A',
+            'is_abk' => false,
+            'no_hp' => '081234560201',
+            'nama_wali' => 'Wali K2A',
+            'kelas_id' => $kelas2->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+
+        // Tutor presensi memilih 3 murid dari 2 rombel berbeda (Kelas 7 & Kelas 8)
+        $respGabungan = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
+            'mode' => 'mulai',
+            'siswa_id' => [$muridK1A->id, $muridK1B->id, $muridK2A->id],
+            'moda_pembelajaran' => 'kunjungan_rumah',
+            'durasi_pilihan' => 2.0,
+            'foto' => UploadedFile::fake()->image('masuk_gabungan.jpg'),
+            'lokasi' => '-6.9308,107.6074',
+            'lokasi_akurasi' => 12,
+            'is_mock_location' => 0,
+        ]);
+        $respGabungan->assertRedirect(route('tutor.dashboard'));
+
+        Presensi::where('tutor_id', $this->tutor->id)
+            ->whereIn('murid_id', [$muridK1A->id, $muridK1B->id, $muridK2A->id])
+            ->update([
+                'jam_mulai' => '08:00:00',
+                'jam_selesai' => '10:00:00',
+                'foto_selesai' => 'presensi/selesai_gabungan.jpg',
+            ]);
+
+        $service = app(PayrollService::class);
+        $payrollGabungan = $service->calculateTutorPayroll($this->tutor, $now->month, $now->year);
+
+        // 2 rombel unik x Rp 50.000 = Rp 100.000 (meskipun ada 3 murid)
+        $this->assertEquals(1, $payrollGabungan['total_sesi_hadir']);
+        $this->assertEquals(100000.00, $payrollGabungan['total_honor']);
+
+        // ── SKENARIO 2: 1 Kelas/Rombel yang Sama (1 ABK Rp 100k + 1 Reguler Rp 75k = Rp 175.000) ──
+        Presensi::where('tutor_id', $this->tutor->id)->delete();
+
+        $muridRegKelas2 = Siswa::create([
+            'no_absen' => 'SAME-REG',
+            'nama_siswa' => 'Murid Reguler Kelas 2',
+            'is_abk' => false,
+            'no_hp' => '081234560301',
+            'nama_wali' => 'Wali Reg',
+            'kelas_id' => $kelas2->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+        $muridAbkKelas2 = Siswa::create([
+            'no_absen' => 'SAME-ABK',
+            'nama_siswa' => 'Murid ABK Kelas 2',
+            'is_abk' => true,
+            'no_hp' => '081234560302',
+            'nama_wali' => 'Wali ABK',
+            'kelas_id' => $kelas2->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+
+        $respSameClass = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
+            'mode' => 'mulai',
+            'siswa_id' => [$muridRegKelas2->id, $muridAbkKelas2->id],
+            'moda_pembelajaran' => 'kunjungan_rumah',
+            'durasi_pilihan' => 2.0,
+            'foto' => UploadedFile::fake()->image('masuk_1kelas.jpg'),
+            'lokasi' => '-6.9308,107.6074',
+            'lokasi_akurasi' => 12,
+            'is_mock_location' => 0,
+        ]);
+        $respSameClass->assertRedirect(route('tutor.dashboard'));
+
+        Presensi::where('tutor_id', $this->tutor->id)
+            ->whereIn('murid_id', [$muridRegKelas2->id, $muridAbkKelas2->id])
+            ->update([
+                'jam_mulai' => '10:00:00',
+                'jam_selesai' => '12:00:00',
+                'foto_selesai' => 'presensi/selesai_1kelas.jpg',
+            ]);
+
+        $payrollSameClass = $service->calculateTutorPayroll($this->tutor, $now->month, $now->year);
+
+        // 1 ABK (100.000) + 1 Reguler (75.000) = Rp 175.000
+        $this->assertEquals(175000.00, $payrollSameClass['total_honor']);
+
+        // ── SKENARIO 3: Flat Pertemuan (Bebas Berapa Banyak Murid Asal 1 Jenjang = Rp 50.000 per sesi) ──
+        Presensi::where('tutor_id', $this->tutor->id)->delete();
+
+        $kategoriFlat50k = KategoriTutorial::where('is_flat_pertemuan', true)
+            ->where('is_gabungan', false)
+            ->first();
+        $this->assertNotNull($kategoriFlat50k);
+        $this->assertEquals(50000.00, (float) $kategoriFlat50k->nominal_honor);
+
+        // Jika lintas jenjang paket (misal Paket A + Paket B), tetap ditolak meskipun Flat
+        $kelasPaketA = Kelas::create(['nama_kelas' => 'Paket A - Kelas 5']);
+        $muridPaketA = Siswa::create([
+            'no_absen' => 'FLAT-PA',
+            'nama_siswa' => 'Murid Paket A',
+            'is_abk' => false,
+            'no_hp' => '081234560401',
+            'nama_wali' => 'Wali PA',
+            'kelas_id' => $kelasPaketA->id,
+            'tutor_id' => $this->tutor->id,
+        ]);
+
+        $respCrossPackageFlat = $this->actingAs($this->tutorUser)->from(route('tutor.presensi'))->post(route('tutor.presensi.store'), [
+            'mode' => 'mulai',
+            'siswa_id' => [$muridK1A->id, $muridPaketA->id],
+            'kategori_tutorial_id' => $kategoriFlat50k->id,
+            'moda_pembelajaran' => 'kunjungan_rumah',
+            'durasi_pilihan' => 2.0,
+            'foto' => UploadedFile::fake()->image('masuk_flat_lintas.jpg'),
+            'lokasi' => '-6.9308,107.6074',
+        ]);
+        $respCrossPackageFlat->assertRedirect(route('tutor.presensi'));
+        $respCrossPackageFlat->assertSessionHas('warning');
+
+        // Jika 1 jenjang paket yang sama (4 murid sekaligus di Paket B), berhasil dan dihitung flat Rp 50.000
+        $respFlat = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
+            'mode' => 'mulai',
+            'siswa_id' => [$muridK1A->id, $muridK1B->id, $muridRegKelas2->id, $muridAbkKelas2->id],
+            'kategori_tutorial_id' => $kategoriFlat50k->id,
+            'moda_pembelajaran' => 'kunjungan_rumah',
+            'durasi_pilihan' => 2.0,
+            'foto' => UploadedFile::fake()->image('masuk_flat_50k.jpg'),
+            'lokasi' => '-6.9308,107.6074',
+            'lokasi_akurasi' => 12,
+            'is_mock_location' => 0,
+        ]);
+        $respFlat->assertRedirect(route('tutor.dashboard'));
+
+        Presensi::where('tutor_id', $this->tutor->id)->update([
+            'jam_mulai' => '13:00:00',
+            'jam_selesai' => '15:00:00',
+            'foto_selesai' => 'presensi/selesai_flat50k.jpg',
+        ]);
+
+        $payrollFlat = $service->calculateTutorPayroll($this->tutor, $now->month, $now->year);
+        $this->assertEquals(1, $payrollFlat['total_sesi_hadir']);
+        $this->assertEquals(50000.00, $payrollFlat['total_honor']);
+    }
 }

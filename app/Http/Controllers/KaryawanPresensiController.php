@@ -141,7 +141,7 @@ class KaryawanPresensiController extends Controller
             $filename = 'masuk_'.time().'_'.substr(md5(uniqid((string) $user->id, true)), 0, 8).'.'.$ext;
             $path = Storage::disk('public')->putFileAs($dir, $file, $filename);
 
-            $created = DB::transaction(function () use ($user, $today, $lokasiPresensiId, $waktuServer, $path, $validated, $shiftEval) {
+            $created = DB::transaction(function () use ($user, $today, $lokasiPresensiId, $waktuServer, $path, $validated, $accuracy, $isMocked, $shiftEval) {
                 $lockedActive = PresensiKaryawan::where('user_id', $user->id)
                     ->whereDate('tgl_presensi', $today)
                     ->whereNotNull('foto_mulai')
@@ -160,6 +160,8 @@ class KaryawanPresensiController extends Controller
                     'jam_mulai' => $waktuServer,
                     'foto_mulai' => $path,
                     'lokasi_mulai' => $validated['lokasi'] ?? null,
+                    'lokasi_akurasi' => $accuracy,
+                    'is_mocked' => $isMocked,
                     'status' => 'hadir',
                     'shift_nama' => $shiftEval['shift_nama'],
                     'status_kehadiran' => $shiftEval['status_kehadiran'],

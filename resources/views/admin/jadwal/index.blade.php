@@ -1154,6 +1154,12 @@
                             <div id="muridPickerErrorAdmin" class="text-xs text-danger font-semibold mt-1 d-none">
                                 <ion-icon name="alert-circle-outline"></ion-icon> Silakan pilih minimal 1 murid untuk dijadwalkan.
                             </div>
+
+                            <div id="muridPickerRombelErrorAdmin" class="mt-2 p-2.5 rounded-xl d-none"
+                                style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); color: #dc2626; font-size: 11.5px; font-weight: 600; line-height: 1.4;">
+                                <ion-icon name="alert-circle" style="vertical-align: middle; font-size: 15px; margin-right: 2px;"></ion-icon>
+                                <span id="muridPickerRombelErrorMsgAdmin">Pembuatan jadwal hanya dapat dilakukan untuk murid dalam 1 rombel/kelas yang sama.</span>
+                            </div>
                         </div>
                     </div>
 
@@ -1255,6 +1261,8 @@
                                 <option value="">-- Pilih Kategori SK (Otomatis Atur Jam) --</option>
                                 @foreach($kategoriTutorials as $kat)
                                     <option value="{{ $kat->id }}" data-durasi="{{ $kat->durasi_jam }}" data-nominal="{{ $kat->nominal_honor }}"
+                                        data-is-gabungan="{{ $kat->is_gabungan ? '1' : '0' }}"
+                                        data-is-flat="{{ $kat->is_flat_pertemuan ? '1' : '0' }}"
                                         {{ (string) old('kategori_tutorial_id') === (string) $kat->id ? 'selected' : '' }}>
                                         {{ $kat->nama_kategori }} ({{ $kat->durasi_jam }} Jam &bull; {{ $kat->formatted_nominal_honor }})
                                     </option>
@@ -1989,6 +1997,7 @@
                 durasiIn.value = parseFloat(durasi).toFixed(2);
                 hitungJamPulangDariDurasiAdmin(parseFloat(durasi));
             }
+            checkMuridRombelConsistencyAdmin();
         }
 
         function hitungJamPulangDariDurasiAdmin(durasiJam) {
@@ -2075,6 +2084,55 @@
             if (count > 0 && errorBox) {
                 errorBox.classList.add('d-none');
             }
+            checkMuridRombelConsistencyAdmin();
+        }
+
+        function checkMuridRombelConsistencyAdmin() {
+            const checkedBoxes = document.querySelectorAll('.murid-checkbox-admin:checked');
+            const rombelErrBox = document.getElementById('muridPickerRombelErrorAdmin');
+            const rombelErrMsg = document.getElementById('muridPickerRombelErrorMsgAdmin');
+            if (!rombelErrBox || !rombelErrMsg) return true;
+
+            if (checkedBoxes.length <= 1) {
+                rombelErrBox.classList.add('d-none');
+                return true;
+            }
+
+            const selKat = document.getElementById('modalKategoriTutorialAdmin');
+            const optKat = selKat ? selKat.selectedOptions[0] : null;
+            const isGabungan = optKat && optKat.dataset && optKat.dataset.isGabungan === '1';
+            const isFlat = optKat && optKat.dataset && optKat.dataset.isFlat === '1';
+
+            const jenjangMap = new Map();
+            const kelasMap = new Map();
+
+            checkedBoxes.forEach(cb => {
+                const item = cb.closest('.murid-picker-item');
+                if (!item) return;
+                const jKode = item.getAttribute('data-jenjang') || 'umum';
+                const jNama = item.getAttribute('data-jenjang-nama') || jKode;
+                const kId = item.getAttribute('data-kelas-id') || 'tanpa_kelas';
+                const kNama = item.getAttribute('data-kelas-nama') || 'Tanpa Rombel';
+                jenjangMap.set(jKode, jNama);
+                kelasMap.set(kId, kNama);
+            });
+
+            if (jenjangMap.size > 1) {
+                const paketLabels = Array.from(jenjangMap.values()).join(' dan ');
+                rombelErrMsg.textContent = 'Pembuatan jadwal bersamaan tidak boleh menggabungkan murid lintas jenjang paket (' + paketLabels + '). Pilih murid dalam jenjang paket yang sama.';
+                rombelErrBox.classList.remove('d-none');
+                return false;
+            }
+
+            if (!isGabungan && !isFlat && kelasMap.size > 1) {
+                const rombelLabels = Array.from(kelasMap.values()).join(', ');
+                rombelErrMsg.textContent = 'Pembuatan jadwal hanya dapat dilakukan untuk murid dalam 1 rombel/kelas yang sama (ditemukan perbedaan rombel: ' + rombelLabels + '). Pilih murid dari rombel yang sama atau gunakan Kategori SK Sesi Gabungan.';
+                rombelErrBox.classList.remove('d-none');
+                return false;
+            }
+
+            rombelErrBox.classList.add('d-none');
+            return true;
         }
 
         function onMuridCheckboxChangeAdmin(cb) {
@@ -2311,6 +2369,14 @@
                     container.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
                 event.preventDefault();
+                return false;
+            }
+            if (!checkMuridRombelConsistencyAdmin()) {
+                event.preventDefault();
+                const rombelErrBox = document.getElementById('muridPickerRombelErrorAdmin');
+                if (rombelErrBox) {
+                    rombelErrBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
                 return false;
             }
             return true;

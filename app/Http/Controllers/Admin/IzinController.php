@@ -14,6 +14,7 @@ use App\Services\WebPushService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class IzinController extends Controller
 {
@@ -166,23 +167,35 @@ class IzinController extends Controller
      */
     public function setujuiPengajuanIzin(Request $request, int $id)
     {
-        $item = PengajuanIzinSakit::findOrFail($id);
-        if ($item->status !== 'pending') {
+        $result = DB::transaction(function () use ($request, $id) {
+            $item = PengajuanIzinSakit::where('id', $id)->lockForUpdate()->firstOrFail();
+            if (! in_array($item->status, ['pending', 'menunggu'], true)) {
+                return ['already_processed' => true, 'item' => $item];
+            }
+
+            $item->status = 'disetujui';
+            $item->disetujui_oleh = Auth::id();
+            $item->catatan_verifikasi = $request->input('catatan_verifikasi', 'Pengajuan disetujui oleh Administrator');
+            $item->save();
+
+            $this->presensiService->syncApprovedAttendance(
+                tutorId: $item->tutor_id,
+                muridIds: [],
+                startDateStr: $item->tgl_mulai,
+                endDateStr: $item->tgl_selesai,
+                status: $item->jenis,
+                pengajuanIzinSakitId: $item->id
+            );
+
+            return ['already_processed' => false, 'item' => $item];
+        });
+
+        if ($result['already_processed']) {
             return back()->with('warning', 'Pengajuan izin ini sudah diverifikasi sebelumnya.');
         }
 
-        $item->status = 'disetujui';
-        $item->disetujui_oleh = Auth::id();
-        $item->catatan_verifikasi = $request->input('catatan_verifikasi', 'Pengajuan disetujui oleh Administrator');
-        $item->save();
-
-        $this->presensiService->syncApprovedAttendance(
-            tutorId: $item->tutor_id,
-            muridIds: [],
-            startDateStr: $item->tgl_mulai,
-            endDateStr: $item->tgl_selesai,
-            status: $item->jenis
-        );
+        /** @var PengajuanIzinSakit $item */
+        $item = $result['item'];
 
         // Kirim Web Push Notification ke Tutor
         $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
@@ -202,15 +215,26 @@ class IzinController extends Controller
      */
     public function tolakPengajuanIzin(Request $request, int $id)
     {
-        $item = PengajuanIzinSakit::findOrFail($id);
-        if ($item->status !== 'pending') {
+        $result = DB::transaction(function () use ($request, $id) {
+            $item = PengajuanIzinSakit::where('id', $id)->lockForUpdate()->firstOrFail();
+            if (! in_array($item->status, ['pending', 'menunggu'], true)) {
+                return ['already_processed' => true, 'item' => $item];
+            }
+
+            $item->status = 'ditolak';
+            $item->disetujui_oleh = Auth::id();
+            $item->catatan_verifikasi = $request->input('catatan_verifikasi', 'Pengajuan ditolak oleh Administrator');
+            $item->save();
+
+            return ['already_processed' => false, 'item' => $item];
+        });
+
+        if ($result['already_processed']) {
             return back()->with('warning', 'Pengajuan izin ini sudah diverifikasi sebelumnya.');
         }
 
-        $item->status = 'ditolak';
-        $item->disetujui_oleh = Auth::id();
-        $item->catatan_verifikasi = $request->input('catatan_verifikasi', 'Pengajuan ditolak oleh Administrator');
-        $item->save();
+        /** @var PengajuanIzinSakit $item */
+        $item = $result['item'];
 
         // Kirim Web Push Notification ke Tutor
         $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
@@ -230,7 +254,15 @@ class IzinController extends Controller
      */
     public function destroyPengajuanIzin(int $id)
     {
-        PengajuanIzinSakit::findOrFail($id)->delete();
+        DB::transaction(function () use ($id) {
+            $item = PengajuanIzinSakit::where('id', $id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($item->status, ['disetujui', 'approved'], true)) {
+                $this->presensiService->revertApprovedPengajuanIzin($item);
+            }
+
+            $item->delete();
+        });
 
         return back()->with('success', 'Data pengajuan izin berhasil dihapus.');
     }

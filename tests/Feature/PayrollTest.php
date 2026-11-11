@@ -113,6 +113,20 @@ class PayrollTest extends TestCase
             'no_hp' => '081234567890',
         ]);
 
+        // Sebelum periode dipublikasikan, tutor hanya melihat "Belum diverifikasi" dan ekspor PDF ditolak
+        $unverifiedResponse = $this->actingAs($user)->get(route('tutor.payroll.index'));
+        $unverifiedResponse->assertStatus(200);
+        $unverifiedResponse->assertSee('Belum diverifikasi');
+
+        // Publikasikan periode bulan berjalan agar tutor dapat mengakses nominal dan mengunduh PDF
+        $admin = User::factory()->create(['role' => 'admin']);
+        $kepsek = User::factory()->create(['role' => 'kepala_sekolah']);
+        $service = app(PayrollService::class);
+        $period = $service->generateDraftPeriod((int) now()->month, (int) now()->year, $admin->id);
+        $period = $service->verifyPeriod($period, $admin->id);
+        $period = $service->lockPeriod($period, $kepsek->id);
+        $service->publishPeriod($period, $admin->id);
+
         $response = $this->actingAs($user)->get(route('tutor.payroll.index'));
         $response->assertStatus(200);
 

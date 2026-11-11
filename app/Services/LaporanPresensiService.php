@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\JadwalSesi;
 use App\Models\JenjangPaket;
 use App\Models\Magang;
 use App\Models\Murid;
 use App\Models\PengajuanIzinSakit;
 use App\Models\PengajuanLupaLapor;
+use App\Models\PengaturanPresensi;
 use App\Models\Presensi;
 use App\Models\PresensiKaryawan;
 use App\Models\PresensiMandiriMurid;
@@ -501,16 +503,34 @@ class LaporanPresensiService
             $presensiMap[$mId.'_'.$dStr] = $p;
         }
 
-        // Ambil juga data presensi tutor (kegiatan KBM) sebagai fallback jika presensi mandiri belum ada
+        // Ambil juga data presensi tutor (kegiatan KBM: hadir, izin, sakit, alpha) sebagai fallback jika presensi mandiri belum ada
         $presensiTutor = Presensi::whereBetween('tgl_presensi', [$start->toDateString(), $end->toDateString()])
-            ->where('status', 'hadir')
+            ->whereIn('status', ['hadir', 'izin', 'sakit', 'alpha'])
             ->get();
         $presensiTutorMap = [];
         foreach ($presensiTutor as $pt) {
             $mId = (int) ($pt->murid_id ?: $pt->siswa_id);
             $dStr = $pt->tgl_presensi instanceof \DateTimeInterface ? $pt->tgl_presensi->format('Y-m-d') : substr((string) $pt->tgl_presensi, 0, 10);
-            $presensiTutorMap[$mId.'_'.$dStr] = $pt;
+            $key = $mId.'_'.$dStr;
+            if (! isset($presensiTutorMap[$key]) || $pt->status === 'hadir') {
+                $presensiTutorMap[$key] = $pt;
+            }
         }
+
+        // Ambil jadwal sesi KBM aktif (tidak dibatalkan) dalam bulan ini untuk evaluasi sesi alpha/terlewat
+        $jadwalSesis = JadwalSesi::whereBetween('tanggal_rencana', [$start->toDateString(), $end->toDateString()])
+            ->where('status', '!=', 'dibatalkan')
+            ->get();
+        $jadwalSesiMap = [];
+        foreach ($jadwalSesis as $js) {
+            $mId = (int) ($js->murid_id ?: $js->siswa_id);
+            $dStr = $js->tanggal_rencana instanceof \DateTimeInterface ? $js->tanggal_rencana->format('Y-m-d') : substr((string) $js->tanggal_rencana, 0, 10);
+            $jadwalSesiMap[$mId.'_'.$dStr][] = $js;
+        }
+
+        $nowWib = Carbon::now('Asia/Jakarta');
+        $todayStr = $nowWib->toDateString();
+        $toleranceMinutes = (int) (PengaturanPresensi::getSettings()['tolerance_minutes'] ?? 30);
 
         $matrix = [];
 
@@ -548,10 +568,71 @@ class LaporanPresensiService
                     // Cek presensi KBM dari tutor O(1)
                     $pTutorRecord = $presensiTutorMap[$murid->id.'_'.$dateStr] ?? null;
                     if ($pTutorRecord) {
-                        $status = 'H';
-                        $hadirCount++;
-                    } elseif ($isSunday) {
-                        $status = 'L'; // Libur Minggu
+                        if ($pTutorRecord->status === 'hadir') {
+                            $status = 'H';
+                            $hadirCount++;
+                        } elseif ($pTutorRecord->status === 'izin') {
+                            $status = 'I';
+                            $izinCount++;
+                        } elseif ($pTutorRecord->status === 'sakit') {
+                            $status = 'S';
+                            $sakitCount++;
+                        } elseif ($pTutorRecord->status === 'alpha') {
+                            $status = 'A';
+                            $alphaCount++;
+                        }
+                    } else {
+                        // Cek jadwal sesi KBM aktif (tidak dibatalkan) pada tanggal ini
+                        $daySesis = $jadwalSesiMap[$murid->id.'_'.$dateStr] ?? [];
+                        if (! empty($daySesis)) {
+                            $resolvedSesiStatus = null;
+                            foreach ($daySesis as $sesi) {
+                                $sKehadiran = $sesi->status_kehadiran_murid ?? $sesi->status_kehadiran_siswa;
+                                if ($sKehadiran === 'hadir' || $sesi->status === 'selesai') {
+                                    $resolvedSesiStatus = 'H';
+                                    break;
+                                }
+                                if ($sKehadiran === 'izin') {
+                                    $resolvedSesiStatus = 'I';
+                                } elseif ($sKehadiran === 'sakit' && $resolvedSesiStatus !== 'I') {
+                                    $resolvedSesiStatus = 'S';
+                                } elseif ($sKehadiran === 'alpha' && ! in_array($resolvedSesiStatus, ['I', 'S'], true)) {
+                                    $resolvedSesiStatus = 'A';
+                                } elseif ($sesi->status === 'terjadwal' && $resolvedSesiStatus === null) {
+                                    $isPastSesi = false;
+                                    if ($dateStr < $todayStr) {
+                                        $isPastSesi = true;
+                                    } elseif ($dateStr === $todayStr) {
+                                        $jamPulangStr = substr((string) ($sesi->jam_pulang_rencana ?: '23:59'), 0, 5);
+                                        $deadline = Carbon::createFromFormat('Y-m-d H:i', $dateStr.' '.$jamPulangStr, 'Asia/Jakarta')
+                                            ->addMinutes($toleranceMinutes);
+                                        $isPastSesi = $nowWib->gt($deadline);
+                                    }
+
+                                    if ($isPastSesi) {
+                                        $resolvedSesiStatus = 'A';
+                                    }
+                                }
+                            }
+
+                            if ($resolvedSesiStatus === 'H') {
+                                $status = 'H';
+                                $hadirCount++;
+                            } elseif ($resolvedSesiStatus === 'I') {
+                                $status = 'I';
+                                $izinCount++;
+                            } elseif ($resolvedSesiStatus === 'S') {
+                                $status = 'S';
+                                $sakitCount++;
+                            } elseif ($resolvedSesiStatus === 'A') {
+                                $status = 'A';
+                                $alphaCount++;
+                            } elseif ($isSunday) {
+                                $status = 'L';
+                            }
+                        } elseif ($isSunday) {
+                            $status = 'L'; // Libur Minggu
+                        }
                     }
                 }
 

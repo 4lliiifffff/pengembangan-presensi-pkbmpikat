@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PengajuanIzinSakit extends Model
 {
@@ -43,6 +44,14 @@ class PengajuanIzinSakit extends Model
     public function verifikator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'disetujui_oleh');
+    }
+
+    /**
+     * Relasi ke data Presensi hasil sinkronisasi persetujuan izin/sakit.
+     */
+    public function presensis(): HasMany
+    {
+        return $this->hasMany(Presensi::class, 'pengajuan_izin_sakit_id');
     }
 
     /**

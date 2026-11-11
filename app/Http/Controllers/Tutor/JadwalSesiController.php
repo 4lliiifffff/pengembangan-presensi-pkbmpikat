@@ -195,6 +195,39 @@ class JadwalSesiController extends Controller
             $request->merge(['kategori_tutorial_id' => null]);
         }
 
+        // Validasi keseragaman rombel (kelas_id) dan jenjang paket saat memilih > 1 murid
+        if (count($siswaIds) > 1) {
+            $selectedSiswaList = Siswa::with('relKelas.jenjangPaket')->whereIn('id', $siswaIds)->get();
+            $selectedKategori = $request->filled('kategori_tutorial_id')
+                ? KategoriTutorial::find($request->input('kategori_tutorial_id'))
+                : null;
+            $isKategoriGabungan = (bool) ($selectedKategori?->is_gabungan ?? false);
+            $isFlatPertemuan = (bool) ($selectedKategori?->is_flat_pertemuan ?? false);
+
+            // 1. Larang lintas jenjang paket (wajib 1 jenjang paket yang sama, termasuk layanan Flat Pertemuan)
+            $uniqueJenjangs = $selectedSiswaList->map(fn ($s) => $s->jenjang_paket)->unique();
+            if ($uniqueJenjangs->count() > 1) {
+                $paketLabels = $selectedSiswaList->map(fn ($s) => $s->jenjang_paket_label)->unique()->implode(' dan ');
+
+                return back()->withInput()->withErrors([
+                    'siswa_ids' => "Pembuatan jadwal bersamaan tidak boleh menggabungkan murid lintas jenjang paket ({$paketLabels}). Pilih murid dalam jenjang paket yang sama.",
+                ]);
+            }
+
+            // 2. Ketat per Rombel (kelas_id): wajib 1 rombel yang sama kecuali memilih Kategori SK Gabungan / Flat Pertemuan
+            $uniqueKelasIds = $selectedSiswaList->map(fn ($s) => (string) ($s->kelas_id ?? 'tanpa_kelas'))->unique();
+            if (! $isKategoriGabungan && ! $isFlatPertemuan && $uniqueKelasIds->count() > 1) {
+                $rombelLabels = $selectedSiswaList
+                    ->map(fn ($s) => $s->relKelas?->nama_kelas ?? ($s->nama_kelas_lengkap ?? 'Tanpa Rombel'))
+                    ->unique()
+                    ->implode(', ');
+
+                return back()->withInput()->withErrors([
+                    'siswa_ids' => "Pembuatan jadwal hanya dapat dilakukan untuk murid dalam 1 rombel/kelas yang sama (ditemukan perbedaan rombel: {$rombelLabels}). Pilih murid dari rombel yang sama atau gunakan Kategori SK Sesi Gabungan.",
+                ]);
+            }
+        }
+
         // Sanitasi format jam: potong H:i:s menjadi H:i jika ada detik dari browser
         $jamFields = ['jam_masuk', 'jam_pulang', 'jam_masuk_rencana', 'jam_pulang_rencana'];
         $normalizedTimes = [];

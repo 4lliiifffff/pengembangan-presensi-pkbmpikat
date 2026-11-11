@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Models\Kelas;
 use App\Models\PengajuanLupaLapor;
+use App\Models\Presensi;
+use App\Models\PresensiKaryawan;
 use App\Models\Siswa;
 use App\Models\Tutor;
 use App\Models\User;
@@ -202,5 +204,133 @@ class PengajuanLupaLaporTest extends TestCase
             'status' => 'ditolak',
             'catatan_kepsek' => 'Bukti kegiatan tidak valid',
         ]);
+    }
+
+    public function test_double_approve_lupa_lapor_by_different_users_shows_warning_and_prevents_double_sync(): void
+    {
+        $adminUser = User::factory()->create(['role' => 'admin']);
+        $kepsekUser = User::factory()->create(['role' => 'kepala_sekolah']);
+        $tutorUser = User::factory()->create(['role' => 'tutor']);
+        $tutor = Tutor::create([
+            'user_id' => $tutorUser->id,
+            'nik' => 'TTR-LL-DBL',
+            'nama_tutor' => 'Tutor LL Double',
+            'nama_lengkap' => 'Tutor LL Double',
+            'email' => 'll_dbl@test.com',
+            'no_hp' => '081234567896',
+        ]);
+        $kelas = Kelas::create(['nama_kelas' => 'Kelas LL Double', 'tingkat' => 'SMA']);
+        $siswa = Siswa::create([
+            'nama_siswa' => 'Murid LL Double',
+            'tutor_id' => $tutor->id,
+            'kelas_id' => $kelas->id,
+            'no_absen' => '201',
+            'no_hp' => '081234567896',
+            'nama_wali' => 'Wali LL Double',
+        ]);
+
+        $pengajuan = PengajuanLupaLapor::create([
+            'tutor_id' => $tutor->id,
+            'murid_id' => $siswa->id,
+            'tanggal' => '2026-10-28',
+            'jam_mulai' => '09:00',
+            'jam_selesai' => '11:00',
+            'alasan' => 'HP mati saat pulang mengajar.',
+            'status' => 'pending',
+        ]);
+
+        // 1. Kepsek menyetujui terlebih dahulu
+        $resFirst = $this->actingAs($kepsekUser)->patch(route('kepsek.lupa-lapor.setujui', $pengajuan->id), [
+            'catatan_kepsek' => 'Disetujui Kepala Sekolah',
+        ]);
+        $resFirst->assertRedirect();
+        $resFirst->assertSessionHas('success');
+
+        // 2. Admin mencoba menyetujui pengajuan yang sama -> warning sopan & tidak double-sync
+        $resSecond = $this->actingAs($adminUser)->patch(route('admin.lupa-lapor.setujui', $pengajuan->id), [
+            'catatan' => 'Disetujui Admin menyusul',
+        ]);
+        $resSecond->assertRedirect();
+        $resSecond->assertSessionHas('warning', 'Pengajuan Lupa Lapor ini sudah diverifikasi sebelumnya.');
+
+        $this->assertDatabaseHas('pengajuan_lupa_lapor', [
+            'id' => $pengajuan->id,
+            'status' => 'disetujui',
+            'verifikator_id' => $kepsekUser->id,
+        ]);
+
+        $this->assertSame(1, Presensi::where('tutor_id', $tutor->id)
+            ->where('murid_id', $siswa->id)
+            ->whereDate('tgl_presensi', '2026-10-28')
+            ->count());
+
+        $this->assertDatabaseHas('presensi', [
+            'tutor_id' => $tutor->id,
+            'murid_id' => $siswa->id,
+            'tgl_presensi' => '2026-10-28',
+            'status' => 'hadir',
+            'pengajuan_lupa_lapor_id' => $pengajuan->id,
+        ]);
+    }
+
+    public function test_deleting_approved_lupa_lapor_reverts_synced_presensi_for_tutor_and_magang(): void
+    {
+        $adminUser = User::factory()->create(['role' => 'admin']);
+        $tutorUser = User::factory()->create(['role' => 'tutor']);
+        $magangUser = User::factory()->create(['role' => 'magang']);
+        $tutor = Tutor::create([
+            'user_id' => $tutorUser->id,
+            'nik' => 'TTR-LL-REV',
+            'nama_tutor' => 'Tutor LL Revert',
+            'nama_lengkap' => 'Tutor LL Revert',
+            'email' => 'll_rev@test.com',
+            'no_hp' => '081234567897',
+        ]);
+        $kelas = Kelas::create(['nama_kelas' => 'Kelas LL Revert', 'tingkat' => 'SMA']);
+        $siswa = Siswa::create([
+            'nama_siswa' => 'Murid LL Revert',
+            'tutor_id' => $tutor->id,
+            'kelas_id' => $kelas->id,
+            'no_absen' => '202',
+            'no_hp' => '081234567897',
+            'nama_wali' => 'Wali LL Revert',
+        ]);
+
+        $pengajuanTutor = PengajuanLupaLapor::create([
+            'tutor_id' => $tutor->id,
+            'murid_id' => $siswa->id,
+            'tanggal' => '2026-10-29',
+            'jam_mulai' => '08:00',
+            'jam_selesai' => '10:00',
+            'alasan' => 'Lupa lapor tutor.',
+            'status' => 'pending',
+        ]);
+
+        $pengajuanMagang = PengajuanLupaLapor::create([
+            'user_id' => $magangUser->id,
+            'role' => 'magang',
+            'tanggal' => '2026-10-29',
+            'jam_mulai' => '08:00',
+            'jam_selesai' => '16:00',
+            'alasan' => 'Lupa lapor magang.',
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($adminUser)->patch(route('admin.lupa-lapor.setujui', $pengajuanTutor->id));
+        $this->actingAs($adminUser)->patch(route('admin.lupa-lapor.setujui', $pengajuanMagang->id));
+
+        $this->assertSame(1, Presensi::where('pengajuan_lupa_lapor_id', $pengajuanTutor->id)->count());
+        $this->assertSame(1, PresensiKaryawan::where('pengajuan_lupa_lapor_id', $pengajuanMagang->id)->count());
+
+        // Hapus kedua pengajuan yang sudah disetujui
+        $this->actingAs($adminUser)->delete(route('admin.lupa-lapor.destroy', $pengajuanTutor->id))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+        $this->actingAs($adminUser)->delete(route('admin.lupa-lapor.destroy', $pengajuanMagang->id))
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertSame(0, Presensi::where('tutor_id', $tutor->id)->count());
+        $this->assertSame(0, PresensiKaryawan::where('user_id', $magangUser->id)->count());
     }
 }

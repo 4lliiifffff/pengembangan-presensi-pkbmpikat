@@ -395,11 +395,11 @@ class PresensiFotoController extends Controller
             $durasiPilihan = (float) ($validated['durasi_pilihan'] ?? ($explicitKategori?->durasi_jam ?? ($moda === 'online' ? 1.5 : 2.0)));
             $isGabungan = ($moda === 'online' || $isExplicitFlatPertemuan) ? false : (bool) ($validated['is_gabungan'] ?? false);
 
-            // Validasi Keseragaman Jenjang Paket & Deteksi Otomatis Sesi Gabungan Komunitas (Multi-Rombel)
+            // Validasi Keseragaman Jenjang Paket (1 jenjang yang sama untuk multi-murid, termasuk Flat Pertemuan) & Deteksi Otomatis Sesi Gabungan Komunitas (Multi-Rombel)
             if (count($validated['siswa_id']) > 1) {
                 $selectedSiswaList = Siswa::with('relKelas')->whereIn('id', $validated['siswa_id'])->get();
                 $uniqueJenjangs = $selectedSiswaList->map(fn ($s) => $s->jenjang_paket)->unique();
-                if (! $isExplicitFlatPertemuan && $uniqueJenjangs->count() > 1) {
+                if ($uniqueJenjangs->count() > 1) {
                     $paketLabels = $selectedSiswaList->map(fn ($s) => $s->jenjang_paket_label)->unique()->implode(' dan ');
 
                     return back()->with('warning', "Presensi bersamaan hanya dapat dilakukan untuk murid dalam jenjang paket yang sama (tidak boleh lintas paket). Ditemukan murid dari jenjang yang berbeda: {$paketLabels}.");
@@ -428,86 +428,111 @@ class PresensiFotoController extends Controller
                 ->keyBy(fn (JadwalSesi $s) => (int) ($s->murid_id ?? $s->siswa_id));
 
             // Buat record presensi baru untuk tiap siswa dalam transaksi database
-            DB::transaction(function () use (
-                $validated,
-                $scheduledByMurid,
-                $jadwalSesi,
-                $payrollService,
-                $moda,
-                $durasiPilihan,
-                $isGabungan,
-                $explicitKategori,
-                $hasPresensiTutorId,
-                $tutor,
-                $resolvedLokasiId,
-                $kodePertemuan,
-                $today,
-                $waktuServer,
-                $path,
-                $accuracy,
-                $isMocked,
-                $shiftEval
-            ): void {
-                foreach ($validated['siswa_id'] as $sId) {
-                    $siswa = Siswa::find($sId);
-                    /** @var JadwalSesi|null $muridJadwalSesi */
-                    $muridJadwalSesi = $scheduledByMurid->get((int) $sId) ?? $jadwalSesi;
+            try {
+                DB::transaction(function () use (
+                    $validated,
+                    $scheduledByMurid,
+                    $jadwalSesi,
+                    $payrollService,
+                    $moda,
+                    $durasiPilihan,
+                    $isGabungan,
+                    $explicitKategori,
+                    $hasPresensiTutorId,
+                    $tutor,
+                    $resolvedLokasiId,
+                    $kodePertemuan,
+                    $today,
+                    $waktuServer,
+                    $path,
+                    $accuracy,
+                    $isMocked,
+                    $shiftEval
+                ): void {
+                    foreach ($validated['siswa_id'] as $sId) {
+                        // Re-verification idempotency di dalam transaksi (row lock) untuk menutup
+                        // celah race condition deduplikasi pre-check: dua request paralel tidak lagi
+                        // dapat membuat dua baris presensi aktif untuk murid yang sama di hari yang sama.
+                        $activeDuplicate = Presensi::query()
+                            ->where('murid_id', $sId)
+                            ->whereDate('tgl_presensi', $today)
+                            ->when($hasPresensiTutorId, fn ($q) => $q->where('tutor_id', $tutor->id))
+                            ->whereNotNull('foto_mulai')
+                            ->whereNull('foto_selesai')
+                            ->lockForUpdate()
+                            ->first();
+                        if ($activeDuplicate) {
+                            // Batalkan seluruh transaksi (rollback otomatis) agar tidak ada baris parsial tersimpan.
+                            throw new \RuntimeException('duplicate_active_session');
+                        }
 
-                    $honorInfo = $payrollService->resolveHonorSesi(
-                        $moda,
-                        $durasiPilihan,
-                        $siswa,
-                        $isGabungan,
-                        $explicitKategori?->id
-                    );
+                        $siswa = Siswa::find($sId);
+                        /** @var JadwalSesi|null $muridJadwalSesi */
+                        $muridJadwalSesi = $scheduledByMurid->get((int) $sId) ?? $jadwalSesi;
 
-                    // Jika sesi terikat jadwal sesi terjadwal yang memiliki kategori tutorial khusus, warisi kategori tersebut
-                    if (! $explicitKategori && $muridJadwalSesi && $muridJadwalSesi->kategori_tutorial_id && $muridJadwalSesi->kategoriTutorial) {
-                        $honorInfo['kategori_tutorial_id'] = $muridJadwalSesi->kategori_tutorial_id;
-                        $honorInfo['nominal_honor'] = (float) $muridJadwalSesi->kategoriTutorial->nominal_honor;
-                        $honorInfo['is_flat_pertemuan'] = (bool) $muridJadwalSesi->kategoriTutorial->is_flat_pertemuan;
+                        $honorInfo = $payrollService->resolveHonorSesi(
+                            $moda,
+                            $durasiPilihan,
+                            $siswa,
+                            $isGabungan,
+                            $explicitKategori?->id
+                        );
+
+                        // Jika sesi terikat jadwal sesi terjadwal yang memiliki kategori tutorial khusus, warisi kategori tersebut
+                        if (! $explicitKategori && $muridJadwalSesi && $muridJadwalSesi->kategori_tutorial_id && $muridJadwalSesi->kategoriTutorial) {
+                            $honorInfo['kategori_tutorial_id'] = $muridJadwalSesi->kategori_tutorial_id;
+                            $honorInfo['nominal_honor'] = (float) $muridJadwalSesi->kategoriTutorial->nominal_honor;
+                            $honorInfo['is_flat_pertemuan'] = (bool) $muridJadwalSesi->kategoriTutorial->is_flat_pertemuan;
+                        }
+
+                        $presensi = new Presensi;
+                        if ($hasPresensiTutorId) {
+                            $presensi->tutor_id = $tutor->id;
+                        }
+                        $presensi->siswa_id = (int) $sId;
+                        $presensi->lokasi_presensi_id = $resolvedLokasiId;
+                        $presensi->moda_pembelajaran = $moda;
+                        $presensi->link_daring = $validated['link_daring'] ?? null;
+                        $presensi->durasi_pilihan = $durasiPilihan;
+                        $presensi->kategori_tutorial_id = $honorInfo['kategori_tutorial_id'];
+                        $presensi->nominal_honor_snapshot = $honorInfo['nominal_honor'];
+                        $presensi->is_flat_pertemuan_snapshot = $honorInfo['is_flat_pertemuan'] ?? false;
+                        $presensi->kode_pertemuan = $kodePertemuan;
+                        $presensi->tgl_presensi = $today;
+                        $presensi->jam_mulai = $waktuServer;
+                        $presensi->foto_mulai = $path;
+                        $presensi->lokasi_mulai = $validated['lokasi'] ?? null;
+                        $presensi->lokasi_akurasi = $accuracy;
+                        $presensi->is_mocked = $isMocked;
+                        $presensi->status = 'hadir';
+                        $presensi->shift_nama = $shiftEval['shift_nama'];
+                        $presensi->status_kehadiran = $shiftEval['status_kehadiran'];
+                        $presensi->menit_keterlambatan = $shiftEval['menit_keterlambatan'];
+                        $presensi->jadwal_kerja_id = $shiftEval['jadwal_kerja_id'];
+                        $presensi->jadwal_sesi_id = $muridJadwalSesi?->id ?? $shiftEval['jadwal_sesi_id'];
+                        $presensi->save();
+
+                        if ($muridJadwalSesi && (int) ($muridJadwalSesi->murid_id ?? $muridJadwalSesi->siswa_id) === (int) $sId) {
+                            $muridJadwalSesi->update([
+                                'status' => 'berlangsung',
+                                'presensi_id' => $presensi->id,
+                            ]);
+                        } elseif ($jadwalSesi && count($validated['siswa_id']) === 1) {
+                            $jadwalSesi->update([
+                                'status' => 'berlangsung',
+                                'presensi_id' => $presensi->id,
+                            ]);
+                        }
                     }
-
-                    $presensi = new Presensi;
-                    if ($hasPresensiTutorId) {
-                        $presensi->tutor_id = $tutor->id;
-                    }
-                    $presensi->siswa_id = (int) $sId;
-                    $presensi->lokasi_presensi_id = $resolvedLokasiId;
-                    $presensi->moda_pembelajaran = $moda;
-                    $presensi->link_daring = $validated['link_daring'] ?? null;
-                    $presensi->durasi_pilihan = $durasiPilihan;
-                    $presensi->kategori_tutorial_id = $honorInfo['kategori_tutorial_id'];
-                    $presensi->nominal_honor_snapshot = $honorInfo['nominal_honor'];
-                    $presensi->is_flat_pertemuan_snapshot = $honorInfo['is_flat_pertemuan'] ?? false;
-                    $presensi->kode_pertemuan = $kodePertemuan;
-                    $presensi->tgl_presensi = $today;
-                    $presensi->jam_mulai = $waktuServer;
-                    $presensi->foto_mulai = $path;
-                    $presensi->lokasi_mulai = $validated['lokasi'] ?? null;
-                    $presensi->lokasi_akurasi = $accuracy;
-                    $presensi->is_mocked = $isMocked;
-                    $presensi->status = 'hadir';
-                    $presensi->shift_nama = $shiftEval['shift_nama'];
-                    $presensi->status_kehadiran = $shiftEval['status_kehadiran'];
-                    $presensi->menit_keterlambatan = $shiftEval['menit_keterlambatan'];
-                    $presensi->jadwal_kerja_id = $shiftEval['jadwal_kerja_id'];
-                    $presensi->jadwal_sesi_id = $muridJadwalSesi?->id ?? $shiftEval['jadwal_sesi_id'];
-                    $presensi->save();
-
-                    if ($muridJadwalSesi && (int) ($muridJadwalSesi->murid_id ?? $muridJadwalSesi->siswa_id) === (int) $sId) {
-                        $muridJadwalSesi->update([
-                            'status' => 'berlangsung',
-                            'presensi_id' => $presensi->id,
-                        ]);
-                    } elseif ($jadwalSesi && count($validated['siswa_id']) === 1) {
-                        $jadwalSesi->update([
-                            'status' => 'berlangsung',
-                            'presensi_id' => $presensi->id,
-                        ]);
-                    }
+                });
+            } catch (\RuntimeException $e) {
+                if ($e->getMessage() !== 'duplicate_active_session') {
+                    throw $e;
                 }
-            });
+
+                return back()
+                    ->with('warning', 'Presensi masuk masih berjalan untuk salah satu murid terpilih. Silahkan absen pulang dulu.');
+            }
 
             // Kirim konfirmasi Web Push Notification ke Tutor
             $user = Auth::user();
@@ -579,6 +604,14 @@ class PresensiFotoController extends Controller
 
         DB::transaction(function () use ($presensisToUpdate, $waktuServer, $path, $validated, $accuracy, $isMocked): void {
             foreach ($presensisToUpdate as $presensi) {
+                // Kunci baris & re-verifikasi idempotency: dua request clock-out paralel
+                // hanya yang pertama yang benar-benar menulis (yang kedua dilewati).
+                $locked = Presensi::query()->lockForUpdate()->find($presensi->id);
+                if (! $locked || $locked->foto_selesai) {
+                    continue;
+                }
+                $presensi = $locked;
+
                 $presensi->jam_selesai = $waktuServer;
                 $presensi->foto_selesai = $path;
                 $presensi->lokasi_selesai = $validated['lokasi'] ?? null;

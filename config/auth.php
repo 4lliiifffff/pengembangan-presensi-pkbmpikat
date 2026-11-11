@@ -125,7 +125,7 @@ return [
     */
 
     'simpikat_sso' => [
-        'secret' => env('SIMPIKAT_SSO_SECRET', env('APP_KEY')),
+        'secret' => env('SIMPIKAT_SSO_SECRET'),
         'ttl' => (int) env('SIMPIKAT_SSO_TTL', 120),
         'app_name' => 'presensi',
         'simpikat_base_url' => env('SIMPIKAT_BASE_URL', 'https://pkbmpikat.com'),

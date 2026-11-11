@@ -215,7 +215,7 @@ class MagangPresensiController extends Controller
                 ? ($shiftEval['shift_nama'].' (WFH)')
                 : $shiftEval['shift_nama'];
 
-            $created = DB::transaction(function () use ($user, $today, $jadwalKaryawan, $shiftEval, $lokasiPresensiId, $waktuServer, $path, $validated, $isWfhToday, $catatanWfh, $shiftNama) {
+            $created = DB::transaction(function () use ($user, $today, $jadwalKaryawan, $shiftEval, $lokasiPresensiId, $waktuServer, $path, $validated, $accuracy, $isMocked, $isWfhToday, $catatanWfh, $shiftNama) {
                 $lockedExisting = PresensiKaryawan::where('user_id', $user->id)
                     ->whereDate('tgl_presensi', $today)
                     ->lockForUpdate()
@@ -233,6 +233,8 @@ class MagangPresensiController extends Controller
                     'jam_mulai' => $waktuServer,
                     'foto_mulai' => $path,
                     'lokasi_mulai' => $validated['lokasi'] ?? null,
+                    'lokasi_akurasi' => $accuracy,
+                    'is_mocked' => $isMocked,
                     'status' => 'hadir',
                     'is_wfh' => $isWfhToday,
                     'catatan_wfh' => $catatanWfh,

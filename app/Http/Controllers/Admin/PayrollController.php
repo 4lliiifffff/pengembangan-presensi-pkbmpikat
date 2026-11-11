@@ -6,12 +6,15 @@ use App\Exports\PayrollBulkTarifTemplateExport;
 use App\Exports\PayrollRekapExport;
 use App\Http\Controllers\Controller;
 use App\Imports\PayrollBulkTarifImport;
+use App\Models\PayrollPeriod;
 use App\Models\Tutor;
 use App\Services\PayrollService;
 use App\Services\WebPushService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use DomainException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 
 class PayrollController extends Controller
@@ -27,9 +30,131 @@ class PayrollController extends Controller
         $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
 
         $summary = $this->payrollService->generatePayrollSummary($bulan, $tahun);
+        $period = $summary['period'] ?? null;
         $tahunOptions = range(Carbon::now()->year, Carbon::now()->year - 3);
 
-        return view('admin.payroll.index', compact('summary', 'bulan', 'tahun', 'tahunOptions'));
+        return view('admin.payroll.index', compact('summary', 'period', 'bulan', 'tahun', 'tahunOptions'));
+    }
+
+    /**
+     * Buat atau perbarui Draft Periode Payroll beserta item snapshot-nya.
+     */
+    public function generateDraft(Request $request)
+    {
+        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now()->month)));
+        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now()->year)));
+
+        try {
+            $period = $this->payrollService->generateDraftPeriod($bulan, $tahun, (int) Auth::id());
+        } catch (DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('admin.payroll.index', ['bulan' => $bulan, 'tahun' => $tahun])
+            ->with('success', "Draft periode payroll {$period->periode_bulan} berhasil dibuat.");
+    }
+
+    /**
+     * Admin memverifikasi periode payroll (draft/review -> terverifikasi).
+     */
+    public function verifyPeriod(Request $request)
+    {
+        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now()->month)));
+        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now()->year)));
+
+        $period = $this->payrollService->findPeriod($bulan, $tahun);
+        if (! $period) {
+            return redirect()->back()->with('error', 'Draft periode payroll belum dibuat untuk bulan ini.');
+        }
+
+        try {
+            $period = $this->payrollService->verifyPeriod($period, (int) Auth::id());
+        } catch (DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('admin.payroll.index', ['bulan' => $bulan, 'tahun' => $tahun])
+            ->with('success', "Periode payroll {$period->periode_bulan} berhasil diverifikasi dan siap disetujui Kepala Sekolah.");
+    }
+
+    /**
+     * Kepala Sekolah menyetujui & mengunci periode payroll (terverifikasi -> locked).
+     */
+    public function lockPeriod(Request $request)
+    {
+        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now()->month)));
+        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now()->year)));
+
+        $period = $this->payrollService->findPeriod($bulan, $tahun);
+        if (! $period) {
+            return redirect()->back()->with('error', 'Periode payroll belum ditemukan.');
+        }
+
+        try {
+            $period = $this->payrollService->lockPeriod($period, (int) Auth::id());
+        } catch (DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        $routePrefix = Auth::user()?->role === 'kepala_sekolah' ? 'kepsek' : 'admin';
+
+        return redirect()->route($routePrefix.'.payroll.index', ['bulan' => $bulan, 'tahun' => $tahun])
+            ->with('success', "Periode payroll {$period->periode_bulan} telah disetujui dan dikunci (locked).");
+    }
+
+    /**
+     * Admin mempublikasikan periode payroll yang sudah disetujui Kepala Sekolah (locked -> published).
+     */
+    public function publishPeriod(Request $request)
+    {
+        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now()->month)));
+        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now()->year)));
+
+        $period = $this->payrollService->findPeriod($bulan, $tahun);
+        if (! $period) {
+            return redirect()->back()->with('error', 'Periode payroll belum ditemukan.');
+        }
+
+        try {
+            $period = $this->payrollService->publishPeriod($period, (int) Auth::id());
+        } catch (DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('admin.payroll.index', ['bulan' => $bulan, 'tahun' => $tahun])
+            ->with('success', "Periode payroll {$period->periode_bulan} resmi dipublikasikan. Slip gaji tutor kini dapat diakses.");
+    }
+
+    /**
+     * Prosedur pencatatan koreksi resmi untuk periode payroll yang sudah locked/published.
+     */
+    public function recordCorrection(Request $request)
+    {
+        $validated = $request->validate([
+            'bulan' => 'required|integer|min:1|max:12',
+            'tahun' => 'required|integer|min:2020|max:2100',
+            'tutor_id' => 'required|exists:tutor,id',
+            'alasan' => 'required|string|max:500',
+            'selisih_nominal' => 'nullable|numeric',
+        ]);
+
+        $bulan = (int) $validated['bulan'];
+        $tahun = (int) $validated['tahun'];
+        $period = $this->payrollService->findPeriod($bulan, $tahun);
+
+        if (! $period) {
+            return redirect()->back()->with('error', 'Periode payroll belum ditemukan.');
+        }
+
+        $this->payrollService->recordCorrectionNote(
+            $period,
+            (int) Auth::id(),
+            (int) $validated['tutor_id'],
+            (string) $validated['alasan'],
+            (float) ($validated['selisih_nominal'] ?? 0)
+        );
+
+        return redirect()->back()->with('success', 'Catatan koreksi payroll berhasil direkam dalam log audit periode.');
     }
 
     /**
@@ -41,9 +166,10 @@ class PayrollController extends Controller
         $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
         $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
 
-        $payroll = $this->payrollService->calculateTutorPayroll($tutor, $bulan, $tahun);
+        $period = $this->payrollService->findPeriod($bulan, $tahun);
+        $payroll = $this->payrollService->getTutorPayrollForPeriod($tutor, $bulan, $tahun, $period);
 
-        return view('admin.payroll.show', compact('payroll', 'tutor', 'bulan', 'tahun'));
+        return view('admin.payroll.show', compact('payroll', 'period', 'tutor', 'bulan', 'tahun'));
     }
 
     /**
@@ -55,7 +181,7 @@ class PayrollController extends Controller
         $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
         $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
 
-        $payroll = $this->payrollService->calculateTutorPayroll($tutor, $bulan, $tahun);
+        $payroll = $this->payrollService->getTutorPayrollForPeriod($tutor, $bulan, $tahun);
         $tanggalCetak = Carbon::now('Asia/Jakarta');
 
         $pdf = Pdf::loadView('admin.payroll.slip_pdf', compact('payroll', 'tutor', 'tanggalCetak'))
@@ -198,13 +324,21 @@ class PayrollController extends Controller
     }
 
     /**
-     * Kirim broadcast notifikasi pengumuman slip gaji ke semua Tutor aktif.
+     * Kirim broadcast notifikasi pengumuman slip gaji ke semua Tutor aktif (hanya untuk periode published).
      */
     public function broadcastNotifikasi(Request $request, WebPushService $webPushService)
     {
         $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
         $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
         $namaBulan = Carbon::create()->month($bulan)->locale('id')->isoFormat('MMMM');
+
+        $period = $this->payrollService->findPeriod($bulan, $tahun);
+        if (! $period || $period->status !== PayrollPeriod::STATUS_PUBLISHED) {
+            return redirect()->back()->with(
+                'error',
+                "Broadcast notifikasi slip gaji ditolak: Periode {$namaBulan} {$tahun} belum berstatus diterbitkan (published)."
+            );
+        }
 
         $sentCount = $webPushService->sendToAllTutors([
             'title' => '💰 Slip Gaji & Honor Diterbitkan',

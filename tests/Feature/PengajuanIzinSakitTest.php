@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\JadwalSesi;
 use App\Models\Kelas;
 use App\Models\PengajuanIzinSakit;
+use App\Models\Presensi;
 use App\Models\Siswa;
 use App\Models\Tutor;
 use App\Models\User;
@@ -292,5 +294,188 @@ class PengajuanIzinSakitTest extends TestCase
         auth()->logout();
         $resGuest = $this->get(route('pengajuan-izin.dokumen', $pengajuan->id));
         $resGuest->assertRedirect(route('login'));
+    }
+
+    public function test_double_approve_pengajuan_izin_by_different_users_shows_warning_and_prevents_double_sync(): void
+    {
+        $adminUser = User::factory()->create(['role' => 'admin']);
+        $kepsekUser = User::factory()->create(['role' => 'kepala_sekolah']);
+        $tutorUser = User::factory()->create(['role' => 'tutor']);
+        $tutor = Tutor::create([
+            'user_id' => $tutorUser->id,
+            'nik' => 'TTR-DBL-01',
+            'nama_tutor' => 'Tutor Double Approve',
+            'nama_lengkap' => 'Tutor Double Approve',
+            'email' => 'dbl_izin@test.com',
+            'no_hp' => '081234567893',
+        ]);
+        $kelas = Kelas::create(['nama_kelas' => 'Kelas Double', 'tingkat' => 'SMA']);
+        $siswa = Siswa::create([
+            'nama_siswa' => 'Murid Double',
+            'tutor_id' => $tutor->id,
+            'kelas_id' => $kelas->id,
+            'no_absen' => '101',
+            'no_hp' => '081234567893',
+            'nama_wali' => 'Wali Double',
+        ]);
+
+        $pengajuan = PengajuanIzinSakit::create([
+            'tutor_id' => $tutor->id,
+            'jenis' => 'izin',
+            'tgl_mulai' => '2026-10-28',
+            'tgl_selesai' => '2026-10-28',
+            'alasan' => 'Izin urusan keluarga mendesak.',
+            'status' => 'pending',
+        ]);
+
+        // 1. Admin menyetujui terlebih dahulu -> berhasil & sync 1 baris presensi
+        $resFirst = $this->actingAs($adminUser)->patch(route('admin.pengajuan-izin.setujui', $pengajuan->id), [
+            'catatan_verifikasi' => 'Disetujui Admin terlebih dahulu',
+        ]);
+        $resFirst->assertRedirect();
+        $resFirst->assertSessionHas('success');
+
+        // 2. Kepala Sekolah mencoba menyetujui pengajuan yang sama -> mendapat warning sopan & tidak menimpa/double-sync
+        $resSecond = $this->actingAs($kepsekUser)->patch(route('kepsek.pengajuan-izin.setujui', $pengajuan->id), [
+            'catatan_verifikasi' => 'Disetujui Kepsek menyusul',
+        ]);
+        $resSecond->assertRedirect();
+        $resSecond->assertSessionHas('warning', 'Pengajuan izin ini sudah diverifikasi sebelumnya.');
+
+        // Pastikan verifikator pertama tetap tercatat dan hanya ada 1 baris presensi terhubung
+        $this->assertDatabaseHas('pengajuan_izin_sakit', [
+            'id' => $pengajuan->id,
+            'status' => 'disetujui',
+            'disetujui_oleh' => $adminUser->id,
+            'catatan_verifikasi' => 'Disetujui Admin terlebih dahulu',
+        ]);
+
+        $this->assertSame(1, Presensi::where('tutor_id', $tutor->id)
+            ->where('murid_id', $siswa->id)
+            ->whereDate('tgl_presensi', '2026-10-28')
+            ->count());
+
+        $this->assertDatabaseHas('presensi', [
+            'tutor_id' => $tutor->id,
+            'murid_id' => $siswa->id,
+            'tgl_presensi' => '2026-10-28',
+            'status' => 'izin',
+            'pengajuan_izin_sakit_id' => $pengajuan->id,
+        ]);
+    }
+
+    public function test_deleting_approved_pengajuan_izin_reverts_synced_presensi_and_jadwal_sesi(): void
+    {
+        $adminUser = User::factory()->create(['role' => 'admin']);
+        $tutorUser = User::factory()->create(['role' => 'tutor']);
+        $tutor = Tutor::create([
+            'user_id' => $tutorUser->id,
+            'nik' => 'TTR-REV-01',
+            'nama_tutor' => 'Tutor Revert Izin',
+            'nama_lengkap' => 'Tutor Revert Izin',
+            'email' => 'rev_izin@test.com',
+            'no_hp' => '081234567894',
+        ]);
+        $kelas = Kelas::create(['nama_kelas' => 'Kelas Revert', 'tingkat' => 'SMA']);
+        $siswa = Siswa::create([
+            'nama_siswa' => 'Murid Revert',
+            'tutor_id' => $tutor->id,
+            'kelas_id' => $kelas->id,
+            'no_absen' => '102',
+            'no_hp' => '081234567894',
+            'nama_wali' => 'Wali Revert',
+        ]);
+
+        $jadwalSesi = JadwalSesi::create([
+            'tutor_id' => $tutor->id,
+            'murid_id' => $siswa->id,
+            'tanggal_rencana' => '2026-10-29',
+            'jam_masuk_rencana' => '09:00:00',
+            'jam_pulang_rencana' => '11:00:00',
+            'durasi_jam' => 2.0,
+            'jenis_sesi' => 'reguler',
+            'status' => 'terjadwal',
+        ]);
+
+        $pengajuan = PengajuanIzinSakit::create([
+            'tutor_id' => $tutor->id,
+            'jenis' => 'sakit',
+            'tgl_mulai' => '2026-10-29',
+            'tgl_selesai' => '2026-10-30',
+            'alasan' => 'Sakit demam membutuhkan istirahat 2 hari.',
+            'status' => 'pending',
+        ]);
+
+        // Setujui terlebih dahulu
+        $this->actingAs($adminUser)->patch(route('admin.pengajuan-izin.setujui', $pengajuan->id));
+
+        $this->assertSame(2, Presensi::where('pengajuan_izin_sakit_id', $pengajuan->id)->count());
+
+        // Hapus pengajuan yang sudah disetujui
+        $resDelete = $this->actingAs($adminUser)->delete(route('admin.pengajuan-izin.destroy', $pengajuan->id));
+        $resDelete->assertRedirect();
+        $resDelete->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('pengajuan_izin_sakit', ['id' => $pengajuan->id]);
+        $this->assertSame(0, Presensi::where('tutor_id', $tutor->id)->count());
+
+        // JadwalSesi terkait kembali ke status terjadwal & presensi_id null
+        $jadwalSesi->refresh();
+        $this->assertSame('terjadwal', $jadwalSesi->status);
+        $this->assertNull($jadwalSesi->presensi_id);
+    }
+
+    public function test_deleting_pending_pengajuan_izin_works_normally_without_touching_existing_presensi(): void
+    {
+        $adminUser = User::factory()->create(['role' => 'admin']);
+        $tutorUser = User::factory()->create(['role' => 'tutor']);
+        $tutor = Tutor::create([
+            'user_id' => $tutorUser->id,
+            'nik' => 'TTR-PND-01',
+            'nama_tutor' => 'Tutor Pending Izin',
+            'nama_lengkap' => 'Tutor Pending Izin',
+            'email' => 'pnd_izin@test.com',
+            'no_hp' => '081234567895',
+        ]);
+        $kelas = Kelas::create(['nama_kelas' => 'Kelas Pending', 'tingkat' => 'SMA']);
+        $siswa = Siswa::create([
+            'nama_siswa' => 'Murid Pending',
+            'tutor_id' => $tutor->id,
+            'kelas_id' => $kelas->id,
+            'no_absen' => '103',
+            'no_hp' => '081234567895',
+            'nama_wali' => 'Wali Pending',
+        ]);
+
+        // Ada presensi aktual hadir pada tanggal tersebut
+        $existingPresensi = Presensi::create([
+            'tutor_id' => $tutor->id,
+            'murid_id' => $siswa->id,
+            'tgl_presensi' => '2026-10-31',
+            'jam_mulai' => '08:00:00',
+            'jam_selesai' => '10:00:00',
+            'foto_mulai' => 'presensi/actual_in.jpg',
+            'foto_selesai' => 'presensi/actual_out.jpg',
+            'status' => 'hadir',
+        ]);
+
+        $pengajuan = PengajuanIzinSakit::create([
+            'tutor_id' => $tutor->id,
+            'jenis' => 'izin',
+            'tgl_mulai' => '2026-10-31',
+            'tgl_selesai' => '2026-10-31',
+            'alasan' => 'Salah ajukan tanggal izin.',
+            'status' => 'pending',
+        ]);
+
+        $resDelete = $this->actingAs($adminUser)->delete(route('admin.pengajuan-izin.destroy', $pengajuan->id));
+        $resDelete->assertRedirect();
+        $resDelete->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('pengajuan_izin_sakit', ['id' => $pengajuan->id]);
+        $this->assertDatabaseHas('presensi', [
+            'id' => $existingPresensi->id,
+            'status' => 'hadir',
+        ]);
     }
 }

@@ -4,7 +4,10 @@ namespace App\Services;
 
 use App\Models\JadwalSesi;
 use App\Models\Murid;
+use App\Models\PengajuanIzinSakit;
+use App\Models\PengajuanLupaLapor;
 use App\Models\Presensi;
+use App\Models\PresensiKaryawan;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -29,7 +32,9 @@ class PresensiService
         ?string $jamSelesai = null,
         ?string $materi = null,
         int|array $siswaIds = [],
-        bool $overwriteHadir = false
+        bool $overwriteHadir = false,
+        ?int $pengajuanIzinSakitId = null,
+        ?int $pengajuanLupaLaporId = null
     ): int {
         if (empty($muridIds) && ! empty($siswaIds)) {
             $muridIds = $siswaIds;
@@ -46,7 +51,10 @@ class PresensiService
             fn (int $id) => $id > 0
         )));
 
-        $hasHonorCols = Schema::hasColumn((new Presensi)->getTable(), 'nominal_honor_snapshot');
+        $presensiTable = (new Presensi)->getTable();
+        $hasHonorCols = Schema::hasColumn($presensiTable, 'nominal_honor_snapshot');
+        $hasIzinRefCol = Schema::hasColumn($presensiTable, 'pengajuan_izin_sakit_id');
+        $hasLupaRefCol = Schema::hasColumn($presensiTable, 'pengajuan_lupa_lapor_id');
 
         // Pre-fetch seluruh sesi jadwal KBM dalam rentang tanggal untuk mencegah N+1 query
         $sesisByDate = JadwalSesi::where('tutor_id', $tutorId)
@@ -67,7 +75,11 @@ class PresensiService
             $jamSelesai,
             $materi,
             $overwriteHadir,
+            $pengajuanIzinSakitId,
+            $pengajuanLupaLaporId,
             $hasHonorCols,
+            $hasIzinRefCol,
+            $hasLupaRefCol,
             $sesisByDate,
             &$fallbackTutorMurids
         ) {
@@ -149,6 +161,14 @@ class PresensiService
                         'keterangan' => $materi,
                     ];
 
+                    if ($hasIzinRefCol && $pengajuanIzinSakitId !== null) {
+                        $updatePayload['pengajuan_izin_sakit_id'] = $pengajuanIzinSakitId;
+                    }
+
+                    if ($hasLupaRefCol && $pengajuanLupaLaporId !== null) {
+                        $updatePayload['pengajuan_lupa_lapor_id'] = $pengajuanLupaLaporId;
+                    }
+
                     if ($matchedSesi) {
                         $updatePayload['jadwal_sesi_id'] = $matchedSesi->id;
                         if ($matchedSesi->kategori_tutorial_id) {
@@ -223,5 +243,188 @@ class PresensiService
 
             return $count;
         });
+    }
+
+    /**
+     * Revert/batalkan data presensi hasil sinkronisasi ketika pengajuan izin/sakit yang sudah disetujui dihapus.
+     */
+    public function revertApprovedPengajuanIzin(PengajuanIzinSakit $pengajuan): int
+    {
+        if (! in_array($pengajuan->status, ['disetujui', 'approved'], true)) {
+            return 0;
+        }
+
+        $presensiTable = (new Presensi)->getTable();
+        $hasIzinRefCol = Schema::hasColumn($presensiTable, 'pengajuan_izin_sakit_id');
+
+        return DB::transaction(function () use ($pengajuan, $hasIzinRefCol) {
+            $presensis = collect();
+
+            if ($hasIzinRefCol) {
+                $presensis = Presensi::where('pengajuan_izin_sakit_id', $pengajuan->id)
+                    ->lockForUpdate()
+                    ->get();
+            }
+
+            // Fallback untuk data lama yang disetujui sebelum kolom referensi ditambahkan
+            if ($presensis->isEmpty() && $pengajuan->tutor_id) {
+                $startDate = Carbon::parse($pengajuan->tgl_mulai)->toDateString();
+                $endDate = Carbon::parse($pengajuan->tgl_selesai ?: $pengajuan->tgl_mulai)->toDateString();
+
+                $presensis = Presensi::where('tutor_id', $pengajuan->tutor_id)
+                    ->whereBetween('tgl_presensi', [$startDate, $endDate])
+                    ->where('status', $pengajuan->jenis)
+                    ->where(function ($q) {
+                        $q->whereNull('foto_mulai')
+                            ->orWhere('foto_mulai', 'system_approved');
+                    })
+                    ->lockForUpdate()
+                    ->get();
+            }
+
+            $revertedCount = 0;
+
+            foreach ($presensis as $presensi) {
+                $this->revertSinglePresensi($presensi);
+                $revertedCount++;
+            }
+
+            return $revertedCount;
+        });
+    }
+
+    /**
+     * Revert/batalkan data presensi hasil sinkronisasi ketika pengajuan lupa lapor yang sudah disetujui dihapus.
+     */
+    public function revertApprovedPengajuanLupaLapor(PengajuanLupaLapor $pengajuan): int
+    {
+        if (! in_array($pengajuan->status, ['disetujui', 'approved'], true)) {
+            return 0;
+        }
+
+        return DB::transaction(function () use ($pengajuan) {
+            $revertedCount = 0;
+
+            if ($pengajuan->role === 'magang' || ! $pengajuan->tutor_id) {
+                $pkTable = (new PresensiKaryawan)->getTable();
+                $hasLupaRefCol = Schema::hasColumn($pkTable, 'pengajuan_lupa_lapor_id');
+
+                $pkRecords = collect();
+                if ($hasLupaRefCol) {
+                    $pkRecords = PresensiKaryawan::where('pengajuan_lupa_lapor_id', $pengajuan->id)
+                        ->lockForUpdate()
+                        ->get();
+                }
+
+                if ($pkRecords->isEmpty() && $pengajuan->user_id && $pengajuan->tanggal) {
+                    $pkRecords = PresensiKaryawan::where('user_id', $pengajuan->user_id)
+                        ->whereDate('tgl_presensi', Carbon::parse($pengajuan->tanggal)->toDateString())
+                        ->lockForUpdate()
+                        ->get();
+                }
+
+                foreach ($pkRecords as $pk) {
+                    $hasRealCheckIn = ! empty($pk->foto_mulai) && $pk->foto_mulai !== 'system_approved';
+
+                    if ($hasRealCheckIn) {
+                        $pk->jam_selesai = null;
+                        $pk->foto_selesai = null;
+                        $pk->status = 'proses';
+                        if (Schema::hasColumn($pk->getTable(), 'pengajuan_lupa_lapor_id')) {
+                            $pk->pengajuan_lupa_lapor_id = null;
+                        }
+                        $pk->save();
+                    } else {
+                        $pk->delete();
+                    }
+
+                    $revertedCount++;
+                }
+
+                return $revertedCount;
+            }
+
+            $presensiTable = (new Presensi)->getTable();
+            $hasLupaRefCol = Schema::hasColumn($presensiTable, 'pengajuan_lupa_lapor_id');
+
+            $presensis = collect();
+            if ($hasLupaRefCol) {
+                $presensis = Presensi::where('pengajuan_lupa_lapor_id', $pengajuan->id)
+                    ->lockForUpdate()
+                    ->get();
+            }
+
+            if ($presensis->isEmpty() && $pengajuan->tutor_id && $pengajuan->tanggal) {
+                $query = Presensi::where('tutor_id', $pengajuan->tutor_id)
+                    ->whereDate('tgl_presensi', Carbon::parse($pengajuan->tanggal)->toDateString());
+
+                $muridId = (int) ($pengajuan->murid_id ?: $pengajuan->siswa_id);
+                if ($muridId > 0) {
+                    $query->where('murid_id', $muridId);
+                }
+
+                $presensis = $query->lockForUpdate()->get();
+            }
+
+            foreach ($presensis as $presensi) {
+                $this->revertSinglePresensi($presensi);
+                $revertedCount++;
+            }
+
+            return $revertedCount;
+        });
+    }
+
+    /**
+     * Revert satu baris Presensi tutor beserta status JadwalSesi terkait dengan aman terhadap riwayat.
+     */
+    protected function revertSinglePresensi(Presensi $presensi): void
+    {
+        $hasRealCheckIn = ! empty($presensi->foto_mulai) && $presensi->foto_mulai !== 'system_approved';
+        $dateStr = $presensi->tgl_presensi instanceof Carbon
+            ? $presensi->tgl_presensi->toDateString()
+            : substr((string) $presensi->tgl_presensi, 0, 10);
+
+        $sesiQuery = JadwalSesi::where('status', '!=', 'dibatalkan')
+            ->where(function ($q) use ($presensi, $dateStr) {
+                $q->where('presensi_id', $presensi->id);
+                if ($presensi->jadwal_sesi_id) {
+                    $q->orWhere('id', $presensi->jadwal_sesi_id);
+                }
+                if ($presensi->tutor_id && $presensi->murid_id && $dateStr) {
+                    $q->orWhere(function ($sub) use ($presensi, $dateStr) {
+                        $sub->where('tutor_id', $presensi->tutor_id)
+                            ->where('murid_id', $presensi->murid_id)
+                            ->whereDate('tanggal_rencana', $dateStr);
+                    });
+                }
+            });
+
+        if ($hasRealCheckIn) {
+            // Sesi memiliki clock-in kamera asli sebelumnya -> kembalikan ke kondisi berjalan (unclosed)
+            $presensi->jam_selesai = null;
+            $presensi->foto_selesai = null;
+            $presensi->status = 'hadir';
+            if (Schema::hasColumn($presensi->getTable(), 'pengajuan_izin_sakit_id')) {
+                $presensi->pengajuan_izin_sakit_id = null;
+            }
+            if (Schema::hasColumn($presensi->getTable(), 'pengajuan_lupa_lapor_id')) {
+                $presensi->pengajuan_lupa_lapor_id = null;
+            }
+            $presensi->save();
+
+            $sesiQuery->update([
+                'status' => 'berlangsung',
+                'presensi_id' => $presensi->id,
+            ]);
+        } else {
+            // Sesi murni dibuat oleh sistem saat persetujuan -> kembalikan jadwal_sesi ke terjadwal & hapus presensi
+            $sesiQuery->update([
+                'status' => 'terjadwal',
+                'presensi_id' => null,
+            ]);
+
+            $presensi->delete();
+        }
     }
 }

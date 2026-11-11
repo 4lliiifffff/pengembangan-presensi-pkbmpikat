@@ -11,7 +11,6 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
-use Laravel\Sanctum\HasApiTokens;
 
 /**
  * Model User - Pengguna Sistem (Akun Login)
@@ -22,7 +21,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable;
+    use HasFactory, Notifiable;
 
     /**
      * Kolom yang boleh diisi secara massal (Mass Assignment Whitelist).

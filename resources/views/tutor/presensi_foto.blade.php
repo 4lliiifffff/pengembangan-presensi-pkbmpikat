@@ -1780,25 +1780,6 @@
                 return;
             }
 
-            if (isFlatKategori) {
-                if (alertBox) alertBox.style.display = 'none';
-                if (badgeAuto) badgeAuto.style.display = 'none';
-                if (inputGabungan) inputGabungan.checked = false;
-
-                var selectKat = document.getElementById('selectKategoriTutorial');
-                var optKat = selectKat ? selectKat.options[selectKat.selectedIndex] : null;
-                var nominalStr = (optKat && optKat.getAttribute('data-nominal')) ? optKat.getAttribute('data-nominal') : 'Rp 75.000';
-
-                if (rombelBadge) {
-                    rombelBadge.style.display = 'block';
-                    rombelBadge.style.background = '#f0fdf4';
-                    rombelBadge.style.borderColor = '#bbf7d0';
-                    rombelBadge.style.color = '#15803d';
-                    rombelBadge.innerHTML = '<span class="font-extrabold">Skema Tarif Flat per Pertemuan (' + checked.length + ' Murid):</span><div class="text-xs font-semibold text-success mt-1">Honor dihitung flat 1 kali per pertemuan (' + nominalStr + ') tanpa dikalikan jumlah murid.</div>';
-                }
-                return;
-            }
-
             // 1. Kumpulkan data paket & kelas siswa terpilih
             var paketMap = {};
             var kelasMap = {};
@@ -1816,7 +1797,7 @@
             var uniquePakets = Object.keys(paketMap);
             var uniqueKelas = Object.keys(kelasMap);
 
-            // 2. Cek Keseragaman Paket (Universal Guard)
+            // 2. Cek Keseragaman Paket (Universal Guard - termasuk layanan Flat Pertemuan wajib 1 jenjang paket yang sama)
             if (checked.length > 1 && uniquePakets.length > 1) {
                 var labels = Object.values(paketMap).join(' dan ');
                 if (alertBox && alertMsg) {
@@ -1830,6 +1811,24 @@
                 if (alertBox) alertBox.style.display = 'none';
             }
 
+            if (isFlatKategori) {
+                if (badgeAuto) badgeAuto.style.display = 'none';
+                if (inputGabungan) inputGabungan.checked = false;
+
+                var selectKat = document.getElementById('selectKategoriTutorial');
+                var optKat = selectKat ? selectKat.options[selectKat.selectedIndex] : null;
+                var nominalStr = (optKat && optKat.getAttribute('data-nominal')) ? optKat.getAttribute('data-nominal') : 'Rp 50.000';
+
+                if (rombelBadge) {
+                    rombelBadge.style.display = 'block';
+                    rombelBadge.style.background = '#f0fdf4';
+                    rombelBadge.style.borderColor = '#bbf7d0';
+                    rombelBadge.style.color = '#15803d';
+                    rombelBadge.innerHTML = '<span class="font-extrabold">Skema Tarif Flat per Pertemuan (' + checked.length + ' Murid):</span><div class="text-xs font-semibold text-success mt-1">Honor dihitung flat 1 kali per pertemuan (' + nominalStr + ') tanpa dikalikan jumlah murid.</div>';
+                }
+                return;
+            }
+
             // 3. Deteksi Otomatis Multi-Rombel (Gabungan Komunitas) vs 1 Rombel Reguler
             if (!isOnline && checked.length > 1) {
                 if (uniqueKelas.length > 1) {
@@ -1838,12 +1837,14 @@
                     if (badgeAuto) badgeAuto.style.display = 'inline-block';
 
                     var kelasListStr = Object.values(kelasMap).join(' & ');
+                    var totalGabunganNum = uniqueKelas.length * 50000;
+                    var totalGabunganStr = 'Rp ' + totalGabunganNum.toLocaleString('id-ID');
                     if (rombelBadge) {
                         rombelBadge.style.display = 'block';
                         rombelBadge.style.background = '#eef2ff';
                         rombelBadge.style.borderColor = '#c7d2fe';
                         rombelBadge.style.color = '#3730a3';
-                        rombelBadge.innerHTML = '<span class="font-extrabold">Terdeteksi Sesi Gabungan (' + uniqueKelas.length + ' Rombel):</span> ' + kelasListStr + '<div class="text-xs font-semibold text-indigo mt-1">Honor otomatis dihitung Rp 50.000,- / rombel sesuai SK PKBM.</div>';
+                        rombelBadge.innerHTML = '<span class="font-extrabold">Terdeteksi Sesi Gabungan (' + uniqueKelas.length + ' Rombel):</span> ' + kelasListStr + '<div class="text-xs font-semibold text-indigo mt-1">Honor otomatis dihitung Rp 50.000,- / rombel (' + uniqueKelas.length + ' rombel = ' + totalGabunganStr + ',-) sesuai SK PKBM.</div>';
                     }
                 } else {
                     // Single-Rombel (Sama Kelas, Paket Sama) -> Tutorial Komunitas Reguler
@@ -1856,7 +1857,7 @@
                         rombelBadge.style.background = '#f0fdf4';
                         rombelBadge.style.borderColor = '#bbf7d0';
                         rombelBadge.style.color = '#15803d';
-                        rombelBadge.innerHTML = '<span class="font-extrabold">Sesi 1 Rombel Reguler:</span> ' + singleKelas + '<div class="text-xs font-semibold text-success mt-1">Honor dihitung Tutorial Komunitas Standar (Rp 75.000,- / Rp 100.000,- ABK).</div>';
+                        rombelBadge.innerHTML = '<span class="font-extrabold">Sesi 1 Rombel Reguler:</span> ' + singleKelas + '<div class="text-xs font-semibold text-success mt-1">Honor dihitung per murid &amp; jenis layanan (Rp 75.000,- Reguler / Rp 100.000,- ABK).</div>';
                     }
                 }
             } else {
@@ -2025,9 +2026,9 @@
                     return;
                 }
 
-                // Check Mismatch Paket on Submit (Universal Multi-Siswa, kecuali layanan Flat Pertemuan)
+                // Check Mismatch Paket on Submit (Universal Multi-Siswa, wajib 1 jenjang paket yang sama)
                 var checked = document.querySelectorAll('.siswa-checkbox:checked');
-                if (checked.length > 1 && !isSelectedKategoriFlat()) {
+                if (checked.length > 1) {
                     var paketMap = {};
                     checked.forEach(function (cb) {
                         var p = cb.getAttribute('data-paket') || 'umum';

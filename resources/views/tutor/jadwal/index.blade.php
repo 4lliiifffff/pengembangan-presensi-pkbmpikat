@@ -975,7 +975,9 @@
                                     <label class="murid-picker-item {{ $isChecked ? 'is-checked' : '' }}"
                                         id="muridItem_{{ $s->id }}"
                                         data-kelas-id="{{ $s->kelas_id }}"
+                                        data-kelas-nama="{{ $s->relKelas?->nama_kelas ?? ($s->nama_kelas_lengkap ?? 'Tanpa Rombel') }}"
                                         data-jenjang="{{ $jenjangKode }}"
+                                        data-jenjang-nama="{{ $s->jenjang_paket_label }}"
                                         data-is-bimbingan="{{ $isBimbingan ? '1' : '0' }}"
                                         data-nama="{{ strtolower($namaMurid) }}"
                                         data-absen="{{ strtolower((string)$s->no_absen) }}">
@@ -1018,6 +1020,12 @@
 
                             <div id="muridPickerError" class="text-xs text-danger font-semibold mt-1 d-none">
                                 <ion-icon name="alert-circle-outline"></ion-icon> Silakan pilih minimal 1 murid untuk dijadwalkan.
+                            </div>
+
+                            <div id="muridPickerRombelError" class="mt-2 p-2.5 rounded-xl d-none"
+                                style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); color: #dc2626; font-size: 11.5px; font-weight: 600; line-height: 1.4;">
+                                <ion-icon name="alert-circle" style="vertical-align: middle; font-size: 15px; margin-right: 2px;"></ion-icon>
+                                <span id="muridPickerRombelErrorMsg">Pembuatan jadwal hanya dapat dilakukan untuk murid dalam 1 rombel/kelas yang sama.</span>
                             </div>
                         </div>
                     </div>
@@ -1124,7 +1132,10 @@
                                 <option value="">-- Pilih Kategori SK (Otomatis Atur Jam) --</option>
                                 @foreach($kategoriTutorials as $kat)
                                     <option value="{{ $kat->id }}" data-durasi="{{ $kat->durasi_jam }}"
-                                        data-nominal="{{ $kat->nominal_honor }}" {{ (string) old('kategori_tutorial_id') === (string) $kat->id ? 'selected' : '' }}>
+                                        data-nominal="{{ $kat->nominal_honor }}"
+                                        data-is-gabungan="{{ $kat->is_gabungan ? '1' : '0' }}"
+                                        data-is-flat="{{ $kat->is_flat_pertemuan ? '1' : '0' }}"
+                                        {{ (string) old('kategori_tutorial_id') === (string) $kat->id ? 'selected' : '' }}>
                                         {{ $kat->nama_kategori }} ({{ $kat->durasi_jam }} Jam &bull; {{ $kat->formatted_nominal_honor }})
                                     </option>
                                 @endforeach
@@ -1439,7 +1450,8 @@
             } else {
                 hitungDurasiUniversal(false);
             }
-        }
+            checkMuridRombelConsistency();
+            }
 
         function hitungDurasiUniversal(isMulaiChanged = false) {
             const selKat = document.getElementById('modalKategoriTutorial');
@@ -1584,6 +1596,55 @@
             if (errEl && total > 0) {
                 errEl.classList.add('d-none');
             }
+            checkMuridRombelConsistency();
+        }
+
+        function checkMuridRombelConsistency() {
+            const checkedBoxes = document.querySelectorAll('.murid-picker-checkbox:checked');
+            const rombelErrBox = document.getElementById('muridPickerRombelError');
+            const rombelErrMsg = document.getElementById('muridPickerRombelErrorMsg');
+            if (!rombelErrBox || !rombelErrMsg) return true;
+
+            if (checkedBoxes.length <= 1) {
+                rombelErrBox.classList.add('d-none');
+                return true;
+            }
+
+            const selKat = document.getElementById('modalKategoriTutorial');
+            const optKat = selKat ? selKat.selectedOptions[0] : null;
+            const isGabungan = optKat && optKat.dataset && optKat.dataset.isGabungan === '1';
+            const isFlat = optKat && optKat.dataset && optKat.dataset.isFlat === '1';
+
+            const jenjangMap = new Map();
+            const kelasMap = new Map();
+
+            checkedBoxes.forEach(cb => {
+                const item = cb.closest('.murid-picker-item');
+                if (!item) return;
+                const jKode = item.dataset.jenjang || 'umum';
+                const jNama = item.dataset.jenjangNama || jKode;
+                const kId = item.dataset.kelasId || 'tanpa_kelas';
+                const kNama = item.dataset.kelasNama || 'Tanpa Rombel';
+                jenjangMap.set(jKode, jNama);
+                kelasMap.set(kId, kNama);
+            });
+
+            if (jenjangMap.size > 1) {
+                const paketLabels = Array.from(jenjangMap.values()).join(' dan ');
+                rombelErrMsg.textContent = 'Pembuatan jadwal bersamaan tidak boleh menggabungkan murid lintas jenjang paket (' + paketLabels + '). Pilih murid dalam jenjang paket yang sama.';
+                rombelErrBox.classList.remove('d-none');
+                return false;
+            }
+
+            if (!isGabungan && !isFlat && kelasMap.size > 1) {
+                const rombelLabels = Array.from(kelasMap.values()).join(', ');
+                rombelErrMsg.textContent = 'Pembuatan jadwal hanya dapat dilakukan untuk murid dalam 1 rombel/kelas yang sama (ditemukan perbedaan rombel: ' + rombelLabels + '). Pilih murid dari rombel yang sama atau gunakan Kategori SK Sesi Gabungan.';
+                rombelErrBox.classList.remove('d-none');
+                return false;
+            }
+
+            rombelErrBox.classList.add('d-none');
+            return true;
         }
 
         function filterMuridList() {
@@ -1663,6 +1724,16 @@
             }
             if (errEl) {
                 errEl.classList.add('d-none');
+            }
+            if (!checkMuridRombelConsistency()) {
+                if (e) {
+                    e.preventDefault();
+                }
+                const rombelErrBox = document.getElementById('muridPickerRombelError');
+                if (rombelErrBox) {
+                    rombelErrBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return false;
             }
             return true;
         }

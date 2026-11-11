@@ -341,4 +341,70 @@ class TutorJadwalMandiriTest extends TestCase
         $this->assertEquals(1.5, (float) $rutin->durasi_jam);
         $this->assertNull($rutin->kategori_tutorial_id);
     }
+
+    public function test_tutor_cannot_create_schedule_for_students_from_different_rombel_without_gabungan_category(): void
+    {
+        $jp = JenjangPaket::firstOrCreate(['kode' => 'paket_b_mandiri'], ['nama_jenjang' => 'Paket B Mandiri', 'status' => 'aktif']);
+        $kelasLain = Kelas::create([
+            'nama_kelas' => 'Kelas 9 Paket B Rombel 2',
+            'jenjang_paket_id' => $jp->id,
+            'tingkat' => '9',
+        ]);
+
+        $siswaRombelLain = Siswa::create([
+            'nama_siswa' => 'Siswa Rombel Beda',
+            'no_absen' => 'MND-02',
+            'no_hp' => '081234567899',
+            'is_abk' => false,
+            'nama_wali' => 'Wali Rombel Beda',
+            'kelas_id' => $kelasLain->id,
+            'tutor_id' => $this->tutor->id,
+            'status_siswa' => 'aktif',
+        ]);
+
+        $date = Carbon::today('Asia/Jakarta')->addDays(2)->toDateString();
+
+        // 1. Gagal jika memilih 2 murid berbeda rombel dengan kategori reguler (bukan gabungan)
+        $response = $this->actingAs($this->tutorUser)->post(route('tutor.jadwal-sesi.store'), [
+            'is_recurring' => '0',
+            'siswa_ids' => [$this->siswa->id, $siswaRombelLain->id],
+            'kategori_tutorial_id' => $this->kategori->id,
+            'tanggal_rencana' => $date,
+            'jam_masuk_rencana' => '09:00',
+            'jam_pulang_rencana' => '11:00',
+            'jenis_sesi' => 'reguler',
+        ]);
+
+        $response->assertSessionHasErrors('siswa_ids');
+        $this->assertDatabaseMissing('jadwal_sesi', [
+            'tutor_id' => $this->tutor->id,
+            'tanggal_rencana' => $date,
+        ]);
+
+        // 2. Berhasil jika menggunakan Kategori SK Sesi Gabungan (masih dalam jenjang paket yang sama)
+        $kategoriGabungan = KategoriTutorial::create([
+            'nama_kategori' => 'Komunitas Gabungan 2 Jam Test',
+            'jenis_layanan' => 'komunitas',
+            'durasi_jam' => 2.0,
+            'is_gabungan' => true,
+            'nominal_honor' => 100000,
+            'is_aktif' => true,
+        ]);
+
+        $responseGabungan = $this->actingAs($this->tutorUser)->post(route('tutor.jadwal-sesi.store'), [
+            'is_recurring' => '0',
+            'siswa_ids' => [$this->siswa->id, $siswaRombelLain->id],
+            'kategori_tutorial_id' => $kategoriGabungan->id,
+            'tanggal_rencana' => $date,
+            'jam_masuk_rencana' => '09:00',
+            'jam_pulang_rencana' => '11:00',
+            'jenis_sesi' => 'reguler',
+        ]);
+
+        $responseGabungan->assertSessionHasNoErrors();
+        $this->assertEquals(
+            2,
+            JadwalSesi::where('tutor_id', $this->tutor->id)->whereDate('tanggal_rencana', $date)->count()
+        );
+    }
 }

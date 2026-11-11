@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -317,28 +318,56 @@ class MuridPresensiController extends Controller
             }
         }
 
-        $presensi = PresensiMandiriMurid::create([
-            'murid_id' => $murid->id,
-            'lokasi_presensi_id' => $lokasiPresensiId,
-            'tgl_presensi' => $today,
-            'jam_masuk' => $waktuServer,
-            'foto_masuk' => $path,
-            'lokasi_masuk' => $validated['lokasi'] ?? null,
-            'lokasi_akurasi' => $accuracy,
-            'is_mocked' => $isMocked,
-            'status' => 'hadir',
-            'status_kehadiran' => $statusKehadiran,
-            'menit_keterlambatan' => $menitKeterlambatan,
-        ]);
-
         // Auto-link ke Jadwal Sesi hari ini jika ada
-        JadwalSesi::where('murid_id', $murid->id)
-            ->whereDate('tanggal_rencana', $today)
-            ->where('status', '!=', 'dibatalkan')
-            ->update([
-                'status_kehadiran_murid' => 'hadir',
-                'presensi_murid_id' => $presensi->id,
-            ]);
+        // Transaksi atomik + row lock: dua request check-in paralel hanya yang pertama
+        // yang benar-benar membuat baris presensi mandiri (idempotency anti race condition).
+        try {
+            $presensi = DB::transaction(function () use ($murid, $today, $lokasiPresensiId, $waktuServer, $path, $accuracy, $isMocked, $statusKehadiran, $menitKeterlambatan) {
+                $conflict = PresensiMandiriMurid::query()
+                    ->where('murid_id', $murid->id)
+                    ->whereDate('tgl_presensi', $today)
+                    ->lockForUpdate()
+                    ->first();
+                if ($conflict) {
+                    throw new \RuntimeException('duplicate_murid_presensi');
+                }
+
+                $created = PresensiMandiriMurid::create([
+                    'murid_id' => $murid->id,
+                    'lokasi_presensi_id' => $lokasiPresensiId,
+                    'tgl_presensi' => $today,
+                    'jam_masuk' => $waktuServer,
+                    'foto_masuk' => $path,
+                    'lokasi_masuk' => $validated['lokasi'] ?? null,
+                    'lokasi_akurasi' => $accuracy,
+                    'is_mocked' => $isMocked,
+                    'status' => 'hadir',
+                    'status_kehadiran' => $statusKehadiran,
+                    'menit_keterlambatan' => $menitKeterlambatan,
+                ]);
+
+                JadwalSesi::where('murid_id', $murid->id)
+                    ->whereDate('tanggal_rencana', $today)
+                    ->where('status', '!=', 'dibatalkan')
+                    ->update([
+                        'status_kehadiran_murid' => 'hadir',
+                        'presensi_murid_id' => $created->id,
+                    ]);
+
+                return $created;
+            });
+        } catch (\RuntimeException $e) {
+            if ($e->getMessage() !== 'duplicate_murid_presensi') {
+                throw $e;
+            }
+            $jamTercatat = substr((string) PresensiMandiriMurid::where('murid_id', $murid->id)
+                ->whereDate('tgl_presensi', $today)
+                ->value('jam_masuk'), 0, 5);
+
+            return redirect()
+                ->route('murid.dashboard')
+                ->with('warning', "Anda sudah melakukan presensi masuk hari ini pada pukul {$jamTercatat} WIB.");
+        }
 
         // Web Push Notification Konfirmasi ke HP Murid jika ada subscription
         $pushKet = ($statusKehadiran === 'terlambat') ? ' (Terlambat '.$menitKeterlambatan.' menit)' : '';

@@ -151,7 +151,7 @@ class SimpikatAuthService
      */
     public function generateSsoToken(string $identifier, string $targetApp = 'sim', ?int $ttl = null): string
     {
-        $secret = (string) config('auth.simpikat_sso.secret', config('app.key'));
+        $secret = $this->resolveSsoSecret();
         $ttl = $ttl ?? (int) config('auth.simpikat_sso.ttl', 120);
 
         $payloadData = [
@@ -168,6 +168,29 @@ class SimpikatAuthService
     }
 
     /**
+     * Resolusi secret SSO tanpa fallback diam-diam ke APP_KEY.
+     *
+     * Fail-safe: pada environment production, secret wajib diisi eksplisit melalui
+     * SIMPIKAT_SSO_SECRET — tanpa konfigurasi, fitur SSO gagal tertutup (fail closed)
+     * alih-alih mewarisi APP_KEY yang tidak dirancang untuk keperluan ini.
+     */
+    protected function resolveSsoSecret(): string
+    {
+        $secret = trim((string) config('auth.simpikat_sso.secret'));
+
+        if ($secret === '') {
+            if (app()->environment('production')) {
+                throw new \RuntimeException('SIMPIKAT_SSO_SECRET wajib dikonfigurasi pada environment production.');
+            }
+
+            // Fallback eksplisit hanya untuk lingkungan development/testing.
+            return (string) config('app.key');
+        }
+
+        return $secret;
+    }
+
+    /**
      * Verifikasi One-Time Signed Token SSO dari sistem luar (misal: SIMPIKAT).
      *
      * @param  string  $token  Token bertanda tangan kriptografis format: {payloadEncoded}.{signature}
@@ -176,7 +199,20 @@ class SimpikatAuthService
      */
     public function verifySsoToken(string $token, string $expectedApp = 'presensi'): ?string
     {
-        $secret = (string) config('auth.simpikat_sso.secret', config('app.key'));
+        try {
+            $secret = $this->resolveSsoSecret();
+        } catch (\RuntimeException $e) {
+            Log::error('SimpikatAuthService: SIMPIKAT_SSO_SECRET tidak terkonfigurasi — verifikasi SSO gagal tertutup (fail closed).');
+
+            return null;
+        }
+
+        // Fail-safe: tanpa secret terkonfigurasi, seluruh token ditolak.
+        if ($secret === '') {
+            Log::error('SimpikatAuthService: SIMPIKAT_SSO_SECRET kosong — verifikasi SSO gagal tertutup (fail closed).');
+
+            return null;
+        }
 
         $parts = explode('.', trim($token));
         if (count($parts) !== 2) {

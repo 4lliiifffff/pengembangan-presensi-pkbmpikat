@@ -31,10 +31,14 @@
                         pengunduhan berkas slip resmi.</p>
                 </div>
                 <div class="laporanHeaderActions">
-                    <a href="{{ route('tutor.payroll.pdf', ['bulan' => $bulan, 'tahun' => $tahun]) }}"
-                        class="profileBtnPrimary btn-action-primary" target="_blank">
-                        <ion-icon name="download-outline"></ion-icon> Cetak Slip PDF
-                    </a>
+                    @if($isPublished ?? false)
+                        <a href="{{ route('tutor.payroll.pdf', ['bulan' => $bulan, 'tahun' => $tahun]) }}"
+                            class="profileBtnPrimary btn-action-primary" target="_blank">
+                            <ion-icon name="download-outline"></ion-icon> Cetak Slip PDF
+                        </a>
+                    @else
+                        <span class="app-badge badge-reguler">Belum diverifikasi</span>
+                    @endif
                 </div>
             </div>
         </div>
@@ -61,12 +65,14 @@
                 </select>
             </div>
 
-            <div>
-                <a href="{{ route('tutor.payroll.pdf', ['bulan' => $bulan, 'tahun' => $tahun]) }}"
-                    class="profileBtnPrimary btn-action-primary" target="_blank">
-                    <ion-icon name="download-outline" class="icon-sm"></ion-icon> Cetak PDF
-                </a>
-            </div>
+            @if($isPublished ?? false)
+                <div>
+                    <a href="{{ route('tutor.payroll.pdf', ['bulan' => $bulan, 'tahun' => $tahun]) }}"
+                        class="profileBtnPrimary btn-action-primary" target="_blank">
+                        <ion-icon name="download-outline" class="icon-sm"></ion-icon> Cetak PDF
+                    </a>
+                </div>
+            @endif
         </form>
 
         {{-- ── Hero Take Home Pay Card ── --}}
