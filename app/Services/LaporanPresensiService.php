@@ -67,14 +67,53 @@ class LaporanPresensiService
                 }
             }
 
+            // Ringkasan tetap menghitung seluruh metrik (card global selalu tampil, bukan hanya tab aktif)
+            $rows = (clone $countQuery)->get(['status', 'jam_mulai', 'jam_selesai', 'nominal_honor_snapshot']);
+
+            $totalHadir = 0;
+            $totalProses = 0;
+            $totalIzin = 0;
+            $totalAlpha = 0;
+            $totalJamKbmMenit = 0;
+            $totalHonorEstimasi = 0.0;
+
+            foreach ($rows as $p) {
+                $st = strtolower((string) $p->status);
+                if ($st === 'hadir' && $p->jam_selesai) {
+                    $totalHadir++;
+                }
+                if ($p->jam_mulai && ! $p->jam_selesai) {
+                    $totalProses++;
+                }
+                if (in_array($st, ['izin', 'sakit'], true)) {
+                    $totalIzin++;
+                }
+                if ($st === 'alpha') {
+                    $totalAlpha++;
+                }
+                if ($p->jam_mulai && $p->jam_selesai) {
+                    try {
+                        $m = Carbon::parse($p->jam_mulai);
+                        $s = Carbon::parse($p->jam_selesai);
+                        if ($s->gt($m)) {
+                            $totalJamKbmMenit += $m->diffInMinutes($s);
+                        }
+                    } catch (\Throwable) {
+                    }
+                }
+                if ($p->nominal_honor_snapshot) {
+                    $totalHonorEstimasi += (float) $p->nominal_honor_snapshot;
+                }
+            }
+
             return [
-                'totalSesi' => $countQuery->count(),
-                'totalHadir' => 0,
-                'totalProses' => 0,
-                'totalIzin' => 0,
-                'totalAlpha' => 0,
-                'totalJamKbm' => 0,
-                'totalHonorEstimasi' => 0,
+                'totalSesi' => $rows->count(),
+                'totalHadir' => $totalHadir,
+                'totalProses' => $totalProses,
+                'totalIzin' => $totalIzin,
+                'totalAlpha' => $totalAlpha,
+                'totalJamKbm' => round($totalJamKbmMenit / 60, 1),
+                'totalHonorEstimasi' => round($totalHonorEstimasi, 0),
                 'records' => collect(),
             ];
         }
@@ -193,14 +232,17 @@ class LaporanPresensiService
                 }
             }
 
+            // Ringkasan tetap menghitung seluruh metrik untuk card global
+            $rows = (clone $countQuery)->get(['status', 'status_kehadiran']);
+
             return [
                 'records' => collect(),
-                'totalPresensi' => $countQuery->count(),
-                'totalHadir' => 0,
-                'totalTerlambat' => 0,
-                'totalIzin' => 0,
-                'totalSakit' => 0,
-                'totalAlpha' => 0,
+                'totalPresensi' => $rows->count(),
+                'totalHadir' => $rows->where('status', 'hadir')->count(),
+                'totalTerlambat' => $rows->where('status_kehadiran', 'terlambat')->count(),
+                'totalIzin' => $rows->where('status', 'izin')->count(),
+                'totalSakit' => $rows->where('status', 'sakit')->count(),
+                'totalAlpha' => $rows->where('status', 'alpha')->count(),
             ];
         }
 
@@ -283,11 +325,14 @@ class LaporanPresensiService
                 $countQuery->where('lokasi_presensi_id', $lokasiId);
             }
 
+            // Ringkasan tetap menghitung seluruh metrik untuk card global
+            $rows = (clone $countQuery)->get(['jam_mulai', 'jam_selesai']);
+
             return [
                 'records' => collect(),
-                'totalPresensi' => $countQuery->count(),
-                'totalHadir' => 0,
-                'totalProses' => 0,
+                'totalPresensi' => $rows->count(),
+                'totalHadir' => $rows->whereNotNull('jam_selesai')->count(),
+                'totalProses' => $rows->whereNotNull('jam_mulai')->whereNull('jam_selesai')->count(),
             ];
         }
 
@@ -344,12 +389,28 @@ class LaporanPresensiService
                 $countQuery->where('lokasi_presensi_id', $lokasiId);
             }
 
+            // Ringkasan tetap menghitung seluruh metrik untuk card global
+            $rows = (clone $countQuery)->get(['jam_mulai', 'jam_selesai']);
+            $totalMenitKerja = 0;
+            foreach ($rows as $r) {
+                if ($r->jam_mulai && $r->jam_selesai) {
+                    try {
+                        $m = Carbon::parse($r->jam_mulai);
+                        $s = Carbon::parse($r->jam_selesai);
+                        if ($s->gt($m)) {
+                            $totalMenitKerja += $m->diffInMinutes($s);
+                        }
+                    } catch (\Throwable) {
+                    }
+                }
+            }
+
             return [
                 'records' => collect(),
-                'totalPresensi' => $countQuery->count(),
-                'totalHadir' => 0,
-                'totalProses' => 0,
-                'totalJamKerja' => 0,
+                'totalPresensi' => $rows->count(),
+                'totalHadir' => $rows->whereNotNull('jam_selesai')->count(),
+                'totalProses' => $rows->whereNotNull('jam_mulai')->whereNull('jam_selesai')->count(),
+                'totalJamKerja' => round($totalMenitKerja / 60, 1),
             ];
         }
 
@@ -433,9 +494,12 @@ class LaporanPresensiService
                 'lupaRecords' => collect(),
                 'totalIzinSakit' => (clone $izinQuery)->count(),
                 'totalLupaLapor' => (clone $lupaQuery)->count(),
-                'totalPending' => 0,
-                'totalDisetujui' => 0,
-                'totalDitolak' => 0,
+                'totalPending' => (clone $izinQuery)->where('status', 'pending')->count()
+                    + (clone $lupaQuery)->where('status', 'pending')->count(),
+                'totalDisetujui' => (clone $izinQuery)->where('status', 'disetujui')->count()
+                    + (clone $lupaQuery)->where('status', 'disetujui')->count(),
+                'totalDitolak' => (clone $izinQuery)->where('status', 'ditolak')->count()
+                    + (clone $lupaQuery)->where('status', 'ditolak')->count(),
             ];
         }
 
@@ -681,18 +745,42 @@ class LaporanPresensiService
      */
     public function getVisualChartData(Carbon $startDate, Carbon $endDate): array
     {
-        // 1. Tren Harian Presensi
-        $dailyStats = Presensi::selectRaw('DATE(tgl_presensi) as date, 
-                SUM(CASE WHEN status = "hadir" THEN 1 ELSE 0 END) as hadir,
-                SUM(CASE WHEN status IN ("izin", "sakit") THEN 1 ELSE 0 END) as izin')
+        // 1. Tren Harian Presensi Seluruh Entitas (Tutor KBM, Murid Mandiri, Pegawai & Magang)
+        $dailyStats = Presensi::selectRaw('DATE(tgl_presensi) as date,
+                SUM(CASE WHEN status = \'hadir\' THEN 1 ELSE 0 END) as hadir,
+                SUM(CASE WHEN status IN (\'izin\', \'sakit\') THEN 1 ELSE 0 END) as izin')
             ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
             ->groupBy('date')
             ->orderBy('date')
             ->get();
 
-        $labels = $dailyStats->map(fn ($d) => Carbon::parse($d->date)->format('d M'))->toArray();
-        $dataHadir = $dailyStats->pluck('hadir')->toArray();
-        $dataIzin = $dailyStats->pluck('izin')->toArray();
+        $tutorHadirMap = $dailyStats->pluck('hadir', 'date');
+        $tutorIzinMap = $dailyStats->pluck('izin', 'date');
+
+        $muridDaily = PresensiMandiriMurid::selectRaw('DATE(tgl_presensi) as date,
+                SUM(CASE WHEN status = \'hadir\' THEN 1 ELSE 0 END) as hadir')
+            ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->groupBy('date')
+            ->pluck('hadir', 'date');
+
+        $karyawanDaily = PresensiKaryawan::selectRaw('DATE(tgl_presensi) as date,
+                SUM(CASE WHEN jam_selesai IS NOT NULL THEN 1 ELSE 0 END) as hadir')
+            ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->groupBy('date')
+            ->pluck('hadir', 'date');
+
+        $allDates = $dailyStats->pluck('date')
+            ->merge($muridDaily->keys())
+            ->merge($karyawanDaily->keys())
+            ->unique()
+            ->sort()
+            ->values();
+
+        $labels = $allDates->map(fn ($d) => Carbon::parse($d)->format('d M'))->toArray();
+        $dataHadir = $allDates->map(fn ($d) => (int) ($tutorHadirMap[$d] ?? 0))->toArray();
+        $dataIzin = $allDates->map(fn ($d) => (int) ($tutorIzinMap[$d] ?? 0))->toArray();
+        $dataMurid = $allDates->map(fn ($d) => (int) ($muridDaily[$d] ?? 0))->toArray();
+        $dataPegawai = $allDates->map(fn ($d) => (int) ($karyawanDaily[$d] ?? 0))->toArray();
 
         // 2. Komposisi Moda Pembelajaran
         $modaStats = Presensi::selectRaw('moda_pembelajaran, COUNT(*) as count')
@@ -727,10 +815,46 @@ class LaporanPresensiService
             'chartLabels' => $labels,
             'chartDataHadir' => $dataHadir,
             'chartDataIzin' => $dataIzin,
+            'chartDataMurid' => $dataMurid,
+            'chartDataPegawai' => $dataPegawai,
             'modaLabels' => $modaLabels,
             'modaData' => $modaData,
             'jenjangLabels' => $jenjangLabels,
             'jenjangData' => $jenjangData,
+        ];
+    }
+
+    /**
+     * Dapatkan komposisi status kehadiran gabungan 4 entitas (Tutor KBM, Murid Mandiri, Pegawai & Magang).
+     */
+    public function getStatusComposition(Carbon $startDate, Carbon $endDate): array
+    {
+        $tutor = Presensi::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->selectRaw('SUM(CASE WHEN status = \'hadir\' AND jam_selesai IS NOT NULL THEN 1 ELSE 0 END) as hadir,
+                SUM(CASE WHEN jam_mulai IS NOT NULL AND jam_selesai IS NULL THEN 1 ELSE 0 END) as proses,
+                SUM(CASE WHEN status = \'izin\' THEN 1 ELSE 0 END) as izin,
+                SUM(CASE WHEN status = \'sakit\' THEN 1 ELSE 0 END) as sakit,
+                SUM(CASE WHEN status = \'alpha\' THEN 1 ELSE 0 END) as alpha')
+            ->first();
+
+        $murid = PresensiMandiriMurid::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->selectRaw('SUM(CASE WHEN status = \'hadir\' THEN 1 ELSE 0 END) as hadir,
+                SUM(CASE WHEN status = \'izin\' THEN 1 ELSE 0 END) as izin,
+                SUM(CASE WHEN status = \'sakit\' THEN 1 ELSE 0 END) as sakit,
+                SUM(CASE WHEN status = \'alpha\' THEN 1 ELSE 0 END) as alpha')
+            ->first();
+
+        $karyawan = PresensiKaryawan::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->selectRaw('SUM(CASE WHEN jam_selesai IS NOT NULL THEN 1 ELSE 0 END) as hadir,
+                SUM(CASE WHEN jam_mulai IS NOT NULL AND jam_selesai IS NULL THEN 1 ELSE 0 END) as proses')
+            ->first();
+
+        return [
+            'hadir' => (int) ($tutor->hadir ?? 0) + (int) ($murid->hadir ?? 0) + (int) ($karyawan->hadir ?? 0),
+            'proses' => (int) ($tutor->proses ?? 0) + (int) ($karyawan->proses ?? 0),
+            'izin' => (int) ($tutor->izin ?? 0) + (int) ($murid->izin ?? 0),
+            'sakit' => (int) ($tutor->sakit ?? 0) + (int) ($murid->sakit ?? 0),
+            'alpha' => (int) ($tutor->alpha ?? 0) + (int) ($murid->alpha ?? 0),
         ];
     }
 

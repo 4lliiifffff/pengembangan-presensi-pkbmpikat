@@ -7816,13 +7816,33 @@ input[type="date"].filterInput {
     gap: 8px !important;
     box-sizing: border-box !important;
     white-space: nowrap !important;
-    width: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    /* Lebar seragam agar tombol dalam form (Draft/Verifikasi/Publikasikan/Umumkan)
+       sama persis dengan tombol link (Export/Log Presensi/Master Tarif) */
+    width: 168px;
     border: none !important;
     outline: none !important;
     cursor: pointer !important;
     text-decoration: none !important;
     vertical-align: middle !important;
     transition: all 0.15s ease !important;
+}
+
+/* Form pembungkus tombol juga harus selebar tombolnya */
+.laporanHeaderActions>form,
+.payroll-action-form {
+    width: 168px;
+    overflow: hidden;
+}
+
+/* Button selalu mengisi penuh wrapper-nya (form/a):
+   di flex 168px, di grid mobile ikut 100% lebar kolom — tidak ada gap tersisa */
+.laporanHeaderActions>form>button,
+.payroll-action-form>button {
+    width: 100% !important;
+    max-width: 100% !important;
 }
 
 .btn-header-action ion-icon,
@@ -8352,6 +8372,85 @@ input[type="date"].filterInput {
     .laporanHeaderActions>button:only-child,
     .laporanHeaderActions>form:only-child {
         grid-column: 1 / -1;
+    }
+}
+
+/* Payroll: grid tombol header seragam 2 kolom (tanpa tombol nyangkut/full-width acak) */
+@media (max-width: 576px) {
+    .payroll-container .laporanHeaderActions {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .payroll-container .laporanHeaderActions>form.payroll-action-form,
+    .payroll-container .laporanHeaderActions>*:last-child:nth-child(odd) {
+        grid-column: auto !important;
+        width: 100% !important;
+    }
+
+    .payroll-container .laporanHeaderActions>form.payroll-action-form>button,
+    .payroll-container .laporanHeaderActions>a,
+    .payroll-container .laporanHeaderActions>button {
+        width: 100% !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .payroll-container .laporanHeaderActions ion-icon {
+        flex-shrink: 0;
+    }
+}
+
+@media (max-width: 360px) {
+    .payroll-container .laporanHeaderActions {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Konsolidasi final mobile payroll: satu rule menang atas semua media lama
+   (termasuk :last-child span-2 di blok 640px & padding 8px) */
+@media (max-width: 860px) {
+    .payroll-container .laporanHeaderActions {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .payroll-container .laporanHeaderActions:has(> :nth-child(3)) > :last-child {
+        grid-column: auto !important;
+    }
+
+    .payroll-container .laporanHeaderActions>form.payroll-action-form,
+    .payroll-container .laporanHeaderActions>*:last-child:nth-child(odd) {
+        grid-column: auto !important;
+        width: 100% !important;
+    }
+
+    .payroll-container .laporanHeaderActions>a,
+    .payroll-container .laporanHeaderActions>form,
+    .payroll-container .laporanHeaderActions>form>button,
+    .payroll-container .laporanHeaderActions>button {
+        width: 100% !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
+        /* Padding seragam — satu nilai untuk semua tombol */
+        /* padding: 0 12px !important; */
+        font-size: 12px !important;
+        justify-content: center !important;
+        text-align: center !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        border-radius: 10px !important;
+    }
+}
+
+@media (max-width: 360px) {
+    .payroll-container .laporanHeaderActions {
+        grid-template-columns: 1fr !important;
     }
 }
 
@@ -9942,7 +10041,7 @@ textarea {
         height: 38px !important;
         min-height: 38px !important;
         max-height: 38px !important;
-        padding: 0 8px !important;
+        /* padding: 0 8px !important; */
         font-size: 11.5px !important;
         justify-content: center !important;
         text-align: center !important;
@@ -14834,6 +14933,199 @@ body.app-modal-open {
     box-shadow: 0 2px 8px rgba(99, 102, 241, 0.25) !important;
 }
 
+/* ── Payroll: Standardisasi Tombol Aksi (Desktop Table & Mobile Card) ── */
+/* Semua tombol header payroll (termasuk tombol dalam form) ukuran identik */
+.payroll-container .laporanHeaderActions {
+    justify-content: center;
+}
+
+.payroll-container .laporanHeaderActions>a,
+.payroll-container .laporanHeaderActions>form,
+.payroll-container .laporanHeaderActions>form>button {
+    width: 168px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    /* padding: 0 12px !important; */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.payroll-container .laporanHeaderActions>a ion-icon,
+.payroll-container .laporanHeaderActions>form>button ion-icon {
+    flex-shrink: 0;
+    font-size: 16px;
+}
+
+@media (min-width: 577px) and (max-width: 860px) {
+    .payroll-container .laporanHeaderActions {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+    }
+
+    .payroll-container .laporanHeaderActions>a,
+    .payroll-container .laporanHeaderActions>form,
+    .payroll-container .laporanHeaderActions>form>button {
+        width: 100% !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .payroll-container .laporanHeaderActions>a,
+    .payroll-container .laporanHeaderActions>form,
+    .payroll-container .laporanHeaderActions>form>button {
+        width: 100% !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
+    }
+}
+/* Alur Status Periode (chip berurutan, scroll-x di mobile) */
+.payrollFlowSteps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.payrollFlowChip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--muted, #64748b);
+    background: var(--card-alt, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+}
+
+.payrollFlowChip ion-icon {
+    font-size: 11px;
+    margin: 0;
+}
+
+.payrollFlowChip.is-done {
+    color: #15803d;
+    background: rgba(22, 163, 74, 0.1);
+    border-color: rgba(22, 163, 74, 0.3);
+}
+
+.payrollFlowChip.is-active {
+    color: #ffffff;
+    background: #0b5ed7;
+    border-color: #0b5ed7;
+    box-shadow: 0 2px 6px rgba(11, 94, 215, 0.3);
+}
+
+@media (max-width: 480px) {
+    .payrollFlowSteps {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        margin-left: -14px;
+        margin-right: -14px;
+        padding: 0 14px;
+    }
+
+    .payrollFlowSteps::-webkit-scrollbar {
+        display: none;
+    }
+
+    .payrollFlowChip {
+        height: 24px;
+        padding: 0 8px;
+        font-size: 9.5px;
+        flex-shrink: 0;
+    }
+
+    .payrollFlowChip ion-icon {
+        font-size: 10px;
+    }
+}
+.btn-header-action[disabled],
+.laporanHeaderActions button[disabled] {
+    opacity: 0.55 !important;
+    cursor: not-allowed !important;
+    filter: grayscale(0.3);
+}
+
+/* Ukuran seragam semua aksi kecil (table + mobile card) */
+.btn-table-action,
+.btn-emerald-sm {
+    min-height: 34px !important;
+    height: 34px;
+    /* padding: 0 12px !important; */
+    font-size: 12px !important;
+    border-radius: 9px !important;
+    gap: 6px;
+}
+
+/* Varian default (SIMPIKAT): outline netral agar konsisten dgn .edit & .btn-emerald-sm */
+.smallBtn.btn-table-action:not(.edit):not(.delete):not(.btn-emerald-sm) {
+    border: 1px solid var(--border, #e2e8f0);
+    color: var(--text, #0f172a);
+    background: var(--card-alt, #f8fafc);
+}
+
+.smallBtn.btn-table-action:not(.edit):not(.delete):not(.btn-emerald-sm):hover {
+    border-color: rgba(11, 94, 215, 0.35);
+    color: var(--blue2);
+    background: rgba(11, 94, 215, 0.06);
+}
+
+/* Sel aksi desktop: rapat & wrap rapi */
+.table-responsive-desktop .d-flex.gap-1.justify-end {
+    flex-wrap: wrap;
+    gap: 6px !important;
+    justify-content: flex-end;
+}
+
+/* Aksi mobile card: grid 3 kolom, full-width di layar sempit */
+.pmc-actions {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+}
+
+.pmc-actions .btn-table-action {
+    width: 100% !important;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 480px) {
+    .pmc-actions {
+        grid-template-columns: 1fr;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .pmc-actions .btn-table-action {
+        height: 38px;
+        min-height: 38px;
+    }
+
+    .pmc-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
 .btn-table-action {
     padding: 6px 12px;
     min-height: 32px;
@@ -18750,6 +19042,71 @@ body.dark-mode .laporanTabBtn.active .tabBadge.bg-danger {
     }
 }
 
+/* Stat Sub Label di bawah angka card */
+.statSub {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.4;
+    margin-top: 2px;
+}
+
+/* Stat Cards Responsif Mobile */
+@media (max-width: 480px) {
+    .statCard {
+        padding: 12px 14px;
+    }
+
+    .statNum {
+        font-size: clamp(19px, 5.5vw, 24px);
+    }
+
+    .statLabel {
+        font-size: 9.5px;
+        letter-spacing: 0.2px;
+    }
+
+    .statSub {
+        font-size: 10px;
+    }
+}
+
+/* Chart Cards Responsif Mobile */
+@media (max-width: 640px) {
+    .chartCard {
+        padding: 12px 14px;
+    }
+
+    .chartTitle {
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .chartWrapper {
+        height: 220px;
+        min-height: 180px;
+        max-height: 260px;
+    }
+}
+
+@media (max-width: 380px) {
+    .chartWrapper {
+        height: 180px;
+        min-height: 160px;
+    }
+}
+
+/* Chart Empty State (dipakai chart & tabel laporan) */
+.chartCard .tableEmptyState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    height: 100%;
+    min-height: 180px;
+}
+
 /* Collapsible Filter Bar di Mobile */
 .laporanFilterHeaderMobile,
 .filterHeaderMobile {
@@ -18974,8 +19331,28 @@ body.dark-mode .laporanTabBtn.active .tabBadge.bg-danger {
     overflow-x: auto;
     padding-bottom: 6px;
     margin-bottom: 14px;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     -webkit-overflow-scrolling: touch;
+}
+
+/* Sembunyikan scrollbar horizontal semua filter & tab-bar
+   (konsisten dgn .calendarNavTabsContainer di admin/jadwal —
+   konten tetap bisa digeser, tapi tanpa garis scrollbar) */
+.filterChipsBar::-webkit-scrollbar,
+.kelas-tabs-wrapper::-webkit-scrollbar,
+.segmented-tabs-wrapper::-webkit-scrollbar,
+.laporanNavTabsWrapper::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.kelas-tabs-wrapper,
+.segmented-tabs-wrapper,
+.laporanNavTabsWrapper {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 }
 
 .filterChip {

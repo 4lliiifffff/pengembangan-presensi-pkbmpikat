@@ -52,37 +52,79 @@ class MagangSeeder extends Seeder
         $hashedPassword = Hash::make('password123');
 
         foreach ($magangList as $item) {
-            $user = User::updateOrCreate(
-                ['nik' => $item['nik']],
-                [
-                    'username' => $item['nik'],
-                    'nama_lengkap' => $item['nama_lengkap'],
-                    'email' => $item['email'],
-                    'password' => $hashedPassword,
-                    'role' => 'magang',
-                    'no_hp' => $item['no_hp'],
-                    'is_active' => $item['is_active_user'],
-                ]
-            );
+            $matchedUsers = User::where('nik', $item['nik'])
+                ->orWhere('username', $item['nik'])
+                ->orWhere('email', $item['email'])
+                ->orWhere('nik', $item['nim_nis'])
+                ->orWhere('username', $item['nim_nis'])
+                ->orderByRaw('CASE WHEN nik = ? THEN 0 WHEN email = ? THEN 1 ELSE 2 END', [$item['nik'], $item['email']])
+                ->get();
 
-            Magang::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'nim_nisn' => $item['nim_nis'],
-                    'nama_lengkap' => $item['nama_lengkap'],
-                    'no_hp' => $item['no_hp'],
-                    'asal_instansi' => $item['asal_instansi'],
-                    'jurusan' => $item['jurusan'],
-                    'jurusan_prodi' => $item['jurusan'],
-                    'tgl_mulai' => $item['tgl_mulai'],
-                    'tgl_selesai' => $item['tgl_selesai'],
-                    'tgl_mulai_magang' => $item['tgl_mulai'],
-                    'tgl_selesai_magang' => $item['tgl_selesai'],
-                    'status' => $item['status_magang'],
-                    'pembimbing_lapangan' => $item['pembimbing_lapangan'],
-                    'alamat' => $item['alamat'],
-                ]
-            );
+            $user = $matchedUsers->first();
+
+            if ($matchedUsers->count() > 1) {
+                foreach ($matchedUsers->slice(1) as $duplicateUser) {
+                    if (Magang::where('user_id', $user->id)->exists()) {
+                        Magang::where('user_id', $duplicateUser->id)->delete();
+                    } else {
+                        Magang::where('user_id', $duplicateUser->id)->update(['user_id' => $user->id]);
+                    }
+                    $duplicateUser->delete();
+                }
+            }
+
+            $userAttributes = [
+                'nik' => $item['nik'],
+                'username' => $item['nik'],
+                'nama_lengkap' => $item['nama_lengkap'],
+                'email' => $item['email'],
+                'password' => $hashedPassword,
+                'role' => 'magang',
+                'no_hp' => $item['no_hp'],
+                'is_active' => $item['is_active_user'],
+            ];
+
+            if ($user) {
+                $user->update($userAttributes);
+            } else {
+                $user = User::create($userAttributes);
+            }
+
+            $matchedMagangs = Magang::where('user_id', $user->id)
+                ->orWhere('nim_nisn', $item['nim_nis'])
+                ->orderByRaw('CASE WHEN user_id = ? THEN 0 ELSE 1 END', [$user->id])
+                ->get();
+
+            $magang = $matchedMagangs->first();
+
+            if ($matchedMagangs->count() > 1) {
+                foreach ($matchedMagangs->slice(1) as $duplicateMagang) {
+                    $duplicateMagang->delete();
+                }
+            }
+
+            $magangAttributes = [
+                'user_id' => $user->id,
+                'nim_nisn' => $item['nim_nis'],
+                'nama_lengkap' => $item['nama_lengkap'],
+                'no_hp' => $item['no_hp'],
+                'asal_instansi' => $item['asal_instansi'],
+                'jurusan' => $item['jurusan'],
+                'jurusan_prodi' => $item['jurusan'],
+                'tgl_mulai' => $item['tgl_mulai'],
+                'tgl_selesai' => $item['tgl_selesai'],
+                'tgl_mulai_magang' => $item['tgl_mulai'],
+                'tgl_selesai_magang' => $item['tgl_selesai'],
+                'status' => $item['status_magang'],
+                'pembimbing_lapangan' => $item['pembimbing_lapangan'],
+                'alamat' => $item['alamat'],
+            ];
+
+            if ($magang) {
+                $magang->update($magangAttributes);
+            } else {
+                Magang::create($magangAttributes);
+            }
         }
 
         // Hapus data magang & user akun magang di luar Alif & Zeldi

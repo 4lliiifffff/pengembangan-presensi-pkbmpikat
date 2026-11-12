@@ -33,22 +33,22 @@
             <div class="statCard">
                 <div class="statNum green">{{ $tutorData['totalHadir'] }}</div>
                 <div class="statLabel">Sesi KBM Tutor Hadir</div>
-                <div class="text-xs text-muted mt-1">{{ $tutorData['totalJamKbm'] }} Jam Efektif KBM</div>
+                <div class="statSub">{{ $tutorData['totalJamKbm'] }} Jam Efektif KBM</div>
             </div>
             <div class="statCard">
                 <div class="statNum blue">{{ ($muridData ?? $siswaData)['totalHadir'] }}</div>
                 <div class="statLabel">Presensi Murid Hadir</div>
-                <div class="text-xs text-muted mt-1">{{ ($muridData ?? $siswaData)['totalTerlambat'] }} Terlambat Masuk</div>
+                <div class="statSub">{{ ($muridData ?? $siswaData)['totalTerlambat'] }} Terlambat Masuk</div>
             </div>
             <div class="statCard">
-                <div class="statNum purple" style="color: #8b5cf6;">{{ $pegawaiData['totalHadir'] + $magangData['totalHadir'] }}</div>
+                <div class="statNum purple">{{ $pegawaiData['totalHadir'] + $magangData['totalHadir'] }}</div>
                 <div class="statLabel">Pegawai &amp; Magang Hadir</div>
-                <div class="text-xs text-muted mt-1">{{ $pegawaiData['totalPresensi'] }} Staf &bull; {{ $magangData['totalPresensi'] }} PKL</div>
+                <div class="statSub">{{ $pegawaiData['totalPresensi'] }} Staf &bull; {{ $magangData['totalPresensi'] }} PKL</div>
             </div>
             <div class="statCard">
                 <div class="statNum red">{{ $perizinanData['totalIzinSakit'] + $perizinanData['totalLupaLapor'] }}</div>
                 <div class="statLabel">Izin / Lupa Lapor</div>
-                <div class="text-xs text-muted mt-1">{{ $perizinanData['totalPending'] }} Menunggu Approval</div>
+                <div class="statSub">{{ $perizinanData['totalPending'] }} Menunggu Approval</div>
             </div>
         </div>
 
@@ -71,6 +71,22 @@
                     <canvas id="modaChart"></canvas>
                 </div>
             </div>
+            {{-- Chart 3: Komposisi Status Kehadiran Gabungan --}}
+            <div class="chartCard">
+                <div class="chartTitle">Komposisi Status Kehadiran (4 Entitas)</div>
+                <div class="chartWrapper" style="position: relative;">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+            @if($activeTab === 'perizinan')
+                {{-- Chart 4: Status Verifikasi Perizinan --}}
+                <div class="chartCard">
+                    <div class="chartTitle">Status Verifikasi Perizinan</div>
+                    <div class="chartWrapper" style="position: relative;">
+                        <canvas id="verifChart"></canvas>
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- ── Navigasi 6 Tab Multi-Entitas ── --}}
@@ -1738,70 +1754,241 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // 1. Line Chart: Tren Kehadiran
+            const chartEmptyHtml = '<div class="tableEmptyState" style="padding: 28px 12px;">'
+                + '<div class="tableEmptyIconWrap"><ion-icon name="bar-chart-outline"></ion-icon></div>'
+                + '<div class="tableEmptyTitle">Belum Ada Data Presensi</div>'
+                + '<div class="tableEmptyDesc">Tidak ada aktivitas presensi pada rentang tanggal filter yang dipilih.</div>'
+                + '</div>';
+
+            // 1. Line Chart: Tren Kehadiran Seluruh Entitas
             const trendCtx = document.getElementById('trendChart');
             if (trendCtx) {
-                new Chart(trendCtx.getContext('2d'), {
-                    type: 'line',
-                    data: {
-                        labels: {!! json_encode($chartLabels) !!},
-                        datasets: [
-                            {
-                                label: 'Hadir',
-                                data: {!! json_encode($chartDataHadir) !!},
-                                borderColor: '#16a34a',
-                                backgroundColor: 'rgba(22, 163, 74, 0.1)',
-                                borderWidth: 2.5,
-                                fill: true,
-                                tension: 0.35,
-                                pointRadius: 3
-                            },
-                            {
-                                label: 'Izin',
-                                data: {!! json_encode($chartDataIzin) !!},
-                                borderColor: '#f59e0b',
-                                backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                                borderWidth: 2.5,
-                                fill: true,
-                                tension: 0.35,
-                                pointRadius: 3
-                            }
-                        ]
+                const trendLabels = {!! json_encode($chartLabels) !!};
+                const trendDatasets = [
+                    {
+                        label: 'Sesi KBM Tutor (Hadir)',
+                        data: {!! json_encode($chartDataHadir) !!},
+                        borderColor: '#16a34a',
+                        backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3
                     },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { position: 'top', align: 'end' }
-                        },
-                        scales: {
-                            y: { beginAtZero: true, ticks: { precision: 0 } }
-                        }
+                    {
+                        label: 'Izin / Sakit Tutor',
+                        data: {!! json_encode($chartDataIzin) !!},
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3
+                    },
+                    {
+                        label: 'Presensi Murid Mandiri',
+                        data: {!! json_encode($chartDataMurid ?? []) !!},
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.1)',
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3
+                    },
+                    {
+                        label: 'Pegawai & Magang',
+                        data: {!! json_encode($chartDataPegawai ?? []) !!},
+                        borderColor: '#8b5cf6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3
                     }
+                ];
+
+                const hasTrendData = trendDatasets.some(function (ds) {
+                    return ds.data.some(function (v) { return v > 0; });
                 });
+
+                if (hasTrendData) {
+                    const useStackedBar = trendLabels.length > 30;
+                    const trendChartType = useStackedBar ? 'bar' : 'line';
+
+                    const lineBase = {
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: trendLabels.length > 30 ? 0 : 3
+                    };
+                    trendDatasets.forEach(function (ds) {
+                        Object.assign(ds, lineBase, useStackedBar ? {
+                            fill: false,
+                            borderWidth: 1
+                        } : {});
+                    });
+
+                    new Chart(trendCtx.getContext('2d'), {
+                        type: trendChartType,
+                        data: { labels: trendLabels, datasets: trendDatasets },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            interaction: { mode: 'index', intersect: false },
+                            plugins: {
+                                legend: {
+                                    position: 'top',
+                                    align: 'end',
+                                    labels: { boxWidth: 12, font: { size: 11 } }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    stacked: useStackedBar,
+                                    ticks: {
+                                        maxRotation: useStackedBar ? 45 : 0,
+                                        autoSkip: true,
+                                        maxTicksLimit: useStackedBar ? 12 : 20,
+                                        font: { size: 10 }
+                                    }
+                                },
+                                y: {
+                                    stacked: useStackedBar,
+                                    beginAtZero: true,
+                                    ticks: { precision: 0 }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    trendCtx.closest('.chartWrapper').innerHTML = chartEmptyHtml;
+                }
             }
 
             // 2. Donut Chart: Moda Pembelajaran
             const modaCtx = document.getElementById('modaChart');
             if (modaCtx) {
-                new Chart(modaCtx.getContext('2d'), {
-                    type: 'doughnut',
-                    data: {
-                        labels: {!! json_encode($modaLabels) !!},
-                        datasets: [{
-                            data: {!! json_encode($modaData) !!},
-                            backgroundColor: ['#10b981', '#f59e0b', '#0284c7'],
-                            borderWidth: 2
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        plugins: {
-                            legend: { position: 'bottom' }
+                const modaLabels = {!! json_encode($modaLabels) !!};
+                const modaData = {!! json_encode($modaData) !!};
+
+                if (modaData.some(function (v) { return v > 0; })) {
+                    new Chart(modaCtx.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: modaLabels,
+                            datasets: [{
+                                data: modaData,
+                                backgroundColor: ['#10b981', '#f59e0b', '#0284c7'],
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'bottom' }
+                            }
                         }
-                    }
-                });
+                    });
+                } else {
+                    modaCtx.closest('.chartWrapper').innerHTML = chartEmptyHtml;
+                }
+            }
+
+            // 3. Donut Chart: Komposisi Status Kehadiran Gabungan 4 Entitas
+            const statusCtx = document.getElementById('statusChart');
+            if (statusCtx) {
+                const statusLabels = ['Hadir', 'Sedang Berjalan', 'Izin', 'Sakit', 'Alpha'];
+                const statusData = [
+                    {{ $statusComposition['hadir'] }},
+                    {{ $statusComposition['proses'] }},
+                    {{ $statusComposition['izin'] }},
+                    {{ $statusComposition['sakit'] }},
+                    {{ $statusComposition['alpha'] }}
+                ];
+
+                if (statusData.some(function (v) { return v > 0; })) {
+                    new Chart(statusCtx.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: statusLabels,
+                            datasets: [{
+                                data: statusData,
+                                backgroundColor: ['#10b981', '#0284c7', '#f59e0b', '#8b5cf6', '#ef4444'],
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '58%',
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { boxWidth: 12, font: { size: 11 }, usePointStyle: true }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (ctx) {
+                                            const total = ctx.dataset.data.reduce(function (a, b) { return a + b; }, 0);
+                                            const pct = total > 0 ? Math.round((ctx.parsed / total) * 100) : 0;
+                                            return ctx.label + ': ' + ctx.parsed + ' (' + pct + '%)';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    statusCtx.closest('.chartWrapper').innerHTML = chartEmptyHtml;
+                }
+            }
+
+            // 4. Donut Chart: Status Verifikasi Perizinan (Hanya Tab Perizinan)
+            const verifCtx = document.getElementById('verifChart');
+            if (verifCtx) {
+                const verifLabels = ['Menunggu Verifikasi', 'Disetujui', 'Ditolak'];
+                const verifData = [
+                    {{ $perizinanData['totalPending'] }},
+                    {{ $perizinanData['totalDisetujui'] }},
+                    {{ $perizinanData['totalDitolak'] }}
+                ];
+
+                if (verifData.some(function (v) { return v > 0; })) {
+                    new Chart(verifCtx.getContext('2d'), {
+                        type: 'doughnut',
+                        data: {
+                            labels: verifLabels,
+                            datasets: [{
+                                data: verifData,
+                                backgroundColor: ['#f59e0b', '#10b981', '#ef4444'],
+                                borderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            cutout: '58%',
+                            plugins: {
+                                legend: {
+                                    position: 'bottom',
+                                    labels: { boxWidth: 12, font: { size: 11 }, usePointStyle: true }
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (ctx) {
+                                            const total = ctx.dataset.data.reduce(function (a, b) { return a + b; }, 0);
+                                            const pct = total > 0 ? Math.round((ctx.parsed / total) * 100) : 0;
+                                            return ctx.label + ': ' + ctx.parsed + ' (' + pct + '%)';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    verifCtx.closest('.chartWrapper').innerHTML = chartEmptyHtml;
+                }
             }
         });
 

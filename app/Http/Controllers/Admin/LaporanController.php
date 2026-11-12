@@ -59,6 +59,7 @@ class LaporanController extends Controller
 
         // 2. Data Visual Charts
         $chartData = $this->laporanService->getVisualChartData($startDate, $endDate);
+        $chartData['statusComposition'] = $this->laporanService->getStatusComposition($startDate, $endDate);
 
         // 3. Dataset Master untuk Dropdown Filter
         $tutors = Tutor::orderBy('nama_lengkap')->get();

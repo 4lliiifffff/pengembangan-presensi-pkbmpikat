@@ -7,6 +7,10 @@
 @section('title', 'Rekapitulasi Payroll & Honorarium - ' . ($rolePrefix === 'kepsek' ? 'Kepala Sekolah' : 'Admin'))
 
 @section('content')
+    @php
+        $periodStatus = $period?->status ?? 'belum_dibuat';
+        $isPublishedPeriod = $periodStatus === 'published';
+    @endphp
     <div class="payroll-container">
         {{-- ── Header Card ── --}}
         <div class="laporanHeader">
@@ -19,6 +23,26 @@
                     </div>
                     <p class="laporanHeaderDesc">Kalkulasi honorarium mengajar terverifikasi berbasis Master Tarif SK,
                         durasi sesi KBM, dan anggaran bulanan lembaga.</p>
+
+                    @php
+                        $payrollFlowSteps = [
+                            'belum_dibuat' => 'Belum Dibuat',
+                            'draft' => 'Draft',
+                            'review' => 'Review',
+                            'terverifikasi' => 'Terverifikasi',
+                            'locked' => 'Disetujui KS',
+                            'published' => 'Dipublikasikan',
+                        ];
+                        $currentFlowIndex = array_search($periodStatus, array_keys($payrollFlowSteps), true);
+                    @endphp
+                    <div class="payrollFlowSteps" role="status" aria-label="Status alur periode payroll">
+                        @foreach($payrollFlowSteps as $st => $lbl)
+                            <span class="payrollFlowChip {{ $periodStatus === $st ? 'is-active' : ($currentFlowIndex !== false && array_search($st, array_keys($payrollFlowSteps), true) < $currentFlowIndex ? 'is-done' : '') }}">
+                                <ion-icon name="{{ $periodStatus === $st ? 'radio-button-on-outline' : ($currentFlowIndex !== false && array_search($st, array_keys($payrollFlowSteps), true) < $currentFlowIndex ? 'checkmark-outline' : 'ellipse-outline') }}"></ion-icon>
+                                {{ $lbl }}
+                            </span>
+                        @endforeach
+                    </div>
                 </div>
 
                 <div class="laporanHeaderActions header-actions-group">
@@ -31,13 +55,9 @@
                         <ion-icon name="document-outline"></ion-icon> Export Excel
                     </a>
                     <a href="{{ route($rolePrefix . '.payroll.rekap-pdf', ['bulan' => $bulan, 'tahun' => $tahun]) }}"
-                        class="profileBtnPrimary btn-action-primary btn-header-action">
+                        class="profileBtnPrimary btn-action-success btn-header-action">
                         <ion-icon name="document-text-outline"></ion-icon> Export PDF
                     </a>
-                    @php
-                        $periodStatus = $period?->status ?? 'belum_dibuat';
-                        $isPublishedPeriod = $periodStatus === 'published';
-                    @endphp
                     @if($rolePrefix === 'admin')
                         <a href="{{ route('admin.kategori-tutorial.index') }}" class="profileBtnPrimary btn-action-purple btn-header-action">
                             <ion-icon name="options-outline"></ion-icon> Master Tarif SK
@@ -48,7 +68,7 @@
                                 @csrf
                                 <input type="hidden" name="bulan" value="{{ $bulan }}">
                                 <input type="hidden" name="tahun" value="{{ $tahun }}">
-                                <button type="submit" class="profileBtnPrimary btn-action-info btn-header-action">
+                                <button type="submit" class="profileBtnPrimary btn-action-primary btn-header-action">
                                     <ion-icon name="create-outline"></ion-icon> {{ $period ? 'Perbarui Draft' : 'Buat Draft Periode' }}
                                 </button>
                             </form>
@@ -59,7 +79,7 @@
                                 @csrf
                                 <input type="hidden" name="bulan" value="{{ $bulan }}">
                                 <input type="hidden" name="tahun" value="{{ $tahun }}">
-                                <button type="submit" class="profileBtnPrimary btn-action-success btn-header-action">
+                                <button type="submit" class="profileBtnPrimary btn-action-primary btn-header-action">
                                     <ion-icon name="checkmark-done-outline"></ion-icon> Verifikasi Periode
                                 </button>
                             </form>
@@ -323,14 +343,18 @@
                                 <div class="pmc-honor-label">Take-Home Pay</div>
                                 <div class="pmc-honor-val">{{ $p['formatted_total_honor'] }}</div>
                             </div>
-                            <div class="d-flex gap-1">
+                            <div class="pmc-actions">
                                 <a href="{{ route($rolePrefix . '.payroll.show', [$p['tutor']->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
                                     class="smallBtn edit btn-table-action">
                                     <ion-icon name="eye-outline"></ion-icon> Rincian
                                 </a>
+                                <a href="{{ route($rolePrefix . '.payroll.export-simpikat-json', [$p['tutor']->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
+                                    class="smallBtn btn-table-action" title="Unduh Berkas JSON Siap Impor ke SIMPIKAT">
+                                    <ion-icon name="sync-outline"></ion-icon> SIMPIKAT
+                                </a>
                                 <a href="{{ route($rolePrefix . '.payroll.slip-pdf', [$p['tutor']->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
                                     class="smallBtn btn-emerald-sm btn-table-action">
-                                    <ion-icon name="download-outline"></ion-icon> PDF
+                                    <ion-icon name="download-outline"></ion-icon> Slip
                                 </a>
                             </div>
                         </div>

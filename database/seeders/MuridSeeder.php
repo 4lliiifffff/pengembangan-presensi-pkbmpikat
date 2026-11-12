@@ -316,80 +316,111 @@ class MuridSeeder extends Seeder
             ['no_absen' => 70, 'nama_murid' => 'Viky Rizkyaldy', 'tingkat' => '12', 'tutor_id' => $tutorMaura, 'nis' => '26100154', 'is_abk' => false],
         ];
 
-        foreach ($muridList as $data) {
-            $kelasId = $kelasMap[$data['tingkat']] ?? null;
-            $noAbsen = (int) $data['no_absen'];
-            $defaultHp = '0813'.str_pad((string) (20000000 + $noAbsen), 8, '0', STR_PAD_LEFT);
-            $namaDepan = explode(' ', trim($data['nama_murid']))[0];
-            $defaultWali = 'Bpk/Ibu Wali '.$namaDepan;
-            $cleanNo = preg_replace('/[^a-zA-Z0-9]/', '', (string) $data['no_absen']);
-            $mrdNik = 'MRD'.str_pad($cleanNo, 4, '0', STR_PAD_LEFT);
-            $emailMurid = Murid::generateOfficialEmail($data['nama_murid'], $data['nis'] ?? null, $noAbsen);
+        $defaultPasswordHash = Hash::make('password123');
 
-            $murid = Murid::updateOrCreate(
-                ['no_absen' => $data['no_absen']],
-                [
-                    'nama_murid' => $data['nama_murid'],
-                    'nis' => $data['nis'] ?? null,
-                    'nisn' => $data['nisn'] ?? null,
-                    'nik' => $mrdNik,
-                    'kelas_id' => $kelasId,
-                    'tutor_id' => $data['tutor_id'],
-                    'is_abk' => $data['is_abk'],
-                    'no_hp' => $data['no_hp'] ?? $defaultHp,
-                    'nama_wali' => $data['nama_wali'] ?? $defaultWali,
-                    'status_murid' => 'aktif',
-                ]
-            );
+        Murid::withoutEvents(function () use ($muridList, $kelasMap, $defaultPasswordHash) {
+            foreach ($muridList as $data) {
+                $kelasId = $kelasMap[$data['tingkat']] ?? null;
+                $noAbsen = (int) $data['no_absen'];
+                $defaultHp = '0813'.str_pad((string) (20000000 + $noAbsen), 8, '0', STR_PAD_LEFT);
+                $namaDepan = explode(' ', trim($data['nama_murid']))[0];
+                $defaultWali = 'Bpk/Ibu Wali '.$namaDepan;
+                $cleanNo = preg_replace('/[^a-zA-Z0-9]/', '', (string) $data['no_absen']);
+                $mrdNik = 'MRD'.str_pad($cleanNo, 4, '0', STR_PAD_LEFT);
+                $emailMurid = Murid::generateOfficialEmail($data['nama_murid'], $data['nis'] ?? null, $noAbsen);
 
-            // Standarisasi Akun Pengguna Murid (Username, NIK, & Email namadepan.nis@pkbmpikat.com)
-            $user = null;
-            if ($murid->user_id) {
-                $user = User::find($murid->user_id);
+                $murid = Murid::withTrashed()->updateOrCreate(
+                    ['no_absen' => $data['no_absen']],
+                    [
+                        'nama_murid' => $data['nama_murid'],
+                        'nis' => $data['nis'] ?? null,
+                        'nisn' => $data['nisn'] ?? null,
+                        'nik' => $mrdNik,
+                        'kelas_id' => $kelasId,
+                        'tutor_id' => $data['tutor_id'],
+                        'is_abk' => $data['is_abk'],
+                        'no_hp' => $data['no_hp'] ?? $defaultHp,
+                        'nama_wali' => $data['nama_wali'] ?? $defaultWali,
+                        'status_murid' => 'aktif',
+                        'deleted_at' => null,
+                    ]
+                );
+
+                // Standarisasi Akun Pengguna Murid (Username, NIK, & Email namadepan.nis@pkbmpikat.com)
+                $nisVal = $data['nis'] ?? null;
+                $matchedUsers = User::where(function ($query) use ($murid, $emailMurid, $mrdNik, $nisVal) {
+                    if ($murid->user_id) {
+                        $query->orWhere('id', $murid->user_id);
+                    }
+                    $query->orWhere('email', $emailMurid)
+                        ->orWhere('nik', $mrdNik)
+                        ->orWhere('username', $mrdNik);
+
+                    if ($nisVal) {
+                        $query->orWhere('nik', $nisVal)
+                            ->orWhere('username', $nisVal);
+                    }
+                })
+                    ->orderByRaw(
+                        'CASE WHEN id = ? THEN 0 WHEN nik = ? THEN 1 WHEN email = ? THEN 2 ELSE 3 END',
+                        [(int) $murid->user_id, $mrdNik, $emailMurid]
+                    )
+                    ->get();
+
+                $user = $matchedUsers->first();
+
+                if ($matchedUsers->count() > 1) {
+                    foreach ($matchedUsers->slice(1) as $duplicateUser) {
+                        if (in_array($duplicateUser->role, ['murid', 'siswa'], true)) {
+                            Murid::withTrashed()
+                                ->where('user_id', $duplicateUser->id)
+                                ->where('id', '!=', $murid->id)
+                                ->update(['user_id' => null]);
+                            $duplicateUser->delete();
+                        }
+                    }
+                }
+
+                if ($user) {
+                    $user->update([
+                        'nama_lengkap' => $data['nama_murid'],
+                        'username' => $mrdNik,
+                        'nik' => $mrdNik,
+                        'email' => $emailMurid,
+                        'role' => 'murid',
+                        'no_hp' => $data['no_hp'] ?? $defaultHp,
+                        'is_active' => 1,
+                    ]);
+                } else {
+                    $user = User::create([
+                        'nama_lengkap' => $data['nama_murid'],
+                        'username' => $mrdNik,
+                        'nik' => $mrdNik,
+                        'email' => $emailMurid,
+                        'password' => $defaultPasswordHash,
+                        'role' => 'murid',
+                        'no_hp' => $data['no_hp'] ?? $defaultHp,
+                        'is_active' => 1,
+                    ]);
+                }
+
+                Murid::withTrashed()
+                    ->where('user_id', $user->id)
+                    ->where('id', '!=', $murid->id)
+                    ->update(['user_id' => null]);
+
+                if ($murid->user_id !== $user->id || $murid->nik !== $mrdNik) {
+                    $murid->updateQuietly([
+                        'user_id' => $user->id,
+                        'nik' => $mrdNik,
+                    ]);
+                }
             }
-            if (! $user) {
-                $user = User::where('email', $emailMurid)
-                    ->orWhere('username', $mrdNik)
-                    ->orWhere('username', $data['nis'] ?? null)
-                    ->first();
-            }
-
-            static $defaultPasswordHash = null;
-            $defaultPasswordHash ??= Hash::make('password123');
-
-            if ($user) {
-                $user->update([
-                    'nama_lengkap' => $data['nama_murid'],
-                    'username' => $mrdNik,
-                    'nik' => $mrdNik,
-                    'email' => $emailMurid,
-                    'role' => 'murid',
-                    'is_active' => 1,
-                ]);
-            } else {
-                $user = User::create([
-                    'nama_lengkap' => $data['nama_murid'],
-                    'username' => $mrdNik,
-                    'nik' => $mrdNik,
-                    'email' => $emailMurid,
-                    'password' => $defaultPasswordHash,
-                    'role' => 'murid',
-                    'no_hp' => $data['no_hp'] ?? $defaultHp,
-                    'is_active' => 1,
-                ]);
-            }
-
-            if ($murid->user_id !== $user->id || $murid->nik !== $mrdNik) {
-                $murid->updateQuietly([
-                    'user_id' => $user->id,
-                    'nik' => $mrdNik,
-                ]);
-            }
-        }
+        });
 
         // Hapus murid & user yang tidak lagi terdaftar dalam 70 peserta didik resmi
         $validAbsen = array_column($muridList, 'no_absen');
-        $obsoleteMurids = Murid::whereNotIn('no_absen', $validAbsen)->get();
+        $obsoleteMurids = Murid::withTrashed()->whereNotIn('no_absen', $validAbsen)->get();
         foreach ($obsoleteMurids as $obsolete) {
             if ($obsolete->user_id) {
                 User::where('id', $obsolete->user_id)->delete();

@@ -15,43 +15,76 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::updateOrCreate(
-            ['nik' => 'KRY002'],
-            [
-                'username' => 'KRY002',
-                'nama_lengkap' => 'Natasya Dwi Putri',
-                'email' => 'natasya.putri@pkbmpikat.com',
-                'password' => Hash::make('password123'),
-                'role' => 'admin',
-                'no_hp' => '081234567802',
-                'is_active' => 1,
-            ]
-        );
+        $nik = 'KRY002';
+        $email = 'natasya.putri@pkbmpikat.com';
 
-        if (Schema::hasTable('admin') || Schema::hasTable('admins')) {
-            Admin::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'nik' => $user->nik,
-                    'nama_lengkap' => $user->nama_lengkap,
-                    'email' => $user->email,
-                    'no_hp' => $user->no_hp,
-                    'foto' => $user->foto,
-                ]
-            );
+        $matchedUsers = User::where('nik', $nik)
+            ->orWhere('username', $nik)
+            ->orWhere('email', $email)
+            ->orderByRaw('CASE WHEN nik = ? THEN 0 WHEN email = ? THEN 1 ELSE 2 END', [$nik, $email])
+            ->get();
+
+        $user = $matchedUsers->first();
+
+        if ($matchedUsers->count() > 1) {
+            foreach ($matchedUsers->slice(1) as $duplicateUser) {
+                if (Schema::hasTable('admin') || Schema::hasTable('admins')) {
+                    if (Admin::where('user_id', $user->id)->exists()) {
+                        Admin::where('user_id', $duplicateUser->id)->delete();
+                    } else {
+                        Admin::where('user_id', $duplicateUser->id)->update(['user_id' => $user->id]);
+                    }
+                }
+                $duplicateUser->delete();
+            }
         }
 
-        // Akun fallback admin lama dinonaktifkan agar database hanya memuat akun administrator riil
-        // User::updateOrCreate(
-        //     ['nik' => '12345'],
-        //     [
-        //         'nama_lengkap' => 'Admin PKBM Pikat',
-        //         'email' => 'admin@pkbmpikat.com',
-        //         'password' => Hash::make('password123'),
-        //         'role' => 'admin',
-        //         'no_hp' => '081511112222',
-        //         'is_active' => 1,
-        //     ]
-        // );
+        $userAttributes = [
+            'nik' => $nik,
+            'username' => $nik,
+            'nama_lengkap' => 'Natasya Dwi Putri',
+            'email' => $email,
+            'password' => Hash::make('password123'),
+            'role' => 'admin',
+            'no_hp' => '081234567802',
+            'is_active' => 1,
+        ];
+
+        if ($user) {
+            $user->update($userAttributes);
+        } else {
+            $user = User::create($userAttributes);
+        }
+
+        if (Schema::hasTable('admin') || Schema::hasTable('admins')) {
+            $matchedAdmins = Admin::where('user_id', $user->id)
+                ->orWhere('nik', $user->nik)
+                ->orWhere('email', $user->email)
+                ->orderByRaw('CASE WHEN user_id = ? THEN 0 WHEN nik = ? THEN 1 ELSE 2 END', [$user->id, $user->nik])
+                ->get();
+
+            $admin = $matchedAdmins->first();
+
+            if ($matchedAdmins->count() > 1) {
+                foreach ($matchedAdmins->slice(1) as $duplicateAdmin) {
+                    $duplicateAdmin->delete();
+                }
+            }
+
+            $adminAttributes = [
+                'user_id' => $user->id,
+                'nik' => $user->nik,
+                'nama_lengkap' => $user->nama_lengkap,
+                'email' => $user->email,
+                'no_hp' => $user->no_hp,
+                'foto' => $user->foto,
+            ];
+
+            if ($admin) {
+                $admin->update($adminAttributes);
+            } else {
+                Admin::create($adminAttributes);
+            }
+        }
     }
 }

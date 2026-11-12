@@ -123,53 +123,144 @@ class KaryawanSeeder extends Seeder
         $hashedPassword = Hash::make('password123');
 
         foreach ($karyawanList as $item) {
-            // 1. Buat / Perbarui Akun User Login
-            $user = User::updateOrCreate(
-                ['nik' => $item['nik']],
-                [
-                    'username' => $item['nik'],
-                    'nama_lengkap' => $item['nama_lengkap'],
-                    'email' => $item['email'],
-                    'password' => $hashedPassword,
-                    'role' => $item['role'],
-                    'no_hp' => $item['no_hp'],
-                    'is_active' => 1,
-                ]
-            );
+            // 1. Buat / Perbarui Akun User Login (aman terhadap duplikasi email/username/nik)
+            $matchedUsers = User::where('nik', $item['nik'])
+                ->orWhere('username', $item['nik'])
+                ->orWhere('email', $item['email'])
+                ->orderByRaw('CASE WHEN nik = ? THEN 0 WHEN email = ? THEN 1 ELSE 2 END', [$item['nik'], $item['email']])
+                ->get();
+
+            $user = $matchedUsers->first();
+
+            if ($matchedUsers->count() > 1) {
+                foreach ($matchedUsers->slice(1) as $duplicateUser) {
+                    if (Tutor::where('user_id', $user->id)->exists()) {
+                        Tutor::where('user_id', $duplicateUser->id)->delete();
+                    } else {
+                        Tutor::where('user_id', $duplicateUser->id)->update(['user_id' => $user->id]);
+                    }
+
+                    if (Schema::hasTable('kepala_sekolah') || Schema::hasTable('kepala__sekolahs')) {
+                        if (KepalaSekolah::where('user_id', $user->id)->exists()) {
+                            KepalaSekolah::where('user_id', $duplicateUser->id)->delete();
+                        } else {
+                            KepalaSekolah::where('user_id', $duplicateUser->id)->update(['user_id' => $user->id]);
+                        }
+                    }
+
+                    if (Schema::hasTable('admin') || Schema::hasTable('admins')) {
+                        if (Admin::where('user_id', $user->id)->exists()) {
+                            Admin::where('user_id', $duplicateUser->id)->delete();
+                        } else {
+                            Admin::where('user_id', $duplicateUser->id)->update(['user_id' => $user->id]);
+                        }
+                    }
+
+                    $duplicateUser->delete();
+                }
+            }
+
+            $userAttributes = [
+                'nik' => $item['nik'],
+                'username' => $item['nik'],
+                'nama_lengkap' => $item['nama_lengkap'],
+                'email' => $item['email'],
+                'password' => $hashedPassword,
+                'role' => $item['role'],
+                'no_hp' => $item['no_hp'],
+                'is_active' => 1,
+            ];
+
+            if ($user) {
+                $user->update($userAttributes);
+            } else {
+                $user = User::create($userAttributes);
+            }
 
             // 2. Sinkronkan ke Profil Tabel Terkait sesuai Role
             if ($item['role'] === 'tutor') {
-                Tutor::updateOrCreate(
-                    ['user_id' => $user->id],
-                    [
-                        'nik' => $item['nik'],
-                        'nama_lengkap' => $item['nama_lengkap'],
-                        'email' => $item['email'],
-                        'jabatan' => $item['jabatan'],
-                        'no_hp' => $item['no_hp'],
-                        'alamat' => $item['alamat'],
-                    ]
-                );
+                $matchedTutors = Tutor::where('user_id', $user->id)
+                    ->orWhere('nik', $item['nik'])
+                    ->orWhere('email', $item['email'])
+                    ->orderByRaw('CASE WHEN user_id = ? THEN 0 WHEN nik = ? THEN 1 ELSE 2 END', [$user->id, $item['nik']])
+                    ->get();
+
+                $tutor = $matchedTutors->first();
+                if ($matchedTutors->count() > 1) {
+                    foreach ($matchedTutors->slice(1) as $duplicateTutor) {
+                        $duplicateTutor->delete();
+                    }
+                }
+
+                $tutorAttributes = [
+                    'user_id' => $user->id,
+                    'nik' => $item['nik'],
+                    'nama_lengkap' => $item['nama_lengkap'],
+                    'email' => $item['email'],
+                    'jabatan' => $item['jabatan'],
+                    'no_hp' => $item['no_hp'],
+                    'alamat' => $item['alamat'],
+                ];
+
+                if ($tutor) {
+                    $tutor->update($tutorAttributes);
+                } else {
+                    Tutor::create($tutorAttributes);
+                }
             } elseif ($item['role'] === 'kepala_sekolah' && (Schema::hasTable('kepala_sekolah') || Schema::hasTable('kepala__sekolahs'))) {
-                KepalaSekolah::updateOrCreate(
-                    ['user_id' => $user->id],
-                    [
-                        'nik' => $item['nik'],
-                        'nama_lengkap' => $item['nama_lengkap'],
-                        'email' => $item['email'],
-                        'no_hp' => $item['no_hp'],
-                    ]
-                );
+                $matchedKepseks = KepalaSekolah::where('user_id', $user->id)
+                    ->orWhere('nik', $item['nik'])
+                    ->orWhere('email', $item['email'])
+                    ->orderByRaw('CASE WHEN user_id = ? THEN 0 WHEN nik = ? THEN 1 ELSE 2 END', [$user->id, $item['nik']])
+                    ->get();
+
+                $kepsek = $matchedKepseks->first();
+                if ($matchedKepseks->count() > 1) {
+                    foreach ($matchedKepseks->slice(1) as $duplicateKepsek) {
+                        $duplicateKepsek->delete();
+                    }
+                }
+
+                $kepsekAttributes = [
+                    'user_id' => $user->id,
+                    'nik' => $item['nik'],
+                    'nama_lengkap' => $item['nama_lengkap'],
+                    'email' => $item['email'],
+                    'no_hp' => $item['no_hp'],
+                ];
+
+                if ($kepsek) {
+                    $kepsek->update($kepsekAttributes);
+                } else {
+                    KepalaSekolah::create($kepsekAttributes);
+                }
             } elseif ($item['role'] === 'admin' && (Schema::hasTable('admin') || Schema::hasTable('admins'))) {
-                Admin::updateOrCreate(
-                    ['user_id' => $user->id],
-                    [
-                        'nik' => $item['nik'],
-                        'nama_lengkap' => $item['nama_lengkap'],
-                        'email' => $item['email'],
-                        'no_hp' => $item['no_hp'],
-                    ]
-                );
+                $matchedAdmins = Admin::where('user_id', $user->id)
+                    ->orWhere('nik', $item['nik'])
+                    ->orWhere('email', $item['email'])
+                    ->orderByRaw('CASE WHEN user_id = ? THEN 0 WHEN nik = ? THEN 1 ELSE 2 END', [$user->id, $item['nik']])
+                    ->get();
+
+                $admin = $matchedAdmins->first();
+                if ($matchedAdmins->count() > 1) {
+                    foreach ($matchedAdmins->slice(1) as $duplicateAdmin) {
+                        $duplicateAdmin->delete();
+                    }
+                }
+
+                $adminAttributes = [
+                    'user_id' => $user->id,
+                    'nik' => $item['nik'],
+                    'nama_lengkap' => $item['nama_lengkap'],
+                    'email' => $item['email'],
+                    'no_hp' => $item['no_hp'],
+                ];
+
+                if ($admin) {
+                    $admin->update($adminAttributes);
+                } else {
+                    Admin::create($adminAttributes);
+                }
             }
         }
     }

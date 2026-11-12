@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pikat-presensi-v2.3';
+const CACHE_NAME = 'pikat-presensi-v2.4';
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/assets/img/Logo.jpeg',
@@ -79,7 +79,10 @@ self.addEventListener('fetch', (event) => {
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone).catch(() => {}));
           }
           return networkResponse;
-        }).catch(() => cached);
+        }).catch(() => {
+          // Offline & tanpa cache: WAJIB balas Response valid, bukan undefined
+          return cached || new Response('', { status: 504, statusText: 'CDN Unavailable' });
+        });
         return cached || fetchPromise;
       })
     );
@@ -106,6 +109,8 @@ self.addEventListener('fetch', (event) => {
           if (event.request.headers.get('accept')?.includes('text/html')) {
             return caches.match('/');
           }
+          // Cache kosong & bukan halaman: WAJIB balas Response valid
+          return new Response('', { status: 504, statusText: 'Offline' });
         });
       })
   );
