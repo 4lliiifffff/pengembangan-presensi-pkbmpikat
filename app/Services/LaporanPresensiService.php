@@ -769,6 +769,23 @@ class LaporanPresensiService
             ->groupBy('date')
             ->pluck('hadir', 'date');
 
+        // Pegawai & Magang dipecah per hari (relasi users.role)
+        $magangDaily = PresensiKaryawan::selectRaw('DATE(presensi_karyawan.tgl_presensi) as date,
+                SUM(CASE WHEN presensi_karyawan.jam_selesai IS NOT NULL THEN 1 ELSE 0 END) as hadir')
+            ->join('users', 'users.id', '=', 'presensi_karyawan.user_id')
+            ->where('users.role', 'magang')
+            ->whereBetween('presensi_karyawan.tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->groupBy('date')
+            ->pluck('hadir', 'date');
+
+        $pegawaiOnlyDaily = PresensiKaryawan::selectRaw('DATE(presensi_karyawan.tgl_presensi) as date,
+                SUM(CASE WHEN presensi_karyawan.jam_selesai IS NOT NULL THEN 1 ELSE 0 END) as hadir')
+            ->join('users', 'users.id', '=', 'presensi_karyawan.user_id')
+            ->where('users.role', '!=', 'magang')
+            ->whereBetween('presensi_karyawan.tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->groupBy('date')
+            ->pluck('hadir', 'date');
+
         $allDates = $dailyStats->pluck('date')
             ->merge($muridDaily->keys())
             ->merge($karyawanDaily->keys())
@@ -780,7 +797,8 @@ class LaporanPresensiService
         $dataHadir = $allDates->map(fn ($d) => (int) ($tutorHadirMap[$d] ?? 0))->toArray();
         $dataIzin = $allDates->map(fn ($d) => (int) ($tutorIzinMap[$d] ?? 0))->toArray();
         $dataMurid = $allDates->map(fn ($d) => (int) ($muridDaily[$d] ?? 0))->toArray();
-        $dataPegawai = $allDates->map(fn ($d) => (int) ($karyawanDaily[$d] ?? 0))->toArray();
+        $dataPegawai = $allDates->map(fn ($d) => (int) ($pegawaiOnlyDaily[$d] ?? 0))->toArray();
+        $dataMagang = $allDates->map(fn ($d) => (int) ($magangDaily[$d] ?? 0))->toArray();
 
         // 2. Komposisi Moda Pembelajaran
         $modaStats = Presensi::selectRaw('moda_pembelajaran, COUNT(*) as count')
@@ -817,6 +835,7 @@ class LaporanPresensiService
             'chartDataIzin' => $dataIzin,
             'chartDataMurid' => $dataMurid,
             'chartDataPegawai' => $dataPegawai,
+            'chartDataMagang' => $dataMagang,
             'modaLabels' => $modaLabels,
             'modaData' => $modaData,
             'jenjangLabels' => $jenjangLabels,

@@ -322,7 +322,6 @@ class MuridSeeder extends Seeder
             foreach ($muridList as $data) {
                 $kelasId = $kelasMap[$data['tingkat']] ?? null;
                 $noAbsen = (int) $data['no_absen'];
-                $defaultHp = '0813'.str_pad((string) (20000000 + $noAbsen), 8, '0', STR_PAD_LEFT);
                 $namaDepan = explode(' ', trim($data['nama_murid']))[0];
                 $defaultWali = 'Bpk/Ibu Wali '.$namaDepan;
                 $cleanNo = preg_replace('/[^a-zA-Z0-9]/', '', (string) $data['no_absen']);
@@ -339,7 +338,7 @@ class MuridSeeder extends Seeder
                         'kelas_id' => $kelasId,
                         'tutor_id' => $data['tutor_id'],
                         'is_abk' => $data['is_abk'],
-                        'no_hp' => $data['no_hp'] ?? $defaultHp,
+                        'no_hp' => $data['no_hp'] ?? '',
                         'nama_wali' => $data['nama_wali'] ?? $defaultWali,
                         'status_murid' => 'aktif',
                         'deleted_at' => null,
@@ -388,7 +387,7 @@ class MuridSeeder extends Seeder
                         'nik' => $mrdNik,
                         'email' => $emailMurid,
                         'role' => 'murid',
-                        'no_hp' => $data['no_hp'] ?? $defaultHp,
+                        'no_hp' => $data['no_hp'] ?? null,
                         'is_active' => 1,
                     ]);
                 } else {
@@ -399,7 +398,7 @@ class MuridSeeder extends Seeder
                         'email' => $emailMurid,
                         'password' => $defaultPasswordHash,
                         'role' => 'murid',
-                        'no_hp' => $data['no_hp'] ?? $defaultHp,
+                        'no_hp' => $data['no_hp'] ?? null,
                         'is_active' => 1,
                     ]);
                 }

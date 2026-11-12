@@ -46,7 +46,7 @@ class AdminSeeder extends Seeder
             'email' => $email,
             'password' => Hash::make('password123'),
             'role' => 'admin',
-            'no_hp' => '081234567802',
+            'no_hp' => null,
             'is_active' => 1,
         ];
 

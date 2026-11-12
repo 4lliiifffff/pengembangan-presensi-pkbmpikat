@@ -57,11 +57,25 @@
             <h2>Analisis &amp; Visualisasi Kehadiran</h2>
         </div>
         <div class="chartContainer laporanChartsGrid">
-            {{-- Chart 1: Tren Harian --}}
+            {{-- Chart 1: Tren Kehadiran Tutor (Sesi KBM) --}}
             <div class="chartCard">
-                <div class="chartTitle">Tren Kehadiran Harian Lembaga</div>
+                <div class="chartTitle">Tren Kehadiran Tutor (Sesi KBM)</div>
                 <div class="chartWrapper">
-                    <canvas id="trendChart"></canvas>
+                    <canvas id="tutorTrendChart"></canvas>
+                </div>
+            </div>
+            {{-- Chart 2: Tren Presensi Murid Mandiri --}}
+            <div class="chartCard">
+                <div class="chartTitle">Tren Presensi Murid Mandiri</div>
+                <div class="chartWrapper">
+                    <canvas id="muridTrendChart"></canvas>
+                </div>
+            </div>
+            {{-- Chart 3: Tren Kehadiran Pegawai & Magang --}}
+            <div class="chartCard">
+                <div class="chartTitle">Tren Kehadiran Pegawai &amp; Magang</div>
+                <div class="chartWrapper">
+                    <canvas id="pegawaiTrendChart"></canvas>
                 </div>
             </div>
             {{-- Chart 2: Komposisi Moda Pembelajaran --}}
@@ -1760,110 +1774,105 @@
                 + '<div class="tableEmptyDesc">Tidak ada aktivitas presensi pada rentang tanggal filter yang dipilih.</div>'
                 + '</div>';
 
-            // 1. Line Chart: Tren Kehadiran Seluruh Entitas
-            const trendCtx = document.getElementById('trendChart');
-            if (trendCtx) {
-                const trendLabels = {!! json_encode($chartLabels) !!};
-                const trendDatasets = [
-                    {
-                        label: 'Sesi KBM Tutor (Hadir)',
-                        data: {!! json_encode($chartDataHadir) !!},
-                        borderColor: '#16a34a',
-                        backgroundColor: 'rgba(22, 163, 74, 0.1)',
-                        borderWidth: 2.5,
-                        fill: true,
-                        tension: 0.35,
-                        pointRadius: 3
-                    },
-                    {
-                        label: 'Izin / Sakit Tutor',
-                        data: {!! json_encode($chartDataIzin) !!},
-                        borderColor: '#f59e0b',
-                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                        borderWidth: 2.5,
-                        fill: true,
-                        tension: 0.35,
-                        pointRadius: 3
-                    },
-                    {
-                        label: 'Presensi Murid Mandiri',
-                        data: {!! json_encode($chartDataMurid ?? []) !!},
-                        borderColor: '#0284c7',
-                        backgroundColor: 'rgba(2, 132, 199, 0.1)',
-                        borderWidth: 2.5,
-                        fill: true,
-                        tension: 0.35,
-                        pointRadius: 3
-                    },
-                    {
-                        label: 'Pegawai & Magang',
-                        data: {!! json_encode($chartDataPegawai ?? []) !!},
-                        borderColor: '#8b5cf6',
-                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                        borderWidth: 2.5,
-                        fill: true,
-                        tension: 0.35,
-                        pointRadius: 3
-                    }
-                ];
+            // Helper: chart tren harian per entitas (auto-swap line -> stacked bar >30 hari)
+            function initTrendChart(canvasId, datasets) {
+                const ctx = document.getElementById(canvasId);
+                if (!ctx) return;
+                const labels = {!! json_encode($chartLabels) !!};
 
-                const hasTrendData = trendDatasets.some(function (ds) {
+                const hasData = datasets.some(function (ds) {
                     return ds.data.some(function (v) { return v > 0; });
                 });
+                if (!hasData) {
+                    ctx.closest('.chartWrapper').innerHTML = chartEmptyHtml;
+                    return;
+                }
 
-                if (hasTrendData) {
-                    const useStackedBar = trendLabels.length > 30;
-                    const trendChartType = useStackedBar ? 'bar' : 'line';
-
-                    const lineBase = {
+                const useStackedBar = labels.length > 30;
+                datasets.forEach(function (ds) {
+                    Object.assign(ds, {
                         borderWidth: 2.5,
                         fill: true,
                         tension: 0.35,
-                        pointRadius: trendLabels.length > 30 ? 0 : 3
-                    };
-                    trendDatasets.forEach(function (ds) {
-                        Object.assign(ds, lineBase, useStackedBar ? {
-                            fill: false,
-                            borderWidth: 1
-                        } : {});
-                    });
+                        pointRadius: labels.length > 30 ? 0 : 3
+                    }, useStackedBar ? { fill: false, borderWidth: 1 } : {});
+                });
 
-                    new Chart(trendCtx.getContext('2d'), {
-                        type: trendChartType,
-                        data: { labels: trendLabels, datasets: trendDatasets },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            interaction: { mode: 'index', intersect: false },
-                            plugins: {
-                                legend: {
-                                    position: 'top',
-                                    align: 'end',
-                                    labels: { boxWidth: 12, font: { size: 11 } }
+                new Chart(ctx.getContext('2d'), {
+                    type: useStackedBar ? 'bar' : 'line',
+                    data: { labels: labels, datasets: datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                align: 'end',
+                                labels: { boxWidth: 12, font: { size: 11 } }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                stacked: useStackedBar,
+                                ticks: {
+                                    maxRotation: useStackedBar ? 45 : 0,
+                                    autoSkip: true,
+                                    maxTicksLimit: useStackedBar ? 12 : 20,
+                                    font: { size: 10 }
                                 }
                             },
-                            scales: {
-                                x: {
-                                    stacked: useStackedBar,
-                                    ticks: {
-                                        maxRotation: useStackedBar ? 45 : 0,
-                                        autoSkip: true,
-                                        maxTicksLimit: useStackedBar ? 12 : 20,
-                                        font: { size: 10 }
-                                    }
-                                },
-                                y: {
-                                    stacked: useStackedBar,
-                                    beginAtZero: true,
-                                    ticks: { precision: 0 }
-                                }
+                            y: {
+                                stacked: useStackedBar,
+                                beginAtZero: true,
+                                ticks: { precision: 0 }
                             }
                         }
-                    });
-                } else {
-                    trendCtx.closest('.chartWrapper').innerHTML = chartEmptyHtml;
-                }
+                    }
+                });
             }
+
+            // 1. Tren Kehadiran Tutor (Sesi KBM)
+            initTrendChart('tutorTrendChart', [
+                {
+                    label: 'Sesi Hadir',
+                    data: {!! json_encode($chartDataHadir) !!},
+                    borderColor: '#16a34a',
+                    backgroundColor: 'rgba(22, 163, 74, 0.1)'
+                },
+                {
+                    label: 'Izin / Sakit',
+                    data: {!! json_encode($chartDataIzin) !!},
+                    borderColor: '#f59e0b',
+                    backgroundColor: 'rgba(245, 158, 11, 0.1)'
+                }
+            ]);
+
+            // 2. Tren Presensi Murid Mandiri
+            initTrendChart('muridTrendChart', [
+                {
+                    label: 'Presensi Hadir',
+                    data: {!! json_encode($chartDataMurid ?? []) !!},
+                    borderColor: '#0284c7',
+                    backgroundColor: 'rgba(2, 132, 199, 0.1)'
+                }
+            ]);
+
+            // 3. Tren Kehadiran Pegawai & Magang
+            initTrendChart('pegawaiTrendChart', [
+                {
+                    label: 'Pegawai',
+                    data: {!! json_encode($chartDataPegawai ?? []) !!},
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)'
+                },
+                {
+                    label: 'Magang (PKL)',
+                    data: {!! json_encode($chartDataMagang ?? []) !!},
+                    borderColor: '#ec4899',
+                    backgroundColor: 'rgba(236, 72, 153, 0.1)'
+                }
+            ]);
 
             // 2. Donut Chart: Moda Pembelajaran
             const modaCtx = document.getElementById('modaChart');
