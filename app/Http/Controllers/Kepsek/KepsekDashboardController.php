@@ -390,11 +390,11 @@ class KepsekDashboardController extends Controller
     }
 
     /* ─────────────────────────────────────────────
-     |  KELOLA PENGAJUAN IZIN & SAKIT TUTOR
+     |  KELOLA PENGAJUAN IZIN & SAKIT (TUTOR & MAGANG)
      ───────────────────────────────────────────── */
     public function pengajuanIzin(Request $request)
     {
-        $query = PengajuanIzinSakit::with(['tutor', 'verifikator'])
+        $query = PengajuanIzinSakit::with(['tutor', 'user.magang', 'verifikator'])
             ->orderByDesc('tgl_mulai')
             ->orderByDesc('id');
 
@@ -406,9 +406,16 @@ class KepsekDashboardController extends Controller
             $query->where('jenis', $request->jenis);
         }
 
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
+
         if ($request->filled('cari')) {
             $cari = $request->cari;
-            $query->whereHas('tutor', fn ($t) => $t->where('nama_lengkap', 'like', "%{$cari}%"));
+            $query->where(function ($q) use ($cari) {
+                $q->whereHas('tutor', fn ($t) => $t->where('nama_lengkap', 'like', "%{$cari}%"))
+                    ->orWhereHas('user', fn ($u) => $u->where('nama_lengkap', 'like', "%{$cari}%"));
+            });
         }
 
         $total = (clone $query)->count();
@@ -431,14 +438,7 @@ class KepsekDashboardController extends Controller
             $item->catatan_verifikasi = $request->input('catatan_verifikasi', 'Pengajuan disetujui');
             $item->save();
 
-            $this->presensiService->syncApprovedAttendance(
-                tutorId: $item->tutor_id,
-                muridIds: [],
-                startDateStr: $item->tgl_mulai,
-                endDateStr: $item->tgl_selesai,
-                status: $item->jenis,
-                pengajuanIzinSakitId: $item->id
-            );
+            $this->presensiService->applyApprovedPengajuanIzin($item);
 
             return ['already_processed' => false, 'item' => $item];
         });
@@ -449,6 +449,18 @@ class KepsekDashboardController extends Controller
 
         /** @var PengajuanIzinSakit $item */
         $item = $result['item'];
+
+        if ($item->is_magang) {
+            if ($item->user_id) {
+                $this->webPushService->sendToUser($item->user_id, [
+                    'title' => '✅ Pengajuan '.ucfirst($item->jenis).' Disetujui',
+                    'body' => 'Pengajuan '.$item->jenis.' Anda untuk tanggal '.$item->tgl_mulai.' telah disetujui oleh Kepala Sekolah.',
+                    'url' => route('magang.pengajuan-izin'),
+                ]);
+            }
+
+            return back()->with('success', 'Pengajuan '.ucfirst($item->jenis).' magang disetujui & rekap kehadiran diperbarui.');
+        }
 
         // Kirim Web Push Notification ke Tutor
         $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
@@ -486,6 +498,18 @@ class KepsekDashboardController extends Controller
         /** @var PengajuanIzinSakit $item */
         $item = $result['item'];
 
+        if ($item->is_magang) {
+            if ($item->user_id) {
+                $this->webPushService->sendToUser($item->user_id, [
+                    'title' => '❌ Pengajuan '.ucfirst($item->jenis).' Ditolak',
+                    'body' => 'Pengajuan '.$item->jenis.' Anda telah ditolak. Catatan: '.$item->catatan_verifikasi,
+                    'url' => route('magang.pengajuan-izin'),
+                ]);
+            }
+
+            return back()->with('warning', 'Pengajuan '.ucfirst($item->jenis).' magang ditolak.');
+        }
+
         // Kirim Web Push Notification ke Tutor
         $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
         if ($tutorUserId) {
@@ -505,7 +529,7 @@ class KepsekDashboardController extends Controller
             $item = PengajuanIzinSakit::where('id', $id)->lockForUpdate()->firstOrFail();
 
             if (in_array($item->status, ['disetujui', 'approved'], true)) {
-                $this->presensiService->revertApprovedPengajuanIzin($item);
+                $this->presensiService->revertApprovedPengajuanIzinByRole($item);
             }
 
             $item->delete();

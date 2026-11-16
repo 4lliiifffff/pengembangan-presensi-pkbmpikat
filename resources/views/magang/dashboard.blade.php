@@ -226,6 +226,9 @@
                         <ion-icon name="pie-chart-outline" class="text-primary"></ion-icon>
                         <span>Statistik Kehadiran ({{ \Carbon\Carbon::parse($today)->translatedFormat('F Y') }})</span>
                     </h2>
+                    <a href="{{ route('magang.pengajuan-izin') }}" class="mutedLink">
+                        Ajukan Izin / Sakit &rsaquo;
+                    </a>
                 </div>
                 <div class="statsGrid">
                     <div class="statCard">

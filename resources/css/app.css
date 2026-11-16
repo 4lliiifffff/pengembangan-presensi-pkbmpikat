@@ -977,6 +977,16 @@ body.login-page {
     .summaryGrid.summaryGrid-4 {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+
+    .summaryGrid.summaryGrid-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .summaryGrid.summaryGrid-5 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
 }
 
 .summaryCard {
@@ -1117,6 +1127,14 @@ body.login-page {
     box-shadow: 0 4px 10px rgba(225, 29, 72, 0.3);
 }
 
+.pendingActionActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
 [data-theme="dark"] .pendingActionBanner {
     background: linear-gradient(135deg, rgba(225, 29, 72, 0.18), rgba(249, 115, 22, 0.12));
     border-color: rgba(244, 63, 94, 0.40);
@@ -1136,6 +1154,11 @@ body.login-page {
         align-items: flex-start;
         gap: 12px;
         padding: 12px 14px;
+    }
+    .pendingActionActions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
     }
     .pendingActionBtn {
         width: 100%;
@@ -7277,6 +7300,24 @@ input[type="date"].filterInput {
     background: rgba(239, 68, 68, 0.12);
     color: #dc2626;
     border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.badgeBadge.tutor {
+    background: rgba(11, 94, 215, 0.10);
+    color: var(--blue2);
+    border: 1px solid rgba(11, 94, 215, 0.22);
+}
+
+.badgeBadge.magang {
+    background: rgba(124, 58, 237, 0.12);
+    color: #6d28d9;
+    border: 1px solid rgba(124, 58, 237, 0.28);
+}
+
+[data-theme="dark"] .badgeBadge.magang {
+    background: rgba(167, 139, 250, 0.18);
+    color: #c4b5fd;
+    border-color: rgba(167, 139, 250, 0.35);
 }
 
 .kllList {

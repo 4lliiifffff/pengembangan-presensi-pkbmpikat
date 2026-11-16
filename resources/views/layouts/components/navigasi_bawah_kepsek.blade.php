@@ -35,7 +35,9 @@
     @php
         $isKepsekDrawerActive = request()->routeIs('kepsek.lupa-lapor*') ||
                                 request()->routeIs('kepsek.pengajuan-izin*') ||
-                                request()->routeIs('kepsek.presensi-tutor*');
+                                request()->routeIs('kepsek.presensi-tutor*') ||
+                                request()->routeIs('kepsek.analytics') ||
+                                request()->routeIs('profil.*');
     @endphp
     <button type="button" class="navItem {{ $isKepsekDrawerActive ? 'active' : '' }}" onclick="toggleNavDrawer('navDrawerKepsek')" aria-label="Menu Lainnya">
         <div class="navIconWrap">
@@ -55,8 +57,8 @@
         
         <div class="navDrawerHeader">
             <div class="navDrawerTitleWrap">
-                <div class="navDrawerSub">Menu Monitoring & Approval</div>
-                <h3 class="navDrawerTitle">Fitur Kepala Sekolah</h3>
+                <div class="navDrawerSub">Menu Monitoring &amp; Approval</div>
+                <h3 class="navDrawerTitle">Pusat Menu Kepala Sekolah</h3>
             </div>
             <button type="button" class="navDrawerCloseBtn" onclick="toggleNavDrawer('navDrawerKepsek')" aria-label="Tutup Menu">
                 <ion-icon name="close-outline"></ion-icon>
@@ -67,7 +69,7 @@
             <div class="navDrawerSection">
                 <div class="navDrawerSectionTitle">
                     <ion-icon name="shield-checkmark-outline"></ion-icon>
-                    <span>Monitoring & Persetujuan</span>
+                    <span>Monitoring &amp; Persetujuan</span>
                 </div>
                 <div class="navDrawerGrid">
                     <a href="{{ route('kepsek.presensi-tutor') }}" class="navDrawerCard {{ request()->routeIs('kepsek.presensi-tutor*') ? 'active' : '' }}">
@@ -85,8 +87,8 @@
                             <ion-icon name="medkit-outline"></ion-icon>
                         </div>
                         <div class="navCardMeta">
-                            <div class="navCardTitle">Persetujuan Izin</div>
-                            <div class="navCardDesc">Verifikasi Cuti/Sakit</div>
+                            <div class="navCardTitle">Izin &amp; Sakit</div>
+                            <div class="navCardDesc">Tutor &amp; Mahasiswa Magang</div>
                         </div>
                     </a>
 
@@ -96,7 +98,35 @@
                         </div>
                         <div class="navCardMeta">
                             <div class="navCardTitle">Lupa Lapor</div>
-                            <div class="navCardDesc">Koreksi Absensi Tutor</div>
+                            <div class="navCardDesc">Koreksi Absensi</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="navDrawerSection">
+                <div class="navDrawerSectionTitle">
+                    <ion-icon name="person-circle-outline"></ion-icon>
+                    <span>Analitik &amp; Akun</span>
+                </div>
+                <div class="navDrawerGrid">
+                    <a href="{{ route('kepsek.analytics') }}" class="navDrawerCard {{ request()->routeIs('kepsek.analytics') ? 'active' : '' }}">
+                        <div class="navCardIcon indigo">
+                            <ion-icon name="analytics-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Analitik KPI</div>
+                            <div class="navCardDesc">Tren &amp; Pemeringkatan Tutor</div>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('profil.index') }}" class="navDrawerCard {{ request()->routeIs('profil.*') ? 'active' : '' }}">
+                        <div class="navCardIcon slate">
+                            <ion-icon name="person-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Profil Saya</div>
+                            <div class="navCardDesc">Data Akun &amp; Kata Sandi</div>
                         </div>
                     </a>
                 </div>

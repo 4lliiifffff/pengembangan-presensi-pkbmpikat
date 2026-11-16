@@ -27,6 +27,7 @@ class PresensiKaryawan extends Model
         'lokasi_presensi_id',
         'jadwal_kerja_id',
         'pengajuan_lupa_lapor_id',
+        'pengajuan_izin_sakit_id',
         'shift',
         'shift_nama',
         'status',
@@ -65,6 +66,11 @@ class PresensiKaryawan extends Model
     public function pengajuanLupaLapor(): BelongsTo
     {
         return $this->belongsTo(PengajuanLupaLapor::class, 'pengajuan_lupa_lapor_id');
+    }
+
+    public function pengajuanIzinSakit(): BelongsTo
+    {
+        return $this->belongsTo(PengajuanIzinSakit::class, 'pengajuan_izin_sakit_id');
     }
 
     /**

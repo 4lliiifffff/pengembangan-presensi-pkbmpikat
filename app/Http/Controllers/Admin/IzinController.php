@@ -31,8 +31,8 @@ class IzinController extends Controller
     {
         $activeTab = $request->get('tab', 'pengajuan');
 
-        // Query Pengajuan Izin & Sakit Tutor
-        $pengajuanQuery = PengajuanIzinSakit::with(['tutor.user', 'verifikator'])
+        // Query Pengajuan Izin & Sakit (Tutor & Magang)
+        $pengajuanQuery = PengajuanIzinSakit::with(['tutor.user', 'user.magang', 'verifikator'])
             ->orderByRaw("CASE WHEN status = 'pending' THEN 0 ELSE 1 END")
             ->orderByDesc('created_at');
 
@@ -44,9 +44,16 @@ class IzinController extends Controller
             $pengajuanQuery->where('jenis', $request->jenis);
         }
 
+        if ($request->filled('role')) {
+            $pengajuanQuery->where('role', $request->role);
+        }
+
         if ($request->filled('cari')) {
             $cari = $request->cari;
-            $pengajuanQuery->whereHas('tutor', fn ($t) => $t->where('nama_lengkap', 'like', "%{$cari}%"));
+            $pengajuanQuery->where(function ($q) use ($cari) {
+                $q->whereHas('tutor', fn ($t) => $t->where('nama_lengkap', 'like', "%{$cari}%"))
+                    ->orWhereHas('user', fn ($u) => $u->where('nama_lengkap', 'like', "%{$cari}%"));
+            });
         }
 
         $totalPengajuan = (clone $pengajuanQuery)->count();
@@ -163,7 +170,7 @@ class IzinController extends Controller
     }
 
     /**
-     * Setujui permohonan izin/sakit yang diajukan oleh tutor.
+     * Setujui permohonan izin/sakit yang diajukan oleh tutor maupun peserta magang.
      */
     public function setujuiPengajuanIzin(Request $request, int $id)
     {
@@ -178,14 +185,7 @@ class IzinController extends Controller
             $item->catatan_verifikasi = $request->input('catatan_verifikasi', 'Pengajuan disetujui oleh Administrator');
             $item->save();
 
-            $this->presensiService->syncApprovedAttendance(
-                tutorId: $item->tutor_id,
-                muridIds: [],
-                startDateStr: $item->tgl_mulai,
-                endDateStr: $item->tgl_selesai,
-                status: $item->jenis,
-                pengajuanIzinSakitId: $item->id
-            );
+            $this->presensiService->applyApprovedPengajuanIzin($item);
 
             return ['already_processed' => false, 'item' => $item];
         });
@@ -196,6 +196,18 @@ class IzinController extends Controller
 
         /** @var PengajuanIzinSakit $item */
         $item = $result['item'];
+
+        if ($item->is_magang) {
+            if ($item->user_id) {
+                $this->webPushService->sendToUser($item->user_id, [
+                    'title' => '✅ Pengajuan '.ucfirst($item->jenis).' Disetujui',
+                    'body' => 'Pengajuan '.$item->jenis.' Anda untuk tanggal '.$item->tgl_mulai.' telah disetujui oleh Administrator.',
+                    'url' => route('magang.pengajuan-izin'),
+                ]);
+            }
+
+            return back()->with('success', 'Pengajuan '.ucfirst($item->jenis).' magang berhasil disetujui & rekap kehadiran diperbarui.');
+        }
 
         // Kirim Web Push Notification ke Tutor
         $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
@@ -236,6 +248,18 @@ class IzinController extends Controller
         /** @var PengajuanIzinSakit $item */
         $item = $result['item'];
 
+        if ($item->is_magang) {
+            if ($item->user_id) {
+                $this->webPushService->sendToUser($item->user_id, [
+                    'title' => '❌ Pengajuan '.ucfirst($item->jenis).' Ditolak',
+                    'body' => 'Pengajuan '.$item->jenis.' Anda telah ditolak. Catatan: '.$item->catatan_verifikasi,
+                    'url' => route('magang.pengajuan-izin'),
+                ]);
+            }
+
+            return back()->with('warning', 'Pengajuan '.ucfirst($item->jenis).' magang ditolak.');
+        }
+
         // Kirim Web Push Notification ke Tutor
         $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
         if ($tutorUserId) {
@@ -250,7 +274,7 @@ class IzinController extends Controller
     }
 
     /**
-     * Hapus arsip permohonan izin/sakit tutor.
+     * Hapus arsip permohonan izin/sakit (tutor maupun magang).
      */
     public function destroyPengajuanIzin(int $id)
     {
@@ -258,7 +282,7 @@ class IzinController extends Controller
             $item = PengajuanIzinSakit::where('id', $id)->lockForUpdate()->firstOrFail();
 
             if (in_array($item->status, ['disetujui', 'approved'], true)) {
-                $this->presensiService->revertApprovedPengajuanIzin($item);
+                $this->presensiService->revertApprovedPengajuanIzinByRole($item);
             }
 
             $item->delete();

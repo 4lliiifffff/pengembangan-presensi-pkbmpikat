@@ -26,6 +26,7 @@ use App\Http\Controllers\Kepsek\KepsekDashboardController;
 use App\Http\Controllers\Magang\LupaLaporController as MagangLupaLaporController;
 use App\Http\Controllers\Magang\MagangDashboardController;
 use App\Http\Controllers\Magang\MagangPresensiController;
+use App\Http\Controllers\Magang\PengajuanIzinController as MagangPengajuanIzinController;
 use App\Http\Controllers\Murid\MuridDashboardController;
 use App\Http\Controllers\Murid\MuridPresensiController;
 use App\Http\Controllers\ProfileController;
@@ -240,6 +241,9 @@ Route::middleware(['auth', 'role:magang'])->prefix('magang')->name('magang.')->g
     Route::get('/lupa-lapor', [MagangLupaLaporController::class, 'index'])->name('lupa-lapor');
     Route::post('/lupa-lapor', [MagangLupaLaporController::class, 'store'])->name('lupa-lapor.store');
     Route::delete('/lupa-lapor/{id}', [MagangLupaLaporController::class, 'destroy'])->name('lupa-lapor.destroy');
+    Route::get('/pengajuan-izin', [MagangPengajuanIzinController::class, 'index'])->name('pengajuan-izin');
+    Route::post('/pengajuan-izin', [MagangPengajuanIzinController::class, 'store'])->name('pengajuan-izin.store');
+    Route::delete('/pengajuan-izin/{id}', [MagangPengajuanIzinController::class, 'destroy'])->name('pengajuan-izin.destroy');
     Route::get('/profil', [MagangDashboardController::class, 'profil'])->name('profil');
     Route::post('/profil/password', [MagangDashboardController::class, 'updatePassword'])->middleware('throttle:6,1')->name('profil.password');
     Route::get('/presensi', [MagangPresensiController::class, 'index'])->name('presensi');

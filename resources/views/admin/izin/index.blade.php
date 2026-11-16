@@ -165,8 +165,8 @@
             <div class="kllList">
                 @forelse($pengajuanItems as $item)
                     @php
-                        $tutorNama = $item->tutor->nama_lengkap ?? 'Tutor Tidak Ditemukan';
-                        $initials = strtoupper(substr($tutorNama, 0, 2));
+                        $pemohonNama = $item->pemohon_nama;
+                        $initials = strtoupper(substr($pemohonNama, 0, 2));
                         $tglMulai = \Carbon\Carbon::parse($item->tgl_mulai)->translatedFormat('d M Y');
                         $tglSelesai = \Carbon\Carbon::parse($item->tgl_selesai)->translatedFormat('d M Y');
                     @endphp
@@ -176,15 +176,18 @@
                             <div class="d-flex items-center gap-2 min-w-0 flex-1">
                                 <div class="tutorAvatar text-sm avatar-icon-36">{{ $initials }}</div>
                                 <div class="kllTutorInfo">
-                                    <div class="kllTutorName">{{ $tutorNama }}</div>
+                                    <div class="kllTutorName">{{ $pemohonNama }}</div>
                                     <div class="kllTutorId">
+                                        <span class="badgeBadge {{ $item->is_magang ? 'magang' : 'tutor' }}" style="font-size: 10px; padding: 2px 8px;">
+                                            {{ strtoupper($item->pemohon_role_label) }}
+                                        </span>
                                         <ion-icon name="calendar-outline"></ion-icon>
                                         {{ $tglMulai }}
                                         @if($item->tgl_mulai !== $item->tgl_selesai)
                                             &mdash; {{ $tglSelesai }}
                                         @endif
-                                        @if($item->tutor?->nik)
-                                            <span class="text-xs text-muted">({{ $item->tutor->nik }})</span>
+                                        @if($item->pemohon_identitas)
+                                            <span class="text-xs text-muted">({{ $item->pemohon_identitas }})</span>
                                         @endif
                                     </div>
                                 </div>
@@ -212,7 +215,7 @@
                         {{-- Body Card --}}
                         <div class="kllCardBody">
                             <div class="kllAlasanWrap">
-                                <div class="kllAlasanLbl">Alasan / Keterangan Tutor:</div>
+                                <div class="kllAlasanLbl">Alasan / Keterangan {{ $item->is_magang ? 'Magang' : 'Tutor' }}:</div>
                                 <div class="kllAlasanTxt">{{ $item->alasan }}</div>
                             </div>
 
@@ -301,7 +304,7 @@
                         <ion-icon name="document-text-outline" class="empty-icon"></ion-icon>
                         <div class="empty-title">Tidak Ada Data Izin/Sakit</div>
                         <div class="empty-desc">
-                            {{ request('cari') || request('status') || request('jenis') ? 'Tidak ada permohonan yang cocok dengan filter pencarian.' : 'Belum ada permohonan izin atau surat sakit dari tutor saat ini.' }}
+                            {{ request('cari') || request('status') || request('jenis') ? 'Tidak ada permohonan yang cocok dengan filter pencarian.' : 'Belum ada permohonan izin atau surat sakit dari tutor maupun peserta magang saat ini.' }}
                         </div>
                     </div>
                 @endforelse

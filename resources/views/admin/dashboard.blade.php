@@ -46,10 +46,20 @@
                     </div>
                 </div>
             </div>
-            <a href="{{ route('admin.pengajuan-izin') }}" class="pendingActionBtn">
-                <span>Tinjau Pengajuan</span>
-                <ion-icon name="arrow-forward-outline"></ion-icon>
-            </a>
+            <div class="pendingActionActions">
+                @if(($counts['pending_izin'] ?? 0) > 0)
+                    <a href="{{ route('admin.izin.index') }}" class="pendingActionBtn">
+                        <span>Izin &amp; Sakit ({{ $counts['pending_izin'] }})</span>
+                        <ion-icon name="arrow-forward-outline"></ion-icon>
+                    </a>
+                @endif
+                @if(($counts['pending_lupa_lapor'] ?? 0) > 0)
+                    <a href="{{ route('admin.lupa-lapor.index') }}" class="pendingActionBtn">
+                        <span>Lupa Lapor ({{ $counts['pending_lupa_lapor'] }})</span>
+                        <ion-icon name="arrow-forward-outline"></ion-icon>
+                    </a>
+                @endif
+            </div>
         </div>
     @endif
 
@@ -122,8 +132,8 @@
         </div>
     </div>
 
-    {{-- ── Summary KPI Cards (4 Kolom Terpadu) ── --}}
-    <div class="summaryGrid summaryGrid-4">
+    {{-- ── Summary KPI Cards (5 Kolom Terpadu) ── --}}
+    <div class="summaryGrid summaryGrid-5">
         {{-- 1. Total Sesi KBM Hari Ini --}}
         <a href="{{ route('admin.jadwal-sesi-kbm.index', ['tab' => 'sesi', 'tanggal' => $today]) }}" class="summaryCard text-decoration-none">
             <div class="summaryTop">
@@ -150,29 +160,42 @@
             <ion-icon class="summaryBigIcon" name="checkmark-circle-outline"></ion-icon>
         </a>
 
-        {{-- 3. Izin / Sakit --}}
+        {{-- 3. Izin / Sakit tercatat hari ini --}}
         <a href="{{ route('admin.laporan.index', ['start_date' => $today, 'end_date' => $today, 'status' => 'izin']) }}" class="summaryCard text-decoration-none">
             <div class="summaryTop">
                 <div class="summaryIcon izin">
                     <ion-icon name="time-outline"></ion-icon>
                 </div>
-                <div class="summaryLabel">IZIN / SAKIT</div>
+                <div class="summaryLabel">IZIN / SAKIT HARI INI</div>
             </div>
             <div class="summaryCount">{{ $counts['izin'] ?? 0 }}</div>
-            <div class="summarySub">Pengajuan hari ini</div>
+            <div class="summarySub">Presensi berstatus izin</div>
             <ion-icon class="summaryBigIcon" name="document-text-outline"></ion-icon>
         </a>
 
-        {{-- 4. Pengajuan Pending Verifikasi --}}
-        <a href="{{ route('admin.pengajuan-izin') }}" class="summaryCard text-decoration-none {{ ($counts['pending_total'] ?? 0) > 0 ? 'border-danger' : '' }}">
+        {{-- 4. Pengajuan Izin/Sakit menunggu verifikasi --}}
+        <a href="{{ route('admin.izin.index') }}" class="summaryCard text-decoration-none {{ ($counts['pending_izin'] ?? 0) > 0 ? 'border-danger' : '' }}">
             <div class="summaryTop">
                 <div class="summaryIcon pending">
-                    <ion-icon name="alert-circle-outline"></ion-icon>
+                    <ion-icon name="medkit-outline"></ion-icon>
                 </div>
-                <div class="summaryLabel">PERLU VERIFIKASI</div>
+                <div class="summaryLabel">IZIN MENUNGGU</div>
             </div>
-            <div class="summaryCount" style="{{ ($counts['pending_total'] ?? 0) > 0 ? 'color: #e11d48;' : '' }}">{{ $counts['pending_total'] ?? 0 }}</div>
-            <div class="summarySub">Pengajuan izin & lupa lapor</div>
+            <div class="summaryCount" style="{{ ($counts['pending_izin'] ?? 0) > 0 ? 'color: #e11d48;' : '' }}">{{ $counts['pending_izin'] ?? 0 }}</div>
+            <div class="summarySub">Verifikasi izin &amp; sakit</div>
+            <ion-icon class="summaryBigIcon" name="alert-circle-outline"></ion-icon>
+        </a>
+
+        {{-- 5. Lupa Lapor menunggu verifikasi --}}
+        <a href="{{ route('admin.lupa-lapor.index') }}" class="summaryCard text-decoration-none {{ ($counts['pending_lupa_lapor'] ?? 0) > 0 ? 'border-danger' : '' }}">
+            <div class="summaryTop">
+                <div class="summaryIcon pending">
+                    <ion-icon name="time-outline"></ion-icon>
+                </div>
+                <div class="summaryLabel">LUPA LAPOR MENUNGGU</div>
+            </div>
+            <div class="summaryCount" style="{{ ($counts['pending_lupa_lapor'] ?? 0) > 0 ? 'color: #e11d48;' : '' }}">{{ $counts['pending_lupa_lapor'] ?? 0 }}</div>
+            <div class="summarySub">Koreksi presensi retroaktif</div>
             <ion-icon class="summaryBigIcon" name="alert-circle-outline"></ion-icon>
         </a>
     </div>

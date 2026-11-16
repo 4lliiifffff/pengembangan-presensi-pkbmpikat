@@ -34,7 +34,7 @@
                         <ion-icon name="stats-chart-outline"></ion-icon>
                         <span>Audit &amp; Rekap</span>
                     </a>
-                    <a href="{{ route('admin.pengajuan-izin') }}" class="profileBtnPrimary btn-header-action">
+                    <a href="{{ route('admin.izin.index') }}" class="profileBtnPrimary btn-header-action">
                         <ion-icon name="medkit-outline"></ion-icon>
                         <span>Izin &amp; Sakit</span>
                     </a>

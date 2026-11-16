@@ -23,18 +23,18 @@
         <span class="navCenterLabel">Dashboard</span>
     </a>
 
-    {{-- 4. Profil Saya --}}
-    <a href="{{ route('magang.profil') }}" class="navItem {{ request()->routeIs('magang.profil*') ? 'active' : '' }}" aria-label="Profil Magang">
+    {{-- 4. Pengajuan Izin & Sakit --}}
+    <a href="{{ route('magang.pengajuan-izin') }}" class="navItem {{ request()->routeIs('magang.pengajuan-izin*') ? 'active' : '' }}" aria-label="Pengajuan Izin Magang">
         <div class="navIconWrap">
-            <ion-icon name="{{ request()->routeIs('magang.profil*') ? 'person' : 'person-outline' }}"></ion-icon>
+            <ion-icon name="{{ request()->routeIs('magang.pengajuan-izin*') ? 'document-text' : 'document-text-outline' }}"></ion-icon>
         </div>
-        <span>Profil</span>
+        <span>Izin</span>
     </a>
 
     {{-- 5. Menu Lainnya (Buka Bottom Drawer) --}}
     @php
         $isMagangDrawerActive = request()->routeIs('magang.lupa-lapor*') ||
-                                (request()->routeIs('magang.profil*') && request()->has('tab'));
+                                request()->routeIs('magang.profil*');
     @endphp
     <button type="button" class="navItem {{ $isMagangDrawerActive ? 'active' : '' }}" onclick="toggleNavDrawer('navDrawerMagang')" aria-label="Menu Lainnya">
         <div class="navIconWrap">
@@ -54,8 +54,8 @@
         
         <div class="navDrawerHeader">
             <div class="navDrawerTitleWrap">
-                <div class="navDrawerSub">Aktivitas & Akun</div>
-                <h3 class="navDrawerTitle">Menu Mahasiswa Magang</h3>
+                <div class="navDrawerSub">Aktivitas, Perizinan &amp; Akun</div>
+                <h3 class="navDrawerTitle">Pusat Menu Magang</h3>
             </div>
             <button type="button" class="navDrawerCloseBtn" onclick="toggleNavDrawer('navDrawerMagang')" aria-label="Tutup Menu">
                 <ion-icon name="close-outline"></ion-icon>
@@ -65,37 +65,65 @@
         <div class="navDrawerBody">
             <div class="navDrawerSection">
                 <div class="navDrawerSectionTitle">
-                    <ion-icon name="person-circle-outline"></ion-icon>
-                    <span>Akun & Informasi PKL</span>
+                    <ion-icon name="camera-outline"></ion-icon>
+                    <span>Aktivitas &amp; Presensi</span>
                 </div>
                 <div class="navDrawerGrid">
-                    <a href="{{ route('magang.profil') }}" class="navDrawerCard {{ request()->routeIs('magang.profil*') ? 'active' : '' }}">
-                        <div class="navCardIcon blue">
-                            <ion-icon name="person-outline"></ion-icon>
+                    <a href="{{ route('magang.presensi') }}" class="navDrawerCard {{ request()->routeIs('magang.presensi*') ? 'active' : '' }}">
+                        <div class="navCardIcon emerald">
+                            <ion-icon name="camera-outline"></ion-icon>
                         </div>
                         <div class="navCardMeta">
-                            <div class="navCardTitle">Profil & Instansi</div>
-                            <div class="navCardDesc">Data Diri & Asal Kampus</div>
+                            <div class="navCardTitle">Presensi Kamera</div>
+                            <div class="navCardDesc">Absen Masuk &amp; Pulang</div>
                         </div>
                     </a>
 
                     <a href="{{ route('magang.riwayat') }}" class="navDrawerCard {{ request()->routeIs('magang.riwayat*') ? 'active' : '' }}">
-                        <div class="navCardIcon emerald">
+                        <div class="navCardIcon teal">
                             <ion-icon name="calendar-outline"></ion-icon>
                         </div>
                         <div class="navCardMeta">
                             <div class="navCardTitle">Rekap Kehadiran</div>
-                            <div class="navCardDesc">Logbook & Jam Kerja</div>
+                            <div class="navCardDesc">Logbook &amp; Jam Kerja</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="navDrawerSection">
+                <div class="navDrawerSectionTitle">
+                    <ion-icon name="person-circle-outline"></ion-icon>
+                    <span>Perizinan &amp; Akun</span>
+                </div>
+                <div class="navDrawerGrid">
+                    <a href="{{ route('magang.pengajuan-izin') }}" class="navDrawerCard {{ request()->routeIs('magang.pengajuan-izin*') ? 'active' : '' }}">
+                        <div class="navCardIcon rose">
+                            <ion-icon name="document-text-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Izin &amp; Sakit</div>
+                            <div class="navCardDesc">Pengajuan Ketidakhadiran</div>
                         </div>
                     </a>
 
                     <a href="{{ route('magang.lupa-lapor') }}" class="navDrawerCard {{ request()->routeIs('magang.lupa-lapor*') ? 'active' : '' }}">
-                        <div class="navCardIcon amber">
+                        <div class="navCardIcon orange">
                             <ion-icon name="time-outline"></ion-icon>
                         </div>
                         <div class="navCardMeta">
                             <div class="navCardTitle">Lupa Lapor</div>
                             <div class="navCardDesc">Koreksi Presensi Pulang</div>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('magang.profil') }}" class="navDrawerCard {{ request()->routeIs('magang.profil*') ? 'active' : '' }}">
+                        <div class="navCardIcon slate">
+                            <ion-icon name="person-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Profil &amp; Instansi</div>
+                            <div class="navCardDesc">Data Diri &amp; Asal Kampus</div>
                         </div>
                     </a>
                 </div>

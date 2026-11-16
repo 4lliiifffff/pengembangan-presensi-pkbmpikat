@@ -294,6 +294,160 @@ class PresensiService
     }
 
     /**
+     * Sinkronisasi presensi_karyawan untuk pengajuan izin/sakit milik peserta magang.
+     *
+     * Membuat/memperbarui satu baris presensi harian berstatus `izin`/`sakit`
+     * tanpa menimpa presensi `hadir` yang memiliki foto kamera asli.
+     */
+    public function syncApprovedKaryawanIzin(PengajuanIzinSakit $pengajuan): int
+    {
+        if (! $pengajuan->is_magang || ! $pengajuan->user_id) {
+            return 0;
+        }
+
+        $pkTable = (new PresensiKaryawan)->getTable();
+        $hasIzinRefCol = Schema::hasColumn($pkTable, 'pengajuan_izin_sakit_id');
+
+        $startDate = Carbon::parse($pengajuan->tgl_mulai)->startOfDay();
+        $endDate = Carbon::parse($pengajuan->tgl_selesai ?: $pengajuan->tgl_mulai)->startOfDay();
+        if ($endDate->lt($startDate)) {
+            $endDate = $startDate->copy();
+        }
+
+        return DB::transaction(function () use ($pengajuan, $hasIzinRefCol, $startDate, $endDate) {
+            $count = 0;
+
+            for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
+                $dateStr = $date->toDateString();
+
+                $presensi = PresensiKaryawan::where('user_id', $pengajuan->user_id)
+                    ->whereDate('tgl_presensi', $dateStr)
+                    ->lockForUpdate()
+                    ->first();
+
+                // Jangan menimpa presensi hadir aktual (foto kamera asli)
+                if (
+                    $presensi &&
+                    $presensi->status === 'hadir' &&
+                    ! empty($presensi->foto_mulai) &&
+                    $presensi->foto_mulai !== 'system_approved' &&
+                    ! empty($presensi->jam_selesai)
+                ) {
+                    continue;
+                }
+
+                if (! $presensi) {
+                    $presensi = new PresensiKaryawan([
+                        'user_id' => $pengajuan->user_id,
+                        'tgl_presensi' => $dateStr,
+                    ]);
+                }
+
+                $presensi->status = $pengajuan->jenis;
+                $presensi->status_kehadiran = $pengajuan->jenis === 'sakit' ? 'S' : 'I';
+                $presensi->is_wfh = false;
+                $presensi->catatan_wfh = null;
+                $presensi->shift_nama = null;
+                $presensi->menit_keterlambatan = 0;
+
+                if ($hasIzinRefCol) {
+                    $presensi->pengajuan_izin_sakit_id = $pengajuan->id;
+                }
+
+                $presensi->save();
+                $count++;
+            }
+
+            return $count;
+        });
+    }
+
+    /**
+     * Revert presensi_karyawan hasil persetujuan izin/sakit magang.
+     */
+    public function revertApprovedKaryawanIzin(PengajuanIzinSakit $pengajuan): int
+    {
+        if (! $pengajuan->is_magang || ! $pengajuan->user_id) {
+            return 0;
+        }
+
+        $pkTable = (new PresensiKaryawan)->getTable();
+        $hasIzinRefCol = Schema::hasColumn($pkTable, 'pengajuan_izin_sakit_id');
+
+        return DB::transaction(function () use ($pengajuan, $hasIzinRefCol) {
+            $records = collect();
+
+            if ($hasIzinRefCol) {
+                $records = PresensiKaryawan::where('pengajuan_izin_sakit_id', $pengajuan->id)
+                    ->lockForUpdate()
+                    ->get();
+            }
+
+            if ($records->isEmpty()) {
+                $startDate = Carbon::parse($pengajuan->tgl_mulai)->toDateString();
+                $endDate = Carbon::parse($pengajuan->tgl_selesai ?: $pengajuan->tgl_mulai)->toDateString();
+
+                $records = PresensiKaryawan::where('user_id', $pengajuan->user_id)
+                    ->whereBetween('tgl_presensi', [$startDate, $endDate])
+                    ->where('status', $pengajuan->jenis)
+                    ->lockForUpdate()
+                    ->get();
+            }
+
+            $count = 0;
+
+            foreach ($records as $record) {
+                $hasRealCheckIn = ! empty($record->foto_mulai) && $record->foto_mulai !== 'system_approved';
+
+                if ($hasRealCheckIn) {
+                    $record->status = 'hadir';
+                    if ($hasIzinRefCol) {
+                        $record->pengajuan_izin_sakit_id = null;
+                    }
+                    $record->save();
+                } else {
+                    $record->delete();
+                }
+
+                $count++;
+            }
+
+            return $count;
+        });
+    }
+
+    /**
+     * Terapkan efek persetujuan pengajuan izin/sakit sesuai role pemohon.
+     */
+    public function applyApprovedPengajuanIzin(PengajuanIzinSakit $pengajuan): int
+    {
+        if ($pengajuan->is_magang) {
+            return $this->syncApprovedKaryawanIzin($pengajuan);
+        }
+
+        return $this->syncApprovedAttendance(
+            tutorId: (int) $pengajuan->tutor_id,
+            muridIds: [],
+            startDateStr: $pengajuan->tgl_mulai,
+            endDateStr: $pengajuan->tgl_selesai,
+            status: $pengajuan->jenis,
+            pengajuanIzinSakitId: $pengajuan->id
+        );
+    }
+
+    /**
+     * Revert efek pengajuan izin/sakit yang sudah disetujui sesuai role pemohon.
+     */
+    public function revertApprovedPengajuanIzinByRole(PengajuanIzinSakit $pengajuan): int
+    {
+        if ($pengajuan->is_magang) {
+            return $this->revertApprovedKaryawanIzin($pengajuan);
+        }
+
+        return $this->revertApprovedPengajuanIzin($pengajuan);
+    }
+
+    /**
      * Revert/batalkan data presensi hasil sinkronisasi ketika pengajuan lupa lapor yang sudah disetujui dihapus.
      */
     public function revertApprovedPengajuanLupaLapor(PengajuanLupaLapor $pengajuan): int

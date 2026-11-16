@@ -42,11 +42,13 @@
                                request()->routeIs('admin.jadwal-kerja.*') ||
                                request()->routeIs('admin.pengaturan-presensi.*') ||
                                request()->routeIs('admin.izin.*') ||
+                               request()->routeIs('admin.pengajuan-izin*') ||
                                request()->routeIs('admin.lupa-lapor.*') ||
                                request()->routeIs('admin.lokasi-presensi.*') ||
                                request()->routeIs('admin.jenjang-paket.*') ||
                                request()->routeIs('admin.kategori-tutorial.*') ||
-                               request()->routeIs('admin.magang.*');
+                               request()->routeIs('admin.magang.*') ||
+                               request()->routeIs('profil.*');
     @endphp
     <button type="button" class="navItem {{ $isAdminDrawerActive ? 'active' : '' }}" onclick="toggleNavDrawer('navDrawerAdmin')" aria-label="Menu Lainnya">
         <div class="navIconWrap">
@@ -66,8 +68,8 @@
         
         <div class="navDrawerHeader">
             <div class="navDrawerTitleWrap">
-                <div class="navDrawerSub">Menu Kelola & Operasional</div>
-                <h3 class="navDrawerTitle">Pusat Fitur Admin</h3>
+                <div class="navDrawerSub">Kelola &amp; Operasional</div>
+                <h3 class="navDrawerTitle">Pusat Menu Admin</h3>
             </div>
             <button type="button" class="navDrawerCloseBtn" onclick="toggleNavDrawer('navDrawerAdmin')" aria-label="Tutup Menu">
                 <ion-icon name="close-outline"></ion-icon>
@@ -201,13 +203,13 @@
                         </div>
                     </a>
 
-                    <a href="{{ route('admin.izin.index') }}" class="navDrawerCard {{ request()->routeIs('admin.izin.*') ? 'active' : '' }}">
+                    <a href="{{ route('admin.izin.index') }}" class="navDrawerCard {{ request()->routeIs('admin.izin.*') || request()->routeIs('admin.pengajuan-izin*') ? 'active' : '' }}">
                         <div class="navCardIcon rose">
                             <ion-icon name="shield-checkmark-outline"></ion-icon>
                         </div>
                         <div class="navCardMeta">
-                            <div class="navCardTitle">Izin Tutor</div>
-                            <div class="navCardDesc">Persetujuan Ketidakhadiran</div>
+                            <div class="navCardTitle">Izin &amp; Sakit</div>
+                            <div class="navCardDesc">Tutor &amp; Mahasiswa Magang</div>
                         </div>
                     </a>
 
@@ -227,7 +229,36 @@
                         </div>
                         <div class="navCardMeta">
                             <div class="navCardTitle">Mahasiswa Magang</div>
-                            <div class="navCardDesc">Data PKL & Rekap Presensi</div>
+                            <div class="navCardDesc">Data PKL &amp; Rekap Presensi</div>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('admin.magang.presensi') }}" class="navDrawerCard {{ request()->routeIs('admin.magang.presensi') ? 'active' : '' }}">
+                        <div class="navCardIcon indigo">
+                            <ion-icon name="finger-print-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Presensi Magang</div>
+                            <div class="navCardDesc">Rekap Absen Harian PKL</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Kelompok 3: Akun & Sistem --}}
+            <div class="navDrawerSection">
+                <div class="navDrawerSectionTitle">
+                    <ion-icon name="person-circle-outline"></ion-icon>
+                    <span>Akun &amp; Sistem</span>
+                </div>
+                <div class="navDrawerGrid">
+                    <a href="{{ route('profil.index') }}" class="navDrawerCard {{ request()->routeIs('profil.*') ? 'active' : '' }}">
+                        <div class="navCardIcon slate">
+                            <ion-icon name="person-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Profil Saya</div>
+                            <div class="navCardDesc">Data Akun &amp; Kata Sandi</div>
                         </div>
                     </a>
                 </div>

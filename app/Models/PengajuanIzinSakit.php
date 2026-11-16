@@ -19,6 +19,8 @@ class PengajuanIzinSakit extends Model
     ];
 
     protected $fillable = [
+        'user_id',
+        'role',
         'tutor_id',
         'jenis',
         'tgl_mulai',
@@ -29,6 +31,54 @@ class PengajuanIzinSakit extends Model
         'disetujui_oleh',
         'catatan_verifikasi',
     ];
+
+    /**
+     * Relasi ke User pemohon (digunakan untuk pengajuan role magang/karyawan).
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Apakah pengajuan berasal dari peserta magang.
+     */
+    public function getIsMagangAttribute(): bool
+    {
+        return $this->role === 'magang';
+    }
+
+    /**
+     * Nama pemohon lintas role (tutor / magang).
+     */
+    public function getPemohonNamaAttribute(): string
+    {
+        if ($this->is_magang) {
+            return (string) ($this->user?->nama_lengkap ?? $this->user?->name ?? 'Peserta Magang');
+        }
+
+        return (string) ($this->tutor?->nama_lengkap ?? 'Tutor Tidak Ditemukan');
+    }
+
+    /**
+     * Identitas pendukung pemohon (NIK tutor / NIM magang).
+     */
+    public function getPemohonIdentitasAttribute(): ?string
+    {
+        if ($this->is_magang) {
+            return $this->user?->magang?->nim_nisn;
+        }
+
+        return $this->tutor?->nik;
+    }
+
+    /**
+     * Label role pemohon untuk badge UI.
+     */
+    public function getPemohonRoleLabelAttribute(): string
+    {
+        return $this->is_magang ? 'Magang' : 'Tutor';
+    }
 
     /**
      * Relasi ke Tutor.
