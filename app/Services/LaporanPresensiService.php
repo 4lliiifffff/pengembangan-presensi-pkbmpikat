@@ -878,6 +878,295 @@ class LaporanPresensiService
     }
 
     /**
+     * Dapatkan data gabungan presensi pada hari operasional berjalan lintas seluruh peran
+     * (Tutor KBM, Murid Mandiri, Pegawai/Pimpinan, dan Mahasiswa Magang).
+     */
+    public function getLaporanHariOperasionalData(array $filters = [], bool $summaryOnly = false): array
+    {
+        $nowWib = Carbon::now('Asia/Jakarta');
+        $tanggalStr = ! empty($filters['tanggal_operasional'])
+            ? Carbon::parse($filters['tanggal_operasional'])->toDateString()
+            : $nowWib->toDateString();
+
+        $tanggalCarbon = Carbon::parse($tanggalStr, 'Asia/Jakarta');
+        $hariNama = ucfirst($tanggalCarbon->locale('id')->isoFormat('dddd'));
+        $tanggalLabel = $tanggalCarbon->locale('id')->translatedFormat('l, d F Y');
+
+        $roleFilter = ! empty($filters['role_harian']) ? strtolower((string) $filters['role_harian']) : null;
+        $statusFilter = ! empty($filters['status_harian']) ? strtolower((string) $filters['status_harian']) : null;
+        $lokasiId = ! empty($filters['lokasi_presensi_id']) ? (int) $filters['lokasi_presensi_id'] : null;
+
+        // 1. Ambil Presensi Tutor (dikelompokkan per kode_pertemuan / sesi agar sesi multi-murid terhitung 1 aktivitas tutor)
+        $tutorQuery = Presensi::with(['tutor.user', 'murid.relKelas', 'siswa.relKelas', 'lokasiPresensi'])
+            ->whereDate('tgl_presensi', $tanggalStr);
+        if ($lokasiId) {
+            $tutorQuery->where('lokasi_presensi_id', $lokasiId);
+        }
+        $tutorRaw = $tutorQuery->orderByDesc('jam_mulai')->orderByDesc('id')->get();
+
+        $tutorGroups = $tutorRaw->groupBy(function (Presensi $p) {
+            if (! empty($p->kode_pertemuan)) {
+                return 'PRT:'.$p->kode_pertemuan;
+            }
+            if ($p->foto_mulai) {
+                return 'FOTO:'.$p->tutor_id.'_'.$p->foto_mulai;
+            }
+
+            return 'ROW:'.$p->id;
+        });
+
+        // 2. Ambil Presensi Mandiri Murid
+        $muridQuery = PresensiMandiriMurid::with(['murid.relKelas.masterJenjang', 'lokasiPresensi'])
+            ->whereDate('tgl_presensi', $tanggalStr);
+        if ($lokasiId) {
+            $muridQuery->where('lokasi_presensi_id', $lokasiId);
+        }
+        $muridRaw = $muridQuery->orderByDesc('jam_masuk')->orderByDesc('id')->get();
+
+        // 3. Ambil Presensi Pegawai & Magang
+        $karyawanQuery = PresensiKaryawan::with(['user.magang', 'lokasiPresensi'])
+            ->whereDate('tgl_presensi', $tanggalStr);
+        if ($lokasiId) {
+            $karyawanQuery->where('lokasi_presensi_id', $lokasiId);
+        }
+        $karyawanRaw = $karyawanQuery->orderByDesc('jam_mulai')->orderByDesc('id')->get();
+
+        $pegawaiRaw = $karyawanRaw->filter(fn (PresensiKaryawan $k) => ($k->user?->role ?? 'karyawan') !== 'magang');
+        $magangRaw = $karyawanRaw->filter(fn (PresensiKaryawan $k) => ($k->user?->role ?? '') === 'magang');
+
+        $totalTutor = $tutorGroups->count();
+        $totalMurid = $muridRaw->count();
+        $totalPegawai = $pegawaiRaw->count();
+        $totalMagang = $magangRaw->count();
+        $totalSemua = $totalTutor + $totalMurid + $totalPegawai + $totalMagang;
+
+        if ($summaryOnly) {
+            return [
+                'tanggal' => $tanggalStr,
+                'hariNama' => $hariNama,
+                'tanggalLabel' => $tanggalLabel,
+                'isToday' => ($tanggalStr === $nowWib->toDateString()),
+                'totalSemua' => $totalSemua,
+                'totalTutor' => $totalTutor,
+                'totalMurid' => $totalMurid,
+                'totalPegawai' => $totalPegawai,
+                'totalMagang' => $totalMagang,
+                'totalSelesai' => 0,
+                'totalProses' => 0,
+                'records' => collect(),
+            ];
+        }
+
+        $unified = collect();
+
+        // Transform Tutor Groups
+        foreach ($tutorGroups as $items) {
+            /** @var Presensi $first */
+            $first = $items->first();
+            $tutorName = $first->tutor?->nama_lengkap ?? 'Tutor PKBM';
+            $muridNames = $items->map(function (Presensi $item) {
+                $m = $item->murid ?? $item->siswa;
+
+                return $m?->nama_murid ?? ($m?->nama_siswa ?? 'Murid');
+            })->unique()->values();
+
+            $muridDisplay = $muridNames->count() > 1
+                ? $muridNames->implode(', ').' ('.$muridNames->count().' Murid)'
+                : ($muridNames->first() ?? '-');
+
+            $stRaw = strtolower((string) $first->status);
+            if ($stRaw === 'hadir' && $first->jam_selesai) {
+                $statusKey = 'selesai';
+                $statusLabel = 'Hadir Selesai';
+                $statusBadgeClass = 'bg-success-light text-success';
+            } elseif ($first->jam_mulai && ! $first->jam_selesai && $stRaw === 'hadir') {
+                $statusKey = 'proses';
+                $statusLabel = 'Sedang Mengajar';
+                $statusBadgeClass = 'bg-info-light text-info';
+            } elseif (in_array($stRaw, ['izin', 'sakit'], true)) {
+                $statusKey = 'izin';
+                $statusLabel = ucfirst($stRaw);
+                $statusBadgeClass = 'bg-warning-light text-warning';
+            } else {
+                $statusKey = 'alpha';
+                $statusLabel = ucfirst($stRaw ?: 'Hadir');
+                $statusBadgeClass = 'bg-danger-light text-danger';
+            }
+
+            $jamMasuk = $first->jam_mulai ? substr((string) $first->jam_mulai, 0, 5) : '-';
+            $jamPulang = $first->jam_selesai ? substr((string) $first->jam_selesai, 0, 5) : '-';
+
+            $unified->push((object) [
+                'id' => 'tutor_'.$first->id,
+                'nama' => $tutorName,
+                'role_key' => 'tutor',
+                'role_label' => 'Tutor KBM',
+                'role_badge_class' => 'bg-primary-light text-primary',
+                'sub_info' => 'Mengajar: '.$muridDisplay,
+                'moda_info' => $first->moda_label ?? 'Tatap Muka',
+                'jam_masuk' => $jamMasuk,
+                'jam_pulang' => $jamPulang,
+                'sort_time' => $first->jam_mulai ? (string) $first->jam_mulai : '00:00:00',
+                'status_key' => $statusKey,
+                'status_label' => $statusLabel,
+                'status_badge_class' => $statusBadgeClass,
+                'foto_masuk_url' => $first->foto_mulai ? $first->foto_mulai_url : null,
+                'foto_pulang_url' => $first->foto_selesai ? $first->foto_selesai_url : null,
+                'lokasi_masuk' => ($first->lokasi_mulai && $first->lokasi_mulai !== '-') ? $first->lokasi_mulai : null,
+                'lokasi_pulang' => ($first->lokasi_selesai && $first->lokasi_selesai !== '-') ? $first->lokasi_selesai : null,
+                'titik_nama' => $first->lokasiPresensi?->nama_lokasi ?? 'Pusat PKBM',
+                'titik_lat' => $first->lokasiPresensi?->latitude ?? '',
+                'titik_lng' => $first->lokasiPresensi?->longitude ?? '',
+                'titik_radius' => $first->lokasiPresensi?->radius_meter ?? '',
+            ]);
+        }
+
+        // Transform Murid Mandiri
+        foreach ($muridRaw as $pm) {
+            $mObj = $pm->murid ?? $pm->siswa;
+            $muridName = $mObj?->nama_murid ?? ($mObj?->nama_siswa ?? 'Murid');
+            $kelasName = $mObj?->relKelas?->nama_kelas ?? 'Reguler';
+            $jenjangLabel = $mObj?->jenjang_paket_label ?? '';
+
+            $stRaw = strtolower((string) $pm->status);
+            $isTerlambat = method_exists($pm, 'isTerlambat') && $pm->isTerlambat();
+            if ($stRaw === 'hadir') {
+                $statusKey = 'selesai';
+                $statusLabel = $isTerlambat ? 'Hadir (+'.$pm->menit_keterlambatan.'m)' : 'Hadir Tepat Waktu';
+                $statusBadgeClass = $isTerlambat ? 'bg-warning-light text-warning' : 'bg-success-light text-success';
+            } elseif (in_array($stRaw, ['izin', 'sakit'], true)) {
+                $statusKey = 'izin';
+                $statusLabel = ucfirst($stRaw);
+                $statusBadgeClass = 'bg-warning-light text-warning';
+            } else {
+                $statusKey = 'alpha';
+                $statusLabel = ucfirst($stRaw ?: 'Hadir');
+                $statusBadgeClass = 'bg-danger-light text-danger';
+            }
+
+            $jamMasuk = $pm->jam_masuk ? substr((string) $pm->jam_masuk, 0, 5) : '-';
+            $jamPulang = $pm->jam_pulang ? substr((string) $pm->jam_pulang, 0, 5) : '-';
+
+            $unified->push((object) [
+                'id' => 'murid_'.$pm->id,
+                'nama' => $muridName,
+                'role_key' => 'murid',
+                'role_label' => 'Murid',
+                'role_badge_class' => 'bg-info-light text-info',
+                'sub_info' => $kelasName.($jenjangLabel ? ' • '.$jenjangLabel : ''),
+                'moda_info' => 'Presensi Mandiri',
+                'jam_masuk' => $jamMasuk,
+                'jam_pulang' => $jamPulang,
+                'sort_time' => $pm->jam_masuk ? (string) $pm->jam_masuk : '00:00:00',
+                'status_key' => $statusKey,
+                'status_label' => $statusLabel,
+                'status_badge_class' => $statusBadgeClass,
+                'foto_masuk_url' => $pm->foto_masuk ? $pm->foto_masuk_url : null,
+                'foto_pulang_url' => $pm->foto_pulang ? $pm->foto_pulang_url : null,
+                'lokasi_masuk' => ($pm->lokasi_masuk && $pm->lokasi_masuk !== '-') ? $pm->lokasi_masuk : null,
+                'lokasi_pulang' => ($pm->lokasi_pulang && $pm->lokasi_pulang !== '-') ? $pm->lokasi_pulang : null,
+                'titik_nama' => $pm->lokasiPresensi?->nama_lokasi ?? 'Sekolah PKBM',
+                'titik_lat' => $pm->lokasiPresensi?->latitude ?? '',
+                'titik_lng' => $pm->lokasiPresensi?->longitude ?? '',
+                'titik_radius' => $pm->lokasiPresensi?->radius_meter ?? '',
+            ]);
+        }
+
+        // Transform Pegawai & Magang
+        foreach ($karyawanRaw as $pk) {
+            $userRole = strtolower((string) ($pk->user?->role ?? 'karyawan'));
+            $isMagang = ($userRole === 'magang');
+
+            $roleKey = $isMagang ? 'magang' : 'pegawai';
+            $roleLabel = match ($userRole) {
+                'admin' => 'Admin',
+                'kepala_sekolah' => 'Kepala Sekolah',
+                'magang' => 'Magang (PKL)',
+                default => 'Pegawai / Staf',
+            };
+            $roleBadgeClass = $isMagang ? 'bg-warning-light text-warning' : 'bg-success-light text-success';
+
+            $subInfo = $isMagang
+                ? ($pk->user?->magang?->asal_instansi ?? 'Mahasiswa Magang / PKL')
+                : ($pk->shift_nama ?: 'Manajemen & Operasional PKBM');
+
+            $modaInfo = $pk->is_wfh ? 'WFH (Daring)' : 'WFO (Kantor)';
+
+            $stRaw = strtolower((string) $pk->status);
+            if (in_array($stRaw, ['izin', 'sakit'], true)) {
+                $statusKey = 'izin';
+                $statusLabel = ucfirst($stRaw);
+                $statusBadgeClass = 'bg-warning-light text-warning';
+            } elseif ($pk->jam_selesai) {
+                $statusKey = 'selesai';
+                $statusLabel = 'Hadir Selesai';
+                $statusBadgeClass = 'bg-success-light text-success';
+            } else {
+                $statusKey = 'proses';
+                $statusLabel = 'Sedang Bertugas';
+                $statusBadgeClass = 'bg-info-light text-info';
+            }
+
+            $jamMasuk = $pk->jam_mulai ? substr((string) $pk->jam_mulai, 0, 5) : '-';
+            $jamPulang = $pk->jam_selesai ? substr((string) $pk->jam_selesai, 0, 5) : '-';
+
+            $unified->push((object) [
+                'id' => 'karyawan_'.$pk->id,
+                'nama' => $pk->user?->nama_lengkap ?? 'Pengguna',
+                'role_key' => $roleKey,
+                'role_label' => $roleLabel,
+                'role_badge_class' => $roleBadgeClass,
+                'sub_info' => $subInfo,
+                'moda_info' => $modaInfo,
+                'jam_masuk' => $jamMasuk,
+                'jam_pulang' => $jamPulang,
+                'sort_time' => $pk->jam_mulai ? (string) $pk->jam_mulai : '00:00:00',
+                'status_key' => $statusKey,
+                'status_label' => $statusLabel,
+                'status_badge_class' => $statusBadgeClass,
+                'foto_masuk_url' => $pk->foto_mulai ? $pk->foto_mulai_url : null,
+                'foto_pulang_url' => $pk->foto_selesai ? $pk->foto_selesai_url : null,
+                'lokasi_masuk' => ($pk->lokasi_mulai && $pk->lokasi_mulai !== '-') ? $pk->lokasi_mulai : null,
+                'lokasi_pulang' => ($pk->lokasi_selesai && $pk->lokasi_selesai !== '-') ? $pk->lokasi_selesai : null,
+                'titik_nama' => $pk->lokasiPresensi?->nama_lokasi ?? 'Kantor PKBM',
+                'titik_lat' => $pk->lokasiPresensi?->latitude ?? '',
+                'titik_lng' => $pk->lokasiPresensi?->longitude ?? '',
+                'titik_radius' => $pk->lokasiPresensi?->radius_meter ?? '',
+            ]);
+        }
+
+        $totalSelesai = $unified->where('status_key', 'selesai')->count();
+        $totalProses = $unified->where('status_key', 'proses')->count();
+
+        if ($roleFilter && in_array($roleFilter, ['tutor', 'murid', 'pegawai', 'magang'], true)) {
+            $unified = $unified->where('role_key', $roleFilter);
+        }
+
+        if ($statusFilter && in_array($statusFilter, ['selesai', 'proses', 'izin'], true)) {
+            $unified = $unified->where('status_key', $statusFilter);
+        }
+
+        $sorted = $unified->sortByDesc('sort_time')->values();
+
+        return [
+            'tanggal' => $tanggalStr,
+            'hariNama' => $hariNama,
+            'tanggalLabel' => $tanggalLabel,
+            'isToday' => ($tanggalStr === $nowWib->toDateString()),
+            'roleFilter' => $roleFilter,
+            'statusFilter' => $statusFilter,
+            'totalSemua' => $totalSemua,
+            'totalTutor' => $totalTutor,
+            'totalMurid' => $totalMurid,
+            'totalPegawai' => $totalPegawai,
+            'totalMagang' => $totalMagang,
+            'totalSelesai' => $totalSelesai,
+            'totalProses' => $totalProses,
+            'records' => $sorted,
+        ];
+    }
+
+    /**
      * Dapatkan rekapitulasi presensi tutor per periode bulan dan tahun.
      */
     public function getRekapTutorBulanan(int $bulan, int $tahun, ?int $tutorId = null, ?int $muridId = null): array

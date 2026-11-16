@@ -10,6 +10,7 @@ use App\Models\PengajuanIzinSakit;
 use App\Models\PengajuanLupaLapor;
 use App\Models\Presensi;
 use App\Models\PresensiKaryawan;
+use App\Models\PresensiMandiriMurid;
 use App\Models\PresensiMandiriSiswa;
 use App\Models\Siswa;
 use App\Models\Tutor;
@@ -89,7 +90,16 @@ class LaporanPresensiTerpaduTest extends TestCase
 
     public function test_admin_can_access_all_six_report_tabs(): void
     {
-        $tabs = ['tutor', 'siswa', 'pegawai', 'magang', 'perizinan', 'matriks'];
+        // Default tab tanpa query parameter adalah 'harian'
+        $defaultAdmin = $this->actingAs($this->admin)->get(route('admin.laporan.index'));
+        $defaultAdmin->assertStatus(200);
+        $defaultAdmin->assertViewHas('activeTab', 'harian');
+
+        $defaultKepsek = $this->actingAs($this->kepsek)->get(route('kepsek.laporan'));
+        $defaultKepsek->assertStatus(200);
+        $defaultKepsek->assertViewHas('activeTab', 'harian');
+
+        $tabs = ['harian', 'tutor', 'siswa', 'pegawai', 'magang', 'perizinan', 'matriks'];
 
         foreach ($tabs as $tab) {
             $response = $this->actingAs($this->admin)->get(route('admin.laporan.index', ['tab' => $tab]));
@@ -97,6 +107,109 @@ class LaporanPresensiTerpaduTest extends TestCase
             $response->assertViewIs('admin.laporan.index');
             $response->assertViewHas('activeTab', $tab);
         }
+    }
+
+    public function test_hari_operasional_report_aggregates_all_roles_for_current_day(): void
+    {
+        $today = Carbon::now('Asia/Jakarta')->toDateString();
+
+        // 1. Tutor KBM
+        Presensi::create([
+            'tutor_id' => $this->tutor->id,
+            'siswa_id' => $this->siswa->id,
+            'lokasi_presensi_id' => $this->lokasi->id,
+            'tgl_presensi' => $today,
+            'jam_mulai' => '08:00:00',
+            'jam_selesai' => '10:00:00',
+            'moda_pembelajaran' => 'sekolah',
+            'status' => 'hadir',
+            'kode_pertemuan' => 'PRT-TEST-001',
+        ]);
+
+        // 2. Murid Mandiri
+        PresensiMandiriMurid::create([
+            'siswa_id' => $this->siswa->id,
+            'lokasi_presensi_id' => $this->lokasi->id,
+            'tgl_presensi' => $today,
+            'jam_masuk' => '08:05:00',
+            'status' => 'hadir',
+            'status_kehadiran' => 'tepat_waktu',
+        ]);
+
+        // 3. Pegawai / Admin
+        PresensiKaryawan::create([
+            'user_id' => $this->admin->id,
+            'lokasi_presensi_id' => $this->lokasi->id,
+            'tgl_presensi' => $today,
+            'jam_mulai' => '07:45:00',
+            'jam_selesai' => '16:00:00',
+            'status' => 'hadir',
+        ]);
+
+        // 4. Magang
+        $magangUser = User::factory()->create(['role' => 'magang', 'nama_lengkap' => 'Rina Magang']);
+        Magang::create([
+            'user_id' => $magangUser->id,
+            'nim_nisn' => '99887766',
+            'nama_lengkap' => 'Rina Magang',
+            'asal_instansi' => 'ITB',
+            'jurusan' => 'Sistem Informasi',
+        ]);
+
+        PresensiKaryawan::create([
+            'user_id' => $magangUser->id,
+            'lokasi_presensi_id' => $this->lokasi->id,
+            'tgl_presensi' => $today,
+            'jam_mulai' => '08:30:00',
+            'status' => 'hadir',
+        ]);
+
+        // Test Admin Harian Tab
+        $resAdmin = $this->actingAs($this->admin)->get(route('admin.laporan.index', ['tab' => 'harian']));
+        $resAdmin->assertStatus(200);
+        $resAdmin->assertViewHas('harianData');
+        $harianData = $resAdmin->viewData('harianData');
+
+        $this->assertEquals($today, $harianData['tanggal']);
+        $this->assertEquals(4, $harianData['totalSemua']);
+        $this->assertEquals(1, $harianData['totalTutor']);
+        $this->assertEquals(1, $harianData['totalMurid']);
+        $this->assertEquals(1, $harianData['totalPegawai']);
+        $this->assertEquals(1, $harianData['totalMagang']);
+        $this->assertCount(4, $harianData['records']);
+
+        $resAdmin->assertSee('Tutor Test');
+        $resAdmin->assertSee('Siswa Test 1');
+        $resAdmin->assertSee('Admin Test');
+        $resAdmin->assertSee('Rina Magang');
+
+        // Filter Role = tutor on Admin Harian Tab
+        $resAdminTutorOnly = $this->actingAs($this->admin)->get(route('admin.laporan.index', [
+            'tab' => 'harian',
+            'role_harian' => 'tutor',
+        ]));
+        $resAdminTutorOnly->assertStatus(200);
+        $harianDataFiltered = $resAdminTutorOnly->viewData('harianData');
+        $this->assertCount(1, $harianDataFiltered['records']);
+        $this->assertEquals('tutor', $harianDataFiltered['records']->first()->role_key);
+
+        // Test Kepsek Laporan Harian Tab
+        $resKepsek = $this->actingAs($this->kepsek)->get(route('kepsek.laporan', ['tab' => 'harian']));
+        $resKepsek->assertStatus(200);
+        $resKepsek->assertViewHas('harianData');
+        $kepsekHarian = $resKepsek->viewData('harianData');
+        $this->assertEquals(4, $kepsekHarian['totalSemua']);
+        $resKepsek->assertSee('Tutor Test');
+        $resKepsek->assertSee('Rina Magang');
+
+        // Test PDF Export Harian on Admin & Kepsek
+        $pdfAdmin = $this->actingAs($this->admin)->get(route('admin.laporan.exportPdf', ['tab' => 'harian']));
+        $pdfAdmin->assertStatus(200);
+        $this->assertStringContainsString('application/pdf', $pdfAdmin->headers->get('content-type'));
+
+        $pdfKepsek = $this->actingAs($this->kepsek)->get(route('kepsek.laporan.pdf', ['tab' => 'harian']));
+        $pdfKepsek->assertStatus(200);
+        $this->assertStringContainsString('application/pdf', $pdfKepsek->headers->get('content-type'));
     }
 
     public function test_tutor_and_kbm_report_calculates_duration_and_honor(): void

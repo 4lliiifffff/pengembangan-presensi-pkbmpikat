@@ -27,7 +27,8 @@ class KepsekDashboardController extends Controller
         protected PresensiService $presensiService,
         protected AnalyticsService $analyticsService,
         protected WebPushService $webPushService
-    ) {}
+    ) {
+    }
 
     /* ─────────────────────────────────────────────
      |  DASHBOARD & ANALYTICS
@@ -64,17 +65,17 @@ class KepsekDashboardController extends Controller
         $weekRows = Presensi::whereBetween('tgl_presensi', [$weekStart->toDateString(), $weekEnd->toDateString()])
             ->whereNotNull('jam_selesai')
             ->get(['id', 'tgl_presensi', 'kode_pertemuan', 'is_flat_pertemuan_snapshot', 'foto_mulai'])
-            ->groupBy(fn (Presensi $p) => $p->tgl_presensi instanceof Carbon ? $p->tgl_presensi->toDateString() : substr((string) $p->tgl_presensi, 0, 10));
+            ->groupBy(fn(Presensi $p) => $p->tgl_presensi instanceof Carbon ? $p->tgl_presensi->toDateString() : substr((string) $p->tgl_presensi, 0, 10));
 
         for ($i = 0; $i < 7; $i++) {
             $date = $weekStart->copy()->addDays($i)->toDateString();
             $dayRows = $weekRows->get($date, collect());
             $count = $dayRows->groupBy(function (Presensi $p) {
-                if ($p->is_flat_pertemuan_snapshot || ! empty($p->kode_pertemuan)) {
-                    return 'PRT:'.($p->kode_pertemuan ?: ($p->foto_mulai ?: $p->id));
+                if ($p->is_flat_pertemuan_snapshot || !empty($p->kode_pertemuan)) {
+                    return 'PRT:' . ($p->kode_pertemuan ?: ($p->foto_mulai ?: $p->id));
                 }
 
-                return 'ROW:'.$p->id;
+                return 'ROW:' . $p->id;
             })->count();
 
             $days[] = [
@@ -91,14 +92,14 @@ class KepsekDashboardController extends Controller
             ->limit(25)
             ->get()
             ->groupBy(function (Presensi $p) {
-                if (! empty($p->kode_pertemuan)) {
-                    return 'PRT:'.$p->kode_pertemuan;
+                if (!empty($p->kode_pertemuan)) {
+                    return 'PRT:' . $p->kode_pertemuan;
                 }
                 if ($p->foto_mulai) {
-                    return 'FOTO:'.$p->foto_mulai;
+                    return 'FOTO:' . $p->foto_mulai;
                 }
 
-                return 'ROW:'.$p->id;
+                return 'ROW:' . $p->id;
             })
             ->map(function ($items) {
                 /** @var Presensi $first */
@@ -106,11 +107,11 @@ class KepsekDashboardController extends Controller
                 $names = $items->map(function ($item) {
                     $m = $item->murid ?? $item->siswa;
 
-                    return $m?->nama_murid ?? ($m?->nama_siswa ?? ('Murid #'.($item->murid_id ?? $item->siswa_id)));
+                    return $m?->nama_murid ?? ($m?->nama_siswa ?? ('Murid #' . ($item->murid_id ?? $item->siswa_id)));
                 })->unique()->sort()->values();
 
                 $first->siswa_display = $names->count() > 1
-                    ? $names->implode(', ').' ('.$names->count().' Murid)'
+                    ? $names->implode(', ') . ' (' . $names->count() . ' Murid)'
                     : ($names->first() ?? 'Murid');
 
                 return $first;
@@ -134,14 +135,22 @@ class KepsekDashboardController extends Controller
     }
 
     /* ─────────────────────────────────────────────
-     |  LAPORAN (rekap per tutor)
+     |  LAPORAN (rekap per tutor & hari operasional)
      ───────────────────────────────────────────── */
     public function laporan(Request $request)
     {
-        $bulan = (int) $request->get('bulan', Carbon::now()->month);
-        $tahun = (int) $request->get('tahun', Carbon::now()->year);
+        $activeTab = $request->get('tab', 'harian');
+        $bulan = (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month);
+        $tahun = (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year);
         $tutorId = $request->get('tutor_id') ? (int) $request->get('tutor_id') : null;
         $siswaId = $request->get('murid_id', $request->get('siswa_id')) ? (int) $request->get('murid_id', $request->get('siswa_id')) : null;
+
+        $harianFilters = [
+            'tanggal_operasional' => $request->get('tanggal_operasional', Carbon::now('Asia/Jakarta')->toDateString()),
+            'role_harian' => $request->get('role_harian'),
+            'status_harian' => $request->get('status_harian'),
+        ];
+        $harianData = $this->laporanService->getLaporanHariOperasionalData($harianFilters);
 
         $rekapData = $this->laporanService->getRekapTutorBulanan($bulan, $tahun, $tutorId, $siswaId);
 
@@ -150,23 +159,37 @@ class KepsekDashboardController extends Controller
         $totalHadir = $rekapData['totalHadir'];
         $totalIzin = Presensi::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
             ->whereIn('status', ['izin', 'sakit'])
-            ->when($tutorId, fn ($q) => $q->where('tutor_id', $tutorId))
-            ->when($siswaId, fn ($q) => $q->where('murid_id', $siswaId))
+            ->when($tutorId, fn($q) => $q->where('tutor_id', $tutorId))
+            ->when($siswaId, fn($q) => $q->where('murid_id', $siswaId))
             ->count();
         $totalSesi = $rekapData['totalSesi'];
         $rekapTutor = $rekapData['rekapTutor'];
         $totalTutorAktif = $rekapData['totalTutorAktif'];
 
-        $tahunOptions = range(Carbon::now()->year, Carbon::now()->year - 3);
+        $tahunOptions = range(Carbon::now('Asia/Jakarta')->year, Carbon::now('Asia/Jakarta')->year - 3);
 
         $allTutors = Tutor::orderBy('nama_lengkap')->get();
         $allSiswas = Siswa::orderBy('nama_murid')->get();
         $allMurids = $allSiswas;
 
         return view('kepsek.laporan', compact(
-            'rekapTutor', 'totalHadir', 'totalIzin', 'totalSesi',
-            'totalTutorAktif', 'startDate', 'endDate',
-            'bulan', 'tahun', 'tahunOptions', 'allTutors', 'allSiswas', 'allMurids', 'tutorId', 'siswaId'
+            'activeTab',
+            'harianData',
+            'rekapTutor',
+            'totalHadir',
+            'totalIzin',
+            'totalSesi',
+            'totalTutorAktif',
+            'startDate',
+            'endDate',
+            'bulan',
+            'tahun',
+            'tahunOptions',
+            'allTutors',
+            'allSiswas',
+            'allMurids',
+            'tutorId',
+            'siswaId'
         ));
     }
 
@@ -175,10 +198,17 @@ class KepsekDashboardController extends Controller
      ───────────────────────────────────────────── */
     public function exportPdf(Request $request)
     {
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $tab = $request->get('tab', 'rekap');
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
         $tutorId = $request->get('tutor_id') ? (int) $request->get('tutor_id') : null;
         $siswaId = $request->get('murid_id', $request->get('siswa_id')) ? (int) $request->get('murid_id', $request->get('siswa_id')) : null;
+
+        $harianData = $this->laporanService->getLaporanHariOperasionalData([
+            'tanggal_operasional' => $request->get('tanggal_operasional', Carbon::now('Asia/Jakarta')->toDateString()),
+            'role_harian' => $request->get('role_harian'),
+            'status_harian' => $request->get('status_harian'),
+        ]);
 
         $rekapData = $this->laporanService->getRekapTutorBulanan($bulan, $tahun, $tutorId, $siswaId);
 
@@ -193,11 +223,20 @@ class KepsekDashboardController extends Controller
         $tanggalCetak = Carbon::now('Asia/Jakarta');
 
         $pdf = Pdf::loadView('kepsek.laporan_pdf', compact(
-            'rekapTutor', 'totalHadir', 'totalSesi', 'totalTutorAktif',
-            'startDate', 'endDate', 'tanggalCetak'
+            'tab',
+            'harianData',
+            'rekapTutor',
+            'totalHadir',
+            'totalSesi',
+            'totalTutorAktif',
+            'startDate',
+            'endDate',
+            'tanggalCetak'
         ))->setPaper('a4', 'portrait');
 
-        $filename = 'Rekap_Kehadiran_Tutor_'.$startDate->format('Y_m').'.pdf';
+        $filename = $tab === 'harian'
+            ? 'Laporan_Presensi_Harian_PKBM_Pikat_' . str_replace('-', '', $harianData['tanggal']) . '.pdf'
+            : 'Rekap_Kehadiran_Tutor_' . $startDate->format('Y_m') . '.pdf';
 
         return $pdf->download($filename);
     }
@@ -226,10 +265,10 @@ class KepsekDashboardController extends Controller
         if ($request->filled('cari')) {
             $cari = $request->cari;
             $query->where(function ($q) use ($cari) {
-                $q->whereHas('tutor', fn ($t) => $t->where('nama_lengkap', 'like', "%{$cari}%"))
-                    ->orWhereHas('murid', fn ($m) => $m->where('nama_murid', 'like', "%{$cari}%"))
-                    ->orWhereHas('siswa', fn ($s) => $s->where('nama_murid', 'like', "%{$cari}%"))
-                    ->orWhereHas('user', fn ($u) => $u->where('nama_lengkap', 'like', "%{$cari}%")->orWhere('nik', 'like', "%{$cari}%"))
+                $q->whereHas('tutor', fn($t) => $t->where('nama_lengkap', 'like', "%{$cari}%"))
+                    ->orWhereHas('murid', fn($m) => $m->where('nama_murid', 'like', "%{$cari}%"))
+                    ->orWhereHas('siswa', fn($s) => $s->where('nama_murid', 'like', "%{$cari}%"))
+                    ->orWhereHas('user', fn($u) => $u->where('nama_lengkap', 'like', "%{$cari}%")->orWhere('nik', 'like', "%{$cari}%"))
                     ->orWhere('alasan', 'like', "%{$cari}%");
             });
         }
@@ -245,11 +284,11 @@ class KepsekDashboardController extends Controller
     {
         $result = DB::transaction(function () use ($request, $id) {
             $item = PengajuanLupaLapor::where('id', $id)->lockForUpdate()->firstOrFail();
-            if (! in_array($item->status, ['pending', 'menunggu'], true)) {
+            if (!in_array($item->status, ['pending', 'menunggu'], true)) {
                 return ['already_processed' => true, 'item' => $item, 'is_magang' => false];
             }
 
-            if ($item->role === 'magang' || ! $item->tutor_id) {
+            if ($item->role === 'magang' || !$item->tutor_id) {
                 $item->status = 'disetujui';
                 $item->catatan_kepsek = $request->input('catatan_kepsek', 'Pengajuan disetujui oleh Kepala Sekolah');
                 $item->verifikator_id = auth()->id();
@@ -287,7 +326,7 @@ class KepsekDashboardController extends Controller
                 status: 'hadir',
                 jamMulai: $item->jam_mulai,
                 jamSelesai: $item->jam_selesai,
-                materi: 'Pengajuan Lupa Lapor Disetujui: '.$item->alasan,
+                materi: 'Pengajuan Lupa Lapor Disetujui: ' . $item->alasan,
                 pengajuanLupaLaporId: $item->id
             );
 
@@ -305,7 +344,7 @@ class KepsekDashboardController extends Controller
             if ($item->user_id) {
                 $this->webPushService->sendToUser($item->user_id, [
                     'title' => '✅ Pengajuan Lupa Lapor Magang Disetujui',
-                    'body' => 'Pengajuan kehadiran retroaktif Anda untuk tanggal '.$item->tanggal.' telah disahkan oleh Kepala Sekolah.',
+                    'body' => 'Pengajuan kehadiran retroaktif Anda untuk tanggal ' . $item->tanggal . ' telah disahkan oleh Kepala Sekolah.',
                     'url' => route('magang.lupa-lapor'),
                 ]);
             }
@@ -318,7 +357,7 @@ class KepsekDashboardController extends Controller
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
                 'title' => '✅ Pengajuan Lupa Lapor Disetujui',
-                'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal '.$item->tanggal.' telah disetujui oleh Kepala Sekolah.',
+                'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal ' . $item->tanggal . ' telah disetujui oleh Kepala Sekolah.',
                 'url' => route('tutor.lupa-lapor'),
             ]);
         }
@@ -330,7 +369,7 @@ class KepsekDashboardController extends Controller
     {
         $result = DB::transaction(function () use ($request, $id) {
             $item = PengajuanLupaLapor::where('id', $id)->lockForUpdate()->firstOrFail();
-            if (! in_array($item->status, ['pending', 'menunggu'], true)) {
+            if (!in_array($item->status, ['pending', 'menunggu'], true)) {
                 return ['already_processed' => true, 'item' => $item];
             }
 
@@ -349,11 +388,11 @@ class KepsekDashboardController extends Controller
         /** @var PengajuanLupaLapor $item */
         $item = $result['item'];
 
-        if ($item->role === 'magang' || ! $item->tutor_id) {
+        if ($item->role === 'magang' || !$item->tutor_id) {
             if ($item->user_id) {
                 $this->webPushService->sendToUser($item->user_id, [
                     'title' => '❌ Pengajuan Lupa Lapor Magang Ditolak',
-                    'body' => 'Pengajuan kehadiran Anda untuk tanggal '.$item->tanggal.' ditolak oleh Kepala Sekolah. Catatan: '.$item->catatan_kepsek,
+                    'body' => 'Pengajuan kehadiran Anda untuk tanggal ' . $item->tanggal . ' ditolak oleh Kepala Sekolah. Catatan: ' . $item->catatan_kepsek,
                     'url' => route('magang.lupa-lapor'),
                 ]);
             }
@@ -366,7 +405,7 @@ class KepsekDashboardController extends Controller
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
                 'title' => '❌ Pengajuan Lupa Lapor Ditolak',
-                'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal '.$item->tanggal.' ditolak. Catatan: '.$item->catatan_kepsek,
+                'body' => 'Pengajuan Lupa Lapor Anda untuk tanggal ' . $item->tanggal . ' ditolak. Catatan: ' . $item->catatan_kepsek,
                 'url' => route('tutor.lupa-lapor'),
             ]);
         }
@@ -413,8 +452,8 @@ class KepsekDashboardController extends Controller
         if ($request->filled('cari')) {
             $cari = $request->cari;
             $query->where(function ($q) use ($cari) {
-                $q->whereHas('tutor', fn ($t) => $t->where('nama_lengkap', 'like', "%{$cari}%"))
-                    ->orWhereHas('user', fn ($u) => $u->where('nama_lengkap', 'like', "%{$cari}%"));
+                $q->whereHas('tutor', fn($t) => $t->where('nama_lengkap', 'like', "%{$cari}%"))
+                    ->orWhereHas('user', fn($u) => $u->where('nama_lengkap', 'like', "%{$cari}%"));
             });
         }
 
@@ -429,7 +468,7 @@ class KepsekDashboardController extends Controller
     {
         $result = DB::transaction(function () use ($request, $id) {
             $item = PengajuanIzinSakit::where('id', $id)->lockForUpdate()->firstOrFail();
-            if (! in_array($item->status, ['pending', 'menunggu'], true)) {
+            if (!in_array($item->status, ['pending', 'menunggu'], true)) {
                 return ['already_processed' => true, 'item' => $item];
             }
 
@@ -453,33 +492,33 @@ class KepsekDashboardController extends Controller
         if ($item->is_magang) {
             if ($item->user_id) {
                 $this->webPushService->sendToUser($item->user_id, [
-                    'title' => '✅ Pengajuan '.ucfirst($item->jenis).' Disetujui',
-                    'body' => 'Pengajuan '.$item->jenis.' Anda untuk tanggal '.$item->tgl_mulai.' telah disetujui oleh Kepala Sekolah.',
+                    'title' => '✅ Pengajuan ' . ucfirst($item->jenis) . ' Disetujui',
+                    'body' => 'Pengajuan ' . $item->jenis . ' Anda untuk tanggal ' . $item->tgl_mulai . ' telah disetujui oleh Kepala Sekolah.',
                     'url' => route('magang.pengajuan-izin'),
                 ]);
             }
 
-            return back()->with('success', 'Pengajuan '.ucfirst($item->jenis).' magang disetujui & rekap kehadiran diperbarui.');
+            return back()->with('success', 'Pengajuan ' . ucfirst($item->jenis) . ' magang disetujui & rekap kehadiran diperbarui.');
         }
 
         // Kirim Web Push Notification ke Tutor
         $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
-                'title' => '✅ Pengajuan '.ucfirst($item->jenis).' Disetujui',
-                'body' => 'Pengajuan '.$item->jenis.' Anda untuk tanggal '.$item->tgl_mulai.' telah disetujui oleh Kepala Sekolah.',
+                'title' => '✅ Pengajuan ' . ucfirst($item->jenis) . ' Disetujui',
+                'body' => 'Pengajuan ' . $item->jenis . ' Anda untuk tanggal ' . $item->tgl_mulai . ' telah disetujui oleh Kepala Sekolah.',
                 'url' => route('tutor.pengajuan-izin'),
             ]);
         }
 
-        return back()->with('success', 'Pengajuan '.ucfirst($item->jenis).' disetujui & data presensi disinkronkan.');
+        return back()->with('success', 'Pengajuan ' . ucfirst($item->jenis) . ' disetujui & data presensi disinkronkan.');
     }
 
     public function tolakPengajuanIzin(Request $request, int $id)
     {
         $result = DB::transaction(function () use ($request, $id) {
             $item = PengajuanIzinSakit::where('id', $id)->lockForUpdate()->firstOrFail();
-            if (! in_array($item->status, ['pending', 'menunggu'], true)) {
+            if (!in_array($item->status, ['pending', 'menunggu'], true)) {
                 return ['already_processed' => true, 'item' => $item];
             }
 
@@ -501,26 +540,26 @@ class KepsekDashboardController extends Controller
         if ($item->is_magang) {
             if ($item->user_id) {
                 $this->webPushService->sendToUser($item->user_id, [
-                    'title' => '❌ Pengajuan '.ucfirst($item->jenis).' Ditolak',
-                    'body' => 'Pengajuan '.$item->jenis.' Anda telah ditolak. Catatan: '.$item->catatan_verifikasi,
+                    'title' => '❌ Pengajuan ' . ucfirst($item->jenis) . ' Ditolak',
+                    'body' => 'Pengajuan ' . $item->jenis . ' Anda telah ditolak. Catatan: ' . $item->catatan_verifikasi,
                     'url' => route('magang.pengajuan-izin'),
                 ]);
             }
 
-            return back()->with('warning', 'Pengajuan '.ucfirst($item->jenis).' magang ditolak.');
+            return back()->with('warning', 'Pengajuan ' . ucfirst($item->jenis) . ' magang ditolak.');
         }
 
         // Kirim Web Push Notification ke Tutor
         $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
-                'title' => '❌ Pengajuan '.ucfirst($item->jenis).' Ditolak',
-                'body' => 'Pengajuan '.$item->jenis.' Anda telah ditolak. Catatan: '.$item->catatan_verifikasi,
+                'title' => '❌ Pengajuan ' . ucfirst($item->jenis) . ' Ditolak',
+                'body' => 'Pengajuan ' . $item->jenis . ' Anda telah ditolak. Catatan: ' . $item->catatan_verifikasi,
                 'url' => route('tutor.pengajuan-izin'),
             ]);
         }
 
-        return back()->with('warning', 'Pengajuan '.ucfirst($item->jenis).' ditolak.');
+        return back()->with('warning', 'Pengajuan ' . ucfirst($item->jenis) . ' ditolak.');
     }
 
     public function destroyPengajuanIzin(int $id)
@@ -589,8 +628,16 @@ class KepsekDashboardController extends Controller
             ->get();
 
         return view('kepsek.presensi', compact(
-            'presensi', 'karyawanPresensi', 'startDateStr', 'endDateStr',
-            'tutors', 'siswas', 'murids', 'tutorId', 'siswaId', 'statusFilter'
+            'presensi',
+            'karyawanPresensi',
+            'startDateStr',
+            'endDateStr',
+            'tutors',
+            'siswas',
+            'murids',
+            'tutorId',
+            'siswaId',
+            'statusFilter'
         ));
     }
 
@@ -604,11 +651,11 @@ class KepsekDashboardController extends Controller
             ->get(['id', 'kode_pertemuan', 'is_flat_pertemuan_snapshot', 'foto_mulai']);
 
         return $rows->groupBy(function (Presensi $p) {
-            if ($p->is_flat_pertemuan_snapshot || ! empty($p->kode_pertemuan)) {
-                return 'PRT:'.($p->kode_pertemuan ?: ($p->foto_mulai ?: $p->id));
+            if ($p->is_flat_pertemuan_snapshot || !empty($p->kode_pertemuan)) {
+                return 'PRT:' . ($p->kode_pertemuan ?: ($p->foto_mulai ?: $p->id));
             }
 
-            return 'ROW:'.$p->id;
+            return 'ROW:' . $p->id;
         })->count();
     }
 

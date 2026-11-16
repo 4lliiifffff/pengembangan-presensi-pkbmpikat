@@ -234,11 +234,71 @@
     {{-- Header --}}
     <div class="header">
         <div class="header-badge">PKBM Pintar Berbakat Bandung</div>
-        <h1>Rekap Kehadiran Tutor</h1>
-        <p>Periode: {{ $startDate->translatedFormat('d F Y') }} &ndash; {{ $endDate->translatedFormat('d F Y') }}</p>
+        @if(($tab ?? 'rekap') === 'harian')
+            <h1>Laporan Presensi Hari Operasional</h1>
+            <p>Hari Operasional: {{ $harianData['tanggalLabel'] ?? '' }}</p>
+        @else
+            <h1>Rekap Kehadiran Tutor</h1>
+            <p>Periode: {{ $startDate->translatedFormat('d F Y') }} &ndash; {{ $endDate->translatedFormat('d F Y') }}</p>
+        @endif
         <p>Dicetak: {{ $tanggalCetak->translatedFormat('d F Y, H:i') }} WIB</p>
     </div>
 
+    @if(($tab ?? 'rekap') === 'harian')
+        <table style="margin-bottom:20px;">
+            <tr>
+                <td style="width:24%;border:1px solid #e5e7eb;border-radius:8px;padding:10px;text-align:center;background:#f8fbff;">
+                    <div style="font-size:18px;font-weight:bold;color:#1A73E8;">{{ $harianData['totalSemua'] ?? 0 }}</div>
+                    <div style="font-size:8px;color:#64748b;text-transform:uppercase;font-weight:bold;">Total Presensi</div>
+                </td>
+                <td style="width:24%;border:1px solid #e5e7eb;border-radius:8px;padding:10px;text-align:center;background:#f8fbff;">
+                    <div style="font-size:18px;font-weight:bold;color:#16a34a;">{{ $harianData['totalTutor'] ?? 0 }}</div>
+                    <div style="font-size:8px;color:#64748b;text-transform:uppercase;font-weight:bold;">Tutor KBM</div>
+                </td>
+                <td style="width:24%;border:1px solid #e5e7eb;border-radius:8px;padding:10px;text-align:center;background:#f8fbff;">
+                    <div style="font-size:18px;font-weight:bold;color:#0284c7;">{{ $harianData['totalMurid'] ?? 0 }}</div>
+                    <div style="font-size:8px;color:#64748b;text-transform:uppercase;font-weight:bold;">Murid Mandiri</div>
+                </td>
+                <td style="width:24%;border:1px solid #e5e7eb;border-radius:8px;padding:10px;text-align:center;background:#f8fbff;">
+                    <div style="font-size:18px;font-weight:bold;color:#7c3aed;">{{ ($harianData['totalPegawai'] ?? 0) + ($harianData['totalMagang'] ?? 0) }}</div>
+                    <div style="font-size:8px;color:#64748b;text-transform:uppercase;font-weight:bold;">Pegawai &amp; Magang</div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="section-title">Daftar Kehadiran Pengguna ({{ $harianData['tanggalLabel'] ?? '' }})</div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th style="width:5%;">No</th>
+                    <th style="width:25%;">Nama Pengguna</th>
+                    <th style="width:15%;">Peran</th>
+                    <th style="width:25%;">Aktivitas / Kelas / Instansi</th>
+                    <th class="center" style="width:15%;">Masuk - Pulang</th>
+                    <th class="center" style="width:15%;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse(($harianData['records'] ?? collect()) as $i => $row)
+                    <tr>
+                        <td class="center">{{ $i + 1 }}</td>
+                        <td style="font-weight:bold;">{{ $row->nama }}</td>
+                        <td>{{ $row->role_label }}</td>
+                        <td style="color:#64748b;">{{ $row->sub_info }}</td>
+                        <td class="center" style="font-weight:bold;">{{ $row->jam_masuk }} - {{ $row->jam_pulang }}</td>
+                        <td class="center" style="color:#16a34a;font-weight:bold;">{{ $row->status_label }}</td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="center" style="color:#94a3b8;padding:20px;">
+                            Tidak ada data presensi pada hari operasional ini.
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    @else
     {{-- Summary --}}
     <table style="margin-bottom:20px;">
         <tr>
@@ -290,6 +350,7 @@
             @endforelse
         </tbody>
     </table>
+    @endif
 
     {{-- Tanda Tangan --}}
     <div style="text-align:right;margin-top:20px;">

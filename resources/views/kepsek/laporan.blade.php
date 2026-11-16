@@ -27,9 +27,15 @@
             <div class="laporanHeaderCard">
                 <div class="laporanHeaderInfo">
                     <div class="laporanHeaderLabel">LAPORAN OPERASIONAL AKADEMIK</div>
-                    <h1 class="laporanHeaderTitle">Laporan Presensi &amp; KBM Tutor</h1>
-                    <div class="laporanHeaderSub">Periode: {{ $namaBulan[$bulan] ?? 'Semua' }} {{ $tahun }}</div>
-                    <p class="laporanHeaderDesc">Monitoring log kehadiran, moda pembelajaran, dan jam mengajar tutor.</p>
+                    <h1 class="laporanHeaderTitle">Laporan Presensi &amp; KBM PKBM Pikat</h1>
+                    <div class="laporanHeaderSub">
+                        @if(($activeTab ?? 'harian') === 'harian')
+                            Hari Operasional: {{ $harianData['tanggalLabel'] ?? '' }}
+                        @else
+                            Periode: {{ $namaBulan[$bulan] ?? 'Semua' }} {{ $tahun }}
+                        @endif
+                    </div>
+                    <p class="laporanHeaderDesc">Monitoring log kehadiran harian lintas peran (Tutor, Murid, Pegawai, Magang) dan rekap kinerja bulanan tutor.</p>
                 </div>
                 <div class="laporanHeaderActions">
                     <a href="{{ route('kepsek.payroll.index', ['bulan' => $bulan, 'tahun' => $tahun]) }}"
@@ -41,6 +47,237 @@
             </div>
         </div>
 
+        {{-- ── Navigasi Tab Laporan Kepala Sekolah ── --}}
+        <div class="laporanNavTabsWrapper">
+            <div class="laporanNavTabs">
+                <a href="{{ route('kepsek.laporan', ['tab' => 'harian']) }}" class="laporanTabBtn {{ ($activeTab ?? 'harian') === 'harian' ? 'active' : '' }}">
+                    <ion-icon name="today-outline"></ion-icon>
+                    <span>Hari Operasional ({{ $harianData['hariNama'] ?? 'Hari Ini' }})</span>
+                    <span class="tabBadge">{{ $harianData['totalSemua'] ?? 0 }}</span>
+                </a>
+                <a href="{{ route('kepsek.laporan', ['tab' => 'rekap', 'bulan' => $bulan, 'tahun' => $tahun]) }}" class="laporanTabBtn {{ ($activeTab ?? 'harian') !== 'harian' ? 'active' : '' }}">
+                    <ion-icon name="bar-chart-outline"></ion-icon>
+                    <span>Rekap Bulanan Tutor</span>
+                    <span class="tabBadge">{{ $totalTutorAktif }} Tutor</span>
+                </a>
+            </div>
+        </div>
+
+        @if(($activeTab ?? 'harian') === 'harian')
+            {{-- ── Quick Role Filter Chips (Hari Operasional) ── --}}
+            @php
+                $curRoleHarian = request('role_harian', '');
+            @endphp
+            <div class="filterChipsBar">
+                <a href="{{ route('kepsek.laporan', array_merge(request()->query(), ['tab' => 'harian', 'role_harian' => null])) }}"
+                   class="filterChip {{ empty($curRoleHarian) ? 'active' : '' }}">
+                    <ion-icon name="people-outline"></ion-icon>
+                    <span>Semua Peran</span>
+                    <span class="filterChipBadge">{{ $harianData['totalSemua'] ?? 0 }}</span>
+                </a>
+                <a href="{{ route('kepsek.laporan', array_merge(request()->query(), ['tab' => 'harian', 'role_harian' => 'tutor'])) }}"
+                   class="filterChip {{ $curRoleHarian === 'tutor' ? 'active' : '' }}">
+                    <ion-icon name="school-outline"></ion-icon>
+                    <span>Tutor KBM</span>
+                    <span class="filterChipBadge">{{ $harianData['totalTutor'] ?? 0 }}</span>
+                </a>
+                <a href="{{ route('kepsek.laporan', array_merge(request()->query(), ['tab' => 'harian', 'role_harian' => 'murid'])) }}"
+                   class="filterChip {{ $curRoleHarian === 'murid' ? 'active' : '' }}">
+                    <ion-icon name="person-outline"></ion-icon>
+                    <span>Murid Mandiri</span>
+                    <span class="filterChipBadge">{{ $harianData['totalMurid'] ?? 0 }}</span>
+                </a>
+                <a href="{{ route('kepsek.laporan', array_merge(request()->query(), ['tab' => 'harian', 'role_harian' => 'pegawai'])) }}"
+                   class="filterChip {{ $curRoleHarian === 'pegawai' ? 'active' : '' }}">
+                    <ion-icon name="briefcase-outline"></ion-icon>
+                    <span>Pegawai &amp; Pimpinan</span>
+                    <span class="filterChipBadge">{{ $harianData['totalPegawai'] ?? 0 }}</span>
+                </a>
+                <a href="{{ route('kepsek.laporan', array_merge(request()->query(), ['tab' => 'harian', 'role_harian' => 'magang'])) }}"
+                   class="filterChip {{ $curRoleHarian === 'magang' ? 'active' : '' }}">
+                    <ion-icon name="id-card-outline"></ion-icon>
+                    <span>Mahasiswa Magang</span>
+                    <span class="filterChipBadge">{{ $harianData['totalMagang'] ?? 0 }}</span>
+                </a>
+            </div>
+
+            {{-- ── Filter Card Hari Operasional ── --}}
+            <div class="laporanFilterCard">
+                <div class="laporanFilterHeaderMobile">
+                    <div class="filterMobileSummary">
+                        <span class="filterMobileIcon"><ion-icon name="today-outline"></ion-icon></span>
+                        <div class="filterMobileTexts">
+                            <span class="filterMobileTitle">Filter Hari Operasional</span>
+                            <span class="filterMobileSub">{{ $harianData['tanggalLabel'] ?? '' }}</span>
+                        </div>
+                    </div>
+                    <button type="button" class="btnToggleFilterMobile" id="btnToggleKepsekFilter" aria-expanded="false">
+                        <span class="filterToggleText" id="kepsekFilterToggleText">Buka Filter</span>
+                        <ion-icon name="chevron-down-outline" class="filterToggleIcon" id="kepsekFilterToggleIcon"></ion-icon>
+                    </button>
+                </div>
+                <form method="GET" action="{{ route('kepsek.laporan') }}" class="laporanFilterFormBody" id="kepsekFilterForm">
+                    <input type="hidden" name="tab" value="harian">
+                    <div class="laporanFilterGrid">
+                        <div class="filterField">
+                            <label class="filterFieldLabel">Tanggal Operasional</label>
+                            <input type="date" name="tanggal_operasional" value="{{ $harianData['tanggal'] ?? \Carbon\Carbon::now('Asia/Jakarta')->toDateString() }}" class="profileInput" onchange="this.form.submit()">
+                        </div>
+                        <div class="filterField">
+                            <label class="filterFieldLabel">Kategori Peran</label>
+                            <select name="role_harian" class="filterSelect" onchange="this.form.submit()">
+                                <option value="">Semua Peran ({{ $harianData['totalSemua'] ?? 0 }})</option>
+                                <option value="tutor" {{ $curRoleHarian === 'tutor' ? 'selected' : '' }}>Tutor KBM ({{ $harianData['totalTutor'] ?? 0 }})</option>
+                                <option value="murid" {{ $curRoleHarian === 'murid' ? 'selected' : '' }}>Murid Mandiri ({{ $harianData['totalMurid'] ?? 0 }})</option>
+                                <option value="pegawai" {{ $curRoleHarian === 'pegawai' ? 'selected' : '' }}>Pegawai &amp; Pimpinan ({{ $harianData['totalPegawai'] ?? 0 }})</option>
+                                <option value="magang" {{ $curRoleHarian === 'magang' ? 'selected' : '' }}>Mahasiswa Magang ({{ $harianData['totalMagang'] ?? 0 }})</option>
+                            </select>
+                        </div>
+                        <div class="filterField">
+                            <label class="filterFieldLabel">Status Presensi</label>
+                            <select name="status_harian" class="filterSelect" onchange="this.form.submit()">
+                                <option value="">Semua Status</option>
+                                <option value="selesai" {{ request('status_harian') === 'selesai' ? 'selected' : '' }}>Hadir / Selesai</option>
+                                <option value="proses" {{ request('status_harian') === 'proses' ? 'selected' : '' }}>Sedang Berjalan / Mengajar</option>
+                                <option value="izin" {{ request('status_harian') === 'izin' ? 'selected' : '' }}>Izin / Sakit</option>
+                            </select>
+                        </div>
+                        <div class="filter-actions-full">
+                            <button type="submit" class="btn-filter-primary">
+                                <ion-icon name="search-outline"></ion-icon> Tampilkan
+                            </button>
+                            <a href="{{ route('kepsek.laporan.pdf', ['tab' => 'harian', 'tanggal_operasional' => $harianData['tanggal'] ?? '', 'role_harian' => $curRoleHarian, 'status_harian' => request('status_harian')]) }}"
+                                class="btn-filter-danger" target="_blank">
+                                <ion-icon name="download-outline"></ion-icon> Ekspor PDF Harian
+                            </a>
+                            <a href="{{ route('kepsek.laporan', ['tab' => 'harian']) }}" class="btn-filter-reset">
+                                Hari Ini ({{ \Carbon\Carbon::now('Asia/Jakarta')->locale('id')->isoFormat('dddd') }})
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            {{-- ── Summary Stats Hari Operasional ── --}}
+            <div class="statRow">
+                <div class="statCard">
+                    <div class="statNum green">{{ $harianData['totalTutor'] ?? 0 }}</div>
+                    <div class="statLabel">Tutor KBM Hadir</div>
+                </div>
+                <div class="statCard">
+                    <div class="statNum blue">{{ $harianData['totalMurid'] ?? 0 }}</div>
+                    <div class="statLabel">Murid Mandiri</div>
+                </div>
+                <div class="statCard">
+                    <div class="statNum purple">{{ ($harianData['totalPegawai'] ?? 0) + ($harianData['totalMagang'] ?? 0) }}</div>
+                    <div class="statLabel">Pegawai &amp; Magang</div>
+                </div>
+            </div>
+
+            <div class="sectionRow flex-between flex-wrap gap-2">
+                <div>
+                    <h2>Daftar Pengguna Sudah Presensi — Hari {{ $harianData['hariNama'] ?? '' }}</h2>
+                    <div class="text-xs text-muted">
+                        Hari Operasional: <b>{{ $harianData['tanggalLabel'] ?? '' }}</b>
+                    </div>
+                </div>
+                <span class="badgeCount">{{ ($harianData['records'] ?? collect())->count() }} Pengguna</span>
+            </div>
+
+            {{-- Desktop Table Hari Operasional (Kepsek) --}}
+            <div class="table-responsive-desktop">
+                <div class="tableContainer m-0 mb-4 rounded-xl border-base">
+                    <table class="laporanTable">
+                        <thead>
+                            <tr>
+                                <th class="table-col-num">NO</th>
+                                <th>NAMA PENGGUNA</th>
+                                <th>PERAN</th>
+                                <th>RINCIAN AKTIVITAS / KELAS / INSTANSI</th>
+                                <th>MODA &amp; TITIK LOKASI</th>
+                                <th>MASUK - PULANG</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse(($harianData['records'] ?? collect()) as $index => $row)
+                                <tr>
+                                    <td class="p-3 font-bold text-muted">{{ $index + 1 }}</td>
+                                    <td class="font-bold text-dark">{{ $row->nama }}</td>
+                                    <td>
+                                        <span class="badge text-xs font-bold {{ $row->role_badge_class }}">
+                                            {{ $row->role_label }}
+                                        </span>
+                                    </td>
+                                    <td class="font-semibold text-dark">{{ $row->sub_info }}</td>
+                                    <td>
+                                        <div class="font-semibold text-dark">{{ $row->moda_info }}</div>
+                                        <div class="text-xs text-muted">{{ $row->titik_nama }}</div>
+                                    </td>
+                                    <td class="white-space-nowrap font-bold">
+                                        <span class="text-success">{{ $row->jam_masuk }}</span> &bull; <span class="text-primary">{{ $row->jam_pulang }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge text-xs font-bold {{ $row->status_badge_class }}">
+                                            {{ $row->status_label }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="table-empty-cell">
+                                        <div class="tableEmptyState">
+                                            <div class="tableEmptyIconWrap"><ion-icon name="today-outline"></ion-icon></div>
+                                            <div class="tableEmptyTitle">Belum Ada Presensi Hari {{ $harianData['hariNama'] ?? 'Ini' }}</div>
+                                            <div class="tableEmptyDesc">Belum ada pengguna yang tercatat melakukan presensi pada {{ $harianData['tanggalLabel'] ?? 'hari ini' }}.</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {{-- Mobile Card List Hari Operasional (Kepsek) --}}
+            <div class="mobile-card-list">
+                @forelse(($harianData['records'] ?? collect()) as $row)
+                    <div class="data-mobile-card">
+                        <div class="dmc-header">
+                            <div>
+                                <h3 class="dmc-title">{{ $row->nama }}</h3>
+                                <div class="dmc-subtitle">{{ $row->sub_info }}</div>
+                            </div>
+                            <span class="badge text-xs font-bold {{ $row->role_badge_class }}">
+                                {{ $row->role_label }}
+                            </span>
+                        </div>
+                        <div class="dmc-grid">
+                            <div class="dmc-field">
+                                <div class="dmc-label">Masuk &bull; Pulang</div>
+                                <div class="dmc-value font-bold">
+                                    <span class="text-success">{{ $row->jam_masuk }}</span> &bull; <span class="text-primary">{{ $row->jam_pulang }}</span>
+                                </div>
+                            </div>
+                            <div class="dmc-field">
+                                <div class="dmc-label">Status &amp; Lokasi</div>
+                                <div class="dmc-value">
+                                    <span class="badge text-xs font-bold {{ $row->status_badge_class }}">
+                                        {{ $row->status_label }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="tableEmptyCard">
+                        <div class="tableEmptyIconWrap"><ion-icon name="today-outline"></ion-icon></div>
+                        <div class="tableEmptyTitle">Belum Ada Presensi Hari {{ $harianData['hariNama'] ?? 'Ini' }}</div>
+                        <div class="tableEmptyDesc">Belum ada rekaman kehadiran pada {{ $harianData['tanggalLabel'] ?? 'hari ini' }}.</div>
+                    </div>
+                @endforelse
+            </div>
+        @else
         {{-- Quick Filter Chips Bar --}}
         @php
             $currentMonth = \Carbon\Carbon::now('Asia/Jakarta')->month;
@@ -49,17 +286,17 @@
             $prev2 = \Carbon\Carbon::now('Asia/Jakarta')->subMonths(2);
         @endphp
         <div class="filterChipsBar">
-            <a href="{{ route('kepsek.laporan', array_merge(request()->except(['bulan', 'tahun']), ['bulan' => $currentMonth, 'tahun' => $currentYear])) }}"
+            <a href="{{ route('kepsek.laporan', array_merge(request()->except(['bulan', 'tahun']), ['tab' => 'rekap', 'bulan' => $currentMonth, 'tahun' => $currentYear])) }}"
                class="filterChip {{ ($bulan == $currentMonth && $tahun == $currentYear) ? 'active' : '' }}">
                 <ion-icon name="calendar-outline"></ion-icon>
                 <span>Bulan Ini ({{ $namaBulan[$currentMonth] ?? '' }})</span>
             </a>
-            <a href="{{ route('kepsek.laporan', array_merge(request()->except(['bulan', 'tahun']), ['bulan' => $prev1->month, 'tahun' => $prev1->year])) }}"
+            <a href="{{ route('kepsek.laporan', array_merge(request()->except(['bulan', 'tahun']), ['tab' => 'rekap', 'bulan' => $prev1->month, 'tahun' => $prev1->year])) }}"
                class="filterChip {{ ($bulan == $prev1->month && $tahun == $prev1->year) ? 'active' : '' }}">
                 <ion-icon name="time-outline"></ion-icon>
                 <span>Bulan Lalu ({{ $namaBulan[$prev1->month] ?? '' }})</span>
             </a>
-            <a href="{{ route('kepsek.laporan', array_merge(request()->except(['bulan', 'tahun']), ['bulan' => $prev2->month, 'tahun' => $prev2->year])) }}"
+            <a href="{{ route('kepsek.laporan', array_merge(request()->except(['bulan', 'tahun']), ['tab' => 'rekap', 'bulan' => $prev2->month, 'tahun' => $prev2->year])) }}"
                class="filterChip {{ ($bulan == $prev2->month && $tahun == $prev2->year) ? 'active' : '' }}">
                 <ion-icon name="calendar-number-outline"></ion-icon>
                 <span>{{ $namaBulan[$prev2->month] ?? '' }} {{ $prev2->year }}</span>
@@ -82,6 +319,7 @@
                 </button>
             </div>
             <form method="GET" action="{{ route('kepsek.laporan') }}" class="laporanFilterFormBody" id="kepsekFilterForm">
+                <input type="hidden" name="tab" value="rekap">
                 <div class="laporanFilterGrid">
                     <div class="filterField">
                         <label class="filterFieldLabel">Bulan</label>
@@ -133,7 +371,7 @@
                                 <ion-icon name="download-outline"></ion-icon> Ekspor PDF
                             </a>
                         @endif
-                        <a href="{{ route('kepsek.laporan') }}" class="btn-filter-reset">
+                        <a href="{{ route('kepsek.laporan', ['tab' => 'rekap']) }}" class="btn-filter-reset">
                             Reset
                         </a>
 
@@ -238,6 +476,7 @@
                     UNDUH DOKUMEN LAPORAN LENGKAP (PDF)
                 </a>
             </div>
+        @endif
         @endif
     </div>
 

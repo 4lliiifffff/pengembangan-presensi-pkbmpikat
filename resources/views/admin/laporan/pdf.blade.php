@@ -149,6 +149,7 @@
     <div class="report-title-box">
         @php
             $judul = match($tab) {
+                'harian' => 'LAPORAN PRESENSI HARI OPERASIONAL LINTAS PERAN',
                 'murid', 'siswa' => 'LAPORAN REKAPITULASI PRESENSI MANDIRI MURID',
                 'pegawai' => 'LAPORAN PRESENSI PEGAWAI, STAF & PIMPINAN',
                 'magang' => 'LAPORAN PRESENSI MAHASISWA MAGANG & SISWA PKL',
@@ -159,7 +160,9 @@
         @endphp
         <div class="report-title">{{ $judul }}</div>
         <div class="report-period">
-            @if($tab === 'matriks')
+            @if($tab === 'harian')
+                Hari Operasional: <b>{{ $harianData['tanggalLabel'] ?? '' }}</b>
+            @elseif($tab === 'matriks')
                 Bulan: <b>{{ \Carbon\Carbon::create(null, $bulan, 1)->translatedFormat('F') }} {{ $tahun }}</b>
             @else
                 Periode: <b>{{ $startDate->translatedFormat('d F Y') }}</b> s/d <b>{{ $endDate->translatedFormat('d F Y') }}</b>
@@ -168,7 +171,32 @@
     </div>
 
     {{-- ── SUMMARY KPI STRIP ── --}}
-    @if($tab === 'tutor')
+    @if($tab === 'harian')
+        <table class="kpi-row">
+            <tr>
+                <td class="kpi-box" style="width: 20%;">
+                    <div class="kpi-val">{{ $harianData['totalSemua'] ?? 0 }}</div>
+                    <div class="kpi-lbl">Total Presensi</div>
+                </td>
+                <td class="kpi-box" style="width: 20%;">
+                    <div class="kpi-val text-success">{{ $harianData['totalTutor'] ?? 0 }}</div>
+                    <div class="kpi-lbl">Tutor KBM</div>
+                </td>
+                <td class="kpi-box" style="width: 20%;">
+                    <div class="kpi-val text-primary">{{ $harianData['totalMurid'] ?? 0 }}</div>
+                    <div class="kpi-lbl">Murid Mandiri</div>
+                </td>
+                <td class="kpi-box" style="width: 20%;">
+                    <div class="kpi-val">{{ $harianData['totalPegawai'] ?? 0 }}</div>
+                    <div class="kpi-lbl">Pegawai &amp; Staf</div>
+                </td>
+                <td class="kpi-box" style="width: 20%;">
+                    <div class="kpi-val">{{ $harianData['totalMagang'] ?? 0 }}</div>
+                    <div class="kpi-lbl">Mahasiswa Magang</div>
+                </td>
+            </tr>
+        </table>
+    @elseif($tab === 'tutor')
         <table class="kpi-row">
             <tr>
                 <td class="kpi-box" style="width: 20%;">
@@ -221,7 +249,42 @@
     {{-- ── KONTEN TABEL SESUAI TAB ── --}}
     {{-- ══════════════════════════════════════════════════════════════ --}}
 
-    @if($tab === 'tutor')
+    @if($tab === 'harian')
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 22px;">No</th>
+                    <th>Nama Pengguna</th>
+                    <th style="width: 85px;">Peran</th>
+                    <th>Rincian Aktivitas / Kelas / Instansi</th>
+                    <th style="width: 90px;">Moda &amp; Lokasi</th>
+                    <th style="width: 65px;">Masuk - Pulang</th>
+                    <th style="width: 80px;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse(($harianData['records'] ?? collect()) as $idx => $row)
+                    <tr>
+                        <td class="text-center">{{ $idx + 1 }}</td>
+                        <td class="font-bold">{{ $row->nama }}</td>
+                        <td class="text-center font-bold">{{ $row->role_label }}</td>
+                        <td>{{ $row->sub_info }}</td>
+                        <td>
+                            <div class="font-bold">{{ $row->moda_info }}</div>
+                            <div class="text-muted" style="font-size: 7.5px;">{{ $row->titik_nama }}</div>
+                        </td>
+                        <td class="text-center font-bold">
+                            <span class="text-success">{{ $row->jam_masuk }}</span> - <span class="text-primary">{{ $row->jam_pulang }}</span>
+                        </td>
+                        <td class="text-center font-bold">{{ $row->status_label }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="text-center text-muted">Tidak ada data presensi pada hari operasional ini.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+
+    @elseif($tab === 'tutor')
         <table class="data-table">
             <thead>
                 <tr>

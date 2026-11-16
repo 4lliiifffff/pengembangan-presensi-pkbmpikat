@@ -103,9 +103,14 @@
             @endif
         </div>
 
-        {{-- ── Navigasi 6 Tab Multi-Entitas ── --}}
+        {{-- ── Navigasi 7 Tab Multi-Entitas & Hari Operasional ── --}}
         <div class="laporanNavTabsWrapper">
             <div class="laporanNavTabs">
+                <a href="{{ request()->fullUrlWithQuery(['tab' => 'harian']) }}" class="laporanTabBtn {{ $activeTab === 'harian' ? 'active' : '' }}">
+                    <ion-icon name="today-outline"></ion-icon>
+                    <span>Hari Operasional ({{ $harianData['hariNama'] ?? 'Hari Ini' }})</span>
+                    <span class="tabBadge">{{ $harianData['totalSemua'] ?? 0 }}</span>
+                </a>
                 <a href="{{ request()->fullUrlWithQuery(['tab' => 'tutor']) }}" class="laporanTabBtn {{ $activeTab === 'tutor' ? 'active' : '' }}">
                     <ion-icon name="school-outline"></ion-icon>
                     <span>Presensi Tutor</span>
@@ -153,7 +158,43 @@
         @endphp
 
         {{-- ── Quick Filter Chips Bar (Standardized) ── --}}
-        @if($activeTab === 'matriks')
+        @if($activeTab === 'harian')
+            <div class="filterChipsBar">
+                @php
+                    $curRoleHarian = $filters['role_harian'] ?? '';
+                @endphp
+                <a href="{{ route('admin.laporan.index', array_merge(request()->query(), ['tab' => 'harian', 'role_harian' => null])) }}"
+                   class="filterChip {{ empty($curRoleHarian) ? 'active' : '' }}">
+                    <ion-icon name="people-outline"></ion-icon>
+                    <span>Semua Peran</span>
+                    <span class="filterChipBadge">{{ $harianData['totalSemua'] ?? 0 }}</span>
+                </a>
+                <a href="{{ route('admin.laporan.index', array_merge(request()->query(), ['tab' => 'harian', 'role_harian' => 'tutor'])) }}"
+                   class="filterChip {{ $curRoleHarian === 'tutor' ? 'active' : '' }}">
+                    <ion-icon name="school-outline"></ion-icon>
+                    <span>Tutor KBM</span>
+                    <span class="filterChipBadge">{{ $harianData['totalTutor'] ?? 0 }}</span>
+                </a>
+                <a href="{{ route('admin.laporan.index', array_merge(request()->query(), ['tab' => 'harian', 'role_harian' => 'murid'])) }}"
+                   class="filterChip {{ $curRoleHarian === 'murid' ? 'active' : '' }}">
+                    <ion-icon name="person-outline"></ion-icon>
+                    <span>Murid Mandiri</span>
+                    <span class="filterChipBadge">{{ $harianData['totalMurid'] ?? 0 }}</span>
+                </a>
+                <a href="{{ route('admin.laporan.index', array_merge(request()->query(), ['tab' => 'harian', 'role_harian' => 'pegawai'])) }}"
+                   class="filterChip {{ $curRoleHarian === 'pegawai' ? 'active' : '' }}">
+                    <ion-icon name="briefcase-outline"></ion-icon>
+                    <span>Pegawai &amp; Pimpinan</span>
+                    <span class="filterChipBadge">{{ $harianData['totalPegawai'] ?? 0 }}</span>
+                </a>
+                <a href="{{ route('admin.laporan.index', array_merge(request()->query(), ['tab' => 'harian', 'role_harian' => 'magang'])) }}"
+                   class="filterChip {{ $curRoleHarian === 'magang' ? 'active' : '' }}">
+                    <ion-icon name="id-card-outline"></ion-icon>
+                    <span>Mahasiswa Magang</span>
+                    <span class="filterChipBadge">{{ $harianData['totalMagang'] ?? 0 }}</span>
+                </a>
+            </div>
+        @elseif($activeTab === 'matriks')
             <div class="filterChipsBar">
                 @php
                     $nowC = \Carbon\Carbon::now('Asia/Jakarta');
@@ -214,7 +255,9 @@
                     <div class="filterMobileTexts">
                         <span class="filterMobileTitle">Parameter &amp; Filter Laporan</span>
                         <span class="filterMobileSub">
-                            @if($activeTab === 'matriks')
+                            @if($activeTab === 'harian')
+                                {{ $harianData['tanggalLabel'] ?? 'Hari Operasional Ini' }}
+                            @elseif($activeTab === 'matriks')
                                 {{ \Carbon\Carbon::create(null, $inputBulan, 1)->translatedFormat('F') }} {{ $inputTahun }}
                             @else
                                 {{ \Carbon\Carbon::parse($inputStartDate)->format('d/m/y') }} s/d {{ \Carbon\Carbon::parse($inputEndDate)->format('d/m/y') }}
@@ -230,7 +273,53 @@
             <form method="GET" action="{{ route('admin.laporan.index') }}" id="laporanFilterForm" class="laporanFilterFormBody">
                 <input type="hidden" name="tab" value="{{ $activeTab }}">
                 
-                @if($activeTab === 'matriks')
+                @if($activeTab === 'harian')
+                    <div class="laporanFilterGrid">
+                        <div class="filterField">
+                            <label class="filterFieldLabel">Tanggal Operasional</label>
+                            <input type="date" name="tanggal_operasional" value="{{ $harianData['tanggal'] ?? $todayStr }}" class="profileInput" onchange="document.getElementById('laporanFilterForm').submit()">
+                        </div>
+                        <div class="filterField">
+                            <label class="filterFieldLabel">Kategori Peran Pengguna</label>
+                            <select name="role_harian" class="filterSelect" onchange="document.getElementById('laporanFilterForm').submit()">
+                                <option value="">Semua Peran ({{ $harianData['totalSemua'] ?? 0 }})</option>
+                                <option value="tutor" {{ ($filters['role_harian'] ?? '') === 'tutor' ? 'selected' : '' }}>Tutor KBM ({{ $harianData['totalTutor'] ?? 0 }})</option>
+                                <option value="murid" {{ ($filters['role_harian'] ?? '') === 'murid' ? 'selected' : '' }}>Murid Mandiri ({{ $harianData['totalMurid'] ?? 0 }})</option>
+                                <option value="pegawai" {{ ($filters['role_harian'] ?? '') === 'pegawai' ? 'selected' : '' }}>Pegawai &amp; Pimpinan ({{ $harianData['totalPegawai'] ?? 0 }})</option>
+                                <option value="magang" {{ ($filters['role_harian'] ?? '') === 'magang' ? 'selected' : '' }}>Mahasiswa Magang ({{ $harianData['totalMagang'] ?? 0 }})</option>
+                            </select>
+                        </div>
+                        <div class="filterField">
+                            <label class="filterFieldLabel">Status Presensi</label>
+                            <select name="status_harian" class="filterSelect" onchange="document.getElementById('laporanFilterForm').submit()">
+                                <option value="">Semua Status</option>
+                                <option value="selesai" {{ ($filters['status_harian'] ?? '') === 'selesai' ? 'selected' : '' }}>Hadir / Selesai</option>
+                                <option value="proses" {{ ($filters['status_harian'] ?? '') === 'proses' ? 'selected' : '' }}>Sedang Berjalan / Mengajar</option>
+                                <option value="izin" {{ ($filters['status_harian'] ?? '') === 'izin' ? 'selected' : '' }}>Izin / Sakit</option>
+                            </select>
+                        </div>
+                        <div class="filterField">
+                            <label class="filterFieldLabel">Titik Lokasi Geofence</label>
+                            <select name="lokasi_presensi_id" class="filterSelect" onchange="document.getElementById('laporanFilterForm').submit()">
+                                <option value="">Semua Titik Lokasi</option>
+                                @foreach ($lokasiPresensis as $lok)
+                                    <option value="{{ $lok->id }}" {{ ($filters['lokasi_presensi_id'] ?? '') == $lok->id ? 'selected' : '' }}>
+                                        {{ $lok->nama_lokasi }} ({{ $lok->radius_meter }}m)
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="filter-actions-full">
+                            <button type="submit" class="btn-filter-primary">
+                                <ion-icon name="filter-outline"></ion-icon> Tampilkan Hari Operasional
+                            </button>
+                            <button type="submit" formtarget="_blank" formaction="{{ route('admin.laporan.exportPdf') }}" class="btn-filter-danger">
+                                <ion-icon name="document-text-outline"></ion-icon> Cetak PDF Harian
+                            </button>
+                            <a href="{{ route('admin.laporan.index', ['tab' => 'harian']) }}" class="btn-filter-reset">Hari Ini ({{ \Carbon\Carbon::now('Asia/Jakarta')->locale('id')->isoFormat('dddd') }})</a>
+                        </div>
+                    </div>
+                @elseif($activeTab === 'matriks')
                     <div class="laporanFilterGrid">
                         <div class="filterField">
                             <label class="filterFieldLabel">Bulan</label>
@@ -539,6 +628,216 @@
                 </form>
             </div>
         </div>
+
+        {{-- ══════════════════════════════════════════════════════════════ --}}
+        {{-- ── TAB 0: PRESENSI HARI OPERASIONAL (LINTAS PERAN) ── --}}
+        {{-- ══════════════════════════════════════════════════════════════ --}}
+        @if($activeTab === 'harian')
+            <div class="sectionRow flex-between flex-wrap gap-2">
+                <div>
+                    <h2>Daftar Pengguna Sudah Presensi — Hari {{ $harianData['hariNama'] ?? '' }}</h2>
+                    <div class="text-xs text-muted">
+                        Hari Operasional: <b>{{ $harianData['tanggalLabel'] ?? '' }}</b>
+                        @if($harianData['isToday'] ?? false)
+                            &bull; <span class="text-success font-bold">Update Otomatis Hari Ini</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="d-flex items-center gap-2 flex-wrap">
+                    <span class="badgeCount">{{ ($harianData['records'] ?? collect())->count() }} Pengguna Presensi</span>
+                </div>
+            </div>
+
+            {{-- Ringkasan Per Peran Hari Operasional --}}
+            <div class="statRow mb-4">
+                <div class="statCard">
+                    <div class="statNum green">{{ $harianData['totalTutor'] ?? 0 }}</div>
+                    <div class="statLabel">Tutor KBM</div>
+                    <div class="statSub">Sesi Mengajar Hari {{ $harianData['hariNama'] ?? '' }}</div>
+                </div>
+                <div class="statCard">
+                    <div class="statNum blue">{{ $harianData['totalMurid'] ?? 0 }}</div>
+                    <div class="statLabel">Murid Mandiri</div>
+                    <div class="statSub">Check-In Kehadiran Belajar</div>
+                </div>
+                <div class="statCard">
+                    <div class="statNum purple">{{ $harianData['totalPegawai'] ?? 0 }}</div>
+                    <div class="statLabel">Pegawai &amp; Pimpinan</div>
+                    <div class="statSub">Admin, Kepsek &amp; Staf</div>
+                </div>
+                <div class="statCard">
+                    <div class="statNum red">{{ $harianData['totalMagang'] ?? 0 }}</div>
+                    <div class="statLabel">Mahasiswa Magang</div>
+                    <div class="statSub">Peserta PKL Bertugas</div>
+                </div>
+            </div>
+
+            {{-- Desktop Table Hari Operasional --}}
+            <div class="table-responsive-desktop">
+                <div class="tableContainer m-0 mb-4 rounded-xl border-base">
+                    <table class="laporanTable">
+                        <thead>
+                            <tr>
+                                <th class="table-col-num">NO</th>
+                                <th>NAMA PENGGUNA</th>
+                                <th>PERAN</th>
+                                <th>RINCIAN AKTIVITAS / KELAS / INSTANSI</th>
+                                <th>MODA &amp; TITIK LOKASI</th>
+                                <th>MASUK - PULANG</th>
+                                <th>STATUS</th>
+                                <th>FOTO BUKTI</th>
+                                <th class="text-center">LOKASI GPS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse(($harianData['records'] ?? collect()) as $index => $row)
+                                <tr>
+                                    <td class="p-3 font-bold text-muted">{{ $index + 1 }}</td>
+                                    <td class="font-bold text-dark">{{ $row->nama }}</td>
+                                    <td>
+                                        <span class="badge text-xs font-bold {{ $row->role_badge_class }}">
+                                            {{ $row->role_label }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="font-semibold text-dark">{{ $row->sub_info }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="font-semibold text-dark">{{ $row->moda_info }}</div>
+                                        <div class="text-xs text-muted">{{ $row->titik_nama }}</div>
+                                    </td>
+                                    <td class="white-space-nowrap font-bold">
+                                        <span class="text-success">{{ $row->jam_masuk }}</span> &bull; <span class="text-primary">{{ $row->jam_pulang }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge text-xs font-bold {{ $row->status_badge_class }}">
+                                            {{ $row->status_label }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="fotoStack">
+                                            @if ($row->foto_masuk_url)
+                                                <img src="{{ $row->foto_masuk_url }}" class="fotoThumbnail cursor-pointer" title="Foto Masuk" onclick="openPhotoModal('{{ $row->foto_masuk_url }}', 'Foto Masuk - {{ addslashes($row->nama) }}')">
+                                            @else
+                                                <div class="fotoPlaceholder" title="Tidak ada foto masuk">M -</div>
+                                            @endif
+                                            @if ($row->foto_pulang_url)
+                                                <img src="{{ $row->foto_pulang_url }}" class="fotoThumbnail cursor-pointer" title="Foto Pulang" onclick="openPhotoModal('{{ $row->foto_pulang_url }}', 'Foto Pulang - {{ addslashes($row->nama) }}')">
+                                            @else
+                                                <div class="fotoPlaceholder" title="Belum ada foto pulang">P -</div>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="fotoStack justify-center">
+                                            @if ($row->lokasi_masuk)
+                                                <button type="button" class="mapBtn mapBtnMasuk" title="Lihat Lokasi Masuk (Check-In)" onclick="openMapModal('{{ $row->lokasi_masuk }}', 'Lokasi Masuk - {{ addslashes($row->nama) }}', '{{ addslashes($row->moda_info) }}', '{{ addslashes($row->titik_nama) }}', '{{ $row->titik_lat }}', '{{ $row->titik_lng }}', '{{ $row->titik_radius }}')">
+                                                    <ion-icon name="location-outline"></ion-icon><span>M</span>
+                                                </button>
+                                            @else
+                                                <div class="fotoPlaceholder" title="Tidak ada lokasi masuk">M -</div>
+                                            @endif
+                                            @if ($row->lokasi_pulang)
+                                                <button type="button" class="mapBtn mapBtnPulang" title="Lihat Lokasi Pulang (Check-Out)" onclick="openMapModal('{{ $row->lokasi_pulang }}', 'Lokasi Pulang - {{ addslashes($row->nama) }}', '{{ addslashes($row->moda_info) }}', '{{ addslashes($row->titik_nama) }}', '{{ $row->titik_lat }}', '{{ $row->titik_lng }}', '{{ $row->titik_radius }}')">
+                                                    <ion-icon name="location-outline"></ion-icon><span>P</span>
+                                                </button>
+                                            @else
+                                                <div class="fotoPlaceholder" title="Belum ada lokasi pulang">P -</div>
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="9" class="table-empty-cell">
+                                        <div class="tableEmptyState">
+                                            <div class="tableEmptyIconWrap"><ion-icon name="today-outline"></ion-icon></div>
+                                            <div class="tableEmptyTitle">Belum Ada Presensi pada Hari {{ $harianData['hariNama'] ?? 'Ini' }}</div>
+                                            <div class="tableEmptyDesc">Belum ada pengguna (Tutor, Murid, Pegawai, atau Magang) yang tercatat melakukan presensi pada {{ $harianData['tanggalLabel'] ?? 'hari ini' }}.</div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {{-- Mobile Cards Hari Operasional --}}
+            <div class="mobile-card-list">
+                @forelse(($harianData['records'] ?? collect()) as $row)
+                    <div class="data-mobile-card">
+                        <div class="dmc-header">
+                            <div>
+                                <h3 class="dmc-title">{{ $row->nama }}</h3>
+                                <div class="dmc-subtitle">{{ $row->sub_info }}</div>
+                            </div>
+                            <span class="badge text-xs font-bold {{ $row->role_badge_class }}">
+                                {{ $row->role_label }}
+                            </span>
+                        </div>
+                        <div class="dmc-grid">
+                            <div class="dmc-field">
+                                <div class="dmc-label">Masuk &bull; Pulang</div>
+                                <div class="dmc-value font-bold">
+                                    <span class="text-success">{{ $row->jam_masuk }}</span> &bull; <span class="text-primary">{{ $row->jam_pulang }}</span>
+                                </div>
+                            </div>
+                            <div class="dmc-field">
+                                <div class="dmc-label">Status Kehadiran</div>
+                                <div class="dmc-value">
+                                    <span class="badge text-xs font-bold {{ $row->status_badge_class }}">
+                                        {{ $row->status_label }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dmc-footer">
+                            <div class="d-flex items-center gap-1">
+                                <span class="dmc-label mb-0">Foto:</span>
+                                <div class="fotoStack">
+                                    @if ($row->foto_masuk_url)
+                                        <img src="{{ $row->foto_masuk_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $row->foto_masuk_url }}', 'Foto Masuk - {{ addslashes($row->nama) }}')">
+                                    @else
+                                        <div class="fotoPlaceholder">M -</div>
+                                    @endif
+                                    @if ($row->foto_pulang_url)
+                                        <img src="{{ $row->foto_pulang_url }}" class="fotoThumbnail cursor-pointer" onclick="openPhotoModal('{{ $row->foto_pulang_url }}', 'Foto Pulang - {{ addslashes($row->nama) }}')">
+                                    @else
+                                        <div class="fotoPlaceholder">P -</div>
+                                    @endif
+                                </div>
+                            </div>
+                            <div class="d-flex items-center gap-1">
+                                <span class="dmc-label mb-0">GPS:</span>
+                                <div class="fotoStack">
+                                    @if ($row->lokasi_masuk)
+                                        <button type="button" class="mapBtn mapBtnMasuk" title="Lokasi Masuk" onclick="openMapModal('{{ $row->lokasi_masuk }}', 'Lokasi Masuk - {{ addslashes($row->nama) }}', '{{ addslashes($row->moda_info) }}', '{{ addslashes($row->titik_nama) }}', '{{ $row->titik_lat }}', '{{ $row->titik_lng }}', '{{ $row->titik_radius }}')">
+                                            <ion-icon name="location-outline"></ion-icon><span>M</span>
+                                        </button>
+                                    @else
+                                        <div class="fotoPlaceholder">M -</div>
+                                    @endif
+                                    @if ($row->lokasi_pulang)
+                                        <button type="button" class="mapBtn mapBtnPulang" title="Lokasi Pulang" onclick="openMapModal('{{ $row->lokasi_pulang }}', 'Lokasi Pulang - {{ addslashes($row->nama) }}', '{{ addslashes($row->moda_info) }}', '{{ addslashes($row->titik_nama) }}', '{{ $row->titik_lat }}', '{{ $row->titik_lng }}', '{{ $row->titik_radius }}')">
+                                            <ion-icon name="location-outline"></ion-icon><span>P</span>
+                                        </button>
+                                    @else
+                                        <div class="fotoPlaceholder">P -</div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="tableEmptyCard">
+                        <div class="tableEmptyIconWrap"><ion-icon name="today-outline"></ion-icon></div>
+                        <div class="tableEmptyTitle">Belum Ada Presensi Hari {{ $harianData['hariNama'] ?? 'Ini' }}</div>
+                        <div class="tableEmptyDesc">Belum ada rekaman kehadiran pada {{ $harianData['tanggalLabel'] ?? 'hari ini' }}.</div>
+                    </div>
+                @endforelse
+            </div>
+        @endif
 
         {{-- ══════════════════════════════════════════════════════════════ --}}
         {{-- ── TAB 1: PRESENSI TUTOR & KBM ── --}}
