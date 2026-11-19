@@ -20,9 +20,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class LaporanController extends Controller
 {
-    public function __construct(protected LaporanPresensiService $laporanService)
-    {
-    }
+    public function __construct(protected LaporanPresensiService $laporanService) {}
 
     public function index(Request $request)
     {
@@ -30,6 +28,21 @@ class LaporanController extends Controller
 
         $startDateStr = $request->get('start_date', Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString());
         $endDateStr = $request->get('end_date', Carbon::now('Asia/Jakarta')->toDateString());
+        $tanggalOperasional = $request->get('tanggal_operasional', Carbon::now('Asia/Jakarta')->toDateString());
+
+        // Sinkronkan periode visual chart pada tab harian jika user memfilter tanggal operasional spesifik
+        if ($activeTab === 'harian' && $request->filled('tanggal_operasional') && ! $request->filled('start_date')) {
+            $tglOp = Carbon::parse($tanggalOperasional, 'Asia/Jakarta');
+            $currStart = Carbon::parse($startDateStr);
+            $currEnd = Carbon::parse($endDateStr);
+
+            if ($tglOp->lt($currStart) || $tglOp->gt($currEnd)) {
+                $startDateStr = $tglOp->copy()->startOfMonth()->toDateString();
+                $endDateStr = $tglOp->copy()->isCurrentMonth()
+                    ? Carbon::now('Asia/Jakarta')->toDateString()
+                    : $tglOp->copy()->endOfMonth()->toDateString();
+            }
+        }
 
         $startDate = Carbon::parse($startDateStr)->startOfDay();
         $endDate = Carbon::parse($endDateStr)->endOfDay();
@@ -40,7 +53,7 @@ class LaporanController extends Controller
         $filters = [
             'start_date' => $startDateStr,
             'end_date' => $endDateStr,
-            'tanggal_operasional' => $request->get('tanggal_operasional', Carbon::now('Asia/Jakarta')->toDateString()),
+            'tanggal_operasional' => $tanggalOperasional,
             'role_harian' => $request->get('role_harian'),
             'status_harian' => $request->get('status_harian'),
             'tutor_id' => $request->get('tutor_id'),
@@ -57,7 +70,7 @@ class LaporanController extends Controller
         // 1. Ambil Data Tab Spesifik (full data hanya untuk tab yang aktif, tab lain diringkas untuk badge count)
         $harianData = $this->laporanService->getLaporanHariOperasionalData($filters, $activeTab !== 'harian');
         $tutorData = $this->laporanService->getLaporanTutorData($filters, $activeTab !== 'tutor');
-        $siswaData = $this->laporanService->getLaporanSiswaData($filters, !in_array($activeTab, ['murid', 'siswa']));
+        $siswaData = $this->laporanService->getLaporanSiswaData($filters, ! in_array($activeTab, ['murid', 'siswa']));
         $pegawaiData = $this->laporanService->getLaporanPegawaiData($filters, $activeTab !== 'pegawai');
         $magangData = $this->laporanService->getLaporanMagangData($filters, $activeTab !== 'magang');
         $perizinanData = $this->laporanService->getLaporanPerizinanData($filters, $activeTab !== 'perizinan');
@@ -119,7 +132,7 @@ class LaporanController extends Controller
 
         return Excel::download(
             new PresensiExport($startDate, $endDate, $tutorId, $siswaId, $statusFilter),
-            'Laporan_Presensi_PKBM_Pikat_' . $startDate->format('Ymd') . '_' . $endDate->format('Ymd') . '.xlsx'
+            'Laporan_Presensi_PKBM_Pikat_'.$startDate->format('Ymd').'_'.$endDate->format('Ymd').'.xlsx'
         );
     }
 
@@ -178,7 +191,7 @@ class LaporanController extends Controller
 
         $harianData = $this->laporanService->getLaporanHariOperasionalData($filters, $tab !== 'harian');
         $tutorData = $this->laporanService->getLaporanTutorData($filters, $tab !== 'tutor');
-        $siswaData = $this->laporanService->getLaporanSiswaData($filters, !in_array($tab, ['murid', 'siswa']));
+        $siswaData = $this->laporanService->getLaporanSiswaData($filters, ! in_array($tab, ['murid', 'siswa']));
         $pegawaiData = $this->laporanService->getLaporanPegawaiData($filters, $tab !== 'pegawai');
         $magangData = $this->laporanService->getLaporanMagangData($filters, $tab !== 'magang');
         $perizinanData = $this->laporanService->getLaporanPerizinanData($filters, $tab !== 'perizinan');
@@ -203,7 +216,7 @@ class LaporanController extends Controller
             'tanggalCetak'
         ))->setPaper('a4', 'landscape');
 
-        $filename = 'Laporan_Presensi_PKBM_Pikat_' . strtoupper($tab) . '_' . $startDate->format('Ymd') . '_' . $endDate->format('Ymd') . '.pdf';
+        $filename = 'Laporan_Presensi_PKBM_Pikat_'.strtoupper($tab).'_'.$startDate->format('Ymd').'_'.$endDate->format('Ymd').'.pdf';
 
         return $pdf->download($filename);
     }

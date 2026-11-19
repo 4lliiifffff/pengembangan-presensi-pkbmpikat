@@ -15,6 +15,7 @@ use App\Models\PresensiMandiriSiswa;
 use App\Models\Siswa;
 use App\Models\Tutor;
 use App\Models\User;
+use App\Services\LaporanPresensiService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -421,5 +422,66 @@ class LaporanPresensiTerpaduTest extends TestCase
         // Test Excel Export
         $excelRes = $this->actingAs($this->admin)->get(route('admin.laporan.exportExcel'));
         $excelRes->assertStatus(200);
+    }
+
+    public function test_visual_chart_data_accurately_counts_magang_and_pegawai_including_ongoing_sessions(): void
+    {
+        $today = Carbon::today('Asia/Jakarta');
+
+        $magangUser = User::factory()->create(['role' => 'magang', 'nama_lengkap' => 'Intern Test']);
+        Magang::create([
+            'user_id' => $magangUser->id,
+            'nim_nisn' => '12345678',
+            'nama_lengkap' => 'Intern Test',
+            'asal_instansi' => 'UNPAD',
+        ]);
+
+        // 1. Magang baru absen masuk (jam_selesai masih NULL)
+        PresensiKaryawan::create([
+            'user_id' => $magangUser->id,
+            'lokasi_presensi_id' => $this->lokasi->id,
+            'tgl_presensi' => $today->toDateString(),
+            'jam_mulai' => '08:00:00',
+            'jam_selesai' => null,
+            'status' => 'hadir',
+        ]);
+
+        // 2. Pegawai absen masuk (jam_selesai masih NULL)
+        PresensiKaryawan::create([
+            'user_id' => $this->admin->id,
+            'lokasi_presensi_id' => $this->lokasi->id,
+            'tgl_presensi' => $today->toDateString(),
+            'jam_mulai' => '07:45:00',
+            'jam_selesai' => null,
+            'status' => 'hadir',
+        ]);
+
+        $service = app(LaporanPresensiService::class);
+        $chartData = $service->getVisualChartData($today->copy()->startOfDay(), $today->copy()->endOfDay());
+
+        $this->assertNotEmpty($chartData['chartLabels']);
+        $this->assertEquals([1], $chartData['chartDataMagang']);
+        $this->assertEquals([1], $chartData['chartDataPegawai']);
+
+        // Verifikasi komposisi status
+        $statusComposition = $service->getStatusComposition($today->copy()->startOfDay(), $today->copy()->endOfDay());
+        $this->assertEquals(2, $statusComposition['proses']); // 1 magang + 1 admin sedang proses
+
+        // 3. Magang izin sakit yang disetujui (PresensiKaryawan status = sakit)
+        $magangUser2 = User::factory()->create(['role' => 'magang', 'nama_lengkap' => 'Intern Sakit']);
+        Magang::create([
+            'user_id' => $magangUser2->id,
+            'nim_nisn' => '87654321',
+            'nama_lengkap' => 'Intern Sakit',
+            'asal_instansi' => 'UPI',
+        ]);
+        PresensiKaryawan::create([
+            'user_id' => $magangUser2->id,
+            'tgl_presensi' => $today->toDateString(),
+            'status' => 'sakit',
+        ]);
+
+        $statusCompositionWithSakit = $service->getStatusComposition($today->copy()->startOfDay(), $today->copy()->endOfDay());
+        $this->assertEquals(1, $statusCompositionWithSakit['sakit']);
     }
 }

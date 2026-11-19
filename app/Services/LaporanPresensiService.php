@@ -764,24 +764,38 @@ class LaporanPresensiService
             ->pluck('hadir', 'date');
 
         $karyawanDaily = PresensiKaryawan::selectRaw('DATE(tgl_presensi) as date,
-                SUM(CASE WHEN jam_selesai IS NOT NULL THEN 1 ELSE 0 END) as hadir')
+                SUM(CASE WHEN status = \'hadir\' OR (jam_mulai IS NOT NULL AND status NOT IN (\'izin\', \'sakit\', \'alpha\')) THEN 1 ELSE 0 END) as hadir')
             ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
             ->groupBy('date')
             ->pluck('hadir', 'date');
 
-        // Pegawai & Magang dipecah per hari (relasi users.role)
+        // Pegawai & Magang dipecah per hari (relasi users.role dan profil magang)
         $magangDaily = PresensiKaryawan::selectRaw('DATE(presensi_karyawan.tgl_presensi) as date,
-                SUM(CASE WHEN presensi_karyawan.jam_selesai IS NOT NULL THEN 1 ELSE 0 END) as hadir')
+                SUM(CASE WHEN presensi_karyawan.status = \'hadir\' OR (presensi_karyawan.jam_mulai IS NOT NULL AND presensi_karyawan.status NOT IN (\'izin\', \'sakit\', \'alpha\')) THEN 1 ELSE 0 END) as hadir')
             ->join('users', 'users.id', '=', 'presensi_karyawan.user_id')
-            ->where('users.role', 'magang')
+            ->where(function ($q) {
+                $q->whereRaw('LOWER(users.role) = ?', ['magang'])
+                    ->orWhereExists(function ($sub) {
+                        $sub->selectRaw('1')
+                            ->from('magang')
+                            ->whereColumn('magang.user_id', 'users.id');
+                    });
+            })
             ->whereBetween('presensi_karyawan.tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
             ->groupBy('date')
             ->pluck('hadir', 'date');
 
         $pegawaiOnlyDaily = PresensiKaryawan::selectRaw('DATE(presensi_karyawan.tgl_presensi) as date,
-                SUM(CASE WHEN presensi_karyawan.jam_selesai IS NOT NULL THEN 1 ELSE 0 END) as hadir')
+                SUM(CASE WHEN presensi_karyawan.status = \'hadir\' OR (presensi_karyawan.jam_mulai IS NOT NULL AND presensi_karyawan.status NOT IN (\'izin\', \'sakit\', \'alpha\')) THEN 1 ELSE 0 END) as hadir')
             ->join('users', 'users.id', '=', 'presensi_karyawan.user_id')
-            ->where('users.role', '!=', 'magang')
+            ->where(function ($q) {
+                $q->whereRaw('LOWER(users.role) != ?', ['magang'])
+                    ->whereNotExists(function ($sub) {
+                        $sub->selectRaw('1')
+                            ->from('magang')
+                            ->whereColumn('magang.user_id', 'users.id');
+                    });
+            })
             ->whereBetween('presensi_karyawan.tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
             ->groupBy('date')
             ->pluck('hadir', 'date');
@@ -789,6 +803,8 @@ class LaporanPresensiService
         $allDates = $dailyStats->pluck('date')
             ->merge($muridDaily->keys())
             ->merge($karyawanDaily->keys())
+            ->merge($magangDaily->keys())
+            ->merge($pegawaiOnlyDaily->keys())
             ->unique()
             ->sort()
             ->values();
@@ -864,16 +880,19 @@ class LaporanPresensiService
             ->first();
 
         $karyawan = PresensiKaryawan::whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
-            ->selectRaw('SUM(CASE WHEN jam_selesai IS NOT NULL THEN 1 ELSE 0 END) as hadir,
-                SUM(CASE WHEN jam_mulai IS NOT NULL AND jam_selesai IS NULL THEN 1 ELSE 0 END) as proses')
+            ->selectRaw('SUM(CASE WHEN (status = \'hadir\' OR jam_mulai IS NOT NULL) AND jam_selesai IS NOT NULL AND status NOT IN (\'izin\', \'sakit\', \'alpha\') THEN 1 ELSE 0 END) as hadir,
+                SUM(CASE WHEN jam_mulai IS NOT NULL AND jam_selesai IS NULL AND status NOT IN (\'izin\', \'sakit\', \'alpha\') THEN 1 ELSE 0 END) as proses,
+                SUM(CASE WHEN status = \'izin\' THEN 1 ELSE 0 END) as izin,
+                SUM(CASE WHEN status = \'sakit\' THEN 1 ELSE 0 END) as sakit,
+                SUM(CASE WHEN status = \'alpha\' THEN 1 ELSE 0 END) as alpha')
             ->first();
 
         return [
             'hadir' => (int) ($tutor->hadir ?? 0) + (int) ($murid->hadir ?? 0) + (int) ($karyawan->hadir ?? 0),
             'proses' => (int) ($tutor->proses ?? 0) + (int) ($karyawan->proses ?? 0),
-            'izin' => (int) ($tutor->izin ?? 0) + (int) ($murid->izin ?? 0),
-            'sakit' => (int) ($tutor->sakit ?? 0) + (int) ($murid->sakit ?? 0),
-            'alpha' => (int) ($tutor->alpha ?? 0) + (int) ($murid->alpha ?? 0),
+            'izin' => (int) ($tutor->izin ?? 0) + (int) ($murid->izin ?? 0) + (int) ($karyawan->izin ?? 0),
+            'sakit' => (int) ($tutor->sakit ?? 0) + (int) ($murid->sakit ?? 0) + (int) ($karyawan->sakit ?? 0),
+            'alpha' => (int) ($tutor->alpha ?? 0) + (int) ($murid->alpha ?? 0) + (int) ($karyawan->alpha ?? 0),
         ];
     }
 
