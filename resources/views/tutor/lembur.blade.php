@@ -182,7 +182,7 @@
                                     </span>
                                     <span class="d-flex items-center gap-1">
                                         <ion-icon name="time-outline" class="text-primary"></ion-icon>
-                                        {{ substr($rapat->jam_mulai, 0, 5) }} {{ $rapat->jam_selesai ? '- ' . substr($rapat->jam_selesai, 0, 5) : 'WIB' }}
+                                        {{ $rapat->jam_mulai ? substr((string) $rapat->jam_mulai, 0, 5) : 'Fleksibel' }} {{ $rapat->jam_selesai ? '- ' . substr((string) $rapat->jam_selesai, 0, 5) : ($rapat->jam_mulai ? 'WIB' : '') }}
                                     </span>
                                     <span class="d-flex items-center gap-1">
                                         <ion-icon name="person-outline" class="text-primary"></ion-icon>
@@ -192,10 +192,10 @@
                             </div>
 
                             <div class="flex-shrink-0 text-right">
-                                @if($myPresensi)
+                                @if($myPresensi && $myPresensi->status_verifikasi === 'disetujui')
                                     <div class="badge-chip hadir py-2 px-3 text-xs font-bold">
                                         <ion-icon name="checkmark-done-circle" class="text-base"></ion-icon>
-                                        <span>Hadir ({{ substr($myPresensi->jam_masuk, 0, 5) }})</span>
+                                        <span>Hadir ({{ $myPresensi->jam_masuk ? substr((string) $myPresensi->jam_masuk, 0, 5) : 'Terverifikasi' }})</span>
                                     </div>
                                 @else
                                     <button type="button" onclick="toggleCheckinForm('checkin-form-{{ $rapat->id }}')" class="profileBtnPrimary btn-action-primary py-2 px-3 text-xs">
@@ -207,7 +207,7 @@
                         </div>
 
                         {{-- Collapse Form Check-in --}}
-                        @if(!$myPresensi)
+                        @if(!($myPresensi && $myPresensi->status_verifikasi === 'disetujui'))
                             <div id="checkin-form-{{ $rapat->id }}" class="hidden mt-3 pt-3 border-t border-dashed">
                                 <form method="POST" action="{{ route('tutor.lembur.checkin', $rapat->id) }}" enctype="multipart/form-data">
                                     @csrf
@@ -413,10 +413,10 @@
                                                 </a>
                                             @endif
                                         </div>
-                                        @if($r->catatan_verifikasi)
+                                        @if($r->catatan_verifikator)
                                             <div class="text-xs text-amber-700 bg-amber-50 p-1.5 rounded mt-1.5 border border-amber-200">
                                                 <ion-icon name="information-circle-outline"></ion-icon>
-                                                <strong>Catatan Pimpinan:</strong> {{ $r->catatan_verifikasi }}
+                                                <strong>Catatan Pimpinan:</strong> {{ $r->catatan_verifikator }}
                                             </div>
                                         @endif
                                     </td>
@@ -500,9 +500,9 @@
                                 </div>
                             @endif
 
-                            @if($r->catatan_verifikasi)
+                            @if($r->catatan_verifikator)
                                 <div class="text-xs text-amber-700 bg-amber-50 p-2 rounded mb-2 border border-amber-200">
-                                    <strong>Catatan Pimpinan:</strong> {{ $r->catatan_verifikasi }}
+                                    <strong>Catatan Pimpinan:</strong> {{ $r->catatan_verifikator }}
                                 </div>
                             @endif
 

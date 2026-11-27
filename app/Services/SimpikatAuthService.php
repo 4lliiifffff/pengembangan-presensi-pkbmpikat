@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Models\Admin;
 use App\Models\JenjangPaket;
 use App\Models\Kelas;
+use App\Models\KepalaSekolah;
 use App\Models\Murid;
 use App\Models\Siswa;
 use App\Models\Tutor;
@@ -377,7 +378,8 @@ class SimpikatAuthService
     protected function provisionUserToPresensi(object $simpikatUser, ?string $plainPassword = null): User
     {
         $mappedRole = match ($simpikatUser->peran) {
-            'super_admin', 'admin', 'kepala_sekolah' => 'admin',
+            'super_admin', 'admin' => 'admin',
+            'kepala_sekolah' => 'kepala_sekolah',
             'tutor' => 'tutor',
             'peserta_didik', 'murid', 'siswa' => 'murid',
             default => 'murid',
@@ -504,6 +506,16 @@ class SimpikatAuthService
     {
         if ($user->role === 'admin' && (Schema::hasTable('admins') || Schema::hasTable('admin'))) {
             Admin::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'nik' => $user->nik,
+                    'nama_lengkap' => $user->nama_lengkap,
+                    'email' => $user->email ?? ($user->nik.'@pkbmpikat.com'),
+                    'no_hp' => $user->no_hp ?? '081234567890',
+                ]
+            );
+        } elseif ($user->role === 'kepala_sekolah' && (Schema::hasTable('kepala_sekolah') || Schema::hasTable('kepala__sekolahs'))) {
+            KepalaSekolah::updateOrCreate(
                 ['user_id' => $user->id],
                 [
                     'nik' => $user->nik,

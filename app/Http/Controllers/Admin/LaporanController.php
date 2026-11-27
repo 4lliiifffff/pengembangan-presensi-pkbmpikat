@@ -120,8 +120,8 @@ class LaporanController extends Controller
 
     public function exportExcel(Request $request)
     {
-        $startDateStr = $request->get('start_date', Carbon::now()->startOfMonth()->toDateString());
-        $endDateStr = $request->get('end_date', Carbon::now()->endOfMonth()->toDateString());
+        $startDateStr = $request->get('start_date', Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString());
+        $endDateStr = $request->get('end_date', Carbon::now('Asia/Jakarta')->endOfMonth()->toDateString());
 
         $startDate = Carbon::parse($startDateStr)->startOfDay();
         $endDate = Carbon::parse($endDateStr)->endOfDay();
@@ -163,8 +163,8 @@ class LaporanController extends Controller
     public function exportPdf(Request $request)
     {
         $tab = $request->get('tab', 'harian');
-        $startDateStr = $request->get('start_date', Carbon::now()->startOfMonth()->toDateString());
-        $endDateStr = $request->get('end_date', Carbon::now()->toDateString());
+        $startDateStr = $request->get('start_date', Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString());
+        $endDateStr = $request->get('end_date', Carbon::now('Asia/Jakarta')->toDateString());
 
         $startDate = Carbon::parse($startDateStr)->startOfDay();
         $endDate = Carbon::parse($endDateStr)->endOfDay();

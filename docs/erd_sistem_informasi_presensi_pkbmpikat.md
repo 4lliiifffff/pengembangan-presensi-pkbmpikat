@@ -197,12 +197,12 @@ erDiagram
     %% =========================================================================
     admin ||--o{ kategori_lembur : "mengelola_kategori_lembur"
     kategori_lembur ||--o{ kegiatan_lembur : "mengklasifikasikan"
-    kategori_lembur ||--o{ presensi_lembur : "standar_tarif_sesi"
     users ||--o{ kegiatan_lembur : "menyelenggarakan_rapat"
     kegiatan_lembur ||--o{ presensi_lembur : "mencatat_kehadiran_rapat"
     users ||--o{ presensi_lembur : "melakukan_presensi_lembur"
     users ||--o{ presensi_lembur : "memverifikasi_lembur"
     payroll_periods ||--o{ payroll_items : "memiliki_snapshot_item"
+    users ||--o{ payroll_items : "menerima_rincian_honor"
     presensi_lembur ||--o{ payroll_items : "dibukukan_ke_payroll"
 
     %% =========================================================================
@@ -568,8 +568,8 @@ erDiagram
         bigint id PK
         string kode_kategori UK "Kode Unik (e.g., rapat_dinas, lembur_adm)"
         string nama_kategori "Nama Kategori Kegiatan Lembur"
-        text deskripsi "Uraian / Deskripsi Kegiatan (Nullable)"
         decimal nominal_default "Nominal Honor Default per Sesi"
+        text keterangan "Uraian / Keterangan Kategori (Nullable)"
         boolean is_aktif "Status Keaktifan (1=Aktif)"
         timestamp created_at
         timestamp updated_at
@@ -577,51 +577,50 @@ erDiagram
 
     kegiatan_lembur {
         bigint id PK
-        bigint kategori_lembur_id FK "Relasi ke kategori_lembur (RESTRICT)"
+        bigint kategori_lembur_id FK "Relasi ke kategori_lembur (CASCADE)"
         bigint penyelenggara_id FK "User Penyelenggara Rapat (Admin/Kepsek)"
         string judul_kegiatan "Nama / Judul Kegiatan Rapat"
         text deskripsi "Catatan Agenda Rapat (Nullable)"
         date tgl_kegiatan "Tanggal Pelaksanaan Rapat"
-        time jam_mulai "Waktu Mulai"
+        time jam_mulai "Waktu Mulai (Nullable)"
         time jam_selesai "Estimasi Waktu Selesai (Nullable)"
-        string lokasi_ruangan "Lokasi / Ruangan Rapat (Nullable)"
+        string tipe_kegiatan "rapat | lembur_mandiri | piket | acara"
         decimal nominal_per_sesi "Nominal Honor Sesi Terkunci"
-        string status "terjadwal | berlangsung | selesai | dibatalkan"
+        string status "draft | terjadwal | selesai | dibatalkan"
         timestamp created_at
         timestamp updated_at
     }
 
     presensi_lembur {
         bigint id PK
-        bigint kegiatan_lembur_id FK "Kegiatan Terjadwal (Nullable)"
-        bigint kategori_lembur_id FK "Kategori Lembur (Nullable)"
-        bigint user_id FK "User yang Hadir Lembur (CASCADE)"
+        bigint kegiatan_lembur_id FK "Kegiatan Terjadwal (Nullable, SET NULL, Unique dg user_id)"
+        bigint user_id FK "User yang Hadir Lembur (CASCADE, Unique dg kegiatan_lembur_id)"
         date tgl_presensi "Tanggal Presensi Lembur"
-        time jam_masuk "Jam Masuk / Check-in"
+        time jam_masuk "Jam Masuk / Check-in (Nullable)"
         time jam_keluar "Jam Selesai (Nullable)"
-        text catatan_kegiatan "Uraian Tugas Lembur (Nullable)"
-        string foto_bukti "Path Berkas Foto Bukti (Nullable)"
-        string status_verifikasi "menunggu | disetujui | ditolak"
-        bigint verifikator_id FK "Pimpinan Penyetuju (Nullable)"
-        timestamp tgl_verifikasi "Waktu Verifikasi (Nullable)"
-        text catatan_verifikasi "Catatan / Alasan Penolakan (Nullable)"
         decimal nominal_honor_sesi "Honor Sesi Terkunci"
+        string foto_bukti "Path Berkas Foto Bukti (Nullable)"
+        text catatan_kegiatan "Uraian Tugas Lembur (Nullable)"
+        string status_verifikasi "menunggu | disetujui | ditolak"
+        bigint verifikator_id FK "Pimpinan Penyetuju (Nullable, SET NULL)"
+        timestamp diverifikasi_pada "Waktu Verifikasi (Nullable)"
+        text catatan_verifikator "Catatan / Alasan Verifikator (Nullable)"
         timestamp created_at
         timestamp updated_at
     }
 
     payroll_periods {
         bigint id PK
-        tinyint bulan "Bulan 1-12"
-        smallint tahun "Tahun Kalender"
-        string periode_bulan "Format YYYY-MM (e.g. 2026-11)"
-        string status "draft | review | terverifikasi | locked | published"
-        bigint created_by FK "User Pembuat Draft"
-        bigint verified_by FK "User Verifikator"
-        bigint locked_by FK "Kepala Sekolah Penyetuju"
-        bigint published_by FK "User Penerbit Slip"
-        timestamp locked_at "Timestamp Penguncian"
-        timestamp published_at "Timestamp Publikasi"
+        string periode_bulan UK "Format YYYY-MM (e.g. 2026-11)"
+        enum status "draft | review | terverifikasi | locked | published"
+        bigint dibuat_oleh FK "User Pembuat Draft (Nullable, SET NULL)"
+        bigint diverifikasi_oleh FK "User Verifikator (Nullable, SET NULL)"
+        timestamp diverifikasi_pada "Timestamp Verifikasi (Nullable)"
+        bigint dikunci_oleh FK "Kepala Sekolah Penyetuju (Nullable, SET NULL)"
+        timestamp dikunci_pada "Timestamp Penguncian (Nullable)"
+        bigint dipublikasi_oleh FK "User Penerbit Slip (Nullable, SET NULL)"
+        timestamp dipublikasi_pada "Timestamp Publikasi (Nullable)"
+        json snapshot "Ringkasan Snapshot Periode (Nullable)"
         timestamp created_at
         timestamp updated_at
     }
@@ -629,19 +628,20 @@ erDiagram
     payroll_items {
         bigint id PK
         bigint period_id FK "Relasi ke payroll_periods (CASCADE)"
-        bigint user_id FK "Relasi ke users (Admin/Kepsek/Tutor, Nullable)"
-        bigint tutor_id FK "Relasi ke tutor (Nullable)"
-        bigint presensi_id FK "Relasi ke presensi KBM (Nullable)"
-        bigint presensi_lembur_id FK "Relasi ke presensi_lembur (Nullable)"
+        bigint user_id FK "Relasi ke users (Admin/Kepsek/Tutor, Nullable, SET NULL)"
         string jenis_item "kbm | kehadiran_harian | lembur_rapat"
-        string kategori "Kategori Tutorial / Kegiatan"
+        bigint tutor_id FK "Relasi ke tutor (Nullable, CASCADE)"
+        bigint murid_id FK "Relasi ke murid (Nullable, SET NULL)"
+        bigint presensi_lembur_id FK "Relasi ke presensi_lembur (Nullable, SET NULL)"
+        string kode_pertemuan "Kode Pertemuan Sesi Gabungan/Flat (Nullable)"
+        date tgl_presensi "Tanggal Transaksi Presensi (Nullable)"
+        string kategori "Kategori Tutorial / Kegiatan (Nullable)"
         int jumlah_sesi "Jumlah Sesi / Hari Hadir"
         decimal total_jam "Total Jam Efektif"
         decimal tarif "Tarif SK / Honor Harian"
         decimal nominal "Subtotal Nominal Finansial"
-        json snapshot "Audit Snapshot Data Asli"
-        string keterangan "Uraian Snapshot Tambahan"
-        date tgl_presensi "Tanggal Transaksi Presensi"
+        string keterangan "Uraian Snapshot Tambahan (Nullable)"
+        json snapshot "Audit Snapshot Data Asli (Nullable)"
         timestamp created_at
         timestamp updated_at
     }
@@ -863,10 +863,13 @@ Matriks ini merangkum aturan integritas referensial dan aksi pemicu (*Foreign Ke
 | `tutor` | `1 : N` | `pengajuan_lupa_lapor` | `pengajuan_lupa_lapor.tutor_id` | **RESTRICT** | Menjaga histori permohonan retroaktif tutor. |
 | `tutor` | `1 : N` | `pengajuan_izin_sakit` | `pengajuan_izin_sakit.tutor_id` | **RESTRICT** | Menjaga arsip surat dokter dan perizinan tutor. |
 | `users` | `1 : N` | `pengaturan_presensi` | `pengaturan_presensi.updated_by` | **SET NULL** | Jejak administrator pengubah kebijakan; jika akun admin dihapus data kebijakan tetap aman. |
-| `kategori_lembur` | `1 : N` | `kegiatan_lembur` | `kegiatan_lembur.kategori_lembur_id` | **RESTRICT** | Kategori lembur/rapat tidak boleh dihapus jika masih ada agenda kegiatan aktif. |
-| `kegiatan_lembur` | `1 : N` | `presensi_lembur` | `presensi_lembur.kegiatan_lembur_id` | **CASCADE** | Presensi rapat terhapus otomatis jika agenda kegiatan dihapus permanen. |
+| `users` | `1 : N` | `jadwal_kerja_karyawan` | `jadwal_kerja_karyawan.user_id` | **CASCADE** | Penugasan jadwal kerja WFO/WFH harian terikat pada akun pengguna (unik per `user_id` + `tanggal`). |
+| `jadwal_kerja` | `1 : N` | `jadwal_kerja_karyawan` | `jadwal_kerja_karyawan.jadwal_kerja_id` | **SET NULL** | Referensi shift kerja pada penugasan harian bersifat opsional dan aman jika shift dihapus. |
+| `kategori_lembur` | `1 : N` | `kegiatan_lembur` | `kegiatan_lembur.kategori_lembur_id` | **CASCADE** | Agenda kegiatan lembur/rapat merujuk pada master kategori lembur (`cascadeOnDelete`). |
+| `kegiatan_lembur` | `1 : N` | `presensi_lembur` | `presensi_lembur.kegiatan_lembur_id` | **SET NULL** | Riwayat presensi lembur tetap terjaga (nullable) apabila agenda kegiatan induk dihapus, dilengkapi unique index komposit `(kegiatan_lembur_id, user_id)`. |
 | `users` | `1 : N` | `presensi_lembur` | `presensi_lembur.user_id` | **CASCADE** | Presensi lembur terikat akun pengguna yang hadir. |
 | `payroll_periods` | `1 : N` | `payroll_items` | `payroll_items.period_id` | **CASCADE** | Snapshot item payroll terikat pada siklus periode bulanan. |
+| `users` | `1 : N` | `payroll_items` | `payroll_items.user_id` | **SET NULL** | Referensi akun penerima honor multi-peran (Admin/Kepsek/Tutor) pada snapshot item payroll. |
 | `presensi_lembur` | `1 : N` | `payroll_items` | `payroll_items.presensi_lembur_id` | **SET NULL** | Item audit payroll tetap aman jika data presensi lembur diarsipkan. |
 
 ---

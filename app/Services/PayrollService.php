@@ -348,6 +348,8 @@ class PayrollService
                 $lemburItems[] = [
                     'id' => $lmb->id,
                     'tgl_presensi' => $lmb->tgl_presensi,
+                    'jam_masuk' => $lmb->jam_masuk,
+                    'jam_keluar' => $lmb->jam_keluar,
                     'judul_kegiatan' => $lmb->kegiatanLembur?->judul_kegiatan ?? ($lmb->catatan_kegiatan ?: 'Lembur / Rapat'),
                     'kategori_nama' => $lmb->kegiatanLembur?->kategoriLembur?->nama_kategori ?? 'Lembur / Rapat',
                     'nominal' => $nom,
@@ -368,8 +370,13 @@ class PayrollService
             'total_izin_sakit' => $totalIzinSakit,
             'total_jam' => round($totalJamMengajar, 2),
             'total_honorarium_kbm' => round($totalHonorarium, 2),
+            'subtotal_kbm' => round($totalHonorarium, 2),
+            'formatted_subtotal_kbm' => 'Rp '.number_format($totalHonorarium, 0, ',', '.'),
             'total_honorarium_lembur' => round($totalHonorariumLembur, 2),
+            'subtotal_lembur' => round($totalHonorariumLembur, 2),
+            'formatted_subtotal_lembur' => 'Rp '.number_format($totalHonorariumLembur, 0, ',', '.'),
             'total_honorarium_bersih' => round($totalHonorariumBersih, 2),
+            'formatted_total_honor_bersih' => 'Rp '.number_format($totalHonorariumBersih, 0, ',', '.'),
             'total_honor' => round($totalHonorariumBersih, 2),
             'formatted_total_honor' => 'Rp '.number_format($totalHonorariumBersih, 0, ',', '.'),
             'murid_summary' => array_values($siswaSummary),
@@ -403,10 +410,11 @@ class PayrollService
         $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfDay();
         $endDate = $startDate->copy()->endOfMonth()->endOfDay();
 
-        // 1. Ambil kehadiran sah dari presensi_karyawan (status = hadir)
+        // 1. Ambil kehadiran sah dari presensi_karyawan (status = hadir & sudah clock-out)
         $kehadiranRows = PresensiKaryawan::where('user_id', $user->id)
             ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
             ->where('status', 'hadir')
+            ->whereNotNull('jam_selesai')
             ->orderBy('tgl_presensi')
             ->get();
 
@@ -424,6 +432,8 @@ class PayrollService
             $lemburItems[] = [
                 'id' => $lmb->id,
                 'tgl_presensi' => $lmb->tgl_presensi,
+                'jam_masuk' => $lmb->jam_masuk,
+                'jam_keluar' => $lmb->jam_keluar,
                 'judul_kegiatan' => $lmb->kegiatanLembur?->judul_kegiatan ?? ($lmb->catatan_kegiatan ?: 'Lembur / Rapat'),
                 'kategori_nama' => $lmb->kegiatanLembur?->kategoriLembur?->nama_kategori ?? 'Lembur / Rapat',
                 'nominal' => $nom,
@@ -548,12 +558,37 @@ class PayrollService
 
         $siswaSummary = [];
         $sessionRows = [];
+        $lemburItems = [];
         $totalSesiHadir = 0;
         $totalJamMengajar = 0.0;
         $totalHonorarium = 0.0;
+        $totalHonorariumLembur = 0.0;
 
         foreach ($items as $item) {
             $snap = is_array($item->snapshot) ? $item->snapshot : [];
+            $tglPresensi = $item->tgl_presensi
+                ? (is_string($item->tgl_presensi) ? $item->tgl_presensi : Carbon::parse($item->tgl_presensi)->toDateString())
+                : null;
+
+            // Pisahkan item lembur/rapat agar tidak tercampur ke sesi mengajar KBM
+            if ($item->jenis_item === 'lembur_rapat') {
+                $nom = (float) $item->nominal;
+                $totalHonorariumLembur += $nom;
+                $lemburItems[] = [
+                    'id' => $item->presensi_lembur_id ?? $item->id,
+                    'tgl_presensi' => $tglPresensi,
+                    'jam_masuk' => $snap['jam_masuk'] ?? null,
+                    'jam_keluar' => $snap['jam_keluar'] ?? null,
+                    'judul_kegiatan' => (string) ($snap['judul_kegiatan'] ?? ($item->keterangan ?: 'Lembur / Rapat')),
+                    'kategori_nama' => (string) ($snap['kategori_nama'] ?? ($item->kategori ?: 'Lembur / Rapat')),
+                    'nominal' => $nom,
+                    'formatted_nominal' => 'Rp '.number_format($nom, 0, ',', '.'),
+                    'catatan' => $snap['catatan'] ?? $item->keterangan,
+                ];
+
+                continue;
+            }
+
             $durasiJam = (float) $item->total_jam;
             $subtotalHonor = (float) $item->nominal;
             $jumlahSesi = max(1, (int) $item->jumlah_sesi);
@@ -564,7 +599,6 @@ class PayrollService
             $isAbk = (bool) ($snap['is_abk'] ?? false);
             $namaSiswa = (string) ($snap['nama_murid'] ?? ($item->murid?->nama_murid ?? 'Murid Umum'));
             $kategoriNama = (string) ($item->kategori ?? ($snap['kategori_nama'] ?? 'Tutorial KBM'));
-            $tglPresensi = is_string($item->tgl_presensi) ? $item->tgl_presensi : Carbon::parse($item->tgl_presensi)->toDateString();
 
             $totalSesiHadir += $jumlahSesi;
             $totalJamMengajar += $durasiJam;
@@ -652,6 +686,8 @@ class PayrollService
             ? (int) $tutorIzinMap[(string) $tutor->id]
             : $this->countDistinctIzinSakitDays($tutor->id, $startDate, $endDate);
 
+        $totalHonorariumBersih = $totalHonorarium + $totalHonorariumLembur;
+
         return [
             'tutor' => $tutor,
             'bulan' => $bulan,
@@ -660,11 +696,20 @@ class PayrollService
             'total_sesi_hadir' => $totalSesiHadir,
             'total_izin_sakit' => $totalIzinSakit,
             'total_jam' => round($totalJamMengajar, 2),
-            'total_honor' => round($totalHonorarium, 2),
-            'formatted_total_honor' => 'Rp '.number_format($totalHonorarium, 0, ',', '.'),
+            'total_honorarium_kbm' => round($totalHonorarium, 2),
+            'subtotal_kbm' => round($totalHonorarium, 2),
+            'formatted_subtotal_kbm' => 'Rp '.number_format($totalHonorarium, 0, ',', '.'),
+            'total_honorarium_lembur' => round($totalHonorariumLembur, 2),
+            'subtotal_lembur' => round($totalHonorariumLembur, 2),
+            'formatted_subtotal_lembur' => 'Rp '.number_format($totalHonorariumLembur, 0, ',', '.'),
+            'total_honorarium_bersih' => round($totalHonorariumBersih, 2),
+            'formatted_total_honor_bersih' => 'Rp '.number_format($totalHonorariumBersih, 0, ',', '.'),
+            'total_honor' => round($totalHonorariumBersih, 2),
+            'formatted_total_honor' => 'Rp '.number_format($totalHonorariumBersih, 0, ',', '.'),
             'murid_summary' => array_values($siswaSummary),
             'siswa_summary' => array_values($siswaSummary),
             'session_rows' => $sessionRows,
+            'lembur_items' => $lemburItems,
         ];
     }
 
@@ -755,9 +800,9 @@ class PayrollService
         $bulan = max(1, min(12, $bulan));
         $tahun = max(2020, min(2100, $tahun));
         $periodLabel = Carbon::createFromDate($tahun, $bulan, 1)->translatedFormat('F Y');
+        $period = $this->findPeriod($bulan, $tahun);
 
         $pegawaiUsers = User::whereIn('role', ['admin', 'kepala_sekolah'])
-            ->where('is_active', true)
             ->orderBy('role')
             ->orderBy('nama_lengkap')
             ->get();
@@ -770,12 +815,16 @@ class PayrollService
         $grandTotal = 0.0;
 
         foreach ($pegawaiUsers as $user) {
-            $calc = $this->calculatePegawaiPayroll($user, $bulan, $tahun);
+            $calc = $this->getPegawaiPayrollForPeriod($user, $bulan, $tahun, $period);
+            // Lewati user nonaktif hanya jika tidak memiliki honor sama sekali pada periode ini
+            if (! $user->is_active && $calc['total_honor_bersih'] <= 0) {
+                continue;
+            }
             $totalKehadiranHarian += $calc['total_hari_hadir'];
             $totalSesiLembur += $calc['total_sesi_lembur'];
             $totalHonorKehadiran += $calc['subtotal_kehadiran'];
             $totalHonorLembur += $calc['subtotal_lembur'];
-            $grandTotal += $calc['total_honor'];
+            $grandTotal += $calc['total_honor_bersih'];
 
             $pegawaiList[] = [
                 'user_id' => $user->id,
@@ -788,8 +837,8 @@ class PayrollService
                 'subtotal_kehadiran' => $calc['subtotal_kehadiran'],
                 'sesi_lembur' => $calc['total_sesi_lembur'],
                 'subtotal_lembur' => $calc['subtotal_lembur'],
-                'total_honor' => $calc['total_honor'],
-                'formatted_total_honor' => $calc['formatted_total_honor'],
+                'total_honor' => $calc['total_honor_bersih'],
+                'formatted_total_honor' => $calc['formatted_total_honor_bersih'],
             ];
         }
 
@@ -993,6 +1042,8 @@ class PayrollService
                         'keterangan' => $lmb['judul_kegiatan'],
                         'snapshot' => [
                             'tutor_id' => $tutor->id,
+                            'jam_masuk' => $lmb['jam_masuk'] ?? null,
+                            'jam_keluar' => $lmb['jam_keluar'] ?? null,
                             'judul_kegiatan' => $lmb['judul_kegiatan'],
                             'kategori_nama' => $lmb['kategori_nama'],
                             'catatan' => $lmb['catatan'] ?? null,

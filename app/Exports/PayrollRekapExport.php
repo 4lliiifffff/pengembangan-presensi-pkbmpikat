@@ -15,23 +15,52 @@ class PayrollRekapExport implements FromCollection, WithCustomStartCell, WithEve
 
     public function collection()
     {
-        return collect($this->summary['payrolls'] ?? []);
+        $rows = collect();
+
+        foreach ($this->summary['payrolls'] ?? [] as $p) {
+            $rows->push([
+                'nama' => $p['tutor']->nama_lengkap ?? '-',
+                'nik' => $p['tutor']->nik ?? '-',
+                'peran' => 'Tutor (KBM + Lembur)',
+                'sesi_atau_hari' => ($p['total_sesi_hadir'] ?? 0).' sesi',
+                'izin_sakit' => ($p['total_izin_sakit'] ?? 0).' hari',
+                'jam_atau_lembur' => ($p['total_jam'] ?? 0).' Jam'.(count($p['lembur_items'] ?? []) > 0 ? ' + '.count($p['lembur_items']).' Lembur' : ''),
+                'total_honor' => (float) ($p['total_honor'] ?? 0),
+                'status' => 'Terverifikasi',
+            ]);
+        }
+
+        foreach ($this->summary['pegawai_payrolls'] ?? [] as $peg) {
+            $rows->push([
+                'nama' => $peg['user']->nama_lengkap ?? ($peg['user']->name ?? '-'),
+                'nik' => $peg['user']->nik ?? '-',
+                'peran' => $peg['role_label'] ?? 'Pegawai',
+                'sesi_atau_hari' => ($peg['total_hari_hadir'] ?? 0).' hari hadir',
+                'izin_sakit' => '-',
+                'jam_atau_lembur' => ($peg['total_sesi_lembur'] ?? 0).' sesi lembur',
+                'total_honor' => (float) ($peg['total_honor_bersih'] ?? 0),
+                'status' => 'Terverifikasi',
+            ]);
+        }
+
+        return $rows;
     }
 
-    public function map($p): array
+    public function map($row): array
     {
         static $no = 0;
         $no++;
 
         return [
             $no,
-            $p['tutor']->nama_lengkap ?? '-',
-            $p['tutor']->nik ?? '-',
-            $p['total_sesi_hadir'] ?? 0,
-            $p['total_izin_sakit'] ?? 0,
-            $p['total_jam'] ?? 0,
-            $p['total_honor'] ?? 0,
-            'Terverifikasi',
+            $row['nama'],
+            $row['nik'],
+            $row['peran'],
+            $row['sesi_atau_hari'],
+            $row['izin_sakit'],
+            $row['jam_atau_lembur'],
+            $row['total_honor'],
+            $row['status'],
         ];
     }
 
@@ -39,11 +68,12 @@ class PayrollRekapExport implements FromCollection, WithCustomStartCell, WithEve
     {
         return [
             'No',
-            'Nama Tutor',
-            'NIK Tutor',
-            'Total Sesi Mengajar',
-            'Total Izin / Sakit (Hari)',
-            'Total Jam Mengajar',
+            'Nama Lengkap',
+            'NIK',
+            'Peran / Jabatan',
+            'Sesi KBM / Hari Hadir',
+            'Izin / Sakit',
+            'Jam KBM / Lembur',
             'Total Honorarium (Rp)',
             'Status',
         ];
@@ -64,25 +94,26 @@ class PayrollRekapExport implements FromCollection, WithCustomStartCell, WithEve
                 $totalJam = $this->summary['total_jam_global'] ?? 0;
                 $totalSesi = $this->summary['total_sesi_global'] ?? 0;
                 $totalTutor = $this->summary['total_tutor'] ?? 0;
+                $totalPegawai = $this->summary['total_pegawai'] ?? 0;
 
-                $sheet->setCellValue('A1', 'REKAPITULASI ANGGARAN PENGGAJIAN & HONORARIUM TUTOR PKBM PIKAT');
+                $sheet->setCellValue('A1', 'REKAPITULASI ANGGARAN PENGGAJIAN TUTOR & PEGAWAI PKBM PIKAT');
                 $sheet->setCellValue('A2', 'Periode: '.$periode);
                 $sheet->setCellValue('A3', 'Total Anggaran: '.$totalAnggaran);
-                $sheet->setCellValue('D3', 'Total Jam: '.$totalJam.' Jam');
+                $sheet->setCellValue('D3', 'Total Jam KBM: '.$totalJam.' Jam');
                 $sheet->setCellValue('F3', 'Total Sesi: '.$totalSesi.' Sesi');
-                $sheet->setCellValue('H3', 'Total Tutor: '.$totalTutor.' Orang');
+                $sheet->setCellValue('H3', 'Penerima: '.$totalTutor.' Tutor, '.$totalPegawai.' Pegawai');
 
                 $sheet->getStyle('A1:A2')->getFont()->setBold(true)->setSize(12);
-                $sheet->getStyle('A3:H3')->getFont()->setBold(true);
-                $sheet->getStyle('A6:H6')->getFont()->setBold(true);
+                $sheet->getStyle('A3:I3')->getFont()->setBold(true);
+                $sheet->getStyle('A6:I6')->getFont()->setBold(true);
 
                 // Format kolom nominal uang
                 $highestRow = $sheet->getHighestRow();
                 if ($highestRow >= 7) {
-                    $sheet->getStyle('G7:G'.$highestRow)->getNumberFormat()->setFormatCode('#,##0');
+                    $sheet->getStyle('H7:H'.$highestRow)->getNumberFormat()->setFormatCode('#,##0');
                 }
 
-                foreach (range('A', 'H') as $col) {
+                foreach (range('A', 'I') as $col) {
                     $sheet->getColumnDimension($col)->setAutoSize(true);
                 }
             },

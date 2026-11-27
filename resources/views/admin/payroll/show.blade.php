@@ -47,8 +47,14 @@
     <div class="kpi-grid">
         <div class="kpi-card emerald">
             <div class="kpi-label">Total Take Home Pay</div>
-            <div class="kpi-val">{{ $payroll['formatted_total_honor'] }}</div>
-            <div class="text-sm text-muted mt-1">Honorarium Terakumulasi</div>
+            <div class="kpi-val">{{ $payroll['formatted_total_honor_bersih'] ?? $payroll['formatted_total_honor'] }}</div>
+            <div class="text-sm text-muted mt-1">
+                @if(($payroll['subtotal_lembur'] ?? 0) > 0)
+                    KBM: {{ $payroll['formatted_subtotal_kbm'] ?? 'Rp 0' }} • Lembur: {{ $payroll['formatted_subtotal_lembur'] ?? 'Rp 0' }}
+                @else
+                    Honorarium Terakumulasi
+                @endif
+            </div>
         </div>
         <div class="kpi-card blue">
             <div class="kpi-label">Total Jam Mengajar</div>
@@ -150,6 +156,82 @@
             @endforelse
         </div>
     </div>
+
+    {{-- ── Rincian Lembur & Rapat Terverifikasi ── --}}
+    @if(count($payroll['lembur_items'] ?? []) > 0)
+        <div class="content-box">
+            <div class="content-box-header">
+                <div class="d-flex items-center gap-2">
+                    <ion-icon name="briefcase-outline" class="text-indigo-600"></ion-icon>
+                    Rincian Honor Lembur &amp; Rapat Dinas Terverifikasi
+                </div>
+                <div class="text-sm font-bold text-success">
+                    {{ count($payroll['lembur_items']) }} Sesi • {{ $payroll['formatted_subtotal_lembur'] ?? 'Rp 0' }}
+                </div>
+            </div>
+
+            <div class="table-responsive-desktop overflow-x-auto">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Kegiatan &amp; Kategori</th>
+                            <th class="text-center">Waktu / Sesi</th>
+                            <th class="text-right">Honor Sesi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($payroll['lembur_items'] as $lmb)
+                            @php
+                                $lmbTgl = is_array($lmb) ? ($lmb['tgl_presensi'] ?? null) : ($lmb->tgl_presensi ?? null);
+                                $lmbJudul = is_array($lmb) ? ($lmb['judul_kegiatan'] ?? ($lmb['catatan'] ?? 'Lembur / Rapat')) : ($lmb->kegiatanLembur?->judul_kegiatan ?? ($lmb->catatan_kegiatan ?? 'Lembur / Rapat'));
+                                $lmbKat = is_array($lmb) ? ($lmb['kategori_nama'] ?? 'Lembur / Rapat') : ($lmb->kegiatanLembur?->kategoriLembur?->nama_kategori ?? 'Lembur / Rapat');
+                                $lmbJamM = is_array($lmb) ? ($lmb['jam_masuk'] ?? null) : ($lmb->jam_masuk ?? null);
+                                $lmbJamK = is_array($lmb) ? ($lmb['jam_keluar'] ?? null) : ($lmb->jam_keluar ?? null);
+                                $lmbNom = is_array($lmb) ? ($lmb['nominal'] ?? 0) : ($lmb->nominal_honor_sesi ?? 0);
+                            @endphp
+                            <tr>
+                                <td class="font-semibold white-space-nowrap text-dark">
+                                    {{ $lmbTgl ? \Carbon\Carbon::parse($lmbTgl)->translatedFormat('d M Y') : '-' }}
+                                </td>
+                                <td>
+                                    <strong class="text-dark">{{ $lmbJudul }}</strong>
+                                    <div class="text-xs text-muted mt-0.5">{{ $lmbKat }}</div>
+                                </td>
+                                <td class="text-center text-muted text-sm">
+                                    {{ $lmbJamM ? (substr((string) $lmbJamM, 0, 5) . ($lmbJamK ? ' - ' . substr((string) $lmbJamK, 0, 5) : '')) : '1 Sesi Flat' }}
+                                </td>
+                                <td class="text-right font-extrabold text-success">
+                                    Rp {{ number_format((float) $lmbNom, 0, ',', '.') }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mobile-session-cards">
+                @foreach($payroll['lembur_items'] as $lmb)
+                    @php
+                        $lmbTgl = is_array($lmb) ? ($lmb['tgl_presensi'] ?? null) : ($lmb->tgl_presensi ?? null);
+                        $lmbJudul = is_array($lmb) ? ($lmb['judul_kegiatan'] ?? ($lmb['catatan'] ?? 'Lembur / Rapat')) : ($lmb->kegiatanLembur?->judul_kegiatan ?? ($lmb->catatan_kegiatan ?? 'Lembur / Rapat'));
+                        $lmbKat = is_array($lmb) ? ($lmb['kategori_nama'] ?? 'Lembur / Rapat') : ($lmb->kegiatanLembur?->kategoriLembur?->nama_kategori ?? 'Lembur / Rapat');
+                        $lmbNom = is_array($lmb) ? ($lmb['nominal'] ?? 0) : ($lmb->nominal_honor_sesi ?? 0);
+                    @endphp
+                    <div class="session-card-item">
+                        <div class="ses-header">
+                            <div>
+                                <div class="ses-date">{{ $lmbTgl ? \Carbon\Carbon::parse($lmbTgl)->translatedFormat('d M Y') : '-' }}</div>
+                                <div class="font-bold text-dark text-sm mt-1">{{ $lmbJudul }}</div>
+                                <div class="text-xs text-muted mt-0.5">{{ $lmbKat }}</div>
+                            </div>
+                            <div class="ses-subtotal">Rp {{ number_format((float) $lmbNom, 0, ',', '.') }}</div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     {{-- ── Log Rincian Sesi Mengajar ── --}}
     <div class="content-box">

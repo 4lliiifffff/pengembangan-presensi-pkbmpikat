@@ -112,9 +112,13 @@
                                     Rp {{ number_format($k->nominal_default, 0, ',', '.') }}
                                 </td>
                                 <td class="text-center">
-                                    <span class="badge-chip {{ $k->is_aktif ? 'hadir' : 'izin' }}">
-                                        {{ $k->is_aktif ? 'Aktif' : 'Nonaktif' }}
-                                    </span>
+                                    <form method="POST" action="{{ route($rolePrefix . '.lembur.kategori.toggle', $k->id) }}">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="badge-chip {{ $k->is_aktif ? 'hadir' : 'izin' }} cursor-pointer border-0" title="Klik untuk ubah status aktif/nonaktif">
+                                            {{ $k->is_aktif ? 'Aktif' : 'Nonaktif' }}
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         @empty

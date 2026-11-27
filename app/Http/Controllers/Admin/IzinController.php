@@ -210,7 +210,7 @@ class IzinController extends Controller
         }
 
         // Kirim Web Push Notification ke Tutor
-        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        $tutorUserId = $item->tutor?->user_id ?? $item->user_id;
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
                 'title' => '✅ Pengajuan '.ucfirst($item->jenis).' Disetujui',
@@ -261,7 +261,7 @@ class IzinController extends Controller
         }
 
         // Kirim Web Push Notification ke Tutor
-        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        $tutorUserId = $item->tutor?->user_id ?? $item->user_id;
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
                 'title' => '❌ Pengajuan '.ucfirst($item->jenis).' Ditolak',

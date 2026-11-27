@@ -56,7 +56,7 @@ class KepsekDashboardController extends Controller
             'izin' => Presensi::whereDate('tgl_presensi', $today)->whereIn('status', ['izin', 'sakit'])->count(),
         ];
 
-        $weekStart = Carbon::now()->startOfWeek(Carbon::MONDAY);
+        $weekStart = Carbon::now('Asia/Jakarta')->startOfWeek(Carbon::MONDAY);
         $weekEnd = $weekStart->copy()->addDays(6);
         $days = [];
         $max = 0;
@@ -197,7 +197,7 @@ class KepsekDashboardController extends Controller
      ───────────────────────────────────────────── */
     public function exportPdf(Request $request)
     {
-        $tab = $request->get('tab', 'rekap');
+        $tab = $request->get('tab', 'harian');
         $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
         $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
         $tutorId = $request->get('tutor_id') ? (int) $request->get('tutor_id') : null;
@@ -352,7 +352,7 @@ class KepsekDashboardController extends Controller
         }
 
         // Kirim Web Push Notification ke Tutor
-        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        $tutorUserId = $item->tutor?->user_id ?? $item->user_id;
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
                 'title' => '✅ Pengajuan Lupa Lapor Disetujui',
@@ -400,7 +400,7 @@ class KepsekDashboardController extends Controller
         }
 
         // Kirim Web Push Notification ke Tutor
-        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        $tutorUserId = $item->tutor?->user_id ?? $item->user_id;
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
                 'title' => '❌ Pengajuan Lupa Lapor Ditolak',
@@ -458,7 +458,7 @@ class KepsekDashboardController extends Controller
 
         $total = (clone $query)->count();
         $totalPending = PengajuanIzinSakit::where('status', 'pending')->count();
-        $items = $query->paginate(15);
+        $items = $query->paginate(15)->withQueryString();
 
         return view('kepsek.pengajuan_izin', compact('items', 'total', 'totalPending'));
     }
@@ -501,7 +501,7 @@ class KepsekDashboardController extends Controller
         }
 
         // Kirim Web Push Notification ke Tutor
-        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        $tutorUserId = $item->tutor?->user_id ?? $item->user_id;
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
                 'title' => '✅ Pengajuan '.ucfirst($item->jenis).' Disetujui',
@@ -549,7 +549,7 @@ class KepsekDashboardController extends Controller
         }
 
         // Kirim Web Push Notification ke Tutor
-        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        $tutorUserId = $item->tutor?->user_id ?? $item->user_id;
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
                 'title' => '❌ Pengajuan '.ucfirst($item->jenis).' Ditolak',

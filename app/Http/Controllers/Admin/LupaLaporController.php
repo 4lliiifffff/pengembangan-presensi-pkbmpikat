@@ -143,7 +143,7 @@ class LupaLaporController extends Controller
         }
 
         // Kirim Web Push Notification ke Tutor
-        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        $tutorUserId = $item->tutor?->user_id ?? $item->user_id;
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
                 'title' => '✅ Pengajuan Lupa Lapor Disetujui',
@@ -194,7 +194,7 @@ class LupaLaporController extends Controller
         }
 
         // Kirim Web Push Notification ke Tutor
-        $tutorUserId = $item->tutor?->user_id ?? $item->tutor_id;
+        $tutorUserId = $item->tutor?->user_id ?? $item->user_id;
         if ($tutorUserId) {
             $this->webPushService->sendToUser($tutorUserId, [
                 'title' => '❌ Pengajuan Lupa Lapor Ditolak',

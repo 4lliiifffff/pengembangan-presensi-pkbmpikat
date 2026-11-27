@@ -98,7 +98,7 @@
         <p>Pusat Kegiatan Belajar Masyarakat Pikat • Laporan Rekapitulasi Anggaran Penggajian Sekolah</p>
     </div>
 
-    <div class="title">LAPORAN REKAPITULASI HONORARIUM TUTOR - PERIODE {{ strtoupper($summary['periode_label']) }}</div>
+    <div class="title">LAPORAN REKAPITULASI HONORARIUM TUTOR &amp; PEGAWAI - PERIODE {{ strtoupper($summary['periode_label']) }}</div>
 
     <table class="summary-box">
         <tr>
@@ -115,8 +115,8 @@
                 <strong style="font-size: 14px; color: #4f46e5;">{{ $summary['total_sesi_global'] }} Sesi</strong>
             </td>
             <td>
-                <span style="font-size: 10px; color: #64748b;">JUMLAH TUTOR</span><br>
-                <strong style="font-size: 14px; color: #d97706;">{{ $summary['total_tutor'] }} Orang</strong>
+                <span style="font-size: 10px; color: #64748b;">JUMLAH PENERIMA</span><br>
+                <strong style="font-size: 14px; color: #d97706;">{{ $summary['total_tutor'] }} Tutor • {{ $summary['total_pegawai'] ?? 0 }} Pegawai</strong>
             </td>
         </tr>
     </table>
@@ -125,11 +125,11 @@
         <thead>
             <tr>
                 <th style="width: 5%;">No</th>
-                <th style="width: 30%;">Nama Tutor</th>
+                <th style="width: 28%;">Nama Tutor</th>
                 <th style="width: 15%;">NIK</th>
-                <th style="width: 12%; text-align: center;">Sesi Hadir</th>
-                <th style="width: 12%; text-align: center;">Izin / Sakit</th>
-                <th style="width: 13%; text-align: center;">Total Jam</th>
+                <th style="width: 11%; text-align: center;">Sesi KBM</th>
+                <th style="width: 10%; text-align: center;">Lembur</th>
+                <th style="width: 11%; text-align: center;">Total Jam</th>
                 <th style="width: 20%; text-align: right;">Total Honorarium</th>
             </tr>
         </thead>
@@ -140,9 +140,9 @@
                     <td><strong>{{ $p['tutor']->nama_lengkap }}</strong></td>
                     <td>{{ $p['tutor']->nik }}</td>
                     <td style="text-align: center;">{{ $p['total_sesi_hadir'] }} sesi</td>
-                    <td style="text-align: center;">{{ $p['total_izin_sakit'] }} hari</td>
+                    <td style="text-align: center;">{{ count($p['lembur_items'] ?? []) }} sesi</td>
                     <td style="text-align: center;">{{ $p['total_jam'] }} Jam</td>
-                    <td style="text-align: right; font-weight: bold; color: #059669;">{{ $p['formatted_total_honor'] }}</td>
+                    <td style="text-align: right; font-weight: bold; color: #059669;">{{ $p['formatted_total_honor_bersih'] ?? $p['formatted_total_honor'] }}</td>
                 </tr>
             @empty
                 <tr>
@@ -151,6 +151,36 @@
             @endforelse
         </tbody>
     </table>
+
+    @if(count($summary['pegawai_payrolls'] ?? []) > 0)
+        <div style="font-size: 12px; font-weight: bold; margin: 12px 0 6px; color: #0f172a;">RINCIAN HONOR KEHADIRAN HARIAN &amp; LEMBUR PEGAWAI (ADMIN &amp; KEPALA SEKOLAH)</div>
+        <table class="table-data">
+            <thead>
+                <tr>
+                    <th style="width: 5%;">No</th>
+                    <th style="width: 28%;">Nama Pegawai</th>
+                    <th style="width: 15%;">Peran</th>
+                    <th style="width: 12%; text-align: center;">Hari Hadir</th>
+                    <th style="width: 12%; text-align: right;">Tarif / Hari</th>
+                    <th style="width: 10%; text-align: center;">Lembur</th>
+                    <th style="width: 18%; text-align: right;">Total Honorarium</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($summary['pegawai_payrolls'] as $idx => $peg)
+                    <tr>
+                        <td style="text-align: center;">{{ $idx + 1 }}</td>
+                        <td><strong>{{ $peg['user']->nama_lengkap ?? $peg['user']->name }}</strong></td>
+                        <td>{{ $peg['role_label'] }}</td>
+                        <td style="text-align: center;">{{ $peg['total_hari_hadir'] }} hari</td>
+                        <td style="text-align: right;">{{ $peg['formatted_tarif_harian'] }}</td>
+                        <td style="text-align: center;">{{ $peg['total_sesi_lembur'] }} sesi</td>
+                        <td style="text-align: right; font-weight: bold; color: #059669;">{{ $peg['formatted_total_honor_bersih'] }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endif
 
     <table class="signature-table">
         <tr>

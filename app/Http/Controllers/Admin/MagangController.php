@@ -85,7 +85,8 @@ class MagangController extends Controller
             $fotoPath = null;
             if ($request->hasFile('foto')) {
                 $file = $request->file('foto');
-                $filename = 'foto_magang_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
+                $ext = strtolower($file->extension() ?: 'jpg');
+                $filename = 'foto_magang_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
                 $fotoPath = Storage::disk('public')->putFileAs('foto_karyawan', $file, $filename);
             }
 
@@ -187,7 +188,8 @@ class MagangController extends Controller
                     Storage::disk('public')->delete($magang->foto);
                 }
                 $file = $request->file('foto');
-                $filename = 'foto_magang_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
+                $ext = strtolower($file->extension() ?: 'jpg');
+                $filename = 'foto_magang_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
                 $userData['foto'] = Storage::disk('public')->putFileAs('foto_karyawan', $file, $filename);
             }
 

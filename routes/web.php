@@ -204,8 +204,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/lembur', [LemburController::class, 'index'])->name('lembur.index');
     Route::get('/lembur/rapat/create', [LemburController::class, 'createRapat'])->name('lembur.rapat.create');
     Route::post('/lembur/rapat', [LemburController::class, 'storeRapat'])->name('lembur.rapat.store');
+    Route::patch('/lembur/rapat/{kegiatan}/batalkan', [LemburController::class, 'batalkanRapat'])->name('lembur.rapat.batalkan');
     Route::get('/lembur/kategori', [LemburController::class, 'kategoriIndex'])->name('lembur.kategori.index');
     Route::post('/lembur/kategori', [LemburController::class, 'storeKategori'])->name('lembur.kategori.store');
+    Route::patch('/lembur/kategori/{kategori}/toggle', [LemburController::class, 'toggleKategori'])->name('lembur.kategori.toggle');
     Route::post('/lembur/verifikasi/{id}', [LemburController::class, 'verifikasi'])->name('lembur.verifikasi');
 
     // Master Kategori Tutorial & Tarif SK
@@ -363,7 +365,9 @@ Route::middleware(['auth', 'role:kepala_sekolah'])->prefix('kepsek')->name('keps
     Route::get('/lembur', [LemburController::class, 'index'])->name('lembur.index');
     Route::get('/lembur/rapat/create', [LemburController::class, 'createRapat'])->name('lembur.rapat.create');
     Route::post('/lembur/rapat', [LemburController::class, 'storeRapat'])->name('lembur.rapat.store');
+    Route::patch('/lembur/rapat/{kegiatan}/batalkan', [LemburController::class, 'batalkanRapat'])->name('lembur.rapat.batalkan');
     Route::get('/lembur/kategori', [LemburController::class, 'kategoriIndex'])->name('lembur.kategori.index');
     Route::post('/lembur/kategori', [LemburController::class, 'storeKategori'])->name('lembur.kategori.store');
+    Route::patch('/lembur/kategori/{kategori}/toggle', [LemburController::class, 'toggleKategori'])->name('lembur.kategori.toggle');
     Route::post('/lembur/verifikasi/{id}', [LemburController::class, 'verifikasi'])->name('lembur.verifikasi');
 });

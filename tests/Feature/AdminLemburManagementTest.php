@@ -80,7 +80,7 @@ class AdminLemburManagementTest extends TestCase
 
         $this->assertDatabaseHas('presensi_lembur', [
             'user_id' => $this->tutorUser->id,
-            'status_verifikasi' => 'disetujui',
+            'status_verifikasi' => 'menunggu',
         ]);
     }
 

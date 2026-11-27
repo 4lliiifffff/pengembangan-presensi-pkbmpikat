@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class TutorLemburController extends Controller
 {
@@ -24,10 +25,14 @@ class TutorLemburController extends Controller
         $user = Auth::user();
         $today = Carbon::now('Asia/Jakarta')->toDateString();
 
-        // 1. Agenda Rapat Hari Ini / Mendatang yang Relevan
+        // 1. Agenda Rapat Hari Ini / Mendatang yang Relevan (terbuka atau yang mengundang tutor ini)
         $agendaRapats = KegiatanLembur::with(['kategoriLembur', 'penyelenggara', 'presensiLemburs' => fn ($q) => $q->where('user_id', $user->id)])
             ->whereDate('tgl_kegiatan', '>=', $today)
-            ->where('status', '!=', 'dibatalkan')
+            ->whereNotIn('status', ['dibatalkan', 'draft'])
+            ->where(function ($q) use ($user) {
+                $q->whereDoesntHave('presensiLemburs')
+                    ->orWhereHas('presensiLemburs', fn ($sub) => $sub->where('user_id', $user->id));
+            })
             ->orderBy('tgl_kegiatan')
             ->orderBy('jam_mulai')
             ->get();
@@ -37,7 +42,8 @@ class TutorLemburController extends Controller
             ->where('user_id', $user->id)
             ->orderByDesc('tgl_presensi')
             ->orderByDesc('id')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
         // 3. Kategori Lembur untuk Pengajuan Mandiri
         $kategoris = KategoriLembur::aktif()->orderBy('nama_kategori')->get();
@@ -68,11 +74,19 @@ class TutorLemburController extends Controller
      */
     public function checkInRapat(Request $request, KegiatanLembur $kegiatan)
     {
+        $validated = $request->validate([
+            'foto_bukti' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
+            'catatan' => 'nullable|string|max:500',
+        ]);
+
         $user = Auth::user();
 
         $photoPath = null;
         if ($request->hasFile('foto_bukti')) {
-            $photoPath = $request->file('foto_bukti')->store('bukti_lembur', 'public');
+            $file = $request->file('foto_bukti');
+            $ext = strtolower($file->extension() ?: 'jpg');
+            $filename = 'lembur_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
+            $photoPath = Storage::disk('public')->putFileAs('bukti_lembur', $file, $filename);
         }
 
         try {
@@ -80,9 +94,13 @@ class TutorLemburController extends Controller
                 $kegiatan,
                 $user,
                 $photoPath,
-                $request->input('catatan')
+                $validated['catatan'] ?? null
             );
         } catch (DomainException $e) {
+            if ($photoPath && Storage::disk('public')->exists($photoPath)) {
+                Storage::disk('public')->delete($photoPath);
+            }
+
             return redirect()->back()->with('error', $e->getMessage());
         }
 
@@ -101,14 +119,27 @@ class TutorLemburController extends Controller
             'jam_masuk' => 'nullable',
             'jam_keluar' => 'nullable',
             'catatan_kegiatan' => 'required|string|max:1000',
-            'foto_bukti' => 'nullable|image|max:3072',
+            'foto_bukti' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
         ]);
 
+        $photoPath = null;
         if ($request->hasFile('foto_bukti')) {
-            $validated['foto_bukti'] = $request->file('foto_bukti')->store('bukti_lembur', 'public');
+            $file = $request->file('foto_bukti');
+            $ext = strtolower($file->extension() ?: 'jpg');
+            $filename = 'lembur_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
+            $photoPath = Storage::disk('public')->putFileAs('bukti_lembur', $file, $filename);
+            $validated['foto_bukti'] = $photoPath;
         }
 
-        $this->lemburService->submitPengajuanLemburMandiri(Auth::user(), $validated);
+        try {
+            $this->lemburService->submitPengajuanLemburMandiri(Auth::user(), $validated);
+        } catch (DomainException $e) {
+            if ($photoPath && Storage::disk('public')->exists($photoPath)) {
+                Storage::disk('public')->delete($photoPath);
+            }
+
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
+        }
 
         return redirect()->back()->with('success', 'Pengajuan lembur berhasil dikirimkan dan menunggu persetujuan pimpinan.');
     }

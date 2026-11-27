@@ -110,6 +110,7 @@ class KaryawanController extends Controller
             'email' => 'nullable|email|max:255|unique:users,email',
             'password' => 'required|min:6',
             'role' => 'required|in:admin,tutor,kepala_sekolah,murid,siswa,magang',
+            'honor_harian' => 'nullable|numeric|min:0',
             'no_hp' => 'nullable|string|max:25',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
@@ -129,6 +130,7 @@ class KaryawanController extends Controller
             'email' => $email,
             'password' => bcrypt($request->password),
             'role' => $request->role,
+            'honor_harian' => $request->filled('honor_harian') ? (float) $request->honor_harian : 25000.00,
             'is_active' => 1,
             'no_hp' => $request->no_hp,
         ];
@@ -136,7 +138,8 @@ class KaryawanController extends Controller
         // Upload foto jika ada
         if ($request->hasFile('foto') && Schema::hasColumn('users', 'foto')) {
             $file = $request->file('foto');
-            $filename = 'foto_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
+            $ext = strtolower($file->extension() ?: 'jpg');
+            $filename = 'foto_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
             $path = Storage::disk('public')->putFileAs('foto_karyawan', $file, $filename);
             $data['foto'] = $path;
         }
@@ -171,11 +174,16 @@ class KaryawanController extends Controller
             'nik' => 'required|string|max:50|unique:users,nik,'.$karyawan->id,
             'email' => 'nullable|email|max:255|unique:users,email,'.$karyawan->id,
             'role' => 'required|in:admin,tutor,kepala_sekolah,murid,siswa,magang',
+            'honor_harian' => 'nullable|numeric|min:0',
             'no_hp' => 'nullable|string|max:25',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
         $payload = $request->only(['nama_lengkap', 'username', 'nik', 'role', 'no_hp']);
+
+        if ($request->filled('honor_harian')) {
+            $payload['honor_harian'] = (float) $request->honor_harian;
+        }
 
         if ($request->filled('email')) {
             $payload['email'] = $request->email;
@@ -198,7 +206,8 @@ class KaryawanController extends Controller
                 }
             }
             $file = $request->file('foto');
-            $filename = 'foto_'.time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
+            $ext = strtolower($file->extension() ?: 'jpg');
+            $filename = 'foto_'.time().'_'.bin2hex(random_bytes(4)).'.'.$ext;
             $path = Storage::disk('public')->putFileAs('foto_karyawan', $file, $filename);
             $payload['foto'] = $path;
         }

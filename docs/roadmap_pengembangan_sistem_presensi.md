@@ -626,10 +626,24 @@
 * 🟢 **Automated Testing Suite (Feature & Unit):** [SELESAI]
   - 22 skenario pengujian komprehensif baru (`PayrollLemburSchemaTest`, `LemburServiceTest`, `PayrollMultiRoleEngineTest`, `AdminLemburManagementTest`, `TutorLemburActionTest`, `PayrollMultiRoleSlipAndExportTest`) lulus 100% (74 assertions).
 
+### 9.27 Audit Menyeluruh & Remediasi Integritas Lembur, Payroll Multi-Peran, SSO Kepala Sekolah, & Integrasi SIMPIKAT
+* 🟢 **Perbaikan Kritis & Integritas Payroll Multi-Peran (C-01, C-02, H-02, H-03, H-04, M-05, L-01):** [SELESAI]
+  - Memperbaiki crash HTTP 500 pada `slip_pdf.blade.php` dan `tutor/payroll.blade.php` akibat akses properti objek pada array `lembur_items` serta menyeragamkan key subtotal KBM vs Lembur.
+  - Memisahkan item `jenis_item === 'lembur_rapat'` dari sesi KBM pada `PayrollService::buildTutorPayrollFromLockedPeriod()` sehingga periode `locked`/`published` tetap mempertahankan rincian lembur dan ekspor SIMPIKAT tetap menandai rapat sebagai `'rapat'`.
+  - Menyelaraskan `formatPegawaiForSimpikat()` agar membaca snapshot periode terkunci (`getPegawaiPayrollForPeriod`), mensyaratkan clock-out (`jam_selesai IS NOT NULL`) untuk honor harian pegawai, menampilkan rincian lembur pada `admin/payroll/show.blade.php`, serta menyertakan baris Pegawai pada `PayrollRekapExport` (Excel) & `rekap_pdf.blade.php` agar 100% rekonsiliatif.
+* 🟢 **Penguatan Keamanan & Alur Modul Lembur/Rapat (C-03, H-01, H-07, M-01, M-02, M-03):** [SELESAI]
+  - Menambahkan validasi ketat upload `foto_bukti` (`image|mimes:jpeg,png,jpg,webp|max:3072`), unique index `(kegiatan_lembur_id, user_id)`, transaksi `lockForUpdate()`, guard status rapat (`dibatalkan`/`draft`) & verifikasi peserta undangan pada `checkInRapat()`.
+  - Memperbaiki alur undangan rapat (`createKegiatanRapat`) agar peserta undangan berstatus awal `menunggu` hingga check-in aktual, menambahkan guard idempotensi, anti-*self-approval*, dan guard periode payroll terkunci pada `verifikasiPresensiLembur()`.
+  - Memperbaiki typo kolom `catatan_verifikator` di `tutor/lembur.blade.php`, menambahkan link foto bukti di antrean verifikasi admin, fitur pembatalan rapat (`batalkanRapat`), toggle status kategori (`toggleKategori`), serta membuat `KategoriLemburSeeder` terintegrasi di `DatabaseSeeder`.
+* 🟢 **Perbaikan SSO Kepala Sekolah, Manajemen `honor_harian`, & Integrasi SIMPIKAT (C-04, H-05, H-06, M-04, M-06, L-02):** [SELESAI]
+  - Memperbaiki pemetaan role `'kepala_sekolah' => 'kepala_sekolah'` pada `SimpikatAuthService` (mencegah downgrade ke `'admin'`).
+  - Menambahkan input `honor_harian` pada form & controller `KaryawanController`, mengganti `getClientOriginalExtension()` ke `$file->extension()`, serta menghapus 4 seeder dummy uji sementara.
+  - Di sisi **SIMPIKAT** (`laragon/www/simpikat`): menambahkan guard idempotensi anti-pembukuan ganda & validasi skema JSON pada `KeuanganAdminController@importKasPegawaiPresensi`, serta validasi kecocokan tutor/periode & penghapusan ekstensi biner `.xlsx` pada `PenggajianAdminController@importPresensi`.
+
 ## 10. QUALITY ASSURANCE & TESTING (TEST SUITE)
  
-* 🟢 **Standardisasi Penulisan Kode (Laravel Pint):** [SELESAI] `vendor/bin/pint --format agent` lolos 100% di seluruh file controller, service, model, view, dan migration.
-* 🟢 **Automated Testing Suite (PHPUnit):** [SELESAI] Seluruh **312 Feature & Unit Tests** lulus 100% (**1443 assertions**) mencakup seluruh alur presensi tutor, magang, admin, kepsek, murid mandiri single check-in, SSO SIMPIKAT, modul Quick Login multi-role, penugasan WFH magang, audit keamanan, hingga modul penggajian multi-peran & presensi lembur/rapat flat.
+* 🟢 **Standardisasi Penulisan Kode (Laravel Pint):** [SELESAI] `vendor/bin/pint --format agent` lolos 100% di seluruh file controller, service, model, view, dan migration di `presensi-pikat-v2` dan `SIMPIKAT`.
+* 🟢 **Automated Testing Suite (PHPUnit):** [SELESAI] Seluruh **354 Feature & Unit Tests** di `presensi-pikat-v2` (**1.741 assertions**) dan **5 Feature Tests** integrasi di `SIMPIKAT` (**36 assertions**) lulus 100% tanpa regresi.
 * 🟢 **Vite Production Assets:** [SELESAI] Kompilasi CSS & JS (`npm run build`) berjalan bersih tanpa error.
 
 ---

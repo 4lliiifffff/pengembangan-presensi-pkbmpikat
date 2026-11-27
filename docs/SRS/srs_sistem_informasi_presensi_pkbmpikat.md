@@ -1,9 +1,9 @@
 # SOFTWARE REQUIREMENTS SPECIFICATION
 ## SISTEM PRESENSI DIGITAL BERBASIS WEB PADA PUSAT KEGIATAN BELAJAR MASYARAKAT (PKBM) PINTAR BERBAKAT
-### Version 1.2.1 approved
+### Version 1.2.2 approved
 ### Penyusun: Tim Pengembang Sistem Presensi PKBM Pintar Berbakat / Mahasiswa Praktik Kerja Lapangan (PKL)
 ### Institusi: Pusat Kegiatan Belajar Masyarakat (PKBM) Pintar Berbakat, Kota Bandung, Jawa Barat
-### Tanggal Pengesahan: 19 November 2026
+### Tanggal Pengesahan: 27 November 2026
 
 ---
 
@@ -76,6 +76,7 @@ Lampiran C: Daftar Keputusan dan Resolusi Teknis (To Be Determined List / TBD)
 | Tim Pengembang Sistem Presensi | 05/11/2026 | Ekspansi Lupa Lapor Mandiri Magang & Aksi Koreksi Jam Pulang Admin (Dual Attendance Recovery for Interns): Perluasan skema `pengajuan_lupa_lapor` untuk multi-role (nullable tutor/murid, foreign key `user_id`, kolom `role` & `foto_bukti`), implementasi portal pengajuan lupa lapor mandiri mahasiswa magang (`/magang/lupa-lapor`), penyediaan aksi langsung Koreksi Jam Pulang Magang oleh Admin (`/admin/magang/presensi/{id}/koreksi`), serta sinkronisasi otomatis status kehadiran penuh pada tabel `presensi_karyawan`. | 1.1.9 |
 | Tim Pengembang Sistem Presensi | 08/11/2026 | Penambahan Fitur Penjadwalan Harian & Kebijakan Work From Home (WFH) Mahasiswa Magang / PKL: Pembuatan skema tabel penugasan harian `jadwal_kerja_karyawan` dengan indeks unik komposit `user_id` & `tanggal`, penyediaan antarmuka manajemen jadwal per magang oleh Super Admin (`/admin/magang/{id}/jadwal`) dengan dukungan tanggal tunggal maupun rentang tanggal, integrasi auto-bypass radius geofencing saat jadwal WFH aktif, pencatatan atribut `is_wfh` & `catatan_wfh` pada `presensi_karyawan`, visualisasi badge status WFH pada seluruh laporan dan riwayat, serta penambahan REQ-059 & REQ-060. | 1.2.0 |
 | Tim Pengembang Sistem Presensi | 19/11/2026 | Ekspansi Sistem Penggajian Multi-Peran, Honor Kehadiran Harian Pegawai (Admin & Kepala Sekolah Rp 25.000/hari), dan Modul Lembur/Rapat Sesi Flat: Penambahan skema tabel `kategori_lembur`, `kegiatan_lembur`, `presensi_lembur`, dan kolom `honor_harian` pada `users`; engine payroll multi-peran dengan dukungan tab rekapitulasi pegawai, rincian slip PDF resmi multi-peran, portal check-in rapat & pengajuan lembur mandiri tutor, serta penambahan REQ-061 s/d REQ-064. | 1.2.1 |
+| Tim Pengembang Sistem Presensi | 27/11/2026 | Audit Menyeluruh & Remediasi Integritas Lembur, Payroll Multi-Peran, SSO Kepala Sekolah, & Integrasi SIMPIKAT: Perbaikan isolasi `lembur_rapat` vs `kbm` pada periode terkunci (`buildTutorPayrollFromLockedPeriod`), perbaikan akses array `lembur_items` pada slip PDF & halaman payroll tutor, penambahan unique index `(kegiatan_lembur_id, user_id)` & validasi unggah foto check-in rapat, peserta undangan rapat berstatus awal `menunggu` hingga check-in aktual, guard idempotensi/anti-self-approval/locked-period pada verifikasi lembur, pemeliharaan role `kepala_sekolah` pada SSO SIMPIKAT, input `honor_harian` di manajemen karyawan, syarat clock-out (`jam_selesai`) honor harian pegawai, rekonsiliasi Excel/PDF rekap multi-peran, `KategoriLemburSeeder`, serta penguatan idempotensi kas pegawai & validasi impor presensi di SIMPIKAT. | 1.2.2 |
 
 ---
 
@@ -612,12 +613,12 @@ Modul ini memfasilitasi tata kelola kompensasi dan kehadiran di luar jam bimbing
 **Kriteria Keberterimaan (Acceptance Criteria):**
 1. Pengelolaan master kategori lembur (`kategori_lembur`) mendukung kode unik, nama kegiatan, nominal default per sesi, dan status keaktifan.
 2. Penjadwalan rapat dinas/guru (`kegiatan_lembur`) dapat dibuat oleh Administrator atau Kepala Sekolah dengan tanggal, jam mulai, estimasi jam selesai, lokasi, deskripsi agenda, dan nominal honor per sesi flat.
-3. Tutor dan pegawai dapat melakukan check-in kehadiran rapat satu klik dengan opsi unggah foto bukti dan catatan. Presensi check-in rapat terjadwal otomatis berstatus `disetujui` dan membekukan nominal honor sesi saat itu.
-4. Pengajuan lembur mandiri non-rapat oleh tutor atau pegawai masuk ke antrean verifikasi dengan status awal `menunggu`. Administrator atau Kepala Sekolah memiliki wewenang untuk menyetujui atau menolak pengajuan tersebut disertai catatan verifikasi.
-5. Engine payroll bulanan secara otomatis menghitung:
-   - Bagi Tutor: Akumulasi honor mengajar KBM (berbasis SK Tutorial) ditambah akumulasi honor sesi rapat/lembur yang telah disetujui.
-   - Bagi Pegawai (Admin & Kepala Sekolah): Akumulasi hari kehadiran kerja harian sah (status `hadir` pada `presensi_karyawan`) dikalikan tarif honor harian pengguna (default Rp 25.000 / hari) ditambah akumulasi honor sesi lembur/rapat yang telah disetujui.
-6. Antarmuka laporan payroll admin dan kepala sekolah menyediakan tab navigasi terpisah: 'Honor Mengajar Tutor (KBM)' dan 'Honor Pegawai (Admin & Kepsek)' yang responsif di perangkat bergerak maupun desktop.
+3. Peserta undangan yang didaftarkan pada agenda rapat awal berstatus `menunggu` hingga yang bersangkutan melakukan check-in kehadiran aktual (tervalidasi unik per `(kegiatan_lembur_id, user_id)`, foto bukti gambar tervalidasi MIME, rapat berstatus aktif, dan periode payroll belum terkunci). Setelah check-in valid, status menjadi `disetujui` dan membekukan nominal honor sesi saat itu.
+4. Pengajuan lembur mandiri non-rapat oleh tutor atau pegawai masuk ke antrean verifikasi dengan status awal `menunggu`. Administrator atau Kepala Sekolah memiliki wewenang untuk menyetujui atau menolak pengajuan tersebut secara atomik (`lockForUpdate`), idempotent, dengan pencegahan *self-approval* (tidak boleh menyetujui klaim milik sendiri), guard periode payroll terkunci, tampilan foto bukti, serta perekaman `catatan_verifikator`.
+5. Engine payroll bulanan (baik perhitungan live maupun rekonstruksi snapshot periode `locked`/`published`) secara otomatis memisahkan dan menghitung:
+   - Bagi Tutor: Akumulasi honor mengajar KBM (berbasis SK Tutorial) ditambah akumulasi honor sesi rapat/lembur (`jenis_item = 'lembur_rapat'`) yang telah disetujui secara terpisah tanpa menggelembungkan jam KBM.
+   - Bagi Pegawai (Admin & Kepala Sekolah): Akumulasi hari kehadiran kerja harian tuntas (status `hadir` dengan `jam_selesai IS NOT NULL` pada `presensi_karyawan`) dikalikan tarif honor harian personal pengguna (`users.honor_harian`, default Rp 25.000/hari, dapat diatur via Manajemen Karyawan) ditambah akumulasi honor sesi lembur/rapat yang telah disetujui.
+6. Antarmuka laporan payroll admin dan kepala sekolah menyediakan tab navigasi terpisah: 'Honor Mengajar Tutor (KBM)' dan 'Honor Pegawai (Admin & Kepsek)', serta ekspor rekapitulasi anggaran Excel/PDF yang memuat rincian Tutor maupun Pegawai secara rekonsiliatif dan ekspor berkas SIMPIKAT (JSON/CSV) yang mematuhi snapshot periode terkunci.
 7. Tersedia cetak slip gaji digital resmi format PDF khusus Pegawai (`admin.payroll.pegawai-slip-pdf`) yang merinci hari hadir, tarif harian, rincian lembur/rapat, dan tanda tangan pimpinan lembaga.
 
 **Persyaratan Fungsional:**
@@ -668,7 +669,7 @@ Mengacu pada materi standar kualitas perangkat lunak IEEE, sistem presensi ini m
 - 4. Pembatasan Presensi Mandiri Siswa: Siswa hanya berhak mencatat presensi kedatangan satu kali per hari dalam radius 100 meter dari sekolah, dengan toleransi keterlambatan 30 menit setelah jam mulai KBM.
 - 5. Kekekalan Data Finansial (Immutability): Setiap transaksi presensi yang telah diverifikasi hadir membekukan nilai nominal honorarium dan durasi mengajar secara permanen sehingga tidak terpengaruh oleh revisi tarif SK di masa depan.
 - 6. Dispensasi Bebas Radius Pimpinan: Peran Administrator dan Kepala Sekolah yang melaksanakan dinas luar diberikan dispensasi presensi bebas batas radius dengan tetap merekam titik koordinat riil di basis data.
-- 7. Honor Kehadiran Harian Pegawai & Tarif Flat Sesi Lembur: Seluruh pegawai tetap operasional lembaga (Super Admin dan Kepala Sekolah) berhak atas honor kehadiran harian sebesar Rp 25.000 (atau nominal kustom per akun) untuk setiap hari kerja dengan presensi berstatus 'hadir' sah. Selain itu, seluruh peran pendidik dan staf (Tutor, Admin, Kepala Sekolah) yang mengikuti agenda rapat dinas/guru atau melaksanakan lembur yang disetujui berhak atas honor tambahan yang dihitung dengan skema flat per sesi pertemuan/kegiatan tanpa dipengaruhi durasi jam.
+- 7. Honor Kehadiran Harian Pegawai & Tarif Flat Sesi Lembur: Seluruh pegawai tetap operasional lembaga (Super Admin dan Kepala Sekolah) berhak atas honor kehadiran harian sebesar Rp 25.000 (atau nominal kustom pada `users.honor_harian` yang diatur via Manajemen Karyawan) untuk setiap hari kerja dengan presensi berstatus `'hadir'` tuntas (`jam_selesai IS NOT NULL`). Selain itu, seluruh peran pendidik dan staf (Tutor, Admin, Kepala Sekolah) yang melakukan check-in aktual pada agenda rapat dinas/guru atau melaksanakan lembur mandiri yang disetujui (dengan pencegahan *self-approval* dan proteksi periode payroll terkunci) berhak atas honor tambahan dengan skema flat per sesi pertemuan/kegiatan.
 
 ---
 

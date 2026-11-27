@@ -152,21 +152,30 @@
                 </h4>
 
                 @foreach($payroll['lembur_items'] as $lembur)
+                    @php
+                        $lmbTgl = is_array($lembur) ? ($lembur['tgl_presensi'] ?? null) : ($lembur->tgl_presensi ?? null);
+                        $lmbJudul = is_array($lembur) ? ($lembur['judul_kegiatan'] ?? ($lembur['catatan'] ?? 'Lembur / Rapat')) : ($lembur->kegiatanLembur?->judul_kegiatan ?? ($lembur->catatan_kegiatan ?? 'Lembur / Rapat'));
+                        $lmbKategori = is_array($lembur) ? ($lembur['kategori_nama'] ?? 'Lembur Mandiri') : ($lembur->kegiatanLembur?->kategoriLembur?->nama_kategori ?? 'Lembur Mandiri');
+                        $lmbJamMasuk = is_array($lembur) ? ($lembur['jam_masuk'] ?? null) : ($lembur->jam_masuk ?? null);
+                        $lmbJamKeluar = is_array($lembur) ? ($lembur['jam_keluar'] ?? null) : ($lembur->jam_keluar ?? null);
+                        $lmbJamText = $lmbJamMasuk ? (substr((string) $lmbJamMasuk, 0, 5) . ($lmbJamKeluar ? ' - ' . substr((string) $lmbJamKeluar, 0, 5) : '')) : '1 Sesi';
+                        $lmbNominal = is_array($lembur) ? ($lembur['nominal'] ?? 0) : ($lembur->nominal_honor_sesi ?? 0);
+                    @endphp
                     <div class="session-item-row">
                         <div>
                             <div class="d-flex items-center gap-1">
-                                <strong class="text-dark">{{ $lembur->kegiatanLembur->judul_kegiatan ?? $lembur->catatan_kegiatan }}</strong>
+                                <strong class="text-dark">{{ $lmbJudul }}</strong>
                             </div>
                             <span class="text-xs text-muted d-block mt-1">
-                                {{ \Carbon\Carbon::parse($lembur->tgl_presensi)->translatedFormat('d M Y') }} •
-                                {{ substr($lembur->jam_masuk, 0, 5) }} {{ $lembur->jam_keluar ? '- ' . substr($lembur->jam_keluar, 0, 5) : '' }}
+                                {{ $lmbTgl ? \Carbon\Carbon::parse($lmbTgl)->translatedFormat('d M Y') : '-' }} •
+                                {{ $lmbJamText }}
                             </span>
                             <span class="text-xs font-bold text-indigo-600">
-                                {{ $lembur->kegiatanLembur->kategoriLembur->nama_kategori ?? 'Lembur Mandiri' }}
+                                {{ $lmbKategori }}
                             </span>
                         </div>
                         <div class="text-right">
-                            <div class="font-extrabold text-success text-md">Rp {{ number_format($lembur->nominal_honor_sesi, 0, ',', '.') }}</div>
+                            <div class="font-extrabold text-success text-md">Rp {{ number_format((float) $lmbNominal, 0, ',', '.') }}</div>
                             <span class="app-badge badge-reguler">Flat / Sesi</span>
                         </div>
                     </div>

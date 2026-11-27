@@ -242,6 +242,11 @@
                                             Agenda: {{ $pLmb->kegiatanLembur->judul_kegiatan }}
                                         </span>
                                     @endif
+                                    @if($pLmb->foto_bukti)
+                                        <a href="{{ asset('storage/' . $pLmb->foto_bukti) }}" target="_blank" class="badge-chip hadir mt-1 d-inline-flex items-center gap-1 text-xs">
+                                            <ion-icon name="image-outline"></ion-icon> Lihat Foto Bukti
+                                        </a>
+                                    @endif
                                 </td>
                                 <td>
                                     <span class="badge-chip hadir">
@@ -425,6 +430,15 @@
                                     <span class="badge-chip {{ $kgt->status === 'selesai' ? 'hadir' : ($kgt->status === 'dibatalkan' ? 'izin' : 'jam') }} uppercase">
                                         {{ $kgt->status }}
                                     </span>
+                                    @if($kgt->status !== 'dibatalkan')
+                                        <form method="POST" action="{{ route($rolePrefix . '.lembur.rapat.batalkan', $kgt->id) }}" class="mt-1" onsubmit="return confirm('Batalkan agenda rapat ini?')">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="smallBtn delete text-xs py-0.5 px-2" title="Batalkan Agenda Rapat">
+                                                <ion-icon name="ban-outline"></ion-icon> Batalkan
+                                            </button>
+                                        </form>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

@@ -125,12 +125,30 @@ class LemburController extends Controller
             'peserta_ids.*' => 'exists:users,id',
         ]);
 
-        $kegiatan = $this->lemburService->createKegiatanRapat($validated, (int) Auth::id());
+        try {
+            $kegiatan = $this->lemburService->createKegiatanRapat($validated, (int) Auth::id());
+        } catch (\DomainException $e) {
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
+        }
 
         $rolePrefix = Auth::user()?->role === 'kepala_sekolah' ? 'kepsek' : 'admin';
 
         return redirect()->route($rolePrefix.'.lembur.index')
             ->with('success', "Agenda rapat '{$kegiatan->judul_kegiatan}' berhasil dijadwalkan.");
+    }
+
+    /**
+     * Batalkan agenda rapat yang terjadwal.
+     */
+    public function batalkanRapat(Request $request, KegiatanLembur $kegiatan)
+    {
+        try {
+            $this->lemburService->batalkanKegiatan($kegiatan, (int) Auth::id(), $request->input('alasan'));
+        } catch (\DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->back()->with('success', "Agenda rapat '{$kegiatan->judul_kegiatan}' berhasil dibatalkan.");
     }
 
     /**
@@ -164,6 +182,17 @@ class LemburController extends Controller
     }
 
     /**
+     * Aktifkan / Nonaktifkan Kategori Lembur.
+     */
+    public function toggleKategori(KategoriLembur $kategori)
+    {
+        $kategori->update(['is_aktif' => ! $kategori->is_aktif]);
+        $statusLabel = $kategori->is_aktif ? 'diaktifkan' : 'dinonaktifkan';
+
+        return redirect()->back()->with('success', "Kategori lembur '{$kategori->nama_kategori}' berhasil {$statusLabel}.");
+    }
+
+    /**
      * Verifikasi (Setujui / Tolak) Klaim Presensi Lembur Mandiri.
      */
     public function verifikasi(Request $request, int $id)
@@ -175,12 +204,16 @@ class LemburController extends Controller
             'catatan' => 'nullable|string|max:500',
         ]);
 
-        $this->lemburService->verifikasiPresensiLembur(
-            $presensi,
-            $validated['status'],
-            (int) Auth::id(),
-            $validated['catatan'] ?? null
-        );
+        try {
+            $this->lemburService->verifikasiPresensiLembur(
+                $presensi,
+                $validated['status'],
+                (int) Auth::id(),
+                $validated['catatan'] ?? null
+            );
+        } catch (\DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
 
         $statusText = $validated['status'] === 'disetujui' ? 'disetujui' : 'ditolak';
 

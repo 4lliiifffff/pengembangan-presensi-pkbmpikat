@@ -502,7 +502,7 @@
                                             @endif
 
                                             @if($sesi->presensi)
-                                                <a href="{{ route('admin.laporan.show', $sesi->presensi->id) }}" class="smallBtn btn-action-success text-xs">
+                                                <a href="{{ route('admin.laporan.index', ['tab' => 'tutor', 'start_date' => $sesi->tanggal_rencana->toDateString(), 'end_date' => $sesi->tanggal_rencana->toDateString(), 'tutor_id' => $sesi->tutor_id]) }}" class="smallBtn btn-action-success text-xs">
                                                     <ion-icon name="eye-outline"></ion-icon> Cek Presensi
                                                 </a>
                                             @endif

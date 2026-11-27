@@ -27,12 +27,12 @@ class PayrollController extends Controller
      */
     public function index(Request $request)
     {
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $summary = $this->payrollService->generatePayrollSummary($bulan, $tahun);
         $period = $summary['period'] ?? null;
-        $tahunOptions = range(Carbon::now()->year, Carbon::now()->year - 3);
+        $tahunOptions = range(Carbon::now('Asia/Jakarta')->year, Carbon::now('Asia/Jakarta')->year - 3);
 
         return view('admin.payroll.index', compact('summary', 'period', 'bulan', 'tahun', 'tahunOptions'));
     }
@@ -42,8 +42,8 @@ class PayrollController extends Controller
      */
     public function generateDraft(Request $request)
     {
-        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         try {
             $period = $this->payrollService->generateDraftPeriod($bulan, $tahun, (int) Auth::id());
@@ -60,8 +60,8 @@ class PayrollController extends Controller
      */
     public function verifyPeriod(Request $request)
     {
-        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $period = $this->payrollService->findPeriod($bulan, $tahun);
         if (! $period) {
@@ -83,8 +83,8 @@ class PayrollController extends Controller
      */
     public function lockPeriod(Request $request)
     {
-        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $period = $this->payrollService->findPeriod($bulan, $tahun);
         if (! $period) {
@@ -108,8 +108,8 @@ class PayrollController extends Controller
      */
     public function publishPeriod(Request $request)
     {
-        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->input('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->input('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $period = $this->payrollService->findPeriod($bulan, $tahun);
         if (! $period) {
@@ -164,8 +164,8 @@ class PayrollController extends Controller
     public function show(int $tutorId, Request $request)
     {
         $tutor = Tutor::findOrFail($tutorId);
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $period = $this->payrollService->findPeriod($bulan, $tahun);
         $payroll = $this->payrollService->getTutorPayrollForPeriod($tutor, $bulan, $tahun, $period);
@@ -179,8 +179,8 @@ class PayrollController extends Controller
     public function exportSlipPdf(int $tutorId, Request $request)
     {
         $tutor = Tutor::findOrFail($tutorId);
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $payroll = $this->payrollService->getTutorPayrollForPeriod($tutor, $bulan, $tahun);
         $tanggalCetak = Carbon::now('Asia/Jakarta');
@@ -199,8 +199,8 @@ class PayrollController extends Controller
     public function exportSlipPegawaiPdf(int $userId, Request $request)
     {
         $user = User::whereIn('role', ['admin', 'kepala_sekolah'])->findOrFail($userId);
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $period = $this->payrollService->findPeriod($bulan, $tahun);
         $payroll = $this->payrollService->getPegawaiPayrollForPeriod($user, $bulan, $tahun, $period);
@@ -220,8 +220,8 @@ class PayrollController extends Controller
     public function exportSimpikatJson(int $tutorId, Request $request)
     {
         $tutor = Tutor::findOrFail($tutorId);
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $payload = $this->payrollService->formatForSimpikat($tutor, $bulan, $tahun);
         $filename = 'SIMPIKAT_Presensi_'.str_replace(' ', '_', $tutor->nama_lengkap).'_'.$tahun.'_'.sprintf('%02d', $bulan).'.json';
@@ -237,8 +237,8 @@ class PayrollController extends Controller
     public function exportSimpikatCsv(int $tutorId, Request $request)
     {
         $tutor = Tutor::findOrFail($tutorId);
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $payload = $this->payrollService->formatForSimpikat($tutor, $bulan, $tahun);
         $filename = 'SIMPIKAT_Presensi_'.str_replace(' ', '_', $tutor->nama_lengkap).'_'.$tahun.'_'.sprintf('%02d', $bulan).'.csv';
@@ -282,8 +282,8 @@ class PayrollController extends Controller
      */
     public function exportPegawaiSimpikatJson(Request $request)
     {
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $payload = $this->payrollService->formatPegawaiForSimpikat($bulan, $tahun);
         $filename = 'SIMPIKAT_Kas_Pegawai_'.$tahun.'_'.sprintf('%02d', $bulan).'.json';
@@ -298,8 +298,8 @@ class PayrollController extends Controller
      */
     public function exportPegawaiSimpikatCsv(Request $request)
     {
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $payload = $this->payrollService->formatPegawaiForSimpikat($bulan, $tahun);
         $filename = 'SIMPIKAT_Kas_Pegawai_'.$tahun.'_'.sprintf('%02d', $bulan).'.csv';
@@ -348,8 +348,8 @@ class PayrollController extends Controller
      */
     public function exportRekapPdf(Request $request)
     {
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $summary = $this->payrollService->generatePayrollSummary($bulan, $tahun);
         $tanggalCetak = Carbon::now('Asia/Jakarta');
@@ -367,8 +367,8 @@ class PayrollController extends Controller
      */
     public function exportRekapExcel(Request $request)
     {
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
 
         $summary = $this->payrollService->generatePayrollSummary($bulan, $tahun);
 
@@ -416,8 +416,8 @@ class PayrollController extends Controller
      */
     public function broadcastNotifikasi(Request $request, WebPushService $webPushService)
     {
-        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
-        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now('Asia/Jakarta')->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now('Asia/Jakarta')->year)));
         $namaBulan = Carbon::create()->month($bulan)->locale('id')->isoFormat('MMMM');
 
         $period = $this->payrollService->findPeriod($bulan, $tahun);

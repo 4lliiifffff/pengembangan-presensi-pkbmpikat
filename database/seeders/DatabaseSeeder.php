@@ -12,9 +12,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            // Fase 1: Master Akademik, Tarif SK, Geofencing, & Shift Kerja
+            // Fase 1: Master Akademik, Tarif SK, Lembur, Geofencing, & Shift Kerja
             JenjangPaketSeeder::class,
             KategoriTutorialSeeder::class,
+            KategoriLemburSeeder::class,
             LokasiPresensiSeeder::class,
             JadwalKerjaSeeder::class,
 
