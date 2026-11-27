@@ -1,9 +1,9 @@
 # PROGRESS PENGEMBANGAN SISTEM PRESENSI DIGITAL PKBM PIKAT
 
-**Tanggal Pembaruan:** 01 Oktober 2026  
+**Tanggal Pembaruan:** 19 November 2026  
 **Versi Framework:** Laravel 13.31.0 (PHP 8.5.1)  
 **Dokumentasi Resmi:** Tersedia dokumen formal Software Requirements Specification (SRS) berstandar IEEE pada `docs/SRS/srs_sistem_informasi_presensi_pkbmpikat.md`  
-**Status Proyek:** Fase 1-6 (Keamanan, Multi-Moda, Multi-Geofence, Payroll SK, Standardisasi Seeder Jenjang Paket A/B/C Kelas 1-12, UI Toast Global, Searchable Select, Web Push, SIMPIKAT SSO, & SRS IEEE)  
+**Status Proyek:** Fase 1-9 (Keamanan, Multi-Moda, Multi-Geofence, Payroll SK, Standardisasi Seeder Jenjang Paket A/B/C Kelas 1-12, UI Toast Global, Searchable Select, Web Push, SIMPIKAT SSO, Penugasan WFH Magang, Penggajian Multi-Peran & Honor Harian Pegawai Rp 25.000, Modul Lembur/Rapat Sesi Flat, & SRS IEEE)  
 **Repositori Remote:** `https://github.com/4lliiifffff/pengembangan-presensi-pkbmpikat.git` (Branch: `main`)  
 
 ---
@@ -12,24 +12,24 @@
 
 ```mermaid
 pie title Status Fitur & Pengkondisian Sistem
-    "Selesai (Completed)" : 56
+    "Selesai (Completed)" : 62
     "Dalam Proses (In Progress)" : 0
-    "Belum Dimulai / Backlog (Pending)" : 6
+    "Belum Dimulai / Backlog (Pending)" : 5
 ```
 
 | Kategori | Jumlah Item Roadmap | Selesai (🟢) | Dalam Proses (🟡) | Belum Dimulai (⚪) |
 |---|---|---|---|---|
 | 1. Keamanan, Infrastruktur & Performa | 8 | 7 | 0 | 1 |
 | 2. Core Presensi & Validasi Lokasi | 13 | 12 | 0 | 1 |
-| 3. Payroll & Master Honorarium SK | 7 | 7 | 0 | 0 |
+| 3. Payroll & Master Honorarium SK | 8 | 8 | 0 | 0 |
 | 4. Penjadwalan Sesi Belajar, Reschedule & Jadwal Rutin Siswa (*New*) | 7 | 7 | 0 | 0 |
 | 5. Master Data Relasional & Siklus Siswa | 4 | 4 | 0 | 0 |
 | 6. Integrasi & Web Push Notifikasi | 5 | 3 | 0 | 2 |
 | 7. Executive Dashboard & Analytics | 3 | 2 | 0 | 1 |
-| 8. UI/UX Excellence & Responsive Layout | 9 | 9 | 0 | 0 |
+| 8. UI/UX Excellence & Responsive Layout | 10 | 10 | 0 | 0 |
 | 9. Codebase, Standardisasi & QA | 6 | 6 | 0 | 0 |
 | **Tambahan (Infrastruktur Teknis & VCS)** | **3** | **3** | **0** | **0** |
-| **TOTAL** | **61** | **55** | **0** | **6** |
+| **TOTAL** | **67** | **62** | **0** | **5** |
 
 
 
@@ -287,14 +287,42 @@ pie title Status Fitur & Pengkondisian Sistem
     - **Testing Suite:** Feature test `test_admin_can_create_custom_dynamic_jenis_layanan_and_delete_protection` lulus di `DynamicKategoriTutorialPayrollTest.php`.
 
 #### 3.5 Interoperabilitas & Ekspor Rekonsiliasi Penggajian SIMPIKAT
-- 🟢 **Ekspor Rekonsiliasi Presensi Mengajar ke SIMPIKAT (JSON & CSV)**
+- 🟢 **Ekspor Rekonsiliasi Presensi Mengajar & Kas Pegawai ke SIMPIKAT (JSON & CSV)**
   - **Status:** **SELESAI**
   - **Rincian Implementasi:**
-    - Penambahan method `formatForSimpikat` pada `PayrollService` yang menyusun payload sesi mengajar terpadu: `tanggal`, `jenis` (`komunitas`/`dl`), `durasi_menit`, `durasi_jam`, `is_abk`, `jumlah_rombel`, `jumlah_murid`, `nominal_honor`, `kategori_nama`, dan `keterangan` (daftar murid hadir).
-    - Penambahan controller endpoint `exportSimpikatJson` dan `exportSimpikatCsv` pada `PayrollController` untuk peran Admin dan Kepala Sekolah.
-    - Integrasi tombol aksi 'Ekspor SIMPIKAT (JSON)' dan 'Ekspor SIMPIKAT (CSV)' pada antarmuka rincian slip gaji tutor (`admin/payroll/show.blade.php`) dan tabel rekapitulasi penggajian (`admin/payroll/index.blade.php`).
-    - Penyelarasan parser dan service di sistem SIMPIKAT (`PenggajianAdminController@importPresensi` & `PenggajianTutorService@importDurasiMengajarPresensi`) sehingga SIMPIKAT membaca dan memprioritaskan kolom `nominal_honor` riil dari presensi, menjamin nominal penggajian di SIMPIKAT 100% identik dan konsisten tanpa terpengaruh disparitas SK lokal SIMPIKAT.
-    - Automated test suite `PayrollSimpikatExportTest` (2 tests, 13 assertions) lulus 100%.
+    - Penambahan method `formatForSimpikat` pada `PayrollService` yang menyusun payload sesi mengajar terpadu: `tanggal`, `jenis` (`komunitas`/`dl`/`rapat`), `durasi_menit`, `durasi_jam`, `is_abk`, `jumlah_rombel`, `jumlah_murid`, `nominal_honor`, `kategori_nama`, dan `keterangan` (daftar murid hadir serta sesi lembur/rapat yang disetujui).
+    - Penambahan method `formatPegawaiForSimpikat` pada `PayrollService` untuk menyusun rekapitulasi kas pengeluaran honor pegawai (kehadiran harian Rp 25.000/hari dan lembur pegawai).
+    - Penambahan controller endpoint: `exportSimpikatJson`, `exportSimpikatCsv`, `exportPegawaiSimpikatJson`, dan `exportPegawaiSimpikatCsv` pada `PayrollController`.
+    - Integrasi tombol aksi 'Ekspor SIMPIKAT (JSON)' dan 'Ekspor SIMPIKAT (CSV)' pada rincian slip gaji tutor dan Tab Honor Pegawai (`admin/payroll/index.blade.php`).
+    - Penyelarasan parser dan service di sistem SIMPIKAT (`PenggajianAdminController@importPresensi`, `PenggajianTutorService@importDurasiMengajarPresensi`, dan `KeuanganAdminController@importKasPegawaiPresensi`) sehingga SIMPIKAT membaca dan memetakan sesi KBM ke Poin 1 & 2 SK, sesi rapat/lembur ke Poin 7 SK, serta total honor pegawai ke Buku Kas Umum kategori `Gaji Staf Tata Usaha & Karyawan`.
+    - Automated test suite `PayrollSimpikatExportTest` (3 tests, 28 assertions) lulus 100%.
+
+#### 3.6 Penggajian Multi-Peran, Honor Kehadiran Harian Pegawai (Rp 25.000/hari) & Modul Lembur/Rapat Sesi Flat
+- 🟢 **Penggajian Multi-Peran Pegawai (Admin & Kepsek) dan Presensi Lembur/Rapat Flat**
+  - **Status:** **SELESAI**
+  - **Rincian Implementasi:**
+    - **Skema Database & Migrasi:**
+      - Menambahkan kolom `users.honor_harian` (decimal 12,2 unsigned, default 25000.00) sebagai tarif honor kehadiran harian personal pegawai.
+      - Tabel `kategori_lembur` (kode, nama_kategori, tarif_default, is_active).
+      - Tabel `kegiatan_lembur` (kategori_lembur_id, judul_kegiatan, deskripsi, tanggal, jam_mulai_rencana, jam_selesai_rencana, nominal_honor_sesi, target_role, status, created_by).
+      - Tabel `presensi_lembur` (kegiatan_lembur_id, user_id, tanggal, jam_mulai, jam_selesai, foto_bukti, nominal_honor_sesi, status_approval, disetujui_oleh, catatan_approval, payroll_item_id).
+      - Perluasan skema `payroll_items` dengan kolom `jenis_item` (`kbm`, `kehadiran_harian`, `lembur_rapat`), `user_id`, `presensi_lembur_id`, dan `keterangan`.
+    - **Service Layer Multi-Role (`LemburService` & `PayrollService`):**
+      - `LemburService` menangani pembuatan agenda rapat, auto-assign peserta, clock-in/out presensi lembur, verifikasi cepat admin/kepsek, dan rekapitulasi sesi lembur.
+      - `PayrollService::calculatePegawaiPayroll()` menghitung honor kehadiran harian sah (`Rp 25.000 x hari hadir sah`) dan sesi rapat/lembur disetujui (`nominal_honor_sesi flat per sesi`).
+      - `PayrollService::calculateTutorPayroll()` mengonsolidasikan honor KBM berbasis SK dan honor sesi lembur/rapat.
+      - Snapshot immutability pada `generateDraftPeriod()` dan lock period multi-peran.
+    - **Antarmuka Pengelolaan Lembur & Rapat (Admin & Kepsek):**
+      - Controller `Admin\LemburController` dan views `admin/lembur/index.blade.php`, `create_rapat.blade.php`, `kategori.blade.php` di bawah rute `admin.lembur.*` dan `kepsek.lembur.*`.
+      - Fitur buat agenda rapat guru/dinas dengan auto-enroll peserta aktif dan nominal sesi flat.
+    - **Antarmuka Presensi Lembur Tutor & Pintasan Navigasi Bawah:**
+      - Controller `Tutor\TutorLemburController` dan view `tutor/lembur.blade.php` untuk melihat agenda, absen masuk/selesai rapat, dan memantau persetujuan.
+      - Pintasan menu *"Lembur / Rapat"* pada bottom drawer navigasi mobile Tutor, Admin, dan Kepala Sekolah.
+    - **Antarmuka Payroll Tab Switcher & Slip Gaji PDF Multi-Peran:**
+      - Tab switcher di `admin/payroll/index.blade.php`: **Honor Mengajar Tutor (KBM)** dan **Honor Pegawai (Admin & Kepsek)**.
+      - Template dan unduh Slip Gaji PDF resmi Pegawai & Pimpinan (`admin/payroll/slip_pegawai_pdf.blade.php` via route `admin.payroll.pegawai.slip-pdf`).
+      - Pembaruan slip PDF Tutor (`slip_pdf.blade.php`) dan halaman payroll mandiri Tutor (`tutor/payroll.blade.php`) menampilkan rincian KBM dan sesi lembur/rapat secara transparan.
+    - **Testing Suite Komprehensif:** 22 automated feature & unit tests (`PayrollLemburSchemaTest`, `LemburServiceTest`, `PayrollMultiRoleEngineTest`, `AdminLemburManagementTest`, `TutorLemburActionTest`, `PayrollMultiRoleSlipAndExportTest`) lulus 100% (74 assertions).
 
 ---
 
@@ -946,13 +974,15 @@ pie title Status Fitur & Pengkondisian Sistem
 | 59 | **Penjadwalan Kerja Fleksibel, Moda WFH Magang, & Perbaikan Evaluasi Prioritas Shift Presensi** | Flexible Schedule & WFH | Implementasi tabel `jadwal_kerja_karyawan`, kolom `is_wfh` & `catatan_wfh` pada `presensi_karyawan`, portal penugasan WFH/WFO per tanggal/rentang tanggal oleh Admin (`/admin/magang/{magang}/jadwal`), method `MagangController::show()`, bypass radius geofence otomatis saat WFH, perbaikan prioritas shift ditugaskan (`assignedShift`) di `ShiftPresensiService`, serta penyelarasan UI responsif mobile dan ikonografi seluruh sistem. | 🟢 Selesai |
 | 60 | **Comprehensive System Audit, Security Hardening, Database Integrity & Performance Optimization** | Security & System Audit | Audit menyeluruh 10 domain: isolasi database test suite (`sqlite :memory:` + `DateOnlyCast`), penghapusan bypass `app.debug` pada Quick Login, revokasi paksa sesi akun nonaktif di `RoleMiddleware`, proteksi *One-Time Nonce Replay* SSO SIMPIKAT, perbaikan `HasApiTokens` Sanctum, sanitasi nama file upload anti-path traversal, anti-Fake GPS karyawan, proteksi Open Redirect dokumen izin, mitigasi DOM XSS, transaksi atomik & deduplikasi presensi, perbaikan sinkronisasi izin/lupa lapor tutor & magang (Admin & Kepsek), serta eliminasi N+1 query di laporan, analitik, dan payroll. Terverifikasi **285 tests (1349 assertions) lulus 100%**. | 🟢 Selesai |
 | 61 | **Remediasi Lanjutan Audit Produksi: Proteksi IDOR Lintas Tutor, SSRF WebPush, Snapshot Honor Lupa Lapor, Idempotensi Verifikasi, & Standardisasi Design System** | Security, Business Logic & UI/UX | Penutupan celah IDOR `siswa_id` lintas tutor (`PresensiFotoController`, `Tutor/LupaLaporController`, `JadwalSesiController`, `JadwalSesiImport`), penghapusan pengecualian CSRF `'login'` & pengetatan kondisional `trustProxies` di `bootstrap/app.php`, validasi endpoint WebPush HTTPS non-private IP anti-SSRF, pengisian otomatis snapshot honor (`nominal_honor_snapshot`, `durasi_pilihan`) saat verifikasi Lupa Lapor di `PresensiService`, guard idempotensi `status !== 'pending'` pada verifikasi Izin/Lupa Lapor, transaksi `lockForUpdate()` clock-in karyawan/magang, pembersihan sesi masa depan saat jadwal rutin dinonaktifkan/dihapus, serta komponen Blade standar (`<x-validation-errors>`, `<x-status-badge>`, `<x-empty-state>`, `<x-modal>`) dan guard double-submit global. Terverifikasi **290 tests (1369 assertions) lulus 100%**. | 🟢 Selesai |
+| 62 | **Penggajian Multi-Peran, Honor Kehadiran Harian Pegawai (Rp 25.000/hari) & Modul Lembur/Rapat Sesi Flat** | Multi-Role Payroll & Overtime | Menambahkan honor harian pegawai Rp 25.000/hari (`users.honor_harian`), modul sesi lembur/rapat flat (`kategori_lembur`, `kegiatan_lembur`, `presensi_lembur`, perluasan `payroll_items`), service multi-peran (`LemburService`, `PayrollService`), antarmuka manajemen admin/kepsek, portal lembur tutor, tab switcher payroll admin, slip gaji PDF multi-peran, dan pintasan navigasi bawah. Terverifikasi **312 tests (1443 assertions) lulus 100%**. | 🟢 Selesai |
+| 63 | **Penyelarasan Style & Responsivitas Mobile Modul Lembur dan Ekspor Payroll Pegawai SIMPIKAT** | UI/UX & Responsive | Penyelarasan style halaman `/admin/lembur` (filter card konsisten, card pengganti tabel di mobile, badge status lembut), halaman `/tutor/lembur` (dual view desktop/mobile card, style upload file konsisten), serta perbaikan tab navigation payroll (`Honor Mengajar Tutor (KBM)` & `Honor Pegawai`) dan tombol ekspor `SIMPIKAT JSON` & `SIMPIKAT CSV` pada `/admin/payroll?tab=pegawai` (grid 2-kolom mobile, anti-overflow, touch-friendly min 38px, font auto-scaling). Terverifikasi 100% lulus seluruh test suite. | 🟢 Selesai |
 
 ---
 
 ## 📌 3. REKAPITULASI DOKUMEN & ACTION PLAN SELANJUTNYA
 
 ### Item Backlog Terencana (Fase Lanjutan):
-- **Master Asesmen & Tugas Penunjang**: Tabel `honor_asesmens` & `honor_penunjangs` (soal STS/SAS, periksa, awas, rapor, rapat, outing).
+- **Master Asesmen & Tugas Penunjang Khusus**: Tabel `honor_asesmens` & `honor_penunjangs` (soal STS/SAS, periksa berkas, pengawasan ujian, pengisian rapor, outing/kegiatan luar).
 - **Secure Storage Foto Presensi**: Pemindahan direktori foto sensitif ke `storage/app/private/` dengan *Temporary Signed URL*.
 - **Notifikasi WhatsApp Gateway**: Pengiriman notifikasi kehadiran real-time via WhatsApp ke nomor kontak wali murid.
 

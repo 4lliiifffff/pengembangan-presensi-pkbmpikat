@@ -197,27 +197,56 @@
 
             <div class="kpi-card amber">
                 <div class="kpi-top">
-                    <div class="kpi-label">Tutor Penerima Honor</div>
+                    <div class="kpi-label">Penerima Honor Bulanan</div>
                     <div class="kpi-icon-wrap">
                         <ion-icon name="people-outline"></ion-icon>
                     </div>
                 </div>
                 <div>
-                    <div class="kpi-val">{{ $summary['total_tutor'] }} Tutor</div>
-                    <div class="kpi-sub">Terdaftar Aktif di PKBM Pikat</div>
+                    <div class="kpi-val">{{ $summary['total_tutor'] }} Tutor &bull; {{ count($summary['pegawai_payrolls']) }} Staf</div>
+                    <div class="kpi-sub">Tutor KBM &amp; Pegawai Operasional PKBM</div>
                 </div>
             </div>
         </div>
 
-        {{-- ── Table & Card Container ── --}}
+        @php
+            $activeTab = request()->get('tab', 'tutor');
+        @endphp
+
+        <div class="payroll-tab-nav-wrap mb-4">
+            <div class="payroll-tab-nav">
+                <a href="{{ request()->fullUrlWithQuery(['tab' => 'tutor']) }}" class="laporanTabBtn {{ $activeTab === 'tutor' ? 'active' : '' }}">
+                    <ion-icon name="school-outline"></ion-icon>
+                    <span class="tab-label-text">
+                        <span class="tab-label-desktop">Honor Mengajar Tutor (KBM)</span>
+                        <span class="tab-label-mobile">Honor Tutor (KBM)</span>
+                    </span>
+                    <span class="tabBadge">{{ count($summary['payrolls']) }}</span>
+                </a>
+                <a href="{{ request()->fullUrlWithQuery(['tab' => 'pegawai']) }}" class="laporanTabBtn {{ $activeTab === 'pegawai' ? 'active' : '' }}">
+                    <ion-icon name="briefcase-outline"></ion-icon>
+                    <span class="tab-label-text">
+                        <span class="tab-label-desktop">Honor Pegawai (Admin &amp; Kepsek)</span>
+                        <span class="tab-label-mobile">Honor Pegawai</span>
+                    </span>
+                    <span class="tabBadge">{{ count($summary['pegawai_payrolls']) }}</span>
+                </a>
+            </div>
+        </div>
+
+        @if($activeTab === 'tutor')
+        {{-- ── Table & Card Container Tutor ── --}}
         <div class="table-container">
-            <div class="table-header-bar">
-                <div class="table-header-title">
-                    <ion-icon name="list-outline" class="text-primary"></ion-icon>
-                    Daftar Honorarium Tutor - Periode {{ $summary['periode_label'] }}
-                </div>
-                <div class="text-sm font-bold text-muted">
-                    Menampilkan {{ count($summary['payrolls']) }} Tutor
+            <div class="table-header-bar-pegawai">
+                <div class="table-header-left">
+                    <div class="table-header-title">
+                        <ion-icon name="list-outline" class="text-primary"></ion-icon>
+                        <span>Daftar Honorarium Tutor - Periode {{ $summary['periode_label'] }}</span>
+                    </div>
+                    <span class="badge-chip jam pegawai-count-badge">
+                        <ion-icon name="people-outline"></ion-icon>
+                        <span>{{ count($summary['payrolls']) }} Tutor</span>
+                    </span>
                 </div>
             </div>
 
@@ -263,7 +292,7 @@
                                     </a>
                                 </td>
                                 <td class="text-right font-extrabold text-success text-md">
-                                    {{ $p['formatted_total_honor'] }}
+                                    {{ $p['formatted_total_honor_bersih'] ?? $p['formatted_total_honor'] }}
                                 </td>
                                 <td class="text-right">
                                     <div class="d-flex gap-1 justify-end">
@@ -291,7 +320,7 @@
                                         </div>
                                         <div class="tableEmptyTitle">Belum Ada Data Honorarium</div>
                                         <div class="tableEmptyDesc">Belum ada rekaman presensi atau perhitungan honorarium untuk
-                                            periode ini.</div>
+                                             periode ini.</div>
                                     </div>
                                 </td>
                             </tr>
@@ -341,7 +370,7 @@
                         <div class="pmc-footer">
                             <div>
                                 <div class="pmc-honor-label">Take-Home Pay</div>
-                                <div class="pmc-honor-val">{{ $p['formatted_total_honor'] }}</div>
+                                <div class="pmc-honor-val">{{ $p['formatted_total_honor_bersih'] ?? $p['formatted_total_honor'] }}</div>
                             </div>
                             <div class="pmc-actions">
                                 <a href="{{ route($rolePrefix . '.payroll.show', [$p['tutor']->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
@@ -372,5 +401,152 @@
                 @endforelse
             </div>
         </div>
+        @else
+        {{-- ── Table & Card Container Pegawai ── --}}
+        <div class="table-container">
+            <div class="table-header-bar-pegawai">
+                <div class="table-header-left">
+                    <div class="table-header-title">
+                        <ion-icon name="briefcase-outline" class="text-indigo-600"></ion-icon>
+                        <span>Daftar Honor Pegawai &amp; Pimpinan - Periode {{ $summary['periode_label'] }}</span>
+                    </div>
+                    <span class="badge-chip jam pegawai-count-badge">
+                        <ion-icon name="people-outline"></ion-icon>
+                        <span>{{ count($summary['pegawai_payrolls']) }} Pegawai</span>
+                    </span>
+                </div>
+                <div class="table-header-actions simpikat-pegawai-actions">
+                    <a href="{{ route($rolePrefix . '.payroll.export-simpikat-pegawai-json', ['bulan' => $bulan, 'tahun' => $tahun]) }}"
+                        class="btn-simpikat btn-simpikat-json" title="Unduh Berkas JSON Kas Pegawai Siap Impor ke SIMPIKAT">
+                        <ion-icon name="sync-outline"></ion-icon>
+                        <span>SIMPIKAT JSON</span>
+                    </a>
+                    <a href="{{ route($rolePrefix . '.payroll.export-simpikat-pegawai-csv', ['bulan' => $bulan, 'tahun' => $tahun]) }}"
+                        class="btn-simpikat btn-simpikat-csv" title="Unduh Berkas CSV Kas Pegawai Siap Impor ke SIMPIKAT">
+                        <ion-icon name="document-text-outline"></ion-icon>
+                        <span>SIMPIKAT CSV</span>
+                    </a>
+                </div>
+            </div>
+
+            {{-- Desktop Table Pegawai --}}
+            <div class="table-responsive-desktop overflow-x-auto">
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th class="text-center w-10">No</th>
+                            <th>Nama Pegawai &amp; Peran</th>
+                            <th class="text-center">Hari Hadir Sah</th>
+                            <th class="text-right">Tarif / Hari</th>
+                            <th class="text-right">Subtotal Kehadiran</th>
+                            <th class="text-center">Lembur &amp; Rapat</th>
+                            <th class="text-right">Total Honor Bersih</th>
+                            <th class="text-right min-w-100">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($summary['pegawai_payrolls'] as $idx => $peg)
+                            <tr>
+                                <td class="text-center text-muted font-bold">{{ $idx + 1 }}</td>
+                                <td>
+                                    <strong class="text-dark d-block text-md">{{ $peg['user']->nama_lengkap ?? $peg['user']->name }}</strong>
+                                    <span class="text-xs font-semibold text-indigo-600 uppercase">{{ $peg['role_label'] }}</span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge-chip hadir">{{ $peg['total_hari_hadir'] }} hari</span>
+                                </td>
+                                <td class="text-right font-medium text-slate-600">
+                                    Rp {{ number_format($peg['tarif_harian'] ?? ($peg['honor_harian_rate'] ?? 25000), 0, ',', '.') }}
+                                </td>
+                                <td class="text-right font-semibold text-slate-800">
+                                    {{ $peg['formatted_subtotal_kehadiran'] }}
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge-chip jam">{{ $peg['total_sesi_lembur'] }} sesi</span>
+                                    @if($peg['subtotal_lembur'] > 0)
+                                        <div class="text-[11px] text-emerald-600 font-semibold mt-0.5">
+                                            + {{ $peg['formatted_subtotal_lembur'] }}
+                                        </div>
+                                    @endif
+                                </td>
+                                <td class="text-right font-extrabold text-success text-md">
+                                    {{ $peg['formatted_total_honor_bersih'] }}
+                                </td>
+                                <td class="text-right">
+                                    <a href="{{ route($rolePrefix . '.payroll.pegawai-slip-pdf', [$peg['user']->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
+                                        class="smallBtn btn-emerald-sm btn-table-action" title="Unduh Slip Gaji PDF Pegawai">
+                                        <ion-icon name="download-outline"></ion-icon> Slip PDF
+                                    </a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="table-empty-cell">
+                                    <div class="tableEmptyState">
+                                        <div class="tableEmptyIconWrap emerald">
+                                            <ion-icon name="wallet-outline" class="tableEmptyIcon"></ion-icon>
+                                        </div>
+                                        <div class="tableEmptyTitle">Belum Ada Data Pegawai</div>
+                                        <div class="tableEmptyDesc">Tidak ada pegawai dengan peran Admin atau Kepala Sekolah.</div>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            {{-- Mobile Cards List Pegawai --}}
+            <div class="mobile-payroll-list">
+                @forelse($summary['pegawai_payrolls'] as $idx => $peg)
+                    <div class="payroll-mobile-card">
+                        <div class="pmc-header">
+                            <div>
+                                <h4 class="pmc-name">{{ $peg['user']->nama_lengkap ?? $peg['user']->name }}</h4>
+                                <div class="pmc-nik text-indigo-600 font-semibold uppercase">{{ $peg['role_label'] }}</div>
+                            </div>
+                            <span class="text-xs font-bold text-muted">#{{ $idx + 1 }}</span>
+                        </div>
+
+                        <div class="pmc-stats">
+                            <div class="pmc-stat-item">
+                                <div class="val text-success">{{ $peg['total_hari_hadir'] }} Hari</div>
+                                <div class="lbl">Hadir Sah</div>
+                            </div>
+                            <div class="pmc-stat-item">
+                                <div class="val text-slate-700">Rp {{ number_format($peg['tarif_harian'] ?? ($peg['honor_harian_rate'] ?? 25000), 0, ',', '.') }}</div>
+                                <div class="lbl">Tarif/Hari</div>
+                            </div>
+                            <div class="pmc-stat-item">
+                                <div class="val text-indigo-600">{{ $peg['total_sesi_lembur'] }} Sesi</div>
+                                <div class="lbl">Lembur/Rapat</div>
+                            </div>
+                        </div>
+
+                        <div class="pmc-footer">
+                            <div>
+                                <div class="pmc-honor-label">Take-Home Pay</div>
+                                <div class="pmc-honor-val">{{ $peg['formatted_total_honor_bersih'] }}</div>
+                            </div>
+                            <div class="pmc-actions">
+                                <a href="{{ route($rolePrefix . '.payroll.pegawai-slip-pdf', [$peg['user']->id, 'bulan' => $bulan, 'tahun' => $tahun]) }}"
+                                    class="smallBtn btn-emerald-sm btn-table-action">
+                                    <ion-icon name="download-outline"></ion-icon> Slip PDF
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="tableEmptyCard">
+                        <div class="tableEmptyIconWrap emerald">
+                            <ion-icon name="wallet-outline" class="tableEmptyIcon"></ion-icon>
+                        </div>
+                        <div class="tableEmptyTitle">Belum Ada Data Pegawai</div>
+                        <div class="tableEmptyDesc">Tidak ada pegawai dengan peran Admin atau Kepala Sekolah.</div>
+                    </div>
+                @endforelse
+            </div>
+        </div>
+        @endif
     </div>
 @endsection

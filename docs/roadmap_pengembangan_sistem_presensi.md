@@ -1,9 +1,9 @@
 # ROADMAP DAN PENJABARAN LENGKAP PENGEMBANGAN SISTEM PRESENSI DIGITAL PKBM PIKAT
 
-**Tanggal Pembaruan:** 28 Oktober 2026  
+**Tanggal Pembaruan:** 19 November 2026  
 **Versi Framework:** Laravel 13.31.0 (PHP 8.5.1)  
 **Dokumentasi Resmi:** Tersedia dokumen formal Software Requirements Specification (SRS) berstandar IEEE pada `docs/SRS/srs_sistem_informasi_presensi_pkbmpikat.md`  
-**Status Proyek:** Fase 1, 2, 3, 4, 5, 6 & 7 (Keamanan, Multi-Moda, Multi-Geofence Radius, Payroll SK Dinamis, Web Push Real-Time, Standardisasi UI/UX Halaman Presensi Multi-Peran, Manajemen Kelas/Paket Relasional, Penjadwalan Sesi Pengganti, Integrasi Autentikasi Lintas Sistem SIMPIKAT, Portal Murid Mandiri, Kebijakan Toleransi Waktu Presensi Terpusat & SRS IEEE)  
+**Status Proyek:** Fase 1, 2, 3, 4, 5, 6, 7, 8 & 9 (Keamanan, Multi-Moda, Multi-Geofence Radius, Payroll SK Dinamis, Web Push Real-Time, Standardisasi UI/UX Halaman Presensi Multi-Peran, Manajemen Kelas/Paket Relasional, Penjadwalan Sesi Pengganti, Integrasi Autentikasi Lintas Sistem SIMPIKAT, Portal Murid Mandiri, Kebijakan Toleransi Waktu Presensi Terpusat, Penugasan WFH Magang, Penggajian Multi-Peran & Honor Harian Pegawai Rp 25.000, Modul Lembur/Rapat Sesi Flat, & SRS IEEE)  
 
 ---
 
@@ -603,10 +603,33 @@
   - Menangani pengajuan Lupa Lapor Magang (`role === 'magang'`) secara utuh pada `KepsekDashboardController` dan `kepsek/lupa_lapor.blade.php`, memperbaiki target `user_id` pada `WebPushService::sendToUser()`, menambahkan guard `abort_if($magang->role !== 'magang', 404)` di `MagangController`, serta mencegah penghapusan/deaktivasi akun sendiri di `KaryawanController`.
   - Mengeliminasi N+1 query pada `LaporanPresensiService`, `AnalyticsService`, `PayrollService`, `PresensiExport`, dan `KepsekDashboardController`.
 
+### 9.26 Penggajian Multi-Peran, Honor Kehadiran Harian Pegawai (Rp 25.000/hari) & Modul Lembur/Rapat Sesi Flat
+* 🟢 **Struktur Basis Data Honor Harian & Lembur/Rapat Multi-Peran:** [SELESAI]
+  - Menambahkan kolom `users.honor_harian` (decimal 12,2 unsigned, default 25000.00) sebagai tarif kehadiran harian personal pegawai (Admin & Kepala Sekolah).
+  - Membuat tabel `kategori_lembur` (master jenis kegiatan lembur/rapat dengan `tarif_default` dan status `is_active`).
+  - Membuat tabel `kegiatan_lembur` (agenda/sesi lembur & rapat terencana maupun insidental yang memuat judul, tanggal, jam mulai/selesai, nominal flat sesi, dan status publikasi).
+  - Membuat tabel `presensi_lembur` (catatan kehadiran lembur peserta lintas peran: Tutor, Admin, Kepsek lengkap dengan jam mulai/selesai riil, nominal honor sesi terkunci, status approval `pending`/`disetujui`/`ditolak`, dan review pimpinan).
+  - Memperluas skema `payroll_items` dengan penambahan kolom `jenis_item` (`kbm`, `kehadiran_harian`, `lembur_rapat`), `user_id`, `presensi_lembur_id`, dan `keterangan` tekstual.
+* 🟢 **Service Layer & Engine Penggajian Multi-Peran (`LemburService` & `PayrollService`):** [SELESAI]
+  - Membangun `LemburService` untuk mengelola siklus pembuatan agenda rapat, pendaftaran peserta, presensi mandiri, verifikasi cepat admin/kepsek, serta rekapitulasi sesi lembur tervalidasi.
+  - Memperluas `PayrollService` dengan method engine: `calculatePegawaiPayroll()` (menghitung honor harian sah `Rp 25.000 x jumlah hari hadir` + total honor sesi lembur/rapat yang disetujui), `getPegawaiPayrollForPeriod()`, `buildPegawaiPayrollFromLockedPeriod()`, serta memperbarui `calculateTutorPayroll()` untuk mengonsolidasikan honor KBM berbasis SK plus honor sesi lembur/rapat secara transparan.
+* 🟢 **Antarmuka Manajemen Lembur & Rapat Terpadu (Admin & Kepsek):** [SELESAI]
+  - Menyediakan halaman pemantauan dan pengelolaan sesi lembur/rapat (`admin/lembur/index.blade.php`, `create_rapat.blade.php`, `kategori.blade.php`) di bawah rute `admin.lembur.*` dan `kepsek.lembur.*`.
+  - Formulir pembukaan rapat dinas/guru yang otomatis mendaftarkan peserta terpilih (atau seluruh tutor/pegawai aktif) lengkap dengan penentuan nominal honor sesi flat.
+* 🟢 **Antarmuka Presensi Lembur/Rapat Tutor & Akses Cepat Navigasi Bawah:** [SELESAI]
+  - Menghadirkan portal presensi lembur/rapat tutor (`/tutor/lembur`) via `TutorLemburController` untuk melihat agenda rapat/lembur yang ditugaskan, melakukan presensi masuk/pulang lembur, dan memantau status persetujuan.
+  - Menambahkan pintasan menu *"Lembur / Rapat"* pada bottom drawer navigasi mobile Tutor (`navigasi_bawah_tutor.blade.php`), Admin (`navigasi_bawah_admin.blade.php`), dan Kepala Sekolah (`navigasi_bawah_kepsek.blade.php`).
+* 🟢 **Antarmuka Payroll Tab Switcher & Generator Slip Gaji PDF Multi-Peran:** [SELESAI]
+  - Memperbarui halaman utama Payroll Admin (`admin/payroll/index.blade.php`) dengan tab switcher modern: **Tab 1: Honor Mengajar Tutor (KBM)** dan **Tab 2: Honor Pegawai (Admin & Kepsek)**.
+  - Membangun template dan method unduh Slip Gaji PDF resmi Pegawai & Pimpinan (`/admin/payroll/pegawai/{userId}/slip-pdf` via `slip_pegawai_pdf.blade.php`), menampilkan rincian kehadiran harian (Rp 25.000/hari) dan rincian sesi lembur/rapat yang disetujui.
+  - Memperbarui slip gaji PDF Tutor (`slip_pdf.blade.php`) dan halaman payroll mandiri Tutor (`tutor/payroll.blade.php`) agar mencantumkan subtotal honor KBM dan honor sesi lembur/rapat secara terpisah dan transparan.
+* 🟢 **Automated Testing Suite (Feature & Unit):** [SELESAI]
+  - 22 skenario pengujian komprehensif baru (`PayrollLemburSchemaTest`, `LemburServiceTest`, `PayrollMultiRoleEngineTest`, `AdminLemburManagementTest`, `TutorLemburActionTest`, `PayrollMultiRoleSlipAndExportTest`) lulus 100% (74 assertions).
+
 ## 10. QUALITY ASSURANCE & TESTING (TEST SUITE)
  
-* 🟢 **Standardisasi Penulisan Kode (Laravel Pint):** [SELESAI] `vendor/bin/pint --format agent` lolos 100% di seluruh file controller, model, view, seeder, dan migration.
-* 🟢 **Automated Testing Suite (PHPUnit):** [SELESAI] Seluruh **290 Feature & Unit Tests** lulus 100% (**1369 assertions**) mencakup seluruh alur presensi tutor, magang, admin, kepsek, murid mandiri single check-in, SSO SIMPIKAT, modul Quick Login multi-role, penugasan WFH magang, dan verifikasi audit keamanan menyeluruh (`ComprehensiveSystemAuditVerificationTest`).
+* 🟢 **Standardisasi Penulisan Kode (Laravel Pint):** [SELESAI] `vendor/bin/pint --format agent` lolos 100% di seluruh file controller, service, model, view, dan migration.
+* 🟢 **Automated Testing Suite (PHPUnit):** [SELESAI] Seluruh **312 Feature & Unit Tests** lulus 100% (**1443 assertions**) mencakup seluruh alur presensi tutor, magang, admin, kepsek, murid mandiri single check-in, SSO SIMPIKAT, modul Quick Login multi-role, penugasan WFH magang, audit keamanan, hingga modul penggajian multi-peran & presensi lembur/rapat flat.
 * 🟢 **Vite Production Assets:** [SELESAI] Kompilasi CSS & JS (`npm run build`) berjalan bersih tanpa error.
 
 ---
@@ -623,4 +646,5 @@
 | **Fase 6** | **Jadwal Sesi Belajar, Reschedule / Sesi Pengganti & Master Lokasi** | Tabel `jadwal_sesis`, kalender bulanan tutor, evaluasi shift jam fleksibel sesi pengganti, auto-complete sesi di kamera presensi, bottom nav sync, & master lokasi multi-geofence | 🔴 Kritis (Operasional KBM & Fleksibilitas) | 🟢 Selesai |
 | **Fase 7** | **Portal & Presensi Mandiri Siswa PKBM (Student Self-Attendance)** | Autentikasi siswa, dashboard mandiri, absensi foto selfie + Leaflet geofencing, riwayat kehadiran, dan profil akun siswa | 🔴 Kritis (Aktivitas Siswa & Digitalisasi KBM) | 🟢 Selesai |
 | **Fase 8** | **Jadwal Kerja Fleksibel, Moda WFH Magang & Pemulihan Presensi** | Penugasan WFH/WFO per tanggal kalender via Admin, bypass radius geofence aman, portal lupa lapor magang, dan koreksi admin | 🟡 Tinggi (Fleksibilitas Operasional) | 🟢 Selesai |
-| **Fase 9 (Mendatang)** | WhatsApp Gateway, Secure Private Storage, & AI Facial Recognition | Ekosistem notifikasi WA gateway wali murid, secure signed URLs, & proteksi AI biometrik lanjutan | 🔵 Strategis (Skalabilitas Sistem) | ⚪ Pending |
+| **Fase 9** | **Penggajian Multi-Peran (Honor Harian Pegawai Rp 25.000 & Sesi Rapat/Lembur Tutor, Admin, Kepsek)** | Honor harian kehadiran sah Admin & Kepsek Rp 25.000/hari, modul presensi sesi lembur/rapat flat, slip gaji PDF multi-peran, dan tab payroll KBM vs Pegawai | 🔴 Kritis (Keadilan Kompensasi & Operasional) | 🟢 Selesai |
+| **Fase 10 (Mendatang)** | WhatsApp Gateway, Secure Private Storage, & AI Facial Recognition | Ekosistem notifikasi WA gateway wali murid, secure signed URLs, & proteksi AI biometrik lanjutan | 🔵 Strategis (Skalabilitas Sistem) | ⚪ Pending |

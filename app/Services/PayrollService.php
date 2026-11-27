@@ -7,8 +7,10 @@ use App\Models\Murid;
 use App\Models\PayrollItem;
 use App\Models\PayrollPeriod;
 use App\Models\Presensi;
+use App\Models\PresensiKaryawan;
 use App\Models\Siswa;
 use App\Models\Tutor;
+use App\Models\User;
 use Carbon\Carbon;
 use DomainException;
 use Illuminate\Support\Collection;
@@ -17,6 +19,11 @@ use Illuminate\Support\Facades\Schema;
 
 class PayrollService
 {
+    public function __construct(protected ?LemburService $lemburService = null)
+    {
+        $this->lemburService = $lemburService ?? app(LemburService::class);
+    }
+
     /**
      * Resolusi kategori tutorial dan nominal honor berdasarkan data sesi dan profil siswa.
      */
@@ -330,6 +337,28 @@ class PayrollService
         // Hitung hari izin/sakit per tanggal unik (bukan count baris murid)
         $totalIzinSakit = $this->countDistinctIzinSakitDays($tutor->id, $startDate, $endDate);
 
+        // Ambil honor lembur/rapat tutor yang telah disetujui jika tutor memiliki user_id
+        $lemburItems = [];
+        $totalHonorariumLembur = 0.0;
+        if ($tutor->user_id) {
+            $approvedLemburs = $this->lemburService->getApprovedLemburForUserInPeriod($tutor->user_id, $startDate, $endDate);
+            foreach ($approvedLemburs as $lmb) {
+                $nom = (float) $lmb->nominal_honor_sesi;
+                $totalHonorariumLembur += $nom;
+                $lemburItems[] = [
+                    'id' => $lmb->id,
+                    'tgl_presensi' => $lmb->tgl_presensi,
+                    'judul_kegiatan' => $lmb->kegiatanLembur?->judul_kegiatan ?? ($lmb->catatan_kegiatan ?: 'Lembur / Rapat'),
+                    'kategori_nama' => $lmb->kegiatanLembur?->kategoriLembur?->nama_kategori ?? 'Lembur / Rapat',
+                    'nominal' => $nom,
+                    'formatted_nominal' => 'Rp '.number_format($nom, 0, ',', '.'),
+                    'catatan' => $lmb->catatan_kegiatan,
+                ];
+            }
+        }
+
+        $totalHonorariumBersih = $totalHonorarium + $totalHonorariumLembur;
+
         return [
             'tutor' => $tutor,
             'bulan' => $bulan,
@@ -338,11 +367,15 @@ class PayrollService
             'total_sesi_hadir' => $totalSesiHadir,
             'total_izin_sakit' => $totalIzinSakit,
             'total_jam' => round($totalJamMengajar, 2),
-            'total_honor' => round($totalHonorarium, 2),
-            'formatted_total_honor' => 'Rp '.number_format($totalHonorarium, 0, ',', '.'),
+            'total_honorarium_kbm' => round($totalHonorarium, 2),
+            'total_honorarium_lembur' => round($totalHonorariumLembur, 2),
+            'total_honorarium_bersih' => round($totalHonorariumBersih, 2),
+            'total_honor' => round($totalHonorariumBersih, 2),
+            'formatted_total_honor' => 'Rp '.number_format($totalHonorariumBersih, 0, ',', '.'),
             'murid_summary' => array_values($siswaSummary),
             'siswa_summary' => array_values($siswaSummary),
             'session_rows' => $sessionRows,
+            'lembur_items' => $lemburItems,
         ];
     }
 
@@ -358,6 +391,145 @@ class PayrollService
         }
 
         return $this->calculateTutorPayroll($tutor, $bulan, $tahun);
+    }
+
+    /**
+     * Kalkulasi honorarium kehadiran harian dan lembur untuk staf/pimpinan (Admin & Kepala Sekolah).
+     */
+    public function calculatePegawaiPayroll(User $user, int $bulan, int $tahun): array
+    {
+        $bulan = max(1, min(12, $bulan));
+        $tahun = max(2020, min(2100, $tahun));
+        $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfDay();
+        $endDate = $startDate->copy()->endOfMonth()->endOfDay();
+
+        // 1. Ambil kehadiran sah dari presensi_karyawan (status = hadir)
+        $kehadiranRows = PresensiKaryawan::where('user_id', $user->id)
+            ->whereBetween('tgl_presensi', [$startDate->toDateString(), $endDate->toDateString()])
+            ->where('status', 'hadir')
+            ->orderBy('tgl_presensi')
+            ->get();
+
+        $totalHariHadir = $kehadiranRows->count();
+        $tarifHarian = (float) ($user->honor_harian ?: 25000.0);
+        $subtotalKehadiran = $totalHariHadir * $tarifHarian;
+
+        // 2. Ambil sesi lembur & rapat yang disetujui
+        $approvedLemburs = $this->lemburService->getApprovedLemburForUserInPeriod($user->id, $startDate, $endDate);
+        $lemburItems = [];
+        $subtotalLembur = 0.0;
+        foreach ($approvedLemburs as $lmb) {
+            $nom = (float) $lmb->nominal_honor_sesi;
+            $subtotalLembur += $nom;
+            $lemburItems[] = [
+                'id' => $lmb->id,
+                'tgl_presensi' => $lmb->tgl_presensi,
+                'judul_kegiatan' => $lmb->kegiatanLembur?->judul_kegiatan ?? ($lmb->catatan_kegiatan ?: 'Lembur / Rapat'),
+                'kategori_nama' => $lmb->kegiatanLembur?->kategoriLembur?->nama_kategori ?? 'Lembur / Rapat',
+                'nominal' => $nom,
+                'formatted_nominal' => 'Rp '.number_format($nom, 0, ',', '.'),
+                'catatan' => $lmb->catatan_kegiatan,
+            ];
+        }
+
+        $totalHonorBersih = $subtotalKehadiran + $subtotalLembur;
+
+        return [
+            'user' => $user,
+            'role' => $user->role,
+            'role_label' => $user->role === 'kepala_sekolah' ? 'Kepala Sekolah' : 'Administrator',
+            'bulan' => $bulan,
+            'tahun' => $tahun,
+            'periode_label' => $startDate->translatedFormat('F Y'),
+            'total_hari_hadir' => $totalHariHadir,
+            'tarif_harian' => $tarifHarian,
+            'honor_harian_rate' => $tarifHarian,
+            'formatted_tarif_harian' => 'Rp '.number_format($tarifHarian, 0, ',', '.'),
+            'subtotal_kehadiran' => $subtotalKehadiran,
+            'formatted_subtotal_kehadiran' => 'Rp '.number_format($subtotalKehadiran, 0, ',', '.'),
+            'total_sesi_lembur' => count($lemburItems),
+            'subtotal_lembur' => $subtotalLembur,
+            'formatted_subtotal_lembur' => 'Rp '.number_format($subtotalLembur, 0, ',', '.'),
+            'total_honor_bersih' => $totalHonorBersih,
+            'formatted_total_honor_bersih' => 'Rp '.number_format($totalHonorBersih, 0, ',', '.'),
+            'total_honor' => $totalHonorBersih,
+            'formatted_total_honor' => 'Rp '.number_format($totalHonorBersih, 0, ',', '.'),
+            'kehadiran_rows' => $kehadiranRows,
+            'lembur_items' => $lemburItems,
+        ];
+    }
+
+    /**
+     * Dapatkan data payroll pegawai untuk periode tertentu (mendukung periode locked).
+     */
+    public function getPegawaiPayrollForPeriod(User $user, int $bulan, int $tahun, ?PayrollPeriod $period = null): array
+    {
+        $period ??= $this->findPeriod($bulan, $tahun);
+
+        if ($period && $period->isImmutable()) {
+            return $this->buildPegawaiPayrollFromLockedPeriod($user, $bulan, $tahun, $period);
+        }
+
+        return $this->calculatePegawaiPayroll($user, $bulan, $tahun);
+    }
+
+    /**
+     * Rekonstruksi payroll pegawai dari payroll_items milik periode locked/published.
+     */
+    public function buildPegawaiPayrollFromLockedPeriod(User $user, int $bulan, int $tahun, PayrollPeriod $period): array
+    {
+        $startDate = Carbon::createFromDate($tahun, $bulan, 1)->startOfDay();
+        $items = PayrollItem::where('period_id', $period->id)
+            ->where('user_id', $user->id)
+            ->orderBy('id')
+            ->get();
+
+        $itemHarian = $items->firstWhere('jenis_item', 'kehadiran_harian');
+        $totalHariHadir = $itemHarian ? (int) $itemHarian->jumlah_sesi : 0;
+        $tarifHarian = $itemHarian ? (float) $itemHarian->tarif : (float) ($user->honor_harian ?: 25000.0);
+        $subtotalKehadiran = $itemHarian ? (float) $itemHarian->nominal : 0.0;
+
+        $lemburItems = [];
+        $subtotalLembur = 0.0;
+        foreach ($items->where('jenis_item', 'lembur_rapat') as $item) {
+            $nom = (float) $item->nominal;
+            $subtotalLembur += $nom;
+            $lemburItems[] = [
+                'id' => $item->presensi_lembur_id ?? $item->id,
+                'tgl_presensi' => $item->tgl_presensi,
+                'judul_kegiatan' => $item->keterangan ?: ($item->kategori ?? 'Lembur / Rapat'),
+                'kategori_nama' => $item->kategori ?? 'Lembur / Rapat',
+                'nominal' => $nom,
+                'formatted_nominal' => 'Rp '.number_format($nom, 0, ',', '.'),
+                'catatan' => $item->keterangan,
+            ];
+        }
+
+        $totalHonorBersih = $subtotalKehadiran + $subtotalLembur;
+
+        return [
+            'user' => $user,
+            'role' => $user->role,
+            'role_label' => $user->role === 'kepala_sekolah' ? 'Kepala Sekolah' : 'Administrator',
+            'bulan' => $bulan,
+            'tahun' => $tahun,
+            'periode_label' => $startDate->translatedFormat('F Y'),
+            'total_hari_hadir' => $totalHariHadir,
+            'tarif_harian' => $tarifHarian,
+            'honor_harian_rate' => $tarifHarian,
+            'formatted_tarif_harian' => 'Rp '.number_format($tarifHarian, 0, ',', '.'),
+            'subtotal_kehadiran' => $subtotalKehadiran,
+            'formatted_subtotal_kehadiran' => 'Rp '.number_format($subtotalKehadiran, 0, ',', '.'),
+            'total_sesi_lembur' => count($lemburItems),
+            'subtotal_lembur' => $subtotalLembur,
+            'formatted_subtotal_lembur' => 'Rp '.number_format($subtotalLembur, 0, ',', '.'),
+            'total_honor_bersih' => $totalHonorBersih,
+            'formatted_total_honor_bersih' => 'Rp '.number_format($totalHonorBersih, 0, ',', '.'),
+            'total_honor' => $totalHonorBersih,
+            'formatted_total_honor' => 'Rp '.number_format($totalHonorBersih, 0, ',', '.'),
+            'kehadiran_rows' => collect(),
+            'lembur_items' => $lemburItems,
+        ];
     }
 
     /**
@@ -503,6 +675,7 @@ class PayrollService
     {
         $payroll = $this->getTutorPayrollForPeriod($tutor, $bulan, $tahun);
         $sesiList = [];
+        $lemburList = [];
 
         foreach ($payroll['session_rows'] as $row) {
             $jenis = 'komunitas';
@@ -527,6 +700,25 @@ class PayrollService
             ];
         }
 
+        // Sertakan sesi rapat & lembur yang disetujui ke dalam data ekspor SIMPIKAT
+        foreach ($payroll['lembur_items'] ?? [] as $lmb) {
+            $lemburRow = [
+                'tanggal' => $lmb['tgl_presensi'],
+                'jenis' => 'rapat',
+                'durasi_menit' => 120,
+                'durasi_jam' => 2.0,
+                'is_abk' => false,
+                'jumlah_rombel' => 1,
+                'jumlah_murid' => 1,
+                'is_flat_pertemuan' => true,
+                'nominal_honor' => (float) $lmb['nominal'],
+                'kategori_nama' => $lmb['kategori_nama'] ?: 'Rapat Koordinasi / Lembur',
+                'keterangan' => $lmb['judul_kegiatan'] ?? 'Rapat Dinas / Lembur',
+            ];
+            $sesiList[] = $lemburRow;
+            $lemburList[] = $lemburRow;
+        }
+
         return [
             'sumber' => 'presensi-pikat-v2',
             'tutor' => [
@@ -541,12 +733,84 @@ class PayrollService
                 'label' => $payroll['periode_label'],
             ],
             'ringkasan' => [
-                'total_sesi' => $payroll['total_sesi_hadir'],
+                'total_sesi' => count($sesiList),
+                'total_sesi_kbm' => $payroll['total_sesi_hadir'],
+                'total_sesi_lembur' => count($lemburList),
                 'total_jam' => $payroll['total_jam'],
+                'total_honor_kbm' => $payroll['total_honorarium_kbm'] ?? $payroll['total_honor'],
+                'total_honor_lembur' => $payroll['total_honorarium_lembur'] ?? 0.0,
                 'total_honor' => $payroll['total_honor'],
                 'formatted_total_honor' => $payroll['formatted_total_honor'],
             ],
             'data' => $sesiList,
+            'lembur_data' => $lemburList,
+        ];
+    }
+
+    /**
+     * Format rekapitulasi honor kehadiran & lembur seluruh pegawai (Admin & Kepala Sekolah) untuk pencatatan kas SIMPIKAT.
+     */
+    public function formatPegawaiForSimpikat(int $bulan, int $tahun): array
+    {
+        $bulan = max(1, min(12, $bulan));
+        $tahun = max(2020, min(2100, $tahun));
+        $periodLabel = Carbon::createFromDate($tahun, $bulan, 1)->translatedFormat('F Y');
+
+        $pegawaiUsers = User::whereIn('role', ['admin', 'kepala_sekolah'])
+            ->where('is_active', true)
+            ->orderBy('role')
+            ->orderBy('nama_lengkap')
+            ->get();
+
+        $pegawaiList = [];
+        $totalKehadiranHarian = 0;
+        $totalSesiLembur = 0;
+        $totalHonorKehadiran = 0.0;
+        $totalHonorLembur = 0.0;
+        $grandTotal = 0.0;
+
+        foreach ($pegawaiUsers as $user) {
+            $calc = $this->calculatePegawaiPayroll($user, $bulan, $tahun);
+            $totalKehadiranHarian += $calc['total_hari_hadir'];
+            $totalSesiLembur += $calc['total_sesi_lembur'];
+            $totalHonorKehadiran += $calc['subtotal_kehadiran'];
+            $totalHonorLembur += $calc['subtotal_lembur'];
+            $grandTotal += $calc['total_honor'];
+
+            $pegawaiList[] = [
+                'user_id' => $user->id,
+                'nama' => $user->nama_lengkap ?? $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'role_label' => $user->role === 'kepala_sekolah' ? 'Kepala Sekolah' : 'Administrator',
+                'hari_hadir' => $calc['total_hari_hadir'],
+                'tarif_harian' => $calc['tarif_harian'],
+                'subtotal_kehadiran' => $calc['subtotal_kehadiran'],
+                'sesi_lembur' => $calc['total_sesi_lembur'],
+                'subtotal_lembur' => $calc['subtotal_lembur'],
+                'total_honor' => $calc['total_honor'],
+                'formatted_total_honor' => $calc['formatted_total_honor'],
+            ];
+        }
+
+        return [
+            'sumber' => 'presensi-pikat-v2',
+            'jenis_pengeluaran' => 'honor_pegawai',
+            'periode' => [
+                'bulan' => $bulan,
+                'tahun' => $tahun,
+                'label' => $periodLabel,
+            ],
+            'ringkasan' => [
+                'total_pegawai' => count($pegawaiList),
+                'total_hari_hadir' => $totalKehadiranHarian,
+                'total_honor_kehadiran' => round($totalHonorKehadiran, 2),
+                'total_sesi_lembur' => $totalSesiLembur,
+                'total_honor_lembur' => round($totalHonorLembur, 2),
+                'grand_total' => round($grandTotal, 2),
+                'formatted_grand_total' => 'Rp '.number_format($grandTotal, 0, ',', '.'),
+            ],
+            'data' => $pegawaiList,
         ];
     }
 
@@ -602,6 +866,14 @@ class PayrollService
 
         $startDate = Carbon::createFromDate($tahun, $bulan, 1);
 
+        $pegawaiUsers = User::whereIn('role', ['admin', 'kepala_sekolah'])->orderBy('nama_lengkap')->get();
+        $pegawaiList = [];
+        foreach ($pegawaiUsers as $pUser) {
+            $pPayroll = $this->getPegawaiPayrollForPeriod($pUser, $bulan, $tahun, $period);
+            $pegawaiList[] = $pPayroll;
+            $totalAnggaranGlobal += $pPayroll['total_honor_bersih'];
+        }
+
         return [
             'bulan' => $bulan,
             'tahun' => $tahun,
@@ -610,11 +882,13 @@ class PayrollService
             'period' => $period,
             'status_periode' => $period?->status ?? 'belum_dibuat',
             'total_tutor' => count($tutors),
+            'total_pegawai' => count($pegawaiUsers),
             'total_sesi_global' => $totalSesiGlobal,
             'total_jam_global' => round($totalJamGlobal, 2),
             'total_anggaran_global' => round($totalAnggaranGlobal, 2),
             'formatted_total_anggaran' => 'Rp '.number_format($totalAnggaranGlobal, 0, ',', '.'),
             'payrolls' => $payrollList,
+            'pegawai_payrolls' => $pegawaiList,
         ];
     }
 
@@ -703,9 +977,80 @@ class PayrollService
                     ]);
                 }
 
+                foreach ($calc['lembur_items'] as $lmb) {
+                    PayrollItem::create([
+                        'period_id' => $period->id,
+                        'tutor_id' => $tutor->id,
+                        'user_id' => $tutor->user_id,
+                        'jenis_item' => 'lembur_rapat',
+                        'presensi_lembur_id' => $lmb['id'],
+                        'tgl_presensi' => $lmb['tgl_presensi'],
+                        'kategori' => $lmb['kategori_nama'],
+                        'jumlah_sesi' => 1,
+                        'total_jam' => 2.0,
+                        'tarif' => (float) $lmb['nominal'],
+                        'nominal' => (float) $lmb['nominal'],
+                        'keterangan' => $lmb['judul_kegiatan'],
+                        'snapshot' => [
+                            'tutor_id' => $tutor->id,
+                            'judul_kegiatan' => $lmb['judul_kegiatan'],
+                            'kategori_nama' => $lmb['kategori_nama'],
+                            'catatan' => $lmb['catatan'] ?? null,
+                        ],
+                    ]);
+                }
+
                 $totalAnggaran += $calc['total_honor'];
                 $totalJam += $calc['total_jam'];
                 $totalSesi += $calc['total_sesi_hadir'];
+            }
+
+            // 2. Iterasi untuk Staf & Pimpinan (Admin & Kepala Sekolah)
+            $pegawaiUsers = User::whereIn('role', ['admin', 'kepala_sekolah'])->orderBy('id')->get();
+            foreach ($pegawaiUsers as $pUser) {
+                $pCalc = $this->calculatePegawaiPayroll($pUser, $bulan, $tahun);
+                if ($pCalc['total_hari_hadir'] > 0) {
+                    PayrollItem::create([
+                        'period_id' => $period->id,
+                        'user_id' => $pUser->id,
+                        'jenis_item' => 'kehadiran_harian',
+                        'jumlah_sesi' => $pCalc['total_hari_hadir'],
+                        'total_jam' => (float) ($pCalc['total_hari_hadir'] * 8),
+                        'tarif' => (float) $pCalc['tarif_harian'],
+                        'nominal' => (float) $pCalc['subtotal_kehadiran'],
+                        'keterangan' => "Honor Kehadiran Harian ({$pCalc['total_hari_hadir']} Hari)",
+                        'snapshot' => [
+                            'nama_pegawai' => $pUser->nama_lengkap,
+                            'role' => $pUser->role,
+                            'total_hari_hadir' => $pCalc['total_hari_hadir'],
+                            'tarif_harian' => $pCalc['tarif_harian'],
+                        ],
+                    ]);
+                }
+
+                foreach ($pCalc['lembur_items'] as $lmb) {
+                    PayrollItem::create([
+                        'period_id' => $period->id,
+                        'user_id' => $pUser->id,
+                        'jenis_item' => 'lembur_rapat',
+                        'presensi_lembur_id' => $lmb['id'],
+                        'tgl_presensi' => $lmb['tgl_presensi'],
+                        'kategori' => $lmb['kategori_nama'],
+                        'jumlah_sesi' => 1,
+                        'total_jam' => 2.0,
+                        'tarif' => (float) $lmb['nominal'],
+                        'nominal' => (float) $lmb['nominal'],
+                        'keterangan' => $lmb['judul_kegiatan'],
+                        'snapshot' => [
+                            'nama_pegawai' => $pUser->nama_lengkap,
+                            'role' => $pUser->role,
+                            'judul_kegiatan' => $lmb['judul_kegiatan'],
+                            'catatan' => $lmb['catatan'] ?? null,
+                        ],
+                    ]);
+                }
+
+                $totalAnggaran += $pCalc['total_honor_bersih'];
             }
 
             $existingCorrections = $period->snapshot['corrections'] ?? [];
@@ -714,6 +1059,7 @@ class PayrollService
                 'snapshot' => [
                     'generated_at' => now()->toIso8601String(),
                     'total_tutor' => $tutors->count(),
+                    'total_pegawai' => $pegawaiUsers->count(),
                     'total_sesi_global' => $totalSesi,
                     'total_jam_global' => round($totalJam, 2),
                     'total_anggaran_global' => round($totalAnggaran, 2),

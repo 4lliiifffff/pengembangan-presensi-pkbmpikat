@@ -15,8 +15,11 @@ class PayrollItem extends Model
 
     protected $fillable = [
         'period_id',
+        'user_id',
+        'jenis_item',
         'tutor_id',
         'murid_id',
+        'presensi_lembur_id',
         'kode_pertemuan',
         'tgl_presensi',
         'kategori',
@@ -24,6 +27,7 @@ class PayrollItem extends Model
         'total_jam',
         'tarif',
         'nominal',
+        'keterangan',
         'snapshot',
     ];
 
@@ -58,6 +62,16 @@ class PayrollItem extends Model
     public function period(): BelongsTo
     {
         return $this->belongsTo(PayrollPeriod::class, 'period_id');
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function presensiLembur(): BelongsTo
+    {
+        return $this->belongsTo(PresensiLembur::class, 'presensi_lembur_id');
     }
 
     public function tutor(): BelongsTo

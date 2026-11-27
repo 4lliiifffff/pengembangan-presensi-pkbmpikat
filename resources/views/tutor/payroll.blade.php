@@ -81,8 +81,13 @@
                 PERIODE {{ strtoupper($payroll['periode_label']) }}
             </div>
             <div class="hero-slip-amount">
-                {{ $payroll['formatted_total_honor'] }}
+                {{ $payroll['formatted_total_honor_bersih'] ?? $payroll['formatted_total_honor'] }}
             </div>
+            @if(isset($payroll['subtotal_lembur']) && $payroll['subtotal_lembur'] > 0)
+                <div style="font-size: 0.85rem; opacity: 0.9; margin-top: -6px; margin-bottom: 12px;">
+                    KBM: {{ $payroll['formatted_subtotal_kbm'] }} &bull; Lembur/Rapat: {{ $payroll['formatted_subtotal_lembur'] }}
+                </div>
+            @endif
 
             <div class="hero-metrics-grid">
                 <div class="hm-item">
@@ -137,6 +142,37 @@
                 </div>
             @endforelse
         </div>
+
+        {{-- ── Rincian Lembur & Rapat ── --}}
+        @if(count($payroll['lembur_items'] ?? []) > 0)
+            <div class="section-card">
+                <h4 class="section-card-title">
+                    <ion-icon name="briefcase-outline" class="text-indigo-600"></ion-icon>
+                    Rincian Lembur &amp; Rapat Terverifikasi
+                </h4>
+
+                @foreach($payroll['lembur_items'] as $lembur)
+                    <div class="session-item-row">
+                        <div>
+                            <div class="d-flex items-center gap-1">
+                                <strong class="text-dark">{{ $lembur->kegiatanLembur->judul_kegiatan ?? $lembur->catatan_kegiatan }}</strong>
+                            </div>
+                            <span class="text-xs text-muted d-block mt-1">
+                                {{ \Carbon\Carbon::parse($lembur->tgl_presensi)->translatedFormat('d M Y') }} •
+                                {{ substr($lembur->jam_masuk, 0, 5) }} {{ $lembur->jam_keluar ? '- ' . substr($lembur->jam_keluar, 0, 5) : '' }}
+                            </span>
+                            <span class="text-xs font-bold text-indigo-600">
+                                {{ $lembur->kegiatanLembur->kategoriLembur->nama_kategori ?? 'Lembur Mandiri' }}
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-extrabold text-success text-md">Rp {{ number_format($lembur->nominal_honor_sesi, 0, ',', '.') }}</div>
+                            <span class="app-badge badge-reguler">Flat / Sesi</span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
 
         {{-- ── Log Ringkas Sesi Mengajar ── --}}
         @if(count($payroll['session_rows'] ?? []) > 0)

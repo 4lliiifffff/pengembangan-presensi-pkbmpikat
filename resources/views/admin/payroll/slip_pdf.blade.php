@@ -118,7 +118,7 @@
     <div class="header">
         <h2>PKBM PIKAT</h2>
         <p>Pusat Kegiatan Belajar Masyarakat Pikat • Sistem Presensi & Payroll Digital</p>
-        <p>Alamat: Bandung, D.I. Yogyakarta • Telp: (0274) 123456</p>
+        <p>Alamat: Kepala Sekolah PKBM Pikat • Telp: (0274) 123456</p>
     </div>
 
     <div class="title">SLIP GAJI & HONORARIUM TUTOR</div>
@@ -166,11 +166,65 @@
                 </tr>
             @endforelse
         </tbody>
+        @if(isset($payroll['subtotal_kbm']))
+            <tfoot>
+                <tr style="background: #f8fafc; font-weight: bold;">
+                    <td colspan="5" style="text-align: right;">Subtotal Honor KBM:</td>
+                    <td style="text-align: right; color: #065f46;">{{ $payroll['formatted_subtotal_kbm'] }}</td>
+                </tr>
+            </tfoot>
+        @endif
     </table>
 
+    {{-- 2. Rincian Lembur & Rapat --}}
+    @if(isset($payroll['lembur_items']) && count($payroll['lembur_items']) > 0)
+        <div class="section-header">2. Rincian Honor Lembur, Rapat Dinas &amp; Kegiatan Tambahan</div>
+        <table class="table-data">
+            <thead>
+                <tr>
+                    <th style="width: 5%;">No</th>
+                    <th style="width: 20%;">Tanggal</th>
+                    <th style="width: 40%;">Kategori &amp; Nama Kegiatan</th>
+                    <th style="width: 15%; text-align: center;">Waktu / Jam</th>
+                    <th style="width: 20%; text-align: right;">Honor Sesi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($payroll['lembur_items'] as $idx => $lembur)
+                    <tr>
+                        <td style="text-align: center;">{{ $idx + 1 }}</td>
+                        <td>{{ \Carbon\Carbon::parse($lembur->tgl_presensi)->translatedFormat('d M Y') }}</td>
+                        <td>
+                            <strong>{{ $lembur->kegiatanLembur->judul_kegiatan ?? $lembur->catatan_kegiatan }}</strong><br>
+                            <span style="font-size: 10px; color: #64748b;">{{ $lembur->kegiatanLembur->kategoriLembur->nama_kategori ?? 'Kegiatan Tambahan' }}</span>
+                        </td>
+                        <td style="text-align: center;">
+                            {{ substr($lembur->jam_masuk, 0, 5) }} {{ $lembur->jam_keluar ? '- ' . substr($lembur->jam_keluar, 0, 5) : '' }}
+                        </td>
+                        <td style="text-align: right; font-weight: bold; color: #065f46;">
+                            Rp {{ number_format($lembur->nominal_honor_sesi, 0, ',', '.') }}
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+            <tfoot>
+                <tr style="background: #f8fafc; font-weight: bold;">
+                    <td colspan="4" style="text-align: right;">Subtotal Honor Lembur &amp; Rapat:</td>
+                    <td style="text-align: right; color: #065f46;">{{ $payroll['formatted_subtotal_lembur'] ?? 'Rp 0' }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    @endif
+
     <div class="total-box">
-        <span style="font-size: 13px; font-weight: bold; color: #065f46;">TOTAL TAKE HOME PAY (HONORARIUM):</span><br>
-        <span class="amount">{{ $payroll['formatted_total_honor'] }}</span>
+        @if(isset($payroll['subtotal_lembur']) && $payroll['subtotal_lembur'] > 0)
+            <div style="font-size: 11px; color: #475569; margin-bottom: 4px;">
+                Subtotal KBM: <strong>{{ $payroll['formatted_subtotal_kbm'] }}</strong> |
+                Subtotal Lembur/Rapat: <strong>{{ $payroll['formatted_subtotal_lembur'] }}</strong>
+            </div>
+        @endif
+        <span style="font-size: 13px; font-weight: bold; color: #065f46;">TOTAL TAKE HOME PAY (HONORARIUM BERSIH):</span><br>
+        <span class="amount">{{ $payroll['formatted_total_honor_bersih'] ?? $payroll['formatted_total_honor'] }}</span>
     </div>
 
     <table class="signature-table">

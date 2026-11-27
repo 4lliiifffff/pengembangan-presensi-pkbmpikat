@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\KaryawanController;
 use App\Http\Controllers\Admin\KategoriTutorialController;
 use App\Http\Controllers\Admin\KelasController;
 use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\LemburController;
 use App\Http\Controllers\Admin\LokasiPresensiController;
 use App\Http\Controllers\Admin\LupaLaporController as AdminLupaLaporController;
 use App\Http\Controllers\Admin\MagangController;
@@ -36,6 +37,7 @@ use App\Http\Controllers\Tutor\LupaLaporController;
 use App\Http\Controllers\Tutor\PengajuanIzinController;
 use App\Http\Controllers\Tutor\PresensiFotoController;
 use App\Http\Controllers\Tutor\TutorDashboardController;
+use App\Http\Controllers\Tutor\TutorLemburController;
 use App\Http\Controllers\Tutor\TutorPayrollController;
 use Illuminate\Support\Facades\Route;
 
@@ -188,12 +190,23 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/payroll/broadcast-notifikasi', [PayrollController::class, 'broadcastNotifikasi'])->name('payroll.broadcast-notifikasi');
     Route::get('/payroll/rekap/excel', [PayrollController::class, 'exportRekapExcel'])->name('payroll.rekap-excel');
     Route::get('/payroll/rekap/pdf', [PayrollController::class, 'exportRekapPdf'])->name('payroll.rekap-pdf');
+    Route::get('/payroll/export-simpikat-pegawai-json', [PayrollController::class, 'exportPegawaiSimpikatJson'])->name('payroll.export-simpikat-pegawai-json');
+    Route::get('/payroll/export-simpikat-pegawai-csv', [PayrollController::class, 'exportPegawaiSimpikatCsv'])->name('payroll.export-simpikat-pegawai-csv');
     Route::get('/payroll/tarif/template', [PayrollController::class, 'downloadTarifTemplate'])->name('payroll.download-tarif-template');
     Route::post('/payroll/tarif/import', [PayrollController::class, 'importBulkTarif'])->name('payroll.import-tarif');
     Route::get('/payroll/{tutorId}', [PayrollController::class, 'show'])->name('payroll.show');
     Route::get('/payroll/{tutorId}/slip-pdf', [PayrollController::class, 'exportSlipPdf'])->name('payroll.slip-pdf');
+    Route::get('/payroll/pegawai/{userId}/slip-pdf', [PayrollController::class, 'exportSlipPegawaiPdf'])->name('payroll.pegawai-slip-pdf');
     Route::get('/payroll/{tutorId}/export-simpikat-json', [PayrollController::class, 'exportSimpikatJson'])->name('payroll.export-simpikat-json');
     Route::get('/payroll/{tutorId}/export-simpikat-csv', [PayrollController::class, 'exportSimpikatCsv'])->name('payroll.export-simpikat-csv');
+
+    // Modul Lembur, Rapat & Kegiatan Tambahan
+    Route::get('/lembur', [LemburController::class, 'index'])->name('lembur.index');
+    Route::get('/lembur/rapat/create', [LemburController::class, 'createRapat'])->name('lembur.rapat.create');
+    Route::post('/lembur/rapat', [LemburController::class, 'storeRapat'])->name('lembur.rapat.store');
+    Route::get('/lembur/kategori', [LemburController::class, 'kategoriIndex'])->name('lembur.kategori.index');
+    Route::post('/lembur/kategori', [LemburController::class, 'storeKategori'])->name('lembur.kategori.store');
+    Route::post('/lembur/verifikasi/{id}', [LemburController::class, 'verifikasi'])->name('lembur.verifikasi');
 
     // Master Kategori Tutorial & Tarif SK
     Route::patch('/kategori-tutorial/{kategoriTutorial}/toggle-status', [KategoriTutorialController::class, 'toggleStatus'])->name('kategori-tutorial.toggleStatus');
@@ -308,6 +321,11 @@ Route::middleware(['auth', 'role:tutor'])->prefix('tutor')->name('tutor.')->grou
     Route::delete('/pengajuan-izin/{id}', [PengajuanIzinController::class, 'destroy'])->name('pengajuan-izin.destroy');
     Route::get('/payroll', [TutorPayrollController::class, 'index'])->name('payroll.index');
     Route::get('/payroll/pdf', [TutorPayrollController::class, 'exportPdf'])->name('payroll.pdf');
+
+    // Modul Lembur & Rapat Tutor
+    Route::get('/lembur', [TutorLemburController::class, 'index'])->name('lembur.index');
+    Route::post('/lembur/checkin/{kegiatan}', [TutorLemburController::class, 'checkInRapat'])->name('lembur.checkin');
+    Route::post('/lembur', [TutorLemburController::class, 'store'])->name('lembur.store');
 });
 
 Route::middleware(['auth', 'role:kepala_sekolah'])->prefix('kepsek')->name('kepsek.')->group(function () {
@@ -331,10 +349,21 @@ Route::middleware(['auth', 'role:kepala_sekolah'])->prefix('kepsek')->name('keps
     Route::post('/payroll/period/correction', [PayrollController::class, 'recordCorrection'])->name('payroll.period.correction');
     Route::get('/payroll/rekap/excel', [PayrollController::class, 'exportRekapExcel'])->name('payroll.rekap-excel');
     Route::get('/payroll/rekap/pdf', [PayrollController::class, 'exportRekapPdf'])->name('payroll.rekap-pdf');
+    Route::get('/payroll/export-simpikat-pegawai-json', [PayrollController::class, 'exportPegawaiSimpikatJson'])->name('payroll.export-simpikat-pegawai-json');
+    Route::get('/payroll/export-simpikat-pegawai-csv', [PayrollController::class, 'exportPegawaiSimpikatCsv'])->name('payroll.export-simpikat-pegawai-csv');
     Route::get('/payroll/tarif/template', [PayrollController::class, 'downloadTarifTemplate'])->name('payroll.download-tarif-template');
     Route::post('/payroll/tarif/import', [PayrollController::class, 'importBulkTarif'])->name('payroll.import-tarif');
     Route::get('/payroll/{tutorId}', [PayrollController::class, 'show'])->name('payroll.show');
     Route::get('/payroll/{tutorId}/slip-pdf', [PayrollController::class, 'exportSlipPdf'])->name('payroll.slip-pdf');
+    Route::get('/payroll/pegawai/{userId}/slip-pdf', [PayrollController::class, 'exportSlipPegawaiPdf'])->name('payroll.pegawai-slip-pdf');
     Route::get('/payroll/{tutorId}/export-simpikat-json', [PayrollController::class, 'exportSimpikatJson'])->name('payroll.export-simpikat-json');
     Route::get('/payroll/{tutorId}/export-simpikat-csv', [PayrollController::class, 'exportSimpikatCsv'])->name('payroll.export-simpikat-csv');
+
+    // Modul Lembur, Rapat & Kegiatan Tambahan
+    Route::get('/lembur', [LemburController::class, 'index'])->name('lembur.index');
+    Route::get('/lembur/rapat/create', [LemburController::class, 'createRapat'])->name('lembur.rapat.create');
+    Route::post('/lembur/rapat', [LemburController::class, 'storeRapat'])->name('lembur.rapat.store');
+    Route::get('/lembur/kategori', [LemburController::class, 'kategoriIndex'])->name('lembur.kategori.index');
+    Route::post('/lembur/kategori', [LemburController::class, 'storeKategori'])->name('lembur.kategori.store');
+    Route::post('/lembur/verifikasi/{id}', [LemburController::class, 'verifikasi'])->name('lembur.verifikasi');
 });

@@ -23,7 +23,7 @@ PKBM Pintar Berbakat menyelenggarakan kegiatan belajar mengajar (KBM) multi-jenj
 
 ---
 
-## 2. Matriks Katalog 20 Proses Bisnis yang Diusulkan (Proposed Business Process)
+## 2. Matriks Katalog 21 Proses Bisnis yang Diusulkan (Proposed Business Process)
 
 | Kode PB | Nama Proses Bisnis | Aktor yang Terlibat | Output Utama / State Akhir |
 | :---: | :--- | :--- | :--- |
@@ -47,10 +47,11 @@ PKBM Pintar Berbakat menyelenggarakan kegiatan belajar mengajar (KBM) multi-jenj
 | **PB-18** | Proses Bisnis Monitoring Kehadiran Real-Time & Papan Pemantauan | Kepala Sekolah, Sistem Presensi | Alur pemantauan live kehadiran harian dengan deteksi anomali keterlambatan/lokasi dan satu titik akhir selesai |
 | **PB-19** | Proses Bisnis Rekapitulasi Laporan Kehadiran & Ekspor Berkas | Super Admin, Sistem Presensi | Alur penyaringan laporan presensi dengan opsi pemilihan format ekspor (Excel atau PDF) menuju satu titik akhir selesai |
 | **PB-20** | Proses Bisnis Perhitungan Penggajian Tutor Berbasis SK | Super Admin, Kepala Sekolah, Tutor, Sistem Presensi | Alur penggajian tutor diawali dari Super Admin yang memilih periode bulan secara vertikal ke bawah di swimlane admin, diproses oleh sistem, disahkan oleh Kepala Sekolah, dan bermuara pada satu titik akhir selesai |
+| **PB-21** | Proses Bisnis Pengelolaan Presensi Lembur, Rapat, & Integrasi Payroll Multi-Peran | Super Admin, Kepala Sekolah, Tutor, Sistem Presensi | Alur penjadwalan rapat dinas/guru, presensi check-in rapat, pengajuan lembur mandiri, verifikasi pimpinan, dan integrasi honor kehadiran harian pegawai (Rp 25.000/hari) serta lembur sesi flat ke slip gaji resmi menuju satu titik akhir selesai |
 
 ---
 
-## 3. Rincian & Diagram Alur Swimlane 20 Proses Bisnis (BPMN 2.0)
+## 3. Rincian & Diagram Alur Swimlane 21 Proses Bisnis (BPMN 2.0)
 
 ### 3.1. PB-01 Autentikasi & Login Multi-Role
 **Kode Proses:** `PB-01`  
@@ -1208,6 +1209,100 @@ graph TB
     PB-20_system_lock_payroll -- "Terbitkan Slip Gaji" --> PB-20_tutor_view_slip
     PB-20_tutor_view_slip -- "Unduh PDF" --> PB-20_tutor_out_slip
     PB-20_tutor_out_slip -- "Honor Diterima" --> PB-20_tutor_end
+```
+
+---
+
+### 3.21. PB-21 Pengelolaan Presensi Lembur, Rapat, & Integrasi Payroll Multi-Peran
+**Kode Proses:** `PB-21`  
+**Halaman Draw.io:** `PB-21 Pengelolaan Presensi Lembur, Rapat, & Integrasi Payroll Multi-Peran`  
+**Deskripsi Alur:** Alur tata kelola rapat dinas/guru dan lembur mandiri dimulai dari Super Admin yang membuka modul lembur secara vertikal ke bawah, membuat agenda rapat atau menerima pengajuan lembur mandiri dari Tutor. Sistem Presensi mencatat presensi check-in rapat dan antrean verifikasi lembur mandiri. Kepala Sekolah memverifikasi kelayakan pengajuan lembur mandiri. Sesi lembur yang disetujui diintegrasikan oleh Sistem Presensi ke dalam perhitungan penggajian bulanan multi-peran (menggabungkan honor mengajar KBM tutor dengan honor lembur rapat flat per sesi, serta honor kehadiran harian pegawai Rp 25.000 per hari hadir sah) dengan penerbitan slip PDF resmi menuju satu titik akhir selesai.
+
+#### A. Struktur Swimlane & Aksi Utama
+- **Lane `Super Admin`**:
+  - Buka Modul Lembur dan Tentukan Jenis Agenda
+  - Data Parameter Rapat Judul Tanggal dan Honor Sesi
+  - Buka Tab Payroll Pegawai dan Tinjau Rekapitulasi
+- **Lane `Kepala Sekolah`**:
+  - Tinjau Detail Catatan dan Bukti Foto Lembur
+  - Apakah Pengajuan Lembur Disetujui?
+  - Cetak Slip PDF Resmi Pegawai
+  - Dokumen Berkas Slip Gaji Pegawai PDF
+- **Lane `Tutor`**:
+  - Buka Halaman Lembur dan Pilih Agenda Rapat Aktif
+  - Kirim Konfirmasi Check-in Kehadiran Rapat
+  - Isi Form Pengajuan Lembur Mandiri Uraian Tugas
+  - Berkas Bukti Foto Dokumentasi Lembur
+- **Lane `Sistem Presensi`**:
+  - Catat Presensi Kehadiran Rapat Status Disetujui
+  - Rekam Pengajuan Lembur Mandiri Status Menunggu
+  - Perbarui Status Presensi Lembur Menjadi Disetujui
+  - Tandai Status Presensi Lembur Menjadi Ditolak
+  - Akumulasikan Kehadiran Harian Pegawai dan Lembur Rapat
+  - Generate Dokumen Slip Gaji PDF Resmi Pegawai
+
+#### B. Diagram Alur BPMN (Mermaid.js Swimlane)
+```mermaid
+graph TB
+    subgraph Lane_PB-21_admin [" 🏊 Super Admin "]
+        direction TB
+        PB-21_admin_start(["🟢 Mulai"])
+        PB-21_admin_open_lembur["Buka Modul Lembur dan Tentukan Jenis Agenda"]
+        PB-21_admin_in_rapat_param[/"📄 Data Parameter Rapat Judul Tanggal dan Honor Sesi"/]
+        PB-21_admin_review_payroll["Buka Tab Payroll Pegawai dan Tinjau Rekapitulasi"]
+        PB-21_admin_end(["🔴 Selesai"])
+    end
+
+    subgraph Lane_PB-21_tutor [" 🏊 Tutor "]
+        direction TB
+        PB-21_tutor_open_agenda["Buka Halaman Lembur dan Pilih Agenda Rapat Aktif"]
+        PB-21_tutor_do_checkin["Kirim Konfirmasi Check-in Kehadiran Rapat"]
+        PB-21_tutor_fill_mandiri["Isi Form Pengajuan Lembur Mandiri Uraian Tugas"]
+        PB-21_tutor_in_bukti[/"📄 Berkas Bukti Foto Dokumentasi Lembur"/]
+    end
+
+    subgraph Lane_PB-21_kepsek [" 🏊 Kepala Sekolah "]
+        direction TB
+        PB-21_kepsek_review_lembur["Tinjau Detail Catatan dan Bukti Foto Lembur"]
+        PB-21_kepsek_gate_decide{"Apakah Pengajuan Lembur Disetujui?"}
+        PB-21_kepsek_print_slip["Cetak Slip PDF Resmi Pegawai"]
+        PB-21_kepsek_out_slip[/"📄 Dokumen Berkas Slip Gaji Pegawai PDF"/]
+    end
+
+    subgraph Lane_PB-21_system [" 🏊 Sistem Presensi "]
+        direction TB
+        PB-21_system_save_rapat["Catat Presensi Kehadiran Rapat Status Disetujui"]
+        PB-21_system_save_mandiri["Rekam Pengajuan Lembur Mandiri Status Menunggu"]
+        PB-21_system_approve_lembur["Perbarui Status Presensi Lembur Menjadi Disetujui"]
+        PB-21_system_reject_lembur["Tandai Status Presensi Lembur Menjadi Ditolak"]
+        PB-21_system_calc_payroll["Akumulasikan Kehadiran Harian Pegawai dan Lembur Rapat"]
+        PB-21_system_gen_slip["Generate Dokumen Slip Gaji PDF Resmi Pegawai"]
+    end
+
+    PB-21_admin_start --> PB-21_admin_open_lembur
+    PB-21_admin_open_lembur -- "Buat Jadwal Rapat" --> PB-21_admin_in_rapat_param
+    PB-21_admin_in_rapat_param -- "Jadwalkan Rapat" --> PB-21_tutor_open_agenda
+    PB-21_tutor_open_agenda -- "Lakukan Check-in" --> PB-21_tutor_do_checkin
+    PB-21_tutor_do_checkin -- "Simpan Presensi Rapat" --> PB-21_system_save_rapat
+    PB-21_system_save_rapat -- "Presensi Rapat Tercatat" --> PB-21_system_calc_payroll
+
+    PB-21_admin_open_lembur -- "Pengajuan Mandiri Non-Rapat" --> PB-21_tutor_fill_mandiri
+    PB-21_tutor_fill_mandiri -- "Unggah Lampiran" --> PB-21_tutor_in_bukti
+    PB-21_tutor_in_bukti -- "Kirim Pengajuan Mandiri" --> PB-21_system_save_mandiri
+    PB-21_system_save_mandiri -- "Masuk Antrean Verifikasi" --> PB-21_kepsek_review_lembur
+    PB-21_kepsek_review_lembur --> PB-21_kepsek_gate_decide
+
+    PB-21_kepsek_gate_decide -- "Ya Disetujui" --> PB-21_system_approve_lembur
+    PB-21_kepsek_gate_decide -- "Tidak Ditolak" --> PB-21_system_reject_lembur
+
+    PB-21_system_reject_lembur -- "Pengajuan Selesai Diproses" --> PB-21_admin_end
+    PB-21_system_approve_lembur -- "Integrasikan ke Payroll" --> PB-21_system_calc_payroll
+
+    PB-21_system_calc_payroll -- "Tampilkan Rekap Pegawai" --> PB-21_admin_review_payroll
+    PB-21_admin_review_payroll -- "Teruskan ke Kepsek" --> PB-21_kepsek_print_slip
+    PB-21_kepsek_print_slip -- "Unduh Berkas Slip" --> PB-21_system_gen_slip
+    PB-21_system_gen_slip -- "Kirim File PDF" --> PB-21_kepsek_out_slip
+    PB-21_kepsek_out_slip -- "Slip Gaji Terbit" --> PB-21_admin_end
 ```
 
 ---

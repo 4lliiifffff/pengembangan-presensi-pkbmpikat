@@ -104,12 +104,12 @@ classDiagram
 
 ---
 
-### 3. KATALOG KASUS PENGGUNAAN BERSIH (27 ORTHOGONAL USE CASES)
+### 3. KATALOG KASUS PENGGUNAAN BERSIH (31 ORTHOGONAL USE CASES)
 
-Dengan mengeliminasi redundansi dan menstandarisasi entitas Murid, sistem direpresentasikan secara elegan oleh **27 Kasus Penggunaan** yang terbagi ke dalam **7 Modul Batasan Sistem**:
+Dengan mengeliminasi redundansi dan menstandarisasi entitas Murid, sistem direpresentasikan secara elegan oleh **31 Kasus Penggunaan** yang terbagi ke dalam **8 Modul Batasan Sistem**:
 
 ```mermaid
-pie title Distribusi 27 Kasus Penggunaan Non-Redundan
+pie title Distribusi 31 Kasus Penggunaan Non-Redundan
     "1. Autentikasi & Akun Umum" : 7
     "2. Presensi Terpadu & Validasi" : 4
     "3. Penjadwalan & Reschedule" : 4
@@ -117,9 +117,10 @@ pie title Distribusi 27 Kasus Penggunaan Non-Redundan
     "5. Manajemen Data Master & Kerja" : 3
     "6. Payroll & Honorarium SK" : 4
     "7. Pelaporan & Rekapitulasi" : 2
+    "8. Lembur, Rapat & Multi-Peran" : 4
 ```
 
-#### Tabel Rinci 27 Kasus Penggunaan Bebas Redundansi
+#### Tabel Rinci 31 Kasus Penggunaan Bebas Redundansi
 
 | ID Use Case | Nama Kasus Penggunaan Baku | Modul Sistem | Aktor Utama yang Berasosiasi | Relasi UML | Penjelasan & Standarisasi Entitas Murid |
 |:---|:---|:---|:---|:---|:---|
@@ -150,6 +151,10 @@ pie title Distribusi 27 Kasus Penggunaan Non-Redundan
 | **UC-25** | Mengelola Pusat Laporan Presensi Terpadu | Pelaporan Terpadu | Administrator, Kepala Sekolah | Asosiasi | Antarmuka filter multi-entitas (Murid, Tutor, Pegawai, Magang) dan buku induk 1-31. |
 | **UC-26** | Mengunduh Laporan Presensi Format Excel & PDF Resmi | Pelaporan Terpadu | Administrator, Kepala Sekolah | Asosiasi | Ekspor spreadsheet XLSX dan dokumen PDF A4 Landscape legal ber-KOP resmi. |
 | **UC-27** | Mengelola Jadwal Shift & Moda Kerja WFH Magang | Manajemen Master Data | Administrator | Asosiasi | Penugasan jadwal harian/rentang tanggal magang, penetapan moda WFH/WFO, dan pengaktifan bypass radius geofence. |
+| **UC-28** | Mengelola Master Kategori & Agenda Rapat Dinas / Lembur | Lembur & Multi-Peran | Administrator, Kepala Sekolah | Asosiasi | Pembuatan kategori lembur, jadwal agenda rapat dinas/guru, dan penetapan tarif flat per sesi. |
+| **UC-29** | Melakukan Presensi Rapat & Pengajuan Lembur Mandiri | Lembur & Multi-Peran | Tutor Pengajar, Administrator, Kepala Sekolah | Asosiasi | Check-in kehadiran rapat terjadwal dan formulir mandiri tugas tambahan berlampiran foto bukti. |
+| **UC-30** | Memverifikasi Pengajuan Lembur Mandiri | Lembur & Multi-Peran | Administrator, Kepala Sekolah | Asosiasi | Panel verifikasi dan persetujuan pengajuan lembur non-rapat oleh pimpinan lembaga. |
+| **UC-31** | Mengelola Payroll Pegawai & Mencetak Slip PDF | Lembur & Multi-Peran | Administrator, Kepala Sekolah | Asosiasi | Rekapitulasi honor harian pegawai (Rp 25.000/hari) + lembur serta ekspor slip PDF resmi pegawai. |
 
 ---
 
@@ -235,6 +240,14 @@ flowchart TB
             UC_25(["UC-25: Mengelola Pusat Laporan Presensi Terpadu"]):::reportUC
             UC_26(["UC-26: Mengunduh Laporan Format Excel & PDF Resmi"]):::reportUC
         end
+
+        %% Paket 8: Lembur, Rapat, & Payroll Multi-Peran
+        subgraph Paket_Lembur [" 8. Paket Lembur, Rapat & Multi-Peran "]
+            UC_28(["UC-28: Mengelola Master Kategori & Agenda Rapat"]):::adminUC
+            UC_29(["UC-29: Melakukan Presensi Rapat & Pengajuan Lembur"]):::tutorUC
+            UC_30(["UC-30: Memverifikasi Pengajuan Lembur Mandiri"]):::kepsekUC
+            UC_31(["UC-31: Mengelola Payroll Pegawai & Slip PDF"]):::adminUC
+        end
     end
 
     %% Relasi Asosiasi Aktor Basis (Diwariskan ke Semua Aktor Turunan)
@@ -256,6 +269,7 @@ flowchart TB
     Actor_Tutor --- UC_12
     Actor_Tutor --- UC_15
     Actor_Tutor --- UC_23
+    Actor_Tutor --- UC_29
 
     %% Relasi Asosiasi Khusus Kepala Sekolah
     Actor_Kepsek --- UC_16
@@ -264,6 +278,9 @@ flowchart TB
     Actor_Kepsek --- UC_23
     Actor_Kepsek --- UC_25
     Actor_Kepsek --- UC_26
+    Actor_Kepsek --- UC_28
+    Actor_Kepsek --- UC_30
+    Actor_Kepsek --- UC_31
 
     %% Relasi Asosiasi Khusus Administrator
     Actor_Admin --- UC_12
@@ -276,6 +293,9 @@ flowchart TB
     Actor_Admin --- UC_25
     Actor_Admin --- UC_26
     Actor_Admin --- UC_27
+    Actor_Admin --- UC_28
+    Actor_Admin --- UC_30
+    Actor_Admin --- UC_31
 
     %% Relasi <<include>> (Mandatory Inclusion)
     UC_02 -. "<<include>>" .-> UC_01
@@ -414,6 +434,70 @@ Berikut adalah skenario formal terstandar untuk kasus-kasus penggunaan inti sist
 | **Titik Perluasan (*Extension Points*)** | Tidak ada. |
 | **Aturan Bisnis (*Business Rules*)** | 1. Satu karyawan magang hanya dapat memiliki tepat satu record moda kerja per tanggal kalender (`UNIQUE(user_id, tanggal)`).<br>2. Pengaturan WFH bersifat ketat per karyawan dan per tanggal, tidak berlaku otomatis ke karyawan lain.<br>3. Pembebasan radius geofence pada moda WFH tidak meniadakan kewajiban swafoto kamera depan dan perekaman koordinat GPS riil audit. |
 | **Pemetaan Kode Laravel** | - **Routes:** `GET /admin/magang/{user}/jadwal`, `POST /admin/magang/{user}/jadwal`, `DELETE /admin/magang/jadwal/{id}`<br>- **Controller:** `App\Http\Controllers\Admin\MagangJadwalController.php`<br>- **Models:** `App\Models\JadwalKerjaKaryawan.php`, `App\Models\User.php` |
+
+---
+
+#### 5.6. Skenario `UC-28`: Mengelola Master Kategori & Agenda Rapat Dinas / Lembur
+
+| Elemen Skenario | Rincian Spesifikasi Formal |
+|:---|:---|
+| **ID & Nama Kasus Penggunaan** | **`UC-28` Mengelola Master Kategori & Agenda Rapat Dinas / Lembur** |
+| **Modul Sistem** | Modul 8: Lembur, Rapat Dinas & Payroll Multi-Peran |
+| **Tingkat Prioritas** | **Tinggi (Transparansi Kompensasi Non-KBM)** |
+| **Aktor Utama** | Administrator, Kepala Sekolah |
+| **Aktor Pendukung** | Sistem Backend (`LemburController`, `LemburService`, Eloquent `KategoriLembur`, `KegiatanLembur`) |
+| **Deskripsi Singkat** | Pimpinan lembaga membuat dan mengelola kategori kegiatan lembur serta mengagendakan rapat dinas/guru terencana beserta tarif flat honor per sesi. |
+| **Kondisi Prasyarat (*Pre-Conditions*)** | Aktor telah login sebagai Super Admin atau Kepala Sekolah. |
+| **Kondisi Pasca (*Post-Conditions*)** | Agenda rapat tersimpan di database dan langsung tampil di antarmuka agenda Tutor dan Pegawai untuk proses check-in. |
+| **Alur Utama (*Main Flow*)** | 1. Admin/Kepsek membuka menu Lembur & Rapat.<br>2. Memilih buat agenda rapat baru (`GET /admin/lembur/rapat/create`).<br>3. Mengisi kategori, judul rapat, tanggal, jam mulai, estimasi selesai, lokasi ruangan, dan nominal honor per sesi.<br>4. Menyimpan agenda (`POST /admin/lembur/rapat`).<br>5. Sistem memvalidasi input, mencatat agenda ke tabel `kegiatan_lembur`, dan mengarahkan kembali dengan pesan sukses. |
+| **Pemetaan Kode Laravel** | - **Routes:** `GET /admin/lembur`, `GET /admin/lembur/rapat/create`, `POST /admin/lembur/rapat`<br>- **Controller:** `App\Http\Controllers\Admin\LemburController.php`<br>- **Models:** `App\Models\KegiatanLembur.php`, `App\Models\KategoriLembur.php` |
+
+---
+
+#### 5.7. Skenario `UC-29`: Melakukan Presensi Rapat & Pengajuan Lembur Mandiri
+
+| Elemen Skenario | Rincian Spesifikasi Formal |
+|:---|:---|
+| **ID & Nama Kasus Penggunaan** | **`UC-29` Melakukan Presensi Rapat & Pengajuan Lembur Mandiri** |
+| **Modul Sistem** | Modul 8: Lembur, Rapat Dinas & Payroll Multi-Peran |
+| **Tingkat Prioritas** | **Tinggi (Pencatatan Kehadiran Tugas Tambahan)** |
+| **Aktor Utama** | Tutor Pengajar, Administrator, Kepala Sekolah |
+| **Aktor Pendukung** | Sistem Backend (`TutorLemburController`, `LemburService`, Eloquent `PresensiLembur`) |
+| **Deskripsi Singkat** | Tutor atau pegawai melakukan check-in kehadiran rapat dinas/guru yang diagendakan, atau mengajukan permohonan lembur mandiri (piket/administrasi) berlampiran foto dokumentasi. |
+| **Alur Utama (*Main Flow*)** | **Jalur A: Check-in Rapat Terjadwal**<br>1. Tutor membuka menu Lembur & Rapat (`/tutor/lembur`).<br>2. Pada kartu agenda rapat aktif, tutor mengklik Check-in Kehadiran (`POST /tutor/lembur/checkin/{id}`).<br>3. Sistem mencatat kehadiran dengan status langsung `disetujui` dan mengunci tarif honor sesi.<br><br>**Jalur B: Pengajuan Lembur Mandiri**<br>1. Tutor mengisi form pengajuan lembur mandiri: kategori, judul, tanggal, jam, catatan tugas, dan foto bukti.<br>2. Tutor menekan Kirim Pengajuan (`POST /tutor/lembur`).<br>3. Sistem menyimpan rekaman ke tabel `presensi_lembur` dengan status awal `menunggu`. |
+| **Pemetaan Kode Laravel** | - **Routes:** `GET /tutor/lembur`, `POST /tutor/lembur/checkin/{kegiatan}`, `POST /tutor/lembur`<br>- **Controller:** `App\Http\Controllers\Tutor\TutorLemburController.php`<br>- **Models:** `App\Models\PresensiLembur.php` |
+
+---
+
+#### 5.8. Skenario `UC-30`: Memverifikasi Pengajuan Lembur Mandiri
+
+| Elemen Skenario | Rincian Spesifikasi Formal |
+|:---|:---|
+| **ID & Nama Kasus Penggunaan** | **`UC-30` Memverifikasi Pengajuan Lembur Mandiri** |
+| **Modul Sistem** | Modul 8: Lembur, Rapat Dinas & Payroll Multi-Peran |
+| **Tingkat Prioritas** | **Tinggi (Validasi Akuntabilitas Keuangan)** |
+| **Aktor Utama** | Administrator, Kepala Sekolah |
+| **Aktor Pendukung** | Sistem Backend (`LemburController`, `LemburService`) |
+| **Deskripsi Singkat** | Pimpinan lembaga meninjau pengajuan lembur mandiri yang berstatus 'menunggu' dan menetapkan status persetujuan ('disetujui' atau 'ditolak') beserta catatan verifikasi. |
+| **Alur Utama (*Main Flow*)** | 1. Admin/Kepsek membuka daftar pengajuan lembur pada `/admin/lembur`.<br>2. Memeriksa detail uraian tugas, jam lembur, foto bukti, dan nominal honor sesi.<br>3. Menekan tombol Setujui atau Tolak disertai catatan verifikasi (`POST /admin/lembur/verifikasi/{id}`).<br>4. Sistem memperbarui status di `presensi_lembur` dan merekam ID verifikator serta timestamp. |
+| **Pemetaan Kode Laravel** | - **Route:** `POST /admin/lembur/verifikasi/{id}`<br>- **Controller:** `App\Http\Controllers\Admin\LemburController.php` |
+
+---
+
+#### 5.9. Skenario `UC-31`: Mengelola Rekapitulasi Payroll Pegawai & Mencetak Slip PDF
+
+| Elemen Skenario | Rincian Spesifikasi Formal |
+|:---|:---|
+| **ID & Nama Kasus Penggunaan** | **`UC-31` Mengelola Rekapitulasi Payroll Pegawai & Mencetak Slip PDF** |
+| **Modul Sistem** | Modul 8: Lembur, Rapat Dinas & Payroll Multi-Peran |
+| **Tingkat Prioritas** | **Tinggi (Akuntabilitas Penggajian Terpadu Lembaga)** |
+| **Aktor Utama** | Administrator, Kepala Sekolah |
+| **Aktor Pendukung** | Sistem Backend (`PayrollController`, `PayrollService`, Facade `Pdf`) |
+| **Deskripsi Singkat** | Pimpinan lembaga memantau rekapitulasi honor harian pegawai operasional (Admin & Kepsek Rp 25.000/hari hadir sah) ditambah akumulasi honor sesi rapat/lembur, serta mengunduh slip PDF resmi pegawai. |
+| **Alur Utama (*Main Flow*)** | 1. Admin/Kepsek membuka menu Payroll (`/admin/payroll?tab=pegawai`).<br>2. Sistem menyajikan tabel rekapitulasi pegawai: hari hadir kerja sah, tarif harian, subtotal kehadiran, sesi lembur/rapat, dan total honor bersih.<br>3. Mengklik tombol Cetak Slip PDF pada baris pegawai (`GET /admin/payroll/pegawai/{id}/slip-pdf`).<br>4. Sistem men-generate berkas PDF resmi ber-KOP PKBM Pikat dan memicu pengunduhan otomatis di peramban. |
+| **Pemetaan Kode Laravel** | - **Routes:** `GET /admin/payroll?tab=pegawai`, `GET /admin/payroll/pegawai/{userId}/slip-pdf`<br>- **Controller:** `App\Http\Controllers\Admin\PayrollController.php`<br>- **Views:** `resources/views/admin/payroll/index.blade.php`, `resources/views/admin/payroll/slip_pegawai_pdf.blade.php` |
+
+---
 
 ---
 

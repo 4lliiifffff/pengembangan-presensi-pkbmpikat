@@ -41,6 +41,7 @@ class User extends Authenticatable
         'no_hp',        // Nomor handphone (opsional)
         'foto',         // Path foto profil (relatif dari storage/app/public/, misal: 'foto_karyawan/...')
         'is_active',    // Status akun: 1=aktif, 0=nonaktif
+        'honor_harian', // Honor kehadiran harian pegawai/pimpinan (default: Rp 25.000)
     ];
 
     /**
@@ -130,6 +131,22 @@ class User extends Authenticatable
     }
 
     /**
+     * Relasi: User memiliki banyak riwayat presensi lembur dan kehadiran rapat.
+     */
+    public function presensiLemburs(): HasMany
+    {
+        return $this->hasMany(PresensiLembur::class, 'user_id');
+    }
+
+    /**
+     * Relasi: User memiliki banyak item payroll penggajian multi-peran.
+     */
+    public function payrollItems(): HasMany
+    {
+        return $this->hasMany(PayrollItem::class, 'user_id');
+    }
+
+    /**
      * Relasi: User memiliki banyak penugasan jadwal kerja harian (WFO/WFH).
      */
     public function jadwalKerjaKaryawans(): HasMany
@@ -158,6 +175,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime', // Otomatis dikonversi ke Carbon instance
             'password' => 'hashed',            // Otomatis di-hash saat di-set (tanpa bcrypt manual)
+            'honor_harian' => 'float',
         ];
     }
 
@@ -188,6 +206,14 @@ class User extends Authenticatable
 
         // Cast ke boolean: 1 = true (aktif), 0 = false (nonaktif)
         return (bool) $value;
+    }
+
+    /**
+     * Accessor: Alias untuk nama_lengkap (kompatibilitas kode yang memanggil $user->name).
+     */
+    public function getNameAttribute(): ?string
+    {
+        return $this->attributes['nama_lengkap'] ?? null;
     }
 
     /**

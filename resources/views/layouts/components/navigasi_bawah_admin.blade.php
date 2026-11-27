@@ -47,6 +47,7 @@
                                request()->routeIs('admin.lokasi-presensi.*') ||
                                request()->routeIs('admin.jenjang-paket.*') ||
                                request()->routeIs('admin.kategori-tutorial.*') ||
+                               request()->routeIs('admin.lembur.*') ||
                                request()->routeIs('admin.magang.*') ||
                                request()->routeIs('profil.*');
     @endphp
@@ -200,6 +201,16 @@
                         <div class="navCardMeta">
                             <div class="navCardTitle">Jadwal Sesi KBM</div>
                             <div class="navCardDesc">Kalender & Sesi Seluruh Tutor</div>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('admin.lembur.index') }}" class="navDrawerCard {{ request()->routeIs('admin.lembur.*') ? 'active' : '' }}">
+                        <div class="navCardIcon purple">
+                            <ion-icon name="briefcase-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Lembur &amp; Rapat</div>
+                            <div class="navCardDesc">Kelola Rapat &amp; Verifikasi Lembur</div>
                         </div>
                     </a>
 

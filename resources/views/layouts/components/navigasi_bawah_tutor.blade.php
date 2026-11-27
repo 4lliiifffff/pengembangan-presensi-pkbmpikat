@@ -34,6 +34,7 @@
     {{-- 5. Menu Lainnya (Buka Bottom Drawer) --}}
     @php
         $isTutorDrawerActive = request()->routeIs('tutor.payroll*') ||
+                               request()->routeIs('tutor.lembur*') ||
                                request()->routeIs('tutor.pengajuan-izin*') ||
                                request()->routeIs('tutor.lupa-lapor*') ||
                                request()->routeIs('profil.*');
@@ -126,6 +127,16 @@
                         <div class="navCardMeta">
                             <div class="navCardTitle">Payroll &amp; Slip</div>
                             <div class="navCardDesc">Honorarium Tutorial</div>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('tutor.lembur.index') }}" class="navDrawerCard {{ request()->routeIs('tutor.lembur*') ? 'active' : '' }}">
+                        <div class="navCardIcon purple">
+                            <ion-icon name="briefcase-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Lembur &amp; Rapat</div>
+                            <div class="navCardDesc">Presensi Kegiatan Tambahan</div>
                         </div>
                     </a>
 

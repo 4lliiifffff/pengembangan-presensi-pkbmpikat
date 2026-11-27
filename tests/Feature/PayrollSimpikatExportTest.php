@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Kelas;
 use App\Models\Presensi;
+use App\Models\PresensiKaryawan;
 use App\Models\Siswa;
 use App\Models\Tutor;
 use App\Models\User;
@@ -118,5 +119,54 @@ class PayrollSimpikatExportTest extends TestCase
 
         $this->assertStringContainsString('tanggal,jenis,durasi_menit,is_abk,jumlah_rombel,keterangan,nominal_honor,kategori_nama', $content);
         $this->assertStringContainsString('2026-10-15,komunitas,120,0,1,"Siswa Test CSV",75000', $content);
+    }
+
+    public function test_admin_can_export_pegawai_kas_simpikat_json_and_csv(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'honor_harian' => 25000,
+            'is_active' => true,
+        ]);
+
+        PresensiKaryawan::create([
+            'user_id' => $admin->id,
+            'tgl_presensi' => '2026-10-10',
+            'jam_mulai' => '08:00:00',
+            'jam_selesai' => '16:00:00',
+            'status' => 'hadir',
+        ]);
+
+        // JSON Export
+        $responseJson = $this->actingAs($admin)->get(route('admin.payroll.export-simpikat-pegawai-json', [
+            'bulan' => 10,
+            'tahun' => 2026,
+        ]));
+
+        $responseJson->assertOk();
+        $responseJson->assertHeader('content-type', 'application/json');
+        $json = $responseJson->json();
+
+        $this->assertEquals('presensi-pikat-v2', $json['sumber']);
+        $this->assertEquals('honor_pegawai', $json['jenis_pengeluaran']);
+        $this->assertGreaterThanOrEqual(1, $json['ringkasan']['total_pegawai']);
+        $this->assertGreaterThanOrEqual(25000, $json['ringkasan']['grand_total']);
+        $this->assertEquals($admin->nama_lengkap, $json['data'][0]['nama']);
+        $this->assertEquals($admin->id, $json['data'][0]['user_id']);
+
+        // CSV Export
+        $responseCsv = $this->actingAs($admin)->get(route('admin.payroll.export-simpikat-pegawai-csv', [
+            'bulan' => 10,
+            'tahun' => 2026,
+        ]));
+
+        $responseCsv->assertOk();
+        $responseCsv->assertHeader('content-type', 'text/csv; charset=UTF-8');
+        $content = $responseCsv->streamedContent();
+
+        $this->assertStringContainsString('user_id,nama,email,role,role_label,hari_hadir,tarif_harian,subtotal_kehadiran,sesi_lembur,subtotal_lembur,total_honor', $content);
+        $this->assertStringContainsString($admin->nama_lengkap, $content);
+        $this->assertStringContainsString('admin', $content);
+        $this->assertStringContainsString('25000', $content);
     }
 }

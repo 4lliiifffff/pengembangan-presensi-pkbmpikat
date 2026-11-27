@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Imports\PayrollBulkTarifImport;
 use App\Models\PayrollPeriod;
 use App\Models\Tutor;
+use App\Models\User;
 use App\Services\PayrollService;
 use App\Services\WebPushService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -193,6 +194,27 @@ class PayrollController extends Controller
     }
 
     /**
+     * Ekspor Slip Gaji Pegawai (Admin / Kepala Sekolah) ke format PDF.
+     */
+    public function exportSlipPegawaiPdf(int $userId, Request $request)
+    {
+        $user = User::whereIn('role', ['admin', 'kepala_sekolah'])->findOrFail($userId);
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+
+        $period = $this->payrollService->findPeriod($bulan, $tahun);
+        $payroll = $this->payrollService->getPegawaiPayrollForPeriod($user, $bulan, $tahun, $period);
+        $tanggalCetak = Carbon::now('Asia/Jakarta');
+
+        $pdf = Pdf::loadView('admin.payroll.slip_pegawai_pdf', compact('payroll', 'user', 'tanggalCetak', 'bulan', 'tahun'))
+            ->setPaper('a4', 'portrait');
+
+        $filename = 'Slip_Gaji_Pegawai_'.str_replace(' ', '_', $user->nama_lengkap ?? $user->name).'_'.$tahun.'_'.sprintf('%02d', $bulan).'.pdf';
+
+        return $pdf->download($filename);
+    }
+
+    /**
      * Ekspor data presensi mengajar tutor ke format JSON rekonsiliasi untuk SIMPIKAT.
      */
     public function exportSimpikatJson(int $tutorId, Request $request)
@@ -247,6 +269,72 @@ class PayrollController extends Controller
                 ]);
             }
 
+            fclose($handle);
+        };
+
+        return response()->streamDownload($callback, $filename, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * Ekspor rekapitulasi honor kehadiran & lembur seluruh pegawai ke format JSON untuk pencatatan kas SIMPIKAT.
+     */
+    public function exportPegawaiSimpikatJson(Request $request)
+    {
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+
+        $payload = $this->payrollService->formatPegawaiForSimpikat($bulan, $tahun);
+        $filename = 'SIMPIKAT_Kas_Pegawai_'.$tahun.'_'.sprintf('%02d', $bulan).'.json';
+
+        return response()->json($payload, 200, [
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
+    }
+
+    /**
+     * Ekspor rekapitulasi honor kehadiran & lembur seluruh pegawai ke format CSV untuk pencatatan kas SIMPIKAT.
+     */
+    public function exportPegawaiSimpikatCsv(Request $request)
+    {
+        $bulan = max(1, min(12, (int) $request->get('bulan', Carbon::now()->month)));
+        $tahun = max(2020, min(2100, (int) $request->get('tahun', Carbon::now()->year)));
+
+        $payload = $this->payrollService->formatPegawaiForSimpikat($bulan, $tahun);
+        $filename = 'SIMPIKAT_Kas_Pegawai_'.$tahun.'_'.sprintf('%02d', $bulan).'.csv';
+
+        $callback = function () use ($payload) {
+            $handle = fopen('php://output', 'w');
+            fputcsv($handle, [
+                'user_id',
+                'nama',
+                'email',
+                'role',
+                'role_label',
+                'hari_hadir',
+                'tarif_harian',
+                'subtotal_kehadiran',
+                'sesi_lembur',
+                'subtotal_lembur',
+                'total_honor',
+            ]);
+
+            foreach ($payload['data'] as $row) {
+                fputcsv($handle, [
+                    $row['user_id'],
+                    $row['nama'],
+                    $row['email'],
+                    $row['role'],
+                    $row['role_label'],
+                    $row['hari_hadir'],
+                    $row['tarif_harian'],
+                    $row['subtotal_kehadiran'],
+                    $row['sesi_lembur'],
+                    $row['subtotal_lembur'],
+                    $row['total_honor'],
+                ]);
+            }
             fclose($handle);
         };
 

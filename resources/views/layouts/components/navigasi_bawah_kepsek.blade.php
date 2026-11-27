@@ -36,6 +36,7 @@
         $isKepsekDrawerActive = request()->routeIs('kepsek.lupa-lapor*') ||
                                 request()->routeIs('kepsek.pengajuan-izin*') ||
                                 request()->routeIs('kepsek.presensi-tutor*') ||
+                                request()->routeIs('kepsek.lembur.*') ||
                                 request()->routeIs('kepsek.analytics') ||
                                 request()->routeIs('profil.*');
     @endphp
@@ -99,6 +100,16 @@
                         <div class="navCardMeta">
                             <div class="navCardTitle">Lupa Lapor</div>
                             <div class="navCardDesc">Koreksi Absensi</div>
+                        </div>
+                    </a>
+
+                    <a href="{{ route('kepsek.lembur.index') }}" class="navDrawerCard {{ request()->routeIs('kepsek.lembur.*') ? 'active' : '' }}">
+                        <div class="navCardIcon purple">
+                            <ion-icon name="briefcase-outline"></ion-icon>
+                        </div>
+                        <div class="navCardMeta">
+                            <div class="navCardTitle">Lembur &amp; Rapat</div>
+                            <div class="navCardDesc">Monitoring Rapat &amp; Lembur</div>
                         </div>
                     </a>
                 </div>
