@@ -26,13 +26,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success d-flex items-center gap-2 mb-4">
-            <ion-icon name="checkmark-circle-outline" class="text-lg"></ion-icon>
-            <div>{{ session('success') }}</div>
-        </div>
-    @endif
-
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start mb-4">
         {{-- Form Tambah Kategori --}}
         <div class="content-box">

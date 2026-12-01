@@ -50,21 +50,6 @@
         </div>
     </div>
 
-    {{-- ── Notifikasi Flash ── --}}
-    @if(session('success'))
-        <div class="alert alert-success d-flex items-center gap-2 mb-3">
-            <ion-icon name="checkmark-circle-outline" class="text-xl flex-shrink-0 text-success"></ion-icon>
-            <div>{{ session('success') }}</div>
-        </div>
-    @endif
-
-    @if(session('error'))
-        <div class="alert alert-danger d-flex items-center gap-2 mb-3">
-            <ion-icon name="alert-circle-outline" class="text-xl flex-shrink-0 text-danger"></ion-icon>
-            <div>{{ session('error') }}</div>
-        </div>
-    @endif
-
     {{-- ── KPI Summary Cards ── --}}
     <div class="kpi-grid mb-4">
         <div class="kpi-card blue">
@@ -269,20 +254,6 @@
             </div>
 
             <div class="p-4">
-                @if($errors->any())
-                    <div class="alert alert-danger d-flex items-center gap-2 mb-4">
-                        <ion-icon name="alert-circle-outline" class="text-xl flex-shrink-0"></ion-icon>
-                        <div>
-                            <strong class="d-block mb-1">Periksa isian formulir:</strong>
-                            <ul class="mb-0 pl-4 text-xs">
-                                @foreach($errors->all() as $err)
-                                    <li>{{ $err }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    </div>
-                @endif
-
                 <form method="POST" action="{{ route('tutor.lembur.store') }}" enctype="multipart/form-data">
                     @csrf
                     <div class="form-grid-responsive">

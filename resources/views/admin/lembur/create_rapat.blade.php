@@ -26,20 +26,6 @@
         </div>
     </div>
 
-    @if($errors->any())
-        <div class="alert alert-danger d-flex items-center gap-2 mb-4">
-            <ion-icon name="alert-circle-outline" class="text-xl flex-shrink-0"></ion-icon>
-            <div>
-                <strong class="d-block mb-1">Periksa isian formulir:</strong>
-                <ul class="mb-0 pl-4 text-sm">
-                    @foreach($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        </div>
-    @endif
-
     <div class="form-card-container">
         <form method="POST" action="{{ route($rolePrefix . '.lembur.rapat.store') }}">
             @csrf
