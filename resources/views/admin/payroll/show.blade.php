@@ -23,7 +23,7 @@
                 <p class="laporanHeaderDesc">Rincian honorarium mengajar terverifikasi, akumulasi jam KBM, serta pengunduhan berkas slip resmi.</p>
             </div>
 
-            <div class="laporanHeaderActions header-actions-group">
+            <div class="laporanHeaderActions header-actions-group show-payroll-actions grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap gap-2 w-full">
                 <a href="{{ route($rolePrefix . '.payroll.index', ['bulan' => $bulan, 'tahun' => $tahun]) }}" class="btnOutline">
                     <ion-icon name="arrow-back-outline"></ion-icon> Kembali
                 </a>

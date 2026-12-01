@@ -45,20 +45,6 @@
         </div>
     </div>
 
-    {{-- ── Notifikasi Flash ── --}}
-    @if(session('success'))
-        <div class="alert alert-success d-flex items-center gap-2 mb-3">
-            <ion-icon name="checkmark-circle-outline" class="text-lg"></ion-icon>
-            <div>{{ session('success') }}</div>
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="alert alert-danger d-flex items-center gap-2 mb-3">
-            <ion-icon name="alert-circle-outline" class="text-lg"></ion-icon>
-            <div>{{ session('error') }}</div>
-        </div>
-    @endif
-
     {{-- ── KPI Summary Cards ── --}}
     <div class="kpi-grid mb-4">
         <div class="kpi-card blue">
@@ -258,19 +244,21 @@
                                     Rp {{ number_format($pLmb->nominal_honor_sesi, 0, ',', '.') }}
                                 </td>
                                 <td class="text-center">
-                                    <div class="d-flex gap-1.5 justify-center">
+                                    <div class="lembur-verify-actions">
                                         <form method="POST" action="{{ route($rolePrefix . '.lembur.verifikasi', $pLmb->id) }}">
                                             @csrf
                                             <input type="hidden" name="status" value="disetujui">
-                                            <button type="submit" class="smallBtn btn-emerald-sm btn-table-action" title="Setujui Pengajuan Lembur">
-                                                <ion-icon name="checkmark-outline"></ion-icon> Setujui
+                                            <button type="submit" class="btn-lembur-verify btn-lembur-approve" title="Setujui Pengajuan Lembur">
+                                                <ion-icon name="checkmark-outline"></ion-icon>
+                                                <span>Setujui</span>
                                             </button>
                                         </form>
                                         <form method="POST" action="{{ route($rolePrefix . '.lembur.verifikasi', $pLmb->id) }}">
                                             @csrf
                                             <input type="hidden" name="status" value="ditolak">
-                                            <button type="submit" class="smallBtn delete btn-table-action" title="Tolak Pengajuan Lembur">
-                                                <ion-icon name="close-outline"></ion-icon> Tolak
+                                            <button type="submit" class="btn-lembur-verify btn-lembur-reject" title="Tolak Pengajuan Lembur">
+                                                <ion-icon name="close-outline"></ion-icon>
+                                                <span>Tolak</span>
                                             </button>
                                         </form>
                                     </div>
@@ -324,19 +312,21 @@
                             </div>
                         </div>
 
-                        <div class="d-flex gap-2 mt-3 pt-2 border-t border-dashed">
-                            <form method="POST" action="{{ route($rolePrefix . '.lembur.verifikasi', $pLmb->id) }}" class="flex-1">
+                        <div class="lembur-verify-actions-mobile">
+                            <form method="POST" action="{{ route($rolePrefix . '.lembur.verifikasi', $pLmb->id) }}">
                                 @csrf
                                 <input type="hidden" name="status" value="disetujui">
-                                <button type="submit" class="profileBtnPrimary btn-action-success w-full justify-center text-xs py-2">
-                                    <ion-icon name="checkmark-circle-outline"></ion-icon> Setujui
+                                <button type="submit" class="btn-lembur-verify btn-lembur-approve" title="Setujui Pengajuan Lembur">
+                                    <ion-icon name="checkmark-circle-outline"></ion-icon>
+                                    <span>Setujui</span>
                                 </button>
                             </form>
-                            <form method="POST" action="{{ route($rolePrefix . '.lembur.verifikasi', $pLmb->id) }}" class="flex-1">
+                            <form method="POST" action="{{ route($rolePrefix . '.lembur.verifikasi', $pLmb->id) }}">
                                 @csrf
                                 <input type="hidden" name="status" value="ditolak">
-                                <button type="submit" class="btnOutline btn-action-danger w-full justify-center text-xs py-2">
-                                    <ion-icon name="close-circle-outline"></ion-icon> Tolak
+                                <button type="submit" class="btn-lembur-verify btn-lembur-reject" title="Tolak Pengajuan Lembur">
+                                    <ion-icon name="close-circle-outline"></ion-icon>
+                                    <span>Tolak</span>
                                 </button>
                             </form>
                         </div>

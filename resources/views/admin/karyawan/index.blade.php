@@ -474,9 +474,9 @@
                     <div class="text-xs font-bold text-muted">
                         No. {{ $karyawan->firstItem() + $index }}
                     </div>
-                    <div class="dmc-actions">
+                    <div class="dmc-actions karyawan-card-actions grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full">
                         {{-- Reset Password --}}
-                        <form method="POST" action="{{ route('admin.karyawan.resetPassword', $k->id) }}" data-confirm="Reset password akun {{ $displayName }} menjadi 'password123'?" data-confirm-title="Reset Password Akun" data-confirm-type="warning" data-confirm-btn="Ya, Reset" class="d-inline m-0">
+                        <form method="POST" action="{{ route('admin.karyawan.resetPassword', $k->id) }}" data-confirm="Reset password akun {{ $displayName }} menjadi 'password123'?" data-confirm-title="Reset Password Akun" data-confirm-type="warning" data-confirm-btn="Ya, Reset" class="m-0">
                             @csrf
                             <button type="submit" class="smallBtn btn-action-reset-pw btn-table-action" title="Reset Password">
                                 <ion-icon name="key-outline"></ion-icon> Reset PW
@@ -489,7 +489,7 @@
                         </a>
 
                         {{-- Toggle Status --}}
-                        <form method="POST" action="{{ route('admin.karyawan.toggleStatus', $k->id) }}" class="d-inline m-0">
+                        <form method="POST" action="{{ route('admin.karyawan.toggleStatus', $k->id) }}" class="m-0">
                             @csrf
                             @method('PATCH')
                             <button type="submit" class="smallBtn btn-status-toggle btn-table-action" title="Ubah Status">
@@ -499,7 +499,7 @@
 
                         {{-- Delete --}}
                         @if(auth()->id() !== $k->id)
-                            <form method="POST" action="{{ route('admin.karyawan.destroy', $k->id) }}" data-confirm="Apakah Anda yakin ingin menghapus akun {{ $displayName }}?" data-confirm-title="Hapus Akun" data-confirm-type="danger" data-confirm-btn="Ya, Hapus" class="d-inline m-0">
+                            <form method="POST" action="{{ route('admin.karyawan.destroy', $k->id) }}" data-confirm="Apakah Anda yakin ingin menghapus akun {{ $displayName }}?" data-confirm-title="Hapus Akun" data-confirm-type="danger" data-confirm-btn="Ya, Hapus" class="m-0">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="smallBtn delete cursor-pointer btn-table-action" title="Hapus Akun">

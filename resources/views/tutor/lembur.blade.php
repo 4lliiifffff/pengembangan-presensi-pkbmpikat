@@ -158,8 +158,8 @@
                         $myPresensi = $rapat->presensiLemburs->first();
                     @endphp
                     <div class="content-box p-4 mb-0">
-                        <div class="d-flex items-start justify-between gap-3 flex-wrap">
-                            <div class="flex-1 min-w-0">
+                        <div class="agenda-rapat-row flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                            <div class="agenda-rapat-info flex-1 min-w-0">
                                 <div class="d-flex items-center gap-2 flex-wrap mb-1.5">
                                     <span class="badge-chip jam">
                                         <ion-icon name="pricetag-outline"></ion-icon>
@@ -191,14 +191,14 @@
                                 </div>
                             </div>
 
-                            <div class="flex-shrink-0 text-right">
+                            <div class="agenda-rapat-action w-full sm:w-auto shrink-0">
                                 @if($myPresensi && $myPresensi->status_verifikasi === 'disetujui')
-                                    <div class="badge-chip hadir py-2 px-3 text-xs font-bold">
+                                    <div class="badge-chip hadir agenda-rapat-badge py-2 px-3 text-xs font-bold w-full sm:w-auto justify-center">
                                         <ion-icon name="checkmark-done-circle" class="text-base"></ion-icon>
                                         <span>Hadir ({{ $myPresensi->jam_masuk ? substr((string) $myPresensi->jam_masuk, 0, 5) : 'Terverifikasi' }})</span>
                                     </div>
                                 @else
-                                    <button type="button" onclick="toggleCheckinForm('checkin-form-{{ $rapat->id }}')" class="profileBtnPrimary btn-action-primary py-2 px-3 text-xs">
+                                    <button type="button" onclick="toggleCheckinForm('checkin-form-{{ $rapat->id }}')" class="profileBtnPrimary btn-action-primary agenda-rapat-btn w-full sm:w-auto justify-center py-2.5 px-4 text-xs">
                                         <ion-icon name="camera-outline"></ion-icon>
                                         <span>Check-in Kehadiran</span>
                                     </button>
