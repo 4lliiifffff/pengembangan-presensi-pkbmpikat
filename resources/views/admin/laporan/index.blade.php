@@ -46,7 +46,7 @@
                 <div class="statSub">{{ $pegawaiData['totalPresensi'] }} Staf &bull; {{ $magangData['totalPresensi'] }} PKL</div>
             </div>
             <div class="statCard">
-                <div class="statNum red">{{ $perizinanData['totalIzinSakit'] + $perizinanData['totalLupaLapor'] }}</div>
+                <div class="statNum red">{{ $perizinanData['totalIzinSakit'] + $perizinanData['totalLupaLapor'] + ($perizinanData['totalManualIzin'] ?? 0) }}</div>
                 <div class="statLabel">Izin / Lupa Lapor</div>
                 <div class="statSub">{{ $perizinanData['totalPending'] }} Menunggu Approval</div>
             </div>
@@ -134,7 +134,7 @@
                 <a href="{{ request()->fullUrlWithQuery(['tab' => 'perizinan']) }}" class="laporanTabBtn {{ $activeTab === 'perizinan' ? 'active' : '' }}">
                     <ion-icon name="document-text-outline"></ion-icon>
                     <span>Perizinan &amp; Lupa Lapor</span>
-                    <span class="tabBadge">{{ $perizinanData['totalIzinSakit'] + $perizinanData['totalLupaLapor'] }}</span>
+                    <span class="tabBadge">{{ $perizinanData['totalIzinSakit'] + $perizinanData['totalLupaLapor'] + ($perizinanData['totalManualIzin'] ?? 0) }}</span>
                 </a>
                 <a href="{{ request()->fullUrlWithQuery(['tab' => 'matriks']) }}" class="laporanTabBtn {{ $activeTab === 'matriks' ? 'active' : '' }}">
                     <ion-icon name="grid-outline"></ion-icon>
@@ -401,6 +401,17 @@
                             <label class="filterFieldLabel">Sampai Tanggal</label>
                             <input type="date" name="end_date" value="{{ $inputEndDate }}" class="profileInput">
                         </div>
+
+                        @if($activeTab === 'perizinan')
+                            <div class="filterField">
+                                <label class="filterFieldLabel">Peran Pemohon</label>
+                                <select name="role" class="filterSelect">
+                                    <option value="">Semua Peran</option>
+                                    <option value="tutor" {{ ($filters['role'] ?? '') == 'tutor' ? 'selected' : '' }}>Tutor</option>
+                                    <option value="magang" {{ ($filters['role'] ?? '') == 'magang' ? 'selected' : '' }}>Peserta Magang</option>
+                                </select>
+                            </div>
+                        @endif
 
                         @if($activeTab === 'tutor' || $activeTab === 'perizinan')
                             <div class="filterField">
@@ -1572,9 +1583,9 @@
         {{-- ── TAB 5: PERIZINAN & LUPA LAPOR ── --}}
         {{-- ══════════════════════════════════════════════════════════════ --}}
         @if($activeTab === 'perizinan')
-            {{-- 1. Pengajuan Izin & Sakit Mandiri Tutor --}}
+            {{-- 1. Pengajuan Izin & Sakit (Tutor & Magang) --}}
             <div class="sectionRow flex-between flex-wrap gap-2">
-                <h2>Pengajuan Izin &amp; Sakit Mandiri Tutor</h2>
+                <h2>Pengajuan Izin &amp; Sakit (Tutor &amp; Magang)</h2>
                 <span class="badgeCount">{{ $perizinanData['totalIzinSakit'] }} Permohonan</span>
             </div>
 
@@ -1585,7 +1596,7 @@
                         <thead>
                             <tr>
                                 <th class="table-col-num">NO</th>
-                                <th>TUTOR</th>
+                                <th>PEMOHON (TUTOR / MAGANG)</th>
                                 <th>JENIS</th>
                                 <th>PERIODE IZIN</th>
                                 <th>DURASI</th>
@@ -1597,18 +1608,33 @@
                         <tbody>
                             @forelse($perizinanData['izinRecords'] as $idx => $iz)
                                 @php
+                                    $isMagangIz = $iz->is_magang ?? (($iz->role === 'magang') || empty($iz->tutor_id));
+                                    $pemohonIz = $isMagangIz
+                                        ? ($iz->user?->nama_lengkap ?? 'Peserta Magang')
+                                        : ($iz->tutor?->nama_lengkap ?? $iz->user?->nama_lengkap ?? '-');
+                                    $instansiIz = $isMagangIz ? ($iz->user?->magang?->asal_instansi ?: 'Mitra PKBM') : null;
                                     $tglMulai = \Carbon\Carbon::parse($iz->tgl_mulai);
                                     $tglSelesai = \Carbon\Carbon::parse($iz->tgl_selesai);
                                     $durasiHari = $tglMulai->diffInDays($tglSelesai) + 1;
                                     $statusBadge = match($iz->status) {
-                                        'disetujui' => 'bg-success-light text-success',
-                                        'ditolak' => 'bg-danger-light text-danger',
+                                        'disetujui', 'approved' => 'bg-success-light text-success',
+                                        'ditolak', 'rejected' => 'bg-danger-light text-danger',
                                         default => 'bg-warning-light text-warning',
                                     };
                                 @endphp
                                 <tr>
                                     <td class="p-3 font-bold text-muted">{{ $idx + 1 }}</td>
-                                    <td class="font-semibold text-dark">{{ $iz->tutor->nama_lengkap ?? '-' }}</td>
+                                    <td class="font-semibold text-dark">
+                                        <div class="d-flex items-center gap-1.5 flex-wrap">
+                                            <span>{{ $pemohonIz }}</span>
+                                            @if($isMagangIz)
+                                                <span class="badge text-xs" style="background: rgba(245, 158, 11, 0.15); color: #b45309; padding: 2px 5px; border-radius: 4px;">Magang</span>
+                                            @endif
+                                        </div>
+                                        @if($instansiIz)
+                                            <div class="text-xs text-muted mt-0.5">{{ $instansiIz }}</div>
+                                        @endif
+                                    </td>
                                     <td>
                                         <span class="badge text-xs font-bold {{ $iz->jenis === 'sakit' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning' }}">
                                             {{ $iz->jenis_label }}
@@ -1675,19 +1701,28 @@
             <div class="mobile-card-list">
                 @forelse($perizinanData['izinRecords'] as $idx => $iz)
                     @php
+                        $isMagangIz = $iz->is_magang ?? (($iz->role === 'magang') || empty($iz->tutor_id));
+                        $pemohonIz = $isMagangIz
+                            ? ($iz->user?->nama_lengkap ?? 'Peserta Magang')
+                            : ($iz->tutor?->nama_lengkap ?? $iz->user?->nama_lengkap ?? '-');
                         $tglMulai = \Carbon\Carbon::parse($iz->tgl_mulai);
                         $tglSelesai = \Carbon\Carbon::parse($iz->tgl_selesai);
                         $durasiHari = $tglMulai->diffInDays($tglSelesai) + 1;
                         $statusBadge = match($iz->status) {
-                            'disetujui' => 'bg-success-light text-success',
-                            'ditolak' => 'bg-danger-light text-danger',
+                            'disetujui', 'approved' => 'bg-success-light text-success',
+                            'ditolak', 'rejected' => 'bg-danger-light text-danger',
                             default => 'bg-warning-light text-warning',
                         };
                     @endphp
                     <div class="data-mobile-card">
                         <div class="dmc-header">
                             <div>
-                                <h3 class="dmc-title">{{ $iz->tutor->nama_lengkap ?? '-' }}</h3>
+                                <div class="d-flex items-center gap-1.5 flex-wrap">
+                                    <h3 class="dmc-title m-0">{{ $pemohonIz }}</h3>
+                                    @if($isMagangIz)
+                                        <span class="badge text-xs" style="background: rgba(245, 158, 11, 0.15); color: #b45309; padding: 2px 5px; border-radius: 4px;">Magang</span>
+                                    @endif
+                                </div>
                                 <div class="dmc-subtitle">{{ $tglMulai->format('d/m/Y') }} &mdash; {{ $tglSelesai->format('d/m/Y') }} ({{ $durasiHari }} Hari)</div>
                             </div>
                             <span class="badge text-xs font-bold {{ $statusBadge }}">
@@ -1747,9 +1782,68 @@
                 @endforelse
             </div>
 
-            {{-- 2. Pengajuan Lupa Lapor (Retroaktif Tutor) --}}
+            @if(($perizinanData['totalManualIzin'] ?? 0) > 0)
+                {{-- Input Izin Manual Admin (/admin/izin) --}}
+                <div class="sectionRow flex-between flex-wrap gap-2 mt-4">
+                    <h2>Input Izin Manual Admin (/admin/izin)</h2>
+                    <span class="badgeCount">{{ $perizinanData['totalManualIzin'] }} Catatan</span>
+                </div>
+
+                <div class="table-responsive-desktop">
+                    <div class="tableContainer m-0 mb-4 rounded-xl border-base">
+                        <table class="laporanTable">
+                            <thead>
+                                <tr>
+                                    <th class="table-col-num">NO</th>
+                                    <th>TUTOR</th>
+                                    <th>TANGGAL</th>
+                                    <th>STATUS</th>
+                                    <th>MURID TERDAMPAK</th>
+                                    <th>KETERANGAN</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($perizinanData['manualIzinRecords'] as $idx => $mi)
+                                    <tr>
+                                        <td class="p-3 font-bold text-muted">{{ $idx + 1 }}</td>
+                                        <td class="font-semibold text-dark">{{ $mi->tutor_nama }}</td>
+                                        <td class="font-bold white-space-nowrap">{{ \Carbon\Carbon::parse($mi->tgl_presensi)->format('d/m/Y') }}</td>
+                                        <td>
+                                            <span class="badge text-xs font-bold {{ $mi->status === 'sakit' ? 'bg-danger-light text-danger' : 'bg-warning-light text-warning' }}">
+                                                {{ ucfirst($mi->status) }} (Manual)
+                                            </span>
+                                        </td>
+                                        <td class="text-xs text-dark">{{ $mi->daftar_murid ?: '-' }} ({{ $mi->jumlah_murid }} Murid)</td>
+                                        <td class="text-xs text-muted">{{ $mi->keterangan }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="mobile-card-list mb-4">
+                    @foreach($perizinanData['manualIzinRecords'] as $idx => $mi)
+                        <div class="data-mobile-card">
+                            <div class="dmc-header">
+                                <div>
+                                    <h3 class="dmc-title">{{ $mi->tutor_nama }}</h3>
+                                    <div class="dmc-subtitle">{{ \Carbon\Carbon::parse($mi->tgl_presensi)->format('d/m/Y') }} • {{ $mi->jumlah_murid }} Murid</div>
+                                </div>
+                                <span class="badge text-xs font-bold bg-success-light text-success">{{ ucfirst($mi->status) }} Manual</span>
+                            </div>
+                            <div class="dmc-field">
+                                <div class="dmc-label">Murid &amp; Keterangan</div>
+                                <div class="text-xs text-dark">{{ $mi->daftar_murid ?: '-' }} — {{ $mi->keterangan }}</div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
+            {{-- 2. Pengajuan Lupa Lapor (Tutor & Magang) --}}
             <div class="sectionRow flex-between flex-wrap gap-2 mt-4">
-                <h2>Pengajuan Lupa Lapor (Retroaktif Tutor)</h2>
+                <h2>Pengajuan Lupa Lapor (Tutor &amp; Magang)</h2>
                 <span class="badgeCount">{{ $perizinanData['totalLupaLapor'] }} Pengajuan</span>
             </div>
 

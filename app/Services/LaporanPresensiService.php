@@ -455,69 +455,180 @@ class LaporanPresensiService
     }
 
     /**
-     * Dapatkan data rekapitulasi perizinan dan pengajuan lupa lapor.
+     * Dapatkan data rekapitulasi perizinan (Tutor, Magang, & Izin Manual Admin) dan pengajuan lupa lapor.
      */
     public function getLaporanPerizinanData(array $filters, bool $summaryOnly = false): array
     {
-        $startDate = Carbon::parse($filters['start_date'] ?? Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString())->startOfDay();
-        $endDate = Carbon::parse($filters['end_date'] ?? Carbon::now('Asia/Jakarta')->endOfDay()->toDateString())->endOfDay();
+        $startDate = Carbon::parse($filters['start_date'] ?? Carbon::now('Asia/Jakarta')->subDays(30)->toDateString(), 'Asia/Jakarta')->startOfDay();
+        $endDate = Carbon::parse($filters['end_date'] ?? Carbon::now('Asia/Jakarta')->endOfMonth()->toDateString(), 'Asia/Jakarta')->endOfDay();
+        $startDateStr = $startDate->toDateString();
+        $endDateStr = $endDate->toDateString();
 
         $tutorId = $filters['tutor_id'] ?? null;
+        $role = $filters['role'] ?? null;
         $status = $filters['status'] ?? null;
 
-        // 1. Pengajuan Izin & Sakit
-        $izinQuery = PengajuanIzinSakit::where(function ($q) use ($startDate, $endDate) {
-            $q->whereBetween('tgl_mulai', [$startDate->toDateString(), $endDate->toDateString()])
-                ->orWhereBetween('tgl_selesai', [$startDate->toDateString(), $endDate->toDateString()]);
+        $statusValues = match ($status) {
+            'pending', 'menunggu' => ['pending', 'menunggu'],
+            'disetujui', 'approved' => ['disetujui', 'approved'],
+            'ditolak', 'rejected' => ['ditolak', 'rejected'],
+            default => $status ? [$status] : null,
+        };
+
+        // 1. Pengajuan Izin & Sakit (Tutor, Magang, dan role lainnya)
+        $izinQuery = PengajuanIzinSakit::where(function ($q) use ($startDateStr, $endDateStr, $startDate, $endDate) {
+            $q->where(function ($overlap) use ($startDateStr, $endDateStr) {
+                $overlap->whereDate('tgl_mulai', '<=', $endDateStr)
+                    ->whereDate('tgl_selesai', '>=', $startDateStr);
+            })->orWhereBetween('created_at', [$startDate, $endDate]);
         });
+
+        if ($role === 'magang') {
+            $izinQuery->where(function ($q) {
+                $q->where('role', 'magang')->orWhereNull('tutor_id');
+            });
+        } elseif ($role === 'tutor') {
+            $izinQuery->where(function ($q) {
+                $q->where('role', 'tutor')->orWhere(function ($sub) {
+                    $sub->whereNull('role')->whereNotNull('tutor_id');
+                });
+            });
+        } elseif ($role) {
+            $izinQuery->where('role', $role);
+        }
 
         if ($tutorId) {
             $izinQuery->where('tutor_id', $tutorId);
         }
-        if ($status) {
-            $izinQuery->where('status', $status);
+        if ($statusValues) {
+            $izinQuery->whereIn('status', $statusValues);
         }
 
-        // 2. Pengajuan Lupa Lapor
-        $lupaQuery = PengajuanLupaLapor::whereBetween('tanggal', [$startDate->toDateString(), $endDate->toDateString()]);
+        // 2. Pengajuan Lupa Lapor (Tutor, Magang, dan role lainnya)
+        $lupaQuery = PengajuanLupaLapor::where(function ($q) use ($startDateStr, $endDateStr, $startDate, $endDate) {
+            $q->whereBetween('tanggal', [$startDateStr, $endDateStr])
+                ->orWhereBetween('created_at', [$startDate, $endDate]);
+        });
+
+        if ($role === 'magang') {
+            $lupaQuery->where(function ($q) {
+                $q->where('role', 'magang')->orWhereNull('tutor_id');
+            });
+        } elseif ($role === 'tutor') {
+            $lupaQuery->where(function ($q) {
+                $q->where('role', 'tutor')->orWhere(function ($sub) {
+                    $sub->whereNull('role')->whereNotNull('tutor_id');
+                });
+            });
+        } elseif ($role) {
+            $lupaQuery->where('role', $role);
+        }
 
         if ($tutorId) {
             $lupaQuery->where('tutor_id', $tutorId);
         }
-        if ($status) {
-            $lupaQuery->where('status', $status);
+        if ($statusValues) {
+            $lupaQuery->whereIn('status', $statusValues);
+        }
+
+        // 3. Input Izin Manual Admin dari /admin/izin (disimpan langsung di tabel presensi tanpa pengajuan_izin_sakit_id)
+        $includeManualIzin = (! $role || $role === 'tutor')
+            && (! $statusValues || in_array('disetujui', $statusValues, true));
+
+        $manualIzinQuery = Presensi::whereIn('status', ['izin', 'sakit'])
+            ->whereNull('pengajuan_izin_sakit_id')
+            ->whereBetween('tgl_presensi', [$startDateStr, $endDateStr]);
+
+        if ($tutorId) {
+            $manualIzinQuery->where('tutor_id', $tutorId);
         }
 
         if ($summaryOnly) {
+            $manualCount = $includeManualIzin
+                ? (clone $manualIzinQuery)
+                    ->selectRaw('COUNT(DISTINCT CONCAT(tutor_id, "_", DATE(tgl_presensi), "_", status)) as agg')
+                    ->value('agg')
+                : 0;
+            $manualCount = (int) $manualCount;
+
             return [
                 'izinRecords' => collect(),
                 'lupaRecords' => collect(),
+                'manualIzinRecords' => collect(),
                 'totalIzinSakit' => (clone $izinQuery)->count(),
                 'totalLupaLapor' => (clone $lupaQuery)->count(),
-                'totalPending' => (clone $izinQuery)->where('status', 'pending')->count()
-                    + (clone $lupaQuery)->where('status', 'pending')->count(),
-                'totalDisetujui' => (clone $izinQuery)->where('status', 'disetujui')->count()
-                    + (clone $lupaQuery)->where('status', 'disetujui')->count(),
-                'totalDitolak' => (clone $izinQuery)->where('status', 'ditolak')->count()
-                    + (clone $lupaQuery)->where('status', 'ditolak')->count(),
+                'totalManualIzin' => $manualCount,
+                'totalPending' => (clone $izinQuery)->whereIn('status', ['pending', 'menunggu'])->count()
+                    + (clone $lupaQuery)->whereIn('status', ['pending', 'menunggu'])->count(),
+                'totalDisetujui' => (clone $izinQuery)->whereIn('status', ['disetujui', 'approved'])->count()
+                    + (clone $lupaQuery)->whereIn('status', ['disetujui', 'approved'])->count()
+                    + $manualCount,
+                'totalDitolak' => (clone $izinQuery)->whereIn('status', ['ditolak', 'rejected'])->count()
+                    + (clone $lupaQuery)->whereIn('status', ['ditolak', 'rejected'])->count(),
             ];
         }
 
-        $izinRecords = (clone $izinQuery)->with(['tutor.user', 'verifikator'])->orderByDesc('tgl_mulai')->get();
-        $lupaRecords = (clone $lupaQuery)->with(['tutor.user', 'murid', 'user.magang'])->orderByDesc('tanggal')->get();
+        $izinRecords = (clone $izinQuery)
+            ->with(['tutor.user', 'user.magang', 'verifikator'])
+            ->orderByDesc('tgl_mulai')
+            ->orderByDesc('id')
+            ->get();
+
+        $lupaRecords = (clone $lupaQuery)
+            ->with(['tutor.user', 'murid', 'siswa', 'user.magang'])
+            ->orderByDesc('tanggal')
+            ->orderByDesc('id')
+            ->get();
+
+        $manualIzinRecords = collect();
+        if ($includeManualIzin) {
+            $manualIzinRecords = (clone $manualIzinQuery)
+                ->with(['tutor.user', 'murid', 'siswa'])
+                ->orderByDesc('tgl_presensi')
+                ->orderByDesc('id')
+                ->get()
+                ->groupBy(function (Presensi $p) {
+                    $tgl = $p->tgl_presensi instanceof Carbon ? $p->tgl_presensi->toDateString() : substr((string) $p->tgl_presensi, 0, 10);
+
+                    return $p->tutor_id.'_'.$tgl.'_'.$p->status;
+                })
+                ->map(function ($group) {
+                    /** @var Presensi $first */
+                    $first = $group->first();
+                    $muridNames = $group->map(fn (Presensi $p) => $p->murid?->nama_murid ?? $p->siswa?->nama_murid)->filter()->unique()->values();
+
+                    return (object) [
+                        'id' => $first->id,
+                        'tutor_nama' => $first->tutor?->nama_lengkap ?? '-',
+                        'tgl_presensi' => $first->tgl_presensi instanceof Carbon ? $first->tgl_presensi->toDateString() : substr((string) $first->tgl_presensi, 0, 10),
+                        'status' => $first->status,
+                        'jumlah_murid' => $muridNames->count(),
+                        'daftar_murid' => $muridNames->implode(', '),
+                        'keterangan' => $first->materi ?: 'Input izin manual oleh Administrator',
+                    ];
+                })
+                ->values();
+        }
 
         $totalIzinSakit = $izinRecords->count();
         $totalLupaLapor = $lupaRecords->count();
+        $totalManualIzin = $manualIzinRecords->count();
 
-        $totalPending = $izinRecords->where('status', 'pending')->count() + $lupaRecords->where('status', 'pending')->count();
-        $totalDisetujui = $izinRecords->where('status', 'disetujui')->count() + $lupaRecords->where('status', 'disetujui')->count();
-        $totalDitolak = $izinRecords->where('status', 'ditolak')->count() + $lupaRecords->where('status', 'ditolak')->count();
+        $totalPending = $izinRecords->whereIn('status', ['pending', 'menunggu'])->count()
+            + $lupaRecords->whereIn('status', ['pending', 'menunggu'])->count();
+        $totalDisetujui = $izinRecords->whereIn('status', ['disetujui', 'approved'])->count()
+            + $lupaRecords->whereIn('status', ['disetujui', 'approved'])->count()
+            + $totalManualIzin;
+        $totalDitolak = $izinRecords->whereIn('status', ['ditolak', 'rejected'])->count()
+            + $lupaRecords->whereIn('status', ['ditolak', 'rejected'])->count();
 
         return [
             'izinRecords' => $izinRecords,
             'lupaRecords' => $lupaRecords,
+            'manualIzinRecords' => $manualIzinRecords,
             'totalIzinSakit' => $totalIzinSakit,
             'totalLupaLapor' => $totalLupaLapor,
+            'totalManualIzin' => $totalManualIzin,
             'totalPending' => $totalPending,
             'totalDisetujui' => $totalDisetujui,
             'totalDitolak' => $totalDitolak,

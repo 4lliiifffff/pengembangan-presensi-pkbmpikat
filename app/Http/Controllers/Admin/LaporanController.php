@@ -26,8 +26,15 @@ class LaporanController extends Controller
     {
         $activeTab = $request->get('tab', 'harian');
 
-        $startDateStr = $request->get('start_date', Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString());
-        $endDateStr = $request->get('end_date', Carbon::now('Asia/Jakarta')->toDateString());
+        $defaultStartDate = $activeTab === 'perizinan'
+            ? Carbon::now('Asia/Jakarta')->subDays(30)->toDateString()
+            : Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString();
+        $defaultEndDate = $activeTab === 'perizinan'
+            ? Carbon::now('Asia/Jakarta')->endOfMonth()->toDateString()
+            : Carbon::now('Asia/Jakarta')->toDateString();
+
+        $startDateStr = $request->get('start_date', $defaultStartDate);
+        $endDateStr = $request->get('end_date', $defaultEndDate);
         $tanggalOperasional = $request->get('tanggal_operasional', Carbon::now('Asia/Jakarta')->toDateString());
 
         // Sinkronkan periode visual chart pada tab harian jika user memfilter tanggal operasional spesifik
@@ -163,8 +170,15 @@ class LaporanController extends Controller
     public function exportPdf(Request $request)
     {
         $tab = $request->get('tab', 'harian');
-        $startDateStr = $request->get('start_date', Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString());
-        $endDateStr = $request->get('end_date', Carbon::now('Asia/Jakarta')->toDateString());
+        $defaultStartDate = $tab === 'perizinan'
+            ? Carbon::now('Asia/Jakarta')->subDays(30)->toDateString()
+            : Carbon::now('Asia/Jakarta')->startOfMonth()->toDateString();
+        $defaultEndDate = $tab === 'perizinan'
+            ? Carbon::now('Asia/Jakarta')->endOfMonth()->toDateString()
+            : Carbon::now('Asia/Jakarta')->toDateString();
+
+        $startDateStr = $request->get('start_date', $defaultStartDate);
+        $endDateStr = $request->get('end_date', $defaultEndDate);
 
         $startDate = Carbon::parse($startDateStr)->startOfDay();
         $endDate = Carbon::parse($endDateStr)->endOfDay();

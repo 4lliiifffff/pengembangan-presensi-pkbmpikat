@@ -410,7 +410,108 @@ class PushNotificationManager {
                 'Accept': 'application/json'
             }
         });
-        return await res.json();
+
+        let data = {};
+        try {
+            data = await res.json();
+        } catch (_) {
+            data = {};
+        }
+
+        if (res.status === 429) {
+            const retryAfterRaw = res.headers.get('Retry-After') || data?.retry_after || '60';
+            const retryAfter = Math.max(1, parseInt(retryAfterRaw, 10) || 60);
+
+            return {
+                status: 'rate_limited',
+                httpStatus: 429,
+                retryAfter,
+                message: data?.message || `Terlalu banyak percobaan. Silakan tunggu ${retryAfter} detik sebelum mencoba lagi.`
+            };
+        }
+
+        if (!res.ok) {
+            return {
+                status: 'error',
+                httpStatus: res.status,
+                message: data?.message || 'Gagal mengirim notifikasi uji coba. Silakan coba lagi.'
+            };
+        }
+
+        return data;
+    }
+
+    /**
+     * Helper klik tombol "Kirim Notifikasi Uji Coba" dengan loading state,
+     * penanganan eksplisit HTTP 429, serta cooldown anti-spam/double-click.
+     */
+    async runTestNotificationWithCooldown(buttonEl, onFeedback, defaultCooldownSeconds = 10) {
+        if (!buttonEl || buttonEl.disabled) {
+            return;
+        }
+
+        const originalHtml = buttonEl.dataset.originalHtml || buttonEl.innerHTML;
+        buttonEl.dataset.originalHtml = originalHtml;
+
+        if (buttonEl._cooldownTimer) {
+            clearInterval(buttonEl._cooldownTimer);
+            buttonEl._cooldownTimer = null;
+        }
+
+        const startCooldown = (seconds) => {
+            let remaining = Math.max(1, parseInt(seconds, 10) || defaultCooldownSeconds);
+            buttonEl.disabled = true;
+            buttonEl.innerHTML = `<ion-icon name="time-outline"></ion-icon> Tunggu ${remaining} dtk...`;
+
+            buttonEl._cooldownTimer = setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    clearInterval(buttonEl._cooldownTimer);
+                    buttonEl._cooldownTimer = null;
+                    buttonEl.innerHTML = originalHtml;
+                    buttonEl.disabled = false;
+                } else {
+                    buttonEl.innerHTML = `<ion-icon name="time-outline"></ion-icon> Tunggu ${remaining} dtk...`;
+                }
+            }, 1000);
+        };
+
+        buttonEl.disabled = true;
+        buttonEl.innerHTML = '<ion-icon name="hourglass-outline"></ion-icon> Mengirim notifikasi...';
+
+        try {
+            const res = await this.sendTestNotification();
+
+            if (res.status === 'rate_limited' || res.httpStatus === 429) {
+                if (typeof onFeedback === 'function') {
+                    onFeedback(
+                        res.message || 'Terlalu banyak percobaan. Silakan tunggu beberapa saat sebelum mencoba lagi.',
+                        'warning'
+                    );
+                }
+                startCooldown(res.retryAfter || 60);
+                return;
+            }
+
+            if (res.status === 'success') {
+                if (typeof onFeedback === 'function') {
+                    onFeedback(res.message || 'Notifikasi uji coba berhasil dikirim.', 'success');
+                }
+                startCooldown(defaultCooldownSeconds);
+                return;
+            }
+
+            if (typeof onFeedback === 'function') {
+                onFeedback(res.message || 'Gagal mengirim notifikasi uji coba.', res.status === 'error' ? 'error' : 'warning');
+            }
+            startCooldown(5);
+        } catch (err) {
+            if (typeof onFeedback === 'function') {
+                onFeedback(err?.message || 'Gagal mengirim notifikasi tes. Periksa koneksi Anda.', 'error');
+            }
+            buttonEl.innerHTML = originalHtml;
+            buttonEl.disabled = false;
+        }
     }
 
     /**

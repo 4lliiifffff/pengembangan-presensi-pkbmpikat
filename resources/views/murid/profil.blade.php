@@ -388,14 +388,22 @@
 
         async function handleSendPushTest() {
             const testBtn = document.getElementById('pushTestBtn');
+            if (window.pushManager && typeof window.pushManager.runTestNotificationWithCooldown === 'function') {
+                await window.pushManager.runTestNotificationWithCooldown(testBtn, showPushFeedback);
+                return;
+            }
+            if (!window.pushManager || typeof window.pushManager.sendTestNotification !== 'function') {
+                showPushFeedback('Manajer notifikasi belum siap. Silakan muat ulang halaman.', 'error');
+                return;
+            }
             testBtn.disabled = true;
             try {
                 const res = await window.pushManager.sendTestNotification();
-                showPushFeedback(res.message, res.status === 'success' ? 'success' : 'warning');
+                showPushFeedback(res?.message || 'Notifikasi uji coba diproses.', res?.status === 'success' ? 'success' : 'warning');
             } catch (err) {
-                showPushFeedback('Gagal mengirim notifikasi tes.', 'error');
+                showPushFeedback('Terlalu banyak percobaan atau gagal mengirim notifikasi. Silakan coba lagi beberapa saat lagi.', 'warning');
             } finally {
-                testBtn.disabled = false;
+                setTimeout(() => { testBtn.disabled = false; }, 5000);
             }
         }
 

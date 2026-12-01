@@ -439,6 +439,107 @@
             </tbody>
         </table>
 
+    @elseif($tab === 'perizinan')
+        <h3 style="margin: 8px 0 6px; font-size: 10px;">1. Pengajuan Izin &amp; Sakit (Tutor &amp; Magang)</h3>
+        <table class="data-table" style="margin-bottom: 12px;">
+            <thead>
+                <tr>
+                    <th style="width: 22px;">No</th>
+                    <th>Pemohon</th>
+                    <th style="width: 60px;">Peran</th>
+                    <th style="width: 55px;">Jenis</th>
+                    <th style="width: 110px;">Periode</th>
+                    <th>Alasan</th>
+                    <th style="width: 65px;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($perizinanData['izinRecords'] ?? [] as $idx => $iz)
+                    @php
+                        $isMagang = $iz->is_magang ?? (($iz->role === 'magang') || empty($iz->tutor_id));
+                        $pemohon = $isMagang ? ($iz->user?->nama_lengkap ?? 'Peserta Magang') : ($iz->tutor?->nama_lengkap ?? $iz->user?->nama_lengkap ?? '-');
+                    @endphp
+                    <tr>
+                        <td class="text-center">{{ $idx + 1 }}</td>
+                        <td class="font-bold">{{ $pemohon }}</td>
+                        <td class="text-center">{{ $isMagang ? 'Magang' : ucfirst($iz->role ?? 'Tutor') }}</td>
+                        <td class="text-center">{{ $iz->jenis_label ?? ucfirst($iz->jenis) }}</td>
+                        <td class="text-center">{{ \Carbon\Carbon::parse($iz->tgl_mulai)->format('d/m/Y') }} - {{ \Carbon\Carbon::parse($iz->tgl_selesai)->format('d/m/Y') }}</td>
+                        <td>{{ $iz->alasan }}</td>
+                        <td class="text-center font-bold">{{ ucfirst($iz->status) }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="text-center text-muted">Tidak ada pengajuan izin/sakit pada periode ini.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+
+        @if(($perizinanData['totalManualIzin'] ?? 0) > 0)
+            <h3 style="margin: 8px 0 6px; font-size: 10px;">2. Input Izin Manual Admin (/admin/izin)</h3>
+            <table class="data-table" style="margin-bottom: 12px;">
+                <thead>
+                    <tr>
+                        <th style="width: 22px;">No</th>
+                        <th>Tutor</th>
+                        <th style="width: 70px;">Tanggal</th>
+                        <th style="width: 55px;">Status</th>
+                        <th>Murid Terdampak</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($perizinanData['manualIzinRecords'] as $idx => $mi)
+                        <tr>
+                            <td class="text-center">{{ $idx + 1 }}</td>
+                            <td class="font-bold">{{ $mi->tutor_nama }}</td>
+                            <td class="text-center">{{ \Carbon\Carbon::parse($mi->tgl_presensi)->format('d/m/Y') }}</td>
+                            <td class="text-center font-bold">{{ ucfirst($mi->status) }}</td>
+                            <td>{{ $mi->daftar_murid ?: '-' }}</td>
+                            <td>{{ $mi->keterangan }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+
+        <h3 style="margin: 8px 0 6px; font-size: 10px;">{{ ($perizinanData['totalManualIzin'] ?? 0) > 0 ? '3' : '2' }}. Pengajuan Lupa Lapor (Tutor &amp; Magang)</h3>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 22px;">No</th>
+                    <th>Pemohon</th>
+                    <th style="width: 60px;">Peran</th>
+                    <th>Keterangan / Murid</th>
+                    <th style="width: 70px;">Tanggal</th>
+                    <th style="width: 70px;">Jam Sesi</th>
+                    <th>Alasan Koreksi</th>
+                    <th style="width: 65px;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($perizinanData['lupaRecords'] ?? [] as $idx => $lp)
+                    @php
+                        $isMagang = ($lp->role === 'magang') || empty($lp->tutor_id);
+                        $pemohon = $isMagang ? ($lp->user?->nama_lengkap ?? 'Peserta Magang') : ($lp->tutor?->nama_lengkap ?? $lp->user?->nama_lengkap ?? '-');
+                        $lpMurid = $lp->murid ?? $lp->siswa;
+                        $ket = $isMagang ? ('Piket Magang: ' . ($lp->user?->magang?->asal_instansi ?: 'Mitra PKBM')) : ($lpMurid?->nama_murid ?? '-');
+                    @endphp
+                    <tr>
+                        <td class="text-center">{{ $idx + 1 }}</td>
+                        <td class="font-bold">{{ $pemohon }}</td>
+                        <td class="text-center">{{ $isMagang ? 'Magang' : ucfirst($lp->role ?? 'Tutor') }}</td>
+                        <td>{{ $ket }}</td>
+                        <td class="text-center">{{ \Carbon\Carbon::parse($lp->tanggal)->format('d/m/Y') }}</td>
+                        <td class="text-center">{{ substr((string) $lp->jam_mulai, 0, 5) }} - {{ substr((string) $lp->jam_selesai, 0, 5) }}</td>
+                        <td>{{ $lp->alasan }}</td>
+                        <td class="text-center font-bold">{{ ucfirst($lp->status) }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="8" class="text-center text-muted">Tidak ada pengajuan lupa lapor pada periode ini.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+
     @elseif($tab === 'matriks')
         <table class="data-table" style="font-size: 7.5px;">
             <thead>

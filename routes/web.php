@@ -53,10 +53,10 @@ Route::get('/sw.js', function () {
 Route::get('/push/key', [PushNotificationController::class, 'getPublicKey'])->name('push.key');
 Route::middleware('auth')->prefix('push')->name('push.')->group(function () {
     // Rate limiting: subscribe/unsubscribe adalah endpoint mutasi anti-abuse (max 10x/menit),
-    // sendTest terbatas 3x/menit untuk mencegah spam notifikasi & penyalahgunaan kirim push.
+    // sendTest menggunakan named rate limiter 'push-test' (max 6x/menit per user ID dengan response JSON 429 + Retry-After).
     Route::post('/subscribe', [PushNotificationController::class, 'subscribe'])->middleware('throttle:10,1')->name('subscribe');
     Route::post('/unsubscribe', [PushNotificationController::class, 'unsubscribe'])->middleware('throttle:10,1')->name('unsubscribe');
-    Route::post('/test', [PushNotificationController::class, 'sendTest'])->middleware('throttle:3,1')->name('test');
+    Route::post('/test', [PushNotificationController::class, 'sendTest'])->middleware('throttle:push-test')->name('test');
 });
 
 Route::match(['get', 'post'], '/logout', [AuthWebController::class, 'logout'])->name('logout');

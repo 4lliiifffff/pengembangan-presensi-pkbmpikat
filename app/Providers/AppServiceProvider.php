@@ -50,6 +50,20 @@ class AppServiceProvider extends ServiceProvider
         Carbon::setLocale(config('app.locale', 'id'));
         date_default_timezone_set(config('app.timezone', 'Asia/Jakarta'));
 
+        RateLimiter::for('push-test', function (Request $request) {
+            $key = 'push-test|'.($request->user()?->id ?: $request->ip());
+
+            return Limit::perMinute(6)->by($key)->response(function (Request $request, array $headers) {
+                $retryAfter = max(1, (int) ($headers['Retry-After'] ?? 60));
+
+                return response()->json([
+                    'status' => 'rate_limited',
+                    'message' => "Terlalu banyak percobaan pengiriman notifikasi uji coba. Silakan tunggu {$retryAfter} detik sebelum mencoba lagi.",
+                    'retry_after' => $retryAfter,
+                ], 429, $headers);
+            });
+        });
+
         RateLimiter::for('login', function (Request $request) {
             $username = strtolower((string) ($request->input('username') ?? $request->input('email') ?? ''));
             $key = $username ? $username.'|'.$request->ip() : $request->ip();

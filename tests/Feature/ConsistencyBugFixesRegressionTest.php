@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\JadwalSesi;
 use App\Models\JenjangPaket;
 use App\Models\Kelas;
+use App\Models\Magang;
 use App\Models\PengajuanIzinSakit;
 use App\Models\PengajuanLupaLapor;
 use App\Models\Presensi;
@@ -237,5 +238,121 @@ class ConsistencyBugFixesRegressionTest extends TestCase
 
         $response->assertOk();
         $response->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_laporan_perizinan_includes_magang_tutor_lupa_lapor_manual_izin_and_role_filter(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $tutorUser = User::factory()->create(['role' => 'tutor', 'nama_lengkap' => 'Tutor Perizinan Uji']);
+        $tutor = Tutor::create([
+            'user_id' => $tutorUser->id,
+            'nik' => '3213010101900055',
+            'nama_lengkap' => 'Tutor Perizinan Uji',
+            'email' => $tutorUser->email,
+        ]);
+
+        $magangUser = User::factory()->create(['role' => 'magang', 'nama_lengkap' => 'Salsa Peserta Magang']);
+        Magang::create([
+            'user_id' => $magangUser->id,
+            'nim_nisn' => '10111999',
+            'nama_lengkap' => 'Salsa Peserta Magang',
+            'asal_instansi' => 'Politeknik Negeri Subang',
+            'jurusan' => 'Sistem Informasi',
+        ]);
+
+        $jenjang = JenjangPaket::create([
+            'kode' => 'PAKET_C_UJI',
+            'nama_jenjang' => 'Paket C',
+            'is_aktif' => true,
+            'urutan' => 3,
+        ]);
+
+        $kelas = Kelas::create([
+            'jenjang_paket_id' => $jenjang->id,
+            'nama_kelas' => 'Kelas 10C',
+            'tingkat' => 10,
+        ]);
+
+        $murid = Siswa::create([
+            'kelas_id' => $kelas->id,
+            'no_absen' => '099',
+            'nama_murid' => 'Murid Izin Manual',
+            'no_hp' => '081234567899',
+            'nama_wali' => 'Wali Murid',
+            'status_murid' => 'aktif',
+        ]);
+
+        $now = now('Asia/Jakarta');
+
+        // 1. Izin Magang (upcoming date in current month)
+        PengajuanIzinSakit::create([
+            'user_id' => $magangUser->id,
+            'tutor_id' => null,
+            'role' => 'magang',
+            'jenis' => 'sakit',
+            'tgl_mulai' => $now->copy()->endOfMonth()->toDateString(),
+            'tgl_selesai' => $now->copy()->endOfMonth()->toDateString(),
+            'alasan' => 'Sakit demam magang',
+            'status' => 'pending',
+        ]);
+
+        // 2. Lupa Lapor Magang (5 days ago — bisa lintas bulan sebelumnya)
+        PengajuanLupaLapor::create([
+            'user_id' => $magangUser->id,
+            'tutor_id' => null,
+            'role' => 'magang',
+            'tanggal' => $now->copy()->subDays(5)->toDateString(),
+            'jam_mulai' => '08:00:00',
+            'jam_selesai' => '16:00:00',
+            'alasan' => 'Lupa klik pulang piket magang',
+            'status' => 'pending',
+        ]);
+
+        // 3. Input Izin Manual Admin dari /admin/izin (presensi.status = izin, pengajuan_izin_sakit_id = null)
+        Presensi::create([
+            'tutor_id' => $tutor->id,
+            'murid_id' => $murid->id,
+            'tgl_presensi' => $now->toDateString(),
+            'jam_mulai' => '08:00:00',
+            'status' => 'izin',
+        ]);
+
+        // Akses default tanpa parameter tanggal -> harus langsung menampilkan semua data di atas
+        $resAll = $this->actingAs($admin)->get(route('admin.laporan.index', ['tab' => 'perizinan']));
+        $resAll->assertOk();
+        $resAll->assertSee('Salsa Peserta Magang');
+        $resAll->assertSee('Politeknik Negeri Subang');
+        $resAll->assertSee('Lupa klik pulang piket magang');
+        $resAll->assertSee('Tutor Perizinan Uji');
+        $resAll->assertSee('Murid Izin Manual');
+
+        // Filter khusus role=magang -> hanya menampilkan data Magang, tidak menyertakan Izin Manual Tutor
+        $resMagang = $this->actingAs($admin)->get(route('admin.laporan.index', ['tab' => 'perizinan', 'role' => 'magang']));
+        $resMagang->assertOk();
+        $resMagang->assertSee('Salsa Peserta Magang');
+        $resMagang->assertDontSee('Murid Izin Manual');
+
+        // Export PDF tab=perizinan harus merender sukses
+        $resPdf = $this->actingAs($admin)->get(route('admin.laporan.exportPdf', ['tab' => 'perizinan']));
+        $resPdf->assertOk();
+        $resPdf->assertHeader('content-type', 'application/pdf');
+    }
+
+    public function test_push_test_rate_limiter_allows_six_per_minute_and_returns_friendly_429_json(): void
+    {
+        $user = User::factory()->create(['role' => 'tutor']);
+
+        for ($i = 1; $i <= 6; $i++) {
+            $res = $this->actingAs($user)->postJson(route('push.test'));
+            $this->assertNotSame(429, $res->getStatusCode(), "Request ke-{$i} seharusnya tidak terkena rate limit 429.");
+        }
+
+        $throttled = $this->actingAs($user)->postJson(route('push.test'));
+        $throttled->assertStatus(429);
+        $throttled->assertHeader('Retry-After');
+        $throttled->assertJson([
+            'status' => 'rate_limited',
+        ]);
+        $this->assertStringContainsString('Terlalu banyak percobaan', (string) $throttled->json('message'));
     }
 }
