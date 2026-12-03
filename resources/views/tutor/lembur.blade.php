@@ -100,7 +100,7 @@
                 </div>
             </div>
             <div>
-                <div class="kpi-val">Rp {{ number_format($totalHonorLembur, 0, ',', '.') }}</div>
+                <div class="kpi-val">Rp. {{ number_format($totalHonorLembur, 0, ',', '.') }}</div>
                 <div class="kpi-sub">Total honor sesi diterima</div>
             </div>
         </div>
@@ -151,7 +151,7 @@
                                         {{ $rapat->kategoriLembur->nama_kategori ?? 'Rapat' }}
                                     </span>
                                     <span class="badge-chip hadir font-bold">
-                                        Rp {{ number_format($rapat->nominal_per_sesi, 0, ',', '.') }} / sesi
+                                        Rp. {{ number_format($rapat->nominal_per_sesi, 0, ',', '.') }} / sesi
                                     </span>
                                     <span class="badge-chip {{ $rapat->status === 'selesai' ? 'hadir' : ($rapat->status === 'dibatalkan' ? 'danger' : 'jam') }} uppercase text-xs">
                                         {{ $rapat->status }}
@@ -263,7 +263,7 @@
                                 <option value="">-- Pilih Kategori Lembur --</option>
                                 @foreach($kategoris as $kat)
                                     <option value="{{ $kat->id }}" {{ old('kategori_lembur_id') == $kat->id ? 'selected' : '' }}>
-                                        {{ $kat->nama_kategori }} (Tarif: Rp {{ number_format($kat->nominal_default, 0, ',', '.') }}/sesi)
+                                        {{ $kat->nama_kategori }} (Tarif: Rp. {{ number_format($kat->nominal_default, 0, ',', '.') }}/sesi)
                                     </option>
                                 @endforeach
                             </select>
@@ -398,7 +398,7 @@
                                         </span>
                                     </td>
                                     <td class="text-right font-extrabold text-success text-md">
-                                        Rp {{ number_format($r->nominal_honor_sesi, 0, ',', '.') }}
+                                        Rp. {{ number_format($r->nominal_honor_sesi, 0, ',', '.') }}
                                     </td>
                                     <td class="text-center">
                                         @if($r->status_verifikasi === 'disetujui')
@@ -480,7 +480,7 @@
                             <div class="pmc-footer">
                                 <div>
                                     <div class="pmc-honor-label">Honor Sesi</div>
-                                    <div class="pmc-honor-val">Rp {{ number_format($r->nominal_honor_sesi, 0, ',', '.') }}</div>
+                                    <div class="pmc-honor-val">Rp. {{ number_format($r->nominal_honor_sesi, 0, ',', '.') }}</div>
                                 </div>
                                 <div class="text-xs text-muted">
                                     #{{ $riwayats->firstItem() + $idx }}

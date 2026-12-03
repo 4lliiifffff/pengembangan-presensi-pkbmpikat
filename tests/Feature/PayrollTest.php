@@ -85,7 +85,7 @@ class PayrollTest extends TestCase
         $this->assertEquals(2, $payroll['total_sesi_hadir']);
         $this->assertEquals(4.0, $payroll['total_jam']);
         $this->assertEquals(175000.0, $payroll['total_honor']);
-        $this->assertEquals('Rp 175.000', $payroll['formatted_total_honor']);
+        $this->assertEquals('Rp. 175.000', $payroll['formatted_total_honor']);
         $this->assertCount(2, $payroll['siswa_summary']);
     }
 

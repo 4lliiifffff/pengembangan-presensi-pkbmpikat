@@ -90,7 +90,7 @@ class PayrollRekapExport implements FromCollection, WithCustomStartCell, WithEve
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
                 $periode = $this->summary['periode_label'] ?? '-';
-                $totalAnggaran = $this->summary['formatted_total_anggaran'] ?? 'Rp 0';
+                $totalAnggaran = $this->summary['formatted_total_anggaran'] ?? 'Rp. 0';
                 $totalJam = $this->summary['total_jam_global'] ?? 0;
                 $totalSesi = $this->summary['total_sesi_global'] ?? 0;
                 $totalTutor = $this->summary['total_tutor'] ?? 0;

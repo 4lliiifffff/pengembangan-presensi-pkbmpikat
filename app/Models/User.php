@@ -41,7 +41,7 @@ class User extends Authenticatable
         'no_hp',        // Nomor handphone (opsional)
         'foto',         // Path foto profil (relatif dari storage/app/public/, misal: 'foto_karyawan/...')
         'is_active',    // Status akun: 1=aktif, 0=nonaktif
-        'honor_harian', // Honor kehadiran harian pegawai/pimpinan (default: Rp 25.000)
+        'honor_harian', // Honor kehadiran harian pegawai/pimpinan (default: Rp. 25.000)
     ];
 
     /**

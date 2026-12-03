@@ -153,7 +153,7 @@
             <tr>
                 <td><strong>Presensi Kerja Operasional Harian</strong> (Status Hadir Sah)</td>
                 <td style="text-align: center; font-weight: bold;">{{ $payroll['total_hari_hadir'] }} Hari</td>
-                <td style="text-align: right;">Rp {{ number_format($payroll['honor_harian_rate'], 0, ',', '.') }}</td>
+                <td style="text-align: right;">Rp. {{ number_format($payroll['honor_harian_rate'], 0, ',', '.') }}</td>
                 <td style="text-align: right; font-weight: bold; color: #065f46;">{{ $payroll['formatted_subtotal_kehadiran'] }}</td>
             </tr>
         </tbody>
@@ -191,7 +191,7 @@
                         {{ $lmbJam }}
                     </td>
                     <td style="text-align: right; font-weight: bold; color: #065f46;">
-                        Rp {{ number_format($lmbNominal, 0, ',', '.') }}
+                        Rp. {{ number_format($lmbNominal, 0, ',', '.') }}
                     </td>
                 </tr>
             @empty

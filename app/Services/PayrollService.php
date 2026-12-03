@@ -280,7 +280,7 @@ class PayrollService
                     'total_sesi' => 1,
                     'total_jam' => $durasiJam,
                     'subtotal_honor' => $subtotalHonor,
-                    'formatted_subtotal' => 'Rp '.number_format($subtotalHonor, 0, ',', '.'),
+                    'formatted_subtotal' => 'Rp. '.number_format($subtotalHonor, 0, ',', '.'),
                 ];
             } else {
                 $summaryKey = $siswaId;
@@ -299,14 +299,14 @@ class PayrollService
                         'total_sesi' => 0,
                         'total_jam' => 0.0,
                         'subtotal_honor' => 0.0,
-                        'formatted_subtotal' => 'Rp 0',
+                        'formatted_subtotal' => 'Rp. 0',
                     ];
                 }
 
                 $siswaSummary[$summaryKey]['total_sesi'] += 1;
                 $siswaSummary[$summaryKey]['total_jam'] += $durasiJam;
                 $siswaSummary[$summaryKey]['subtotal_honor'] += $subtotalHonor;
-                $siswaSummary[$summaryKey]['formatted_subtotal'] = 'Rp '.number_format($siswaSummary[$summaryKey]['subtotal_honor'], 0, ',', '.');
+                $siswaSummary[$summaryKey]['formatted_subtotal'] = 'Rp. '.number_format($siswaSummary[$summaryKey]['subtotal_honor'], 0, ',', '.');
             }
 
             $sessionRows[] = [
@@ -329,7 +329,7 @@ class PayrollService
                 'is_abk' => $isAbk,
                 'kategori_nama' => $kategoriNama,
                 'subtotal' => $subtotalHonor,
-                'formatted_subtotal' => 'Rp '.number_format($subtotalHonor, 0, ',', '.'),
+                'formatted_subtotal' => 'Rp. '.number_format($subtotalHonor, 0, ',', '.'),
                 'moda_label' => $p->moda_label,
             ];
         }
@@ -353,7 +353,7 @@ class PayrollService
                     'judul_kegiatan' => $lmb->kegiatanLembur?->judul_kegiatan ?? ($lmb->catatan_kegiatan ?: 'Lembur / Rapat'),
                     'kategori_nama' => $lmb->kegiatanLembur?->kategoriLembur?->nama_kategori ?? 'Lembur / Rapat',
                     'nominal' => $nom,
-                    'formatted_nominal' => 'Rp '.number_format($nom, 0, ',', '.'),
+                    'formatted_nominal' => 'Rp. '.number_format($nom, 0, ',', '.'),
                     'catatan' => $lmb->catatan_kegiatan,
                 ];
             }
@@ -371,14 +371,14 @@ class PayrollService
             'total_jam' => round($totalJamMengajar, 2),
             'total_honorarium_kbm' => round($totalHonorarium, 2),
             'subtotal_kbm' => round($totalHonorarium, 2),
-            'formatted_subtotal_kbm' => 'Rp '.number_format($totalHonorarium, 0, ',', '.'),
+            'formatted_subtotal_kbm' => 'Rp. '.number_format($totalHonorarium, 0, ',', '.'),
             'total_honorarium_lembur' => round($totalHonorariumLembur, 2),
             'subtotal_lembur' => round($totalHonorariumLembur, 2),
-            'formatted_subtotal_lembur' => 'Rp '.number_format($totalHonorariumLembur, 0, ',', '.'),
+            'formatted_subtotal_lembur' => 'Rp. '.number_format($totalHonorariumLembur, 0, ',', '.'),
             'total_honorarium_bersih' => round($totalHonorariumBersih, 2),
-            'formatted_total_honor_bersih' => 'Rp '.number_format($totalHonorariumBersih, 0, ',', '.'),
+            'formatted_total_honor_bersih' => 'Rp. '.number_format($totalHonorariumBersih, 0, ',', '.'),
             'total_honor' => round($totalHonorariumBersih, 2),
-            'formatted_total_honor' => 'Rp '.number_format($totalHonorariumBersih, 0, ',', '.'),
+            'formatted_total_honor' => 'Rp. '.number_format($totalHonorariumBersih, 0, ',', '.'),
             'murid_summary' => array_values($siswaSummary),
             'siswa_summary' => array_values($siswaSummary),
             'session_rows' => $sessionRows,
@@ -437,7 +437,7 @@ class PayrollService
                 'judul_kegiatan' => $lmb->kegiatanLembur?->judul_kegiatan ?? ($lmb->catatan_kegiatan ?: 'Lembur / Rapat'),
                 'kategori_nama' => $lmb->kegiatanLembur?->kategoriLembur?->nama_kategori ?? 'Lembur / Rapat',
                 'nominal' => $nom,
-                'formatted_nominal' => 'Rp '.number_format($nom, 0, ',', '.'),
+                'formatted_nominal' => 'Rp. '.number_format($nom, 0, ',', '.'),
                 'catatan' => $lmb->catatan_kegiatan,
             ];
         }
@@ -454,16 +454,16 @@ class PayrollService
             'total_hari_hadir' => $totalHariHadir,
             'tarif_harian' => $tarifHarian,
             'honor_harian_rate' => $tarifHarian,
-            'formatted_tarif_harian' => 'Rp '.number_format($tarifHarian, 0, ',', '.'),
+            'formatted_tarif_harian' => 'Rp. '.number_format($tarifHarian, 0, ',', '.'),
             'subtotal_kehadiran' => $subtotalKehadiran,
-            'formatted_subtotal_kehadiran' => 'Rp '.number_format($subtotalKehadiran, 0, ',', '.'),
+            'formatted_subtotal_kehadiran' => 'Rp. '.number_format($subtotalKehadiran, 0, ',', '.'),
             'total_sesi_lembur' => count($lemburItems),
             'subtotal_lembur' => $subtotalLembur,
-            'formatted_subtotal_lembur' => 'Rp '.number_format($subtotalLembur, 0, ',', '.'),
+            'formatted_subtotal_lembur' => 'Rp. '.number_format($subtotalLembur, 0, ',', '.'),
             'total_honor_bersih' => $totalHonorBersih,
-            'formatted_total_honor_bersih' => 'Rp '.number_format($totalHonorBersih, 0, ',', '.'),
+            'formatted_total_honor_bersih' => 'Rp. '.number_format($totalHonorBersih, 0, ',', '.'),
             'total_honor' => $totalHonorBersih,
-            'formatted_total_honor' => 'Rp '.number_format($totalHonorBersih, 0, ',', '.'),
+            'formatted_total_honor' => 'Rp. '.number_format($totalHonorBersih, 0, ',', '.'),
             'kehadiran_rows' => $kehadiranRows,
             'lembur_items' => $lemburItems,
         ];
@@ -510,7 +510,7 @@ class PayrollService
                 'judul_kegiatan' => $item->keterangan ?: ($item->kategori ?? 'Lembur / Rapat'),
                 'kategori_nama' => $item->kategori ?? 'Lembur / Rapat',
                 'nominal' => $nom,
-                'formatted_nominal' => 'Rp '.number_format($nom, 0, ',', '.'),
+                'formatted_nominal' => 'Rp. '.number_format($nom, 0, ',', '.'),
                 'catatan' => $item->keterangan,
             ];
         }
@@ -527,16 +527,16 @@ class PayrollService
             'total_hari_hadir' => $totalHariHadir,
             'tarif_harian' => $tarifHarian,
             'honor_harian_rate' => $tarifHarian,
-            'formatted_tarif_harian' => 'Rp '.number_format($tarifHarian, 0, ',', '.'),
+            'formatted_tarif_harian' => 'Rp. '.number_format($tarifHarian, 0, ',', '.'),
             'subtotal_kehadiran' => $subtotalKehadiran,
-            'formatted_subtotal_kehadiran' => 'Rp '.number_format($subtotalKehadiran, 0, ',', '.'),
+            'formatted_subtotal_kehadiran' => 'Rp. '.number_format($subtotalKehadiran, 0, ',', '.'),
             'total_sesi_lembur' => count($lemburItems),
             'subtotal_lembur' => $subtotalLembur,
-            'formatted_subtotal_lembur' => 'Rp '.number_format($subtotalLembur, 0, ',', '.'),
+            'formatted_subtotal_lembur' => 'Rp. '.number_format($subtotalLembur, 0, ',', '.'),
             'total_honor_bersih' => $totalHonorBersih,
-            'formatted_total_honor_bersih' => 'Rp '.number_format($totalHonorBersih, 0, ',', '.'),
+            'formatted_total_honor_bersih' => 'Rp. '.number_format($totalHonorBersih, 0, ',', '.'),
             'total_honor' => $totalHonorBersih,
-            'formatted_total_honor' => 'Rp '.number_format($totalHonorBersih, 0, ',', '.'),
+            'formatted_total_honor' => 'Rp. '.number_format($totalHonorBersih, 0, ',', '.'),
             'kehadiran_rows' => collect(),
             'lembur_items' => $lemburItems,
         ];
@@ -582,7 +582,7 @@ class PayrollService
                     'judul_kegiatan' => (string) ($snap['judul_kegiatan'] ?? ($item->keterangan ?: 'Lembur / Rapat')),
                     'kategori_nama' => (string) ($snap['kategori_nama'] ?? ($item->kategori ?: 'Lembur / Rapat')),
                     'nominal' => $nom,
-                    'formatted_nominal' => 'Rp '.number_format($nom, 0, ',', '.'),
+                    'formatted_nominal' => 'Rp. '.number_format($nom, 0, ',', '.'),
                     'catatan' => $snap['catatan'] ?? $item->keterangan,
                 ];
 
@@ -624,7 +624,7 @@ class PayrollService
                     'total_sesi' => $jumlahSesi,
                     'total_jam' => $durasiJam,
                     'subtotal_honor' => $subtotalHonor,
-                    'formatted_subtotal' => 'Rp '.number_format($subtotalHonor, 0, ',', '.'),
+                    'formatted_subtotal' => 'Rp. '.number_format($subtotalHonor, 0, ',', '.'),
                 ];
             } else {
                 $siswaId = (int) ($item->murid_id ?? 0);
@@ -644,14 +644,14 @@ class PayrollService
                         'total_sesi' => 0,
                         'total_jam' => 0.0,
                         'subtotal_honor' => 0.0,
-                        'formatted_subtotal' => 'Rp 0',
+                        'formatted_subtotal' => 'Rp. 0',
                     ];
                 }
 
                 $siswaSummary[$summaryKey]['total_sesi'] += $jumlahSesi;
                 $siswaSummary[$summaryKey]['total_jam'] += $durasiJam;
                 $siswaSummary[$summaryKey]['subtotal_honor'] += $subtotalHonor;
-                $siswaSummary[$summaryKey]['formatted_subtotal'] = 'Rp '.number_format($siswaSummary[$summaryKey]['subtotal_honor'], 0, ',', '.');
+                $siswaSummary[$summaryKey]['formatted_subtotal'] = 'Rp. '.number_format($siswaSummary[$summaryKey]['subtotal_honor'], 0, ',', '.');
             }
 
             $sessionRows[] = [
@@ -674,7 +674,7 @@ class PayrollService
                 'is_abk' => $isAbk,
                 'kategori_nama' => $kategoriNama,
                 'subtotal' => $subtotalHonor,
-                'formatted_subtotal' => 'Rp '.number_format($subtotalHonor, 0, ',', '.'),
+                'formatted_subtotal' => 'Rp. '.number_format($subtotalHonor, 0, ',', '.'),
                 'moda_label' => $snap['moda_label'] ?? 'Sekolah (Tatap Muka)',
             ];
         }
@@ -698,14 +698,14 @@ class PayrollService
             'total_jam' => round($totalJamMengajar, 2),
             'total_honorarium_kbm' => round($totalHonorarium, 2),
             'subtotal_kbm' => round($totalHonorarium, 2),
-            'formatted_subtotal_kbm' => 'Rp '.number_format($totalHonorarium, 0, ',', '.'),
+            'formatted_subtotal_kbm' => 'Rp. '.number_format($totalHonorarium, 0, ',', '.'),
             'total_honorarium_lembur' => round($totalHonorariumLembur, 2),
             'subtotal_lembur' => round($totalHonorariumLembur, 2),
-            'formatted_subtotal_lembur' => 'Rp '.number_format($totalHonorariumLembur, 0, ',', '.'),
+            'formatted_subtotal_lembur' => 'Rp. '.number_format($totalHonorariumLembur, 0, ',', '.'),
             'total_honorarium_bersih' => round($totalHonorariumBersih, 2),
-            'formatted_total_honor_bersih' => 'Rp '.number_format($totalHonorariumBersih, 0, ',', '.'),
+            'formatted_total_honor_bersih' => 'Rp. '.number_format($totalHonorariumBersih, 0, ',', '.'),
             'total_honor' => round($totalHonorariumBersih, 2),
-            'formatted_total_honor' => 'Rp '.number_format($totalHonorariumBersih, 0, ',', '.'),
+            'formatted_total_honor' => 'Rp. '.number_format($totalHonorariumBersih, 0, ',', '.'),
             'murid_summary' => array_values($siswaSummary),
             'siswa_summary' => array_values($siswaSummary),
             'session_rows' => $sessionRows,
@@ -857,7 +857,7 @@ class PayrollService
                 'total_sesi_lembur' => $totalSesiLembur,
                 'total_honor_lembur' => round($totalHonorLembur, 2),
                 'grand_total' => round($grandTotal, 2),
-                'formatted_grand_total' => 'Rp '.number_format($grandTotal, 0, ',', '.'),
+                'formatted_grand_total' => 'Rp. '.number_format($grandTotal, 0, ',', '.'),
             ],
             'data' => $pegawaiList,
         ];
@@ -935,7 +935,7 @@ class PayrollService
             'total_sesi_global' => $totalSesiGlobal,
             'total_jam_global' => round($totalJamGlobal, 2),
             'total_anggaran_global' => round($totalAnggaranGlobal, 2),
-            'formatted_total_anggaran' => 'Rp '.number_format($totalAnggaranGlobal, 0, ',', '.'),
+            'formatted_total_anggaran' => 'Rp. '.number_format($totalAnggaranGlobal, 0, ',', '.'),
             'payrolls' => $payrollList,
             'pegawai_payrolls' => $pegawaiList,
         ];

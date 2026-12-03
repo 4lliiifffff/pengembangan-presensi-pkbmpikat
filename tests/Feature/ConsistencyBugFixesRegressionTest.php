@@ -411,4 +411,26 @@ class ConsistencyBugFixesRegressionTest extends TestCase
         $this->assertSame(0.0, (float) $result['tarif_harian']);
         $this->assertSame(0.0, (float) $result['subtotal_kehadiran']);
     }
+
+    public function test_rupiah_formatted_inputs_are_normalized_and_stored_accurately(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->post(route('admin.lembur.kategori.store'), [
+            'kode_kategori' => 'uji_format_rupiah',
+            'nama_kategori' => 'Kategori Uji Rupiah',
+            'nominal_default' => 'Rp. 5.000.000',
+            'keterangan' => 'Uji normalisasi input Rp. 5.000.000',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('kategori_lembur', [
+            'kode_kategori' => 'uji_format_rupiah',
+            'nominal_default' => 5000000,
+        ]);
+
+        $viewRes = $this->actingAs($admin)->get(route('admin.lembur.kategori.index'));
+        $viewRes->assertOk();
+        $viewRes->assertSee('Rp. 5.000.000');
+    }
 }

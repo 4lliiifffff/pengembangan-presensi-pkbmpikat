@@ -50,8 +50,8 @@
                     </div>
 
                     <div class="form-field-wrapper">
-                        <label class="filterFieldLabel">Nominal Standar per Sesi (Rp) <span class="text-danger">*</span></label>
-                        <input type="number" name="nominal_default" required value="50000" min="0" class="profileInput text-md">
+                        <label class="filterFieldLabel">Nominal Standar per Sesi (Rp.) <span class="text-danger">*</span></label>
+                        <input type="text" inputmode="numeric" data-rupiah-input name="nominal_default" required value="{{ old('nominal_default', 50000) }}" placeholder="Contoh: Rp. 50.000" class="profileInput text-md">
                         <span class="text-xs text-muted mt-1">Nominal kompensasi flat default per sesi kehadiran.</span>
                     </div>
 
@@ -102,7 +102,7 @@
                                     @endif
                                 </td>
                                 <td class="text-right font-extrabold text-success text-md">
-                                    Rp {{ number_format($k->nominal_default, 0, ',', '.') }}
+                                    Rp. {{ number_format($k->nominal_default, 0, ',', '.') }}
                                 </td>
                                 <td class="text-center">
                                     <form method="POST" action="{{ route($rolePrefix . '.lembur.kategori.toggle', $k->id) }}">
@@ -148,7 +148,7 @@
 
                         <div class="pmc-footer">
                             <span class="pmc-honor-label">Tarif Standar</span>
-                            <span class="pmc-honor-val">Rp {{ number_format($k->nominal_default, 0, ',', '.') }}</span>
+                            <span class="pmc-honor-val">Rp. {{ number_format($k->nominal_default, 0, ',', '.') }}</span>
                         </div>
                     </div>
                 @empty

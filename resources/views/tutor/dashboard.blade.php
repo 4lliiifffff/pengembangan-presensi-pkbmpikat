@@ -156,7 +156,7 @@
                         <span class="tutorPayrollLabel">ESTIMASI HONORARIUM (BULAN INI)</span>
                         <ion-icon name="wallet-outline" class="text-success text-lg"></ion-icon>
                     </div>
-                    <div class="tutorPayrollAmount">{{ $payrollPreview['formatted_total_honor'] ?? 'Rp 0' }}</div>
+                    <div class="tutorPayrollAmount">{{ $payrollPreview['formatted_total_honor'] ?? 'Rp. 0' }}</div>
                     <div class="tutorPayrollMeta">
                         <span><ion-icon name="time-outline" class="align-middle"></ion-icon> {{ $payrollPreview['total_jam'] ?? 0 }} Jam Terakumulasi</span>
                         <span>•</span>

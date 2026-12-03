@@ -95,7 +95,7 @@
                 </div>
             </div>
             <div>
-                <div class="kpi-val">Rp {{ number_format($totalHonorDisetujui, 0, ',', '.') }}</div>
+                <div class="kpi-val">Rp. {{ number_format($totalHonorDisetujui, 0, ',', '.') }}</div>
                 <div class="kpi-sub">Kompensasi lembur &amp; rapat disetujui</div>
             </div>
         </div>
@@ -241,7 +241,7 @@
                                     </span>
                                 </td>
                                 <td class="text-right font-extrabold text-success text-md">
-                                    Rp {{ number_format($pLmb->nominal_honor_sesi, 0, ',', '.') }}
+                                    Rp. {{ number_format($pLmb->nominal_honor_sesi, 0, ',', '.') }}
                                 </td>
                                 <td class="text-center">
                                     <div class="lembur-verify-actions">
@@ -307,7 +307,7 @@
                                 <div class="lbl">Keluar</div>
                             </div>
                             <div class="pmc-stat-item">
-                                <div class="val text-success">Rp {{ number_format($pLmb->nominal_honor_sesi, 0, ',', '.') }}</div>
+                                <div class="val text-success">Rp. {{ number_format($pLmb->nominal_honor_sesi, 0, ',', '.') }}</div>
                                 <div class="lbl">Kompensasi</div>
                             </div>
                         </div>
@@ -404,7 +404,7 @@
                                     </span>
                                 </td>
                                 <td class="text-right font-extrabold text-success text-md">
-                                    Rp {{ number_format($kgt->nominal_per_sesi, 0, ',', '.') }}
+                                    Rp. {{ number_format($kgt->nominal_per_sesi, 0, ',', '.') }}
                                 </td>
                                 <td class="text-center">
                                     @php
@@ -478,7 +478,7 @@
                         <div class="pmc-footer">
                             <div>
                                 <div class="pmc-honor-label">Honor Sesi</div>
-                                <div class="pmc-honor-val">Rp {{ number_format($kgt->nominal_per_sesi, 0, ',', '.') }}</div>
+                                <div class="pmc-honor-val">Rp. {{ number_format($kgt->nominal_per_sesi, 0, ',', '.') }}</div>
                             </div>
                             <div class="d-flex items-center gap-1">
                                 <span class="badge-chip hadir">

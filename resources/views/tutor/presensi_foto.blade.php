@@ -1817,7 +1817,7 @@
 
                 var selectKat = document.getElementById('selectKategoriTutorial');
                 var optKat = selectKat ? selectKat.options[selectKat.selectedIndex] : null;
-                var nominalStr = (optKat && optKat.getAttribute('data-nominal')) ? optKat.getAttribute('data-nominal') : 'Rp 50.000';
+                var nominalStr = (optKat && optKat.getAttribute('data-nominal')) ? optKat.getAttribute('data-nominal') : 'Rp. 50.000';
 
                 if (rombelBadge) {
                     rombelBadge.style.display = 'block';
@@ -1837,10 +1837,10 @@
                     if (badgeAuto) badgeAuto.style.display = 'inline-block';
 
                     var tarifGabunganPerRombel = {{ (int) (\App\Models\KategoriTutorial::where('is_gabungan', true)->where('is_aktif', true)->value('nominal_honor') ?? 50000) }};
-                    var tarifGabunganStr = 'Rp ' + tarifGabunganPerRombel.toLocaleString('id-ID');
+                    var tarifGabunganStr = 'Rp. ' + tarifGabunganPerRombel.toLocaleString('id-ID');
                     var kelasListStr = Object.values(kelasMap).join(' & ');
                     var totalGabunganNum = uniqueKelas.length * tarifGabunganPerRombel;
-                    var totalGabunganStr = 'Rp ' + totalGabunganNum.toLocaleString('id-ID');
+                    var totalGabunganStr = 'Rp. ' + totalGabunganNum.toLocaleString('id-ID');
                     if (rombelBadge) {
                         rombelBadge.style.display = 'block';
                         rombelBadge.style.background = '#eef2ff';
@@ -1859,7 +1859,7 @@
                         rombelBadge.style.background = '#f0fdf4';
                         rombelBadge.style.borderColor = '#bbf7d0';
                         rombelBadge.style.color = '#15803d';
-                        rombelBadge.innerHTML = '<span class="font-extrabold">Sesi 1 Rombel Reguler:</span> ' + singleKelas + '<div class="text-xs font-semibold text-success mt-1">Honor dihitung per murid &amp; jenis layanan (Rp 75.000,- Reguler / Rp 100.000,- ABK).</div>';
+                        rombelBadge.innerHTML = '<span class="font-extrabold">Sesi 1 Rombel Reguler:</span> ' + singleKelas + '<div class="text-xs font-semibold text-success mt-1">Honor dihitung per murid &amp; jenis layanan (Rp. 75.000,- Reguler / Rp. 100.000,- ABK).</div>';
                     }
                 }
             } else {

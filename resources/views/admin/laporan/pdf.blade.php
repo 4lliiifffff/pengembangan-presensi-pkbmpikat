@@ -212,7 +212,7 @@
                     <div class="kpi-lbl">Durasi Efektif KBM</div>
                 </td>
                 <td class="kpi-box" style="width: 20%;">
-                    <div class="kpi-val text-primary">Rp {{ number_format($tutorData['totalHonorEstimasi'], 0, ',', '.') }}</div>
+                    <div class="kpi-val text-primary">Rp. {{ number_format($tutorData['totalHonorEstimasi'], 0, ',', '.') }}</div>
                     <div class="kpi-lbl">Estimasi Honor SK</div>
                 </td>
                 <td class="kpi-box" style="width: 20%;">
@@ -320,7 +320,7 @@
                         </td>
                         <td class="text-center">{{ $durasiMenit > 0 ? round($durasiMenit/60, 1).' Jam' : '-' }}</td>
                         <td class="text-right font-bold">
-                            {{ $p->nominal_honor_snapshot ? 'Rp '.number_format($p->nominal_honor_snapshot, 0, ',', '.') : '-' }}
+                            {{ $p->nominal_honor_snapshot ? 'Rp. '.number_format($p->nominal_honor_snapshot, 0, ',', '.') : '-' }}
                         </td>
                         <td>
                             <div class="font-bold">{{ $p->lokasiPresensi?->nama_lokasi ?? 'Pusat PKBM' }}</div>

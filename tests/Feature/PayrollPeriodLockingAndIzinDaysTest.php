@@ -169,7 +169,7 @@ class PayrollPeriodLockingAndIzinDaysTest extends TestCase
         ]));
         $respUncreated->assertOk();
         $respUncreated->assertSee('Belum diverifikasi');
-        $respUncreated->assertDontSee('Rp 75.000');
+        $respUncreated->assertDontSee('Rp. 75.000');
 
         // Buat draft, verifikasi, hingga locked (belum published) -> tetap 'Belum diverifikasi' bagi tutor
         $service = app(PayrollService::class);
@@ -183,7 +183,7 @@ class PayrollPeriodLockingAndIzinDaysTest extends TestCase
         ]));
         $respLocked->assertOk();
         $respLocked->assertSee('Belum diverifikasi');
-        $respLocked->assertDontSee('Rp 75.000');
+        $respLocked->assertDontSee('Rp. 75.000');
 
         // Unduh PDF saat belum published ditolak (redirect dengan warning)
         $pdfBlocked = $this->actingAs($this->tutorUser)->get(route('tutor.payroll.pdf', [
@@ -200,7 +200,7 @@ class PayrollPeriodLockingAndIzinDaysTest extends TestCase
             'tahun' => 2026,
         ]));
         $respPublished->assertOk();
-        $respPublished->assertSee('Rp 75.000');
+        $respPublished->assertSee('Rp. 75.000');
     }
 
     public function test_izin_rombel_6_murid_on_same_date_counts_as_1_hari_izin(): void

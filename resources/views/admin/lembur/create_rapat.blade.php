@@ -37,7 +37,7 @@
                         <option value="">-- Pilih Kategori Kegiatan --</option>
                         @foreach($kategoriList as $kat)
                             <option value="{{ $kat->id }}" data-nominal="{{ $kat->nominal_default }}" {{ old('kategori_lembur_id') == $kat->id ? 'selected' : '' }}>
-                                {{ $kat->nama_kategori }} (Standar: Rp {{ number_format($kat->nominal_default, 0, ',', '.') }})
+                                {{ $kat->nama_kategori }} (Standar: Rp. {{ number_format($kat->nominal_default, 0, ',', '.') }})
                             </option>
                         @endforeach
                     </select>
@@ -54,8 +54,8 @@
                 </div>
 
                 <div class="form-field-wrapper">
-                    <label class="filterFieldLabel">Nominal Honor per Sesi (Rp)</label>
-                    <input type="number" id="nominalPerSesi" name="nominal_per_sesi" value="{{ old('nominal_per_sesi') }}" placeholder="Kosongkan untuk gunakan standar kategori" class="profileInput text-md">
+                    <label class="filterFieldLabel">Nominal Honor per Sesi (Rp.)</label>
+                    <input type="text" inputmode="numeric" data-rupiah-input id="nominalPerSesi" name="nominal_per_sesi" value="{{ old('nominal_per_sesi') }}" placeholder="Contoh: Rp. 50.000 (kosongkan = default)" class="profileInput text-md">
                     <span class="text-xs text-muted d-block mt-1">Kosongkan jika ingin menggunakan tarif default kategori secara otomatis.</span>
                 </div>
 
@@ -114,7 +114,7 @@
         const option = selectEl.options[selectEl.selectedIndex];
         const nominalInput = document.getElementById('nominalPerSesi');
         if (option && option.dataset.nominal && !nominalInput.value) {
-            nominalInput.placeholder = 'Standar: Rp ' + Number(option.dataset.nominal).toLocaleString('id-ID');
+            nominalInput.placeholder = 'Standar: Rp. ' + Number(option.dataset.nominal).toLocaleString('id-ID');
         }
     }
 

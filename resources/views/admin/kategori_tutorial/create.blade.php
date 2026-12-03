@@ -85,10 +85,10 @@
                 </div>
 
                 <div class="form-field-wrapper mb-4">
-                    <label class="filterFieldLabel">NOMINAL HONOR PER PERTEMUAN (RP) <span
+                    <label class="filterFieldLabel">NOMINAL HONOR PER PERTEMUAN (RP.) <span
                             class="text-danger">*</span></label>
-                    <input type="number" step="1000" min="0" name="nominal_honor"
-                        value="{{ old('nominal_honor', '75000') }}" placeholder="Contoh: 75000"
+                    <input type="text" inputmode="numeric" data-rupiah-input name="nominal_honor"
+                        value="{{ old('nominal_honor', '75000') }}" placeholder="Contoh: Rp. 75.000"
                         class="profileInput font-bold text-dark" required />
                     <span class="field-help-text">Besaran tarif honorarium per sesi mengajar yang diterima tutor berdasarkan
                         SK resmi.</span>
@@ -118,7 +118,7 @@
                             <strong>Tarif Flat per Pertemuan (Tidak Dikali Jumlah Murid)</strong>
                         </label>
                     </div>
-                    <span class="field-help-text">Jika dicentang, honor tutor dihitung flat 1 kali per pertemuan (contoh: Rp 75.000) meskipun dihadiri banyak murid sekaligus dalam satu sesi.</span>
+                    <span class="field-help-text">Jika dicentang, honor tutor dihitung flat 1 kali per pertemuan (contoh: Rp. 75.000) meskipun dihadiri banyak murid sekaligus dalam satu sesi.</span>
                 </div>
 
                 <div class="form-grid-responsive mb-4">

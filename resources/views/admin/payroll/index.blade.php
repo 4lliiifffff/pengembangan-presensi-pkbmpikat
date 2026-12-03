@@ -456,7 +456,7 @@
                                     <span class="badge-chip hadir">{{ $peg['total_hari_hadir'] }} hari</span>
                                 </td>
                                 <td class="text-right font-medium text-slate-600">
-                                    Rp {{ number_format($peg['tarif_harian'] ?? ($peg['honor_harian_rate'] ?? 25000), 0, ',', '.') }}
+                                    Rp. {{ number_format($peg['tarif_harian'] ?? ($peg['honor_harian_rate'] ?? 25000), 0, ',', '.') }}
                                 </td>
                                 <td class="text-right font-semibold text-slate-800">
                                     {{ $peg['formatted_subtotal_kehadiran'] }}
@@ -514,7 +514,7 @@
                                 <div class="lbl">Hadir Sah</div>
                             </div>
                             <div class="pmc-stat-item">
-                                <div class="val text-slate-700">Rp {{ number_format($peg['tarif_harian'] ?? ($peg['honor_harian_rate'] ?? 25000), 0, ',', '.') }}</div>
+                                <div class="val text-slate-700">Rp. {{ number_format($peg['tarif_harian'] ?? ($peg['honor_harian_rate'] ?? 25000), 0, ',', '.') }}</div>
                                 <div class="lbl">Tarif/Hari</div>
                             </div>
                             <div class="pmc-stat-item">

@@ -145,7 +145,7 @@ class AuditLemburPayrollSimpikatRemediationTest extends TestCase
             ->get(route('tutor.payroll.index', ['bulan' => 11, 'tahun' => 2026]))
             ->assertOk()
             ->assertSee('Rapat Evaluasi Semester')
-            ->assertSee('Rp 125.000');
+            ->assertSee('Rp. 125.000');
 
         $this->actingAs($this->tutorUser)
             ->get(route('tutor.payroll.pdf', ['bulan' => 11, 'tahun' => 2026]))

@@ -6,6 +6,7 @@ import './push-notification';
 import './leaflet-presensi';
 import './searchable-select';
 import './file-uploader';
+import './rupiah-input';
 import './theme-toggle';
 
 // Global Mobile Filter Accordion Toggle

@@ -113,7 +113,7 @@ class KategoriTutorial extends Model
      */
     public function getFormattedNominalHonorAttribute(): string
     {
-        return 'Rp '.number_format($this->nominal_honor, 0, ',', '.');
+        return 'Rp. '.number_format($this->nominal_honor, 0, ',', '.');
     }
 
     /**

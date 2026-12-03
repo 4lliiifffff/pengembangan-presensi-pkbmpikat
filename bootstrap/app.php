@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\NormalizeRupiahInputs;
 use App\Http\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
                     : array_map('trim', explode(',', $trustedProxies))
             );
         }
+
+        $middleware->web(prepend: [
+            NormalizeRupiahInputs::class,
+        ]);
 
         $middleware->alias([
             'role' => RoleMiddleware::class,

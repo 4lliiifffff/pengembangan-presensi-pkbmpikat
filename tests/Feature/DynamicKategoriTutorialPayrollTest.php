@@ -511,7 +511,7 @@ class DynamicKategoriTutorialPayrollTest extends TestCase
         $this->assertEquals(1, $payroll['total_sesi_hadir']);
         $this->assertEquals(2.0, $payroll['total_jam']);
         $this->assertEquals(75000.00, $payroll['total_honor']);
-        $this->assertEquals('Rp 75.000', $payroll['formatted_total_honor']);
+        $this->assertEquals('Rp. 75.000', $payroll['formatted_total_honor']);
 
         // 5. Pastikan Opsi A: Rincian menampilkan 1 baris pertemuan dengan daftar ketiga murid & subtotal Rp 75.000
         $this->assertCount(1, $payroll['siswa_summary']);

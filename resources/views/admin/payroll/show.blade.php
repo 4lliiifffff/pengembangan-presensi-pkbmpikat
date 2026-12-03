@@ -50,7 +50,7 @@
             <div class="kpi-val">{{ $payroll['formatted_total_honor_bersih'] ?? $payroll['formatted_total_honor'] }}</div>
             <div class="text-sm text-muted mt-1">
                 @if(($payroll['subtotal_lembur'] ?? 0) > 0)
-                    KBM: {{ $payroll['formatted_subtotal_kbm'] ?? 'Rp 0' }} • Lembur: {{ $payroll['formatted_subtotal_lembur'] ?? 'Rp 0' }}
+                    KBM: {{ $payroll['formatted_subtotal_kbm'] ?? 'Rp. 0' }} • Lembur: {{ $payroll['formatted_subtotal_lembur'] ?? 'Rp. 0' }}
                 @else
                     Honorarium Terakumulasi
                 @endif
@@ -166,7 +166,7 @@
                     Rincian Honor Lembur &amp; Rapat Dinas Terverifikasi
                 </div>
                 <div class="text-sm font-bold text-success">
-                    {{ count($payroll['lembur_items']) }} Sesi • {{ $payroll['formatted_subtotal_lembur'] ?? 'Rp 0' }}
+                    {{ count($payroll['lembur_items']) }} Sesi • {{ $payroll['formatted_subtotal_lembur'] ?? 'Rp. 0' }}
                 </div>
             </div>
 
@@ -202,7 +202,7 @@
                                     {{ $lmbJamM ? (substr((string) $lmbJamM, 0, 5) . ($lmbJamK ? ' - ' . substr((string) $lmbJamK, 0, 5) : '')) : '1 Sesi Flat' }}
                                 </td>
                                 <td class="text-right font-extrabold text-success">
-                                    Rp {{ number_format((float) $lmbNom, 0, ',', '.') }}
+                                    Rp. {{ number_format((float) $lmbNom, 0, ',', '.') }}
                                 </td>
                             </tr>
                         @endforeach
@@ -225,7 +225,7 @@
                                 <div class="font-bold text-dark text-sm mt-1">{{ $lmbJudul }}</div>
                                 <div class="text-xs text-muted mt-0.5">{{ $lmbKat }}</div>
                             </div>
-                            <div class="ses-subtotal">Rp {{ number_format((float) $lmbNom, 0, ',', '.') }}</div>
+                            <div class="ses-subtotal">Rp. {{ number_format((float) $lmbNom, 0, ',', '.') }}</div>
                         </div>
                     </div>
                 @endforeach

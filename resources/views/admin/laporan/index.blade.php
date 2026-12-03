@@ -911,7 +911,7 @@
                                     </td>
                                     <td class="font-semibold">{{ $durasiMenit > 0 ? round($durasiMenit/60, 1) . ' Jam' : '-' }}</td>
                                     <td class="font-bold text-dark font-mono text-xs">
-                                        {{ $presensi->nominal_honor_snapshot ? 'Rp ' . number_format($presensi->nominal_honor_snapshot, 0, ',', '.') : '-' }}
+                                        {{ $presensi->nominal_honor_snapshot ? 'Rp. ' . number_format($presensi->nominal_honor_snapshot, 0, ',', '.') : '-' }}
                                     </td>
                                     <td>
                                         <div class="fotoStack">

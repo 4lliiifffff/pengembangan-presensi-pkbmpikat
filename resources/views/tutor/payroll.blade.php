@@ -175,7 +175,7 @@
                             </span>
                         </div>
                         <div class="text-right">
-                            <div class="font-extrabold text-success text-md">Rp {{ number_format((float) $lmbNominal, 0, ',', '.') }}</div>
+                            <div class="font-extrabold text-success text-md">Rp. {{ number_format((float) $lmbNominal, 0, ',', '.') }}</div>
                             <span class="app-badge badge-reguler">Flat / Sesi</span>
                         </div>
                     </div>

@@ -211,7 +211,7 @@
                             {{ $lmbJamText }}
                         </td>
                         <td style="text-align: right; font-weight: bold; color: #065f46;">
-                            Rp {{ number_format((float) $lmbNominal, 0, ',', '.') }}
+                            Rp. {{ number_format((float) $lmbNominal, 0, ',', '.') }}
                         </td>
                     </tr>
                 @endforeach
@@ -219,7 +219,7 @@
             <tfoot>
                 <tr style="background: #f8fafc; font-weight: bold;">
                     <td colspan="4" style="text-align: right;">Subtotal Honor Lembur &amp; Rapat:</td>
-                    <td style="text-align: right; color: #065f46;">{{ $payroll['formatted_subtotal_lembur'] ?? 'Rp 0' }}</td>
+                    <td style="text-align: right; color: #065f46;">{{ $payroll['formatted_subtotal_lembur'] ?? 'Rp. 0' }}</td>
                 </tr>
             </tfoot>
         </table>

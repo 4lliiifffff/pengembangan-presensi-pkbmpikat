@@ -98,8 +98,8 @@
                 </div>
 
                 <div class="form-field-wrapper">
-                    <label class="filterFieldLabel">Honor Kehadiran Harian (Rp)</label>
-                    <input class="profileInput" type="number" name="honor_harian" min="0" step="1000" value="{{ old('honor_harian', (int) ($karyawan->honor_harian ?? 25000)) }}" placeholder="Default: 25000" />
+                    <label class="filterFieldLabel">Honor Kehadiran Harian (Rp.)</label>
+                    <input class="profileInput" type="text" inputmode="numeric" data-rupiah-input name="honor_harian" value="{{ old('honor_harian', (int) ($karyawan->honor_harian ?? 25000)) }}" placeholder="Contoh: Rp. 25.000" />
                     <span class="text-xs text-muted d-block mt-1">Tarif kehadiran sah per hari kerja untuk Administrator &amp; Kepala Sekolah.</span>
                 </div>
 

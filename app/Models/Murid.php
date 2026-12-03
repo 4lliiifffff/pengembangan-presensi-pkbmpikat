@@ -194,8 +194,8 @@ class Murid extends Model
     public function getSkemaTarifLabelAttribute(): string
     {
         return $this->is_abk
-            ? 'Skema SK ABK (Rp 100rb - 130rb/sesi)'
-            : 'Skema SK Reguler (Rp 50rb - 100rb/sesi)';
+            ? 'Skema SK ABK (Rp. 100rb - 130rb/sesi)'
+            : 'Skema SK Reguler (Rp. 50rb - 100rb/sesi)';
     }
 
     /**
