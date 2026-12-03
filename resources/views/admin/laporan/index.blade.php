@@ -52,58 +52,7 @@
             </div>
         </div>
 
-        {{-- ── Visual Analytics Charts ── --}}
-        <div class="sectionRow">
-            <h2>Analisis &amp; Visualisasi Kehadiran</h2>
-        </div>
-        <div class="chartContainer laporanChartsGrid">
-            {{-- Chart 1: Tren Kehadiran Tutor (Sesi KBM) --}}
-            <div class="chartCard">
-                <div class="chartTitle">Tren Kehadiran Tutor (Sesi KBM)</div>
-                <div class="chartWrapper">
-                    <canvas id="tutorTrendChart"></canvas>
-                </div>
-            </div>
-            {{-- Chart 2: Tren Presensi Murid Mandiri --}}
-            <div class="chartCard">
-                <div class="chartTitle">Tren Presensi Murid Mandiri</div>
-                <div class="chartWrapper">
-                    <canvas id="muridTrendChart"></canvas>
-                </div>
-            </div>
-            {{-- Chart 3: Tren Kehadiran Pegawai & Magang --}}
-            <div class="chartCard">
-                <div class="chartTitle">Tren Kehadiran Pegawai &amp; Magang</div>
-                <div class="chartWrapper">
-                    <canvas id="pegawaiTrendChart"></canvas>
-                </div>
-            </div>
-            {{-- Chart 2: Komposisi Moda Pembelajaran --}}
-            <div class="chartCard">
-                <div class="chartTitle">Komposisi Moda Belajar KBM</div>
-                <div class="chartWrapper" style="position: relative;">
-                    <canvas id="modaChart"></canvas>
-                </div>
-            </div>
-            {{-- Chart 3: Komposisi Status Kehadiran Gabungan --}}
-            <div class="chartCard">
-                <div class="chartTitle">Komposisi Status Kehadiran (4 Entitas)</div>
-                <div class="chartWrapper" style="position: relative;">
-                    <canvas id="statusChart"></canvas>
-                </div>
-            </div>
-            @if($activeTab === 'perizinan')
-                {{-- Chart 4: Status Verifikasi Perizinan --}}
-                <div class="chartCard">
-                    <div class="chartTitle">Status Verifikasi Perizinan</div>
-                    <div class="chartWrapper" style="position: relative;">
-                        <canvas id="verifChart"></canvas>
-                    </div>
-                </div>
-            @endif
-        </div>
-
-        {{-- ── Navigasi 7 Tab Multi-Entitas & Hari Operasional ── --}}
+        {{-- ── Navigasi 7 Tab Multi-Entitas & Hari Operasional (Data-First di Atas) ── --}}
         <div class="laporanNavTabsWrapper">
             <div class="laporanNavTabs">
                 <a href="{{ request()->fullUrlWithQuery(['tab' => 'harian']) }}" class="laporanTabBtn {{ $activeTab === 'harian' ? 'active' : '' }}">
@@ -141,6 +90,86 @@
                     <span>Matriks Buku Induk (1–31)</span>
                     <span class="tabBadge">{{ $matriksData['totalSiswa'] }} Murid</span>
                 </a>
+            </div>
+        </div>
+
+        {{-- ── Panel Grafik Analisis Kontekstual (Collapsible, Default Tertutup agar Fokus Data) ── --}}
+        @php
+            $chartSubtitle = match (true) {
+                $activeTab === 'tutor' => 'Tren Sesi KBM & Komposisi Moda Belajar',
+                in_array($activeTab, ['murid', 'siswa', 'matriks']) => 'Tren Presensi Murid Mandiri & Komposisi Status',
+                in_array($activeTab, ['pegawai', 'magang']) => 'Tren Kehadiran Pegawai/Magang & Komposisi Status',
+                $activeTab === 'perizinan' => 'Status Verifikasi Perizinan & Komposisi Kehadiran',
+                default => 'Komposisi Status 4 Entitas & Tren Kehadiran Tutor',
+            };
+        @endphp
+        <div class="laporanAnalyticsCollapse" id="laporanChartsPanel">
+            <div class="laporanAnalyticsToggleBar">
+                <div class="laporanAnalyticsMeta">
+                    <span class="laporanAnalyticsIcon">
+                        <ion-icon name="bar-chart-outline"></ion-icon>
+                    </span>
+                    <div class="laporanAnalyticsTexts">
+                        <div class="laporanAnalyticsTitle">Grafik Analisis Kehadiran</div>
+                        <div class="laporanAnalyticsSub">{{ $chartSubtitle }}</div>
+                    </div>
+                </div>
+                <button type="button" id="btnToggleLaporanCharts" class="laporanAnalyticsToggleBtn" aria-expanded="false" aria-controls="laporanChartsBody">
+                    <ion-icon name="stats-chart-outline"></ion-icon>
+                    <span id="laporanChartsToggleText">Tampilkan Grafik</span>
+                    <ion-icon name="chevron-down-outline" id="laporanChartsToggleIcon"></ion-icon>
+                </button>
+            </div>
+
+            <div id="laporanChartsBody" class="laporanAnalyticsBody" hidden>
+                <div class="chartContainer laporanChartsGridContextual">
+                    @if($activeTab === 'tutor')
+                        <div class="chartCard">
+                            <div class="chartTitle">Tren Kehadiran Tutor (Sesi KBM)</div>
+                            <div class="chartWrapper"><canvas id="tutorTrendChart"></canvas></div>
+                        </div>
+                        <div class="chartCard">
+                            <div class="chartTitle">Komposisi Moda Belajar KBM</div>
+                            <div class="chartWrapper" style="position: relative;"><canvas id="modaChart"></canvas></div>
+                        </div>
+                    @elseif(in_array($activeTab, ['murid', 'siswa', 'matriks']))
+                        <div class="chartCard">
+                            <div class="chartTitle">Tren Presensi Murid Mandiri</div>
+                            <div class="chartWrapper"><canvas id="muridTrendChart"></canvas></div>
+                        </div>
+                        <div class="chartCard">
+                            <div class="chartTitle">Komposisi Status Kehadiran (4 Entitas)</div>
+                            <div class="chartWrapper" style="position: relative;"><canvas id="statusChart"></canvas></div>
+                        </div>
+                    @elseif(in_array($activeTab, ['pegawai', 'magang']))
+                        <div class="chartCard">
+                            <div class="chartTitle">Tren Kehadiran Pegawai &amp; Magang</div>
+                            <div class="chartWrapper"><canvas id="pegawaiTrendChart"></canvas></div>
+                        </div>
+                        <div class="chartCard">
+                            <div class="chartTitle">Komposisi Status Kehadiran (4 Entitas)</div>
+                            <div class="chartWrapper" style="position: relative;"><canvas id="statusChart"></canvas></div>
+                        </div>
+                    @elseif($activeTab === 'perizinan')
+                        <div class="chartCard">
+                            <div class="chartTitle">Status Verifikasi Perizinan</div>
+                            <div class="chartWrapper" style="position: relative;"><canvas id="verifChart"></canvas></div>
+                        </div>
+                        <div class="chartCard">
+                            <div class="chartTitle">Komposisi Status Kehadiran (4 Entitas)</div>
+                            <div class="chartWrapper" style="position: relative;"><canvas id="statusChart"></canvas></div>
+                        </div>
+                    @else
+                        <div class="chartCard">
+                            <div class="chartTitle">Komposisi Status Kehadiran (4 Entitas)</div>
+                            <div class="chartWrapper" style="position: relative;"><canvas id="statusChart"></canvas></div>
+                        </div>
+                        <div class="chartCard">
+                            <div class="chartTitle">Tren Kehadiran Tutor (Sesi KBM)</div>
+                            <div class="chartWrapper"><canvas id="tutorTrendChart"></canvas></div>
+                        </div>
+                    @endif
+                </div>
             </div>
         </div>
 
@@ -2161,11 +2190,23 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const chartEmptyHtml = '<div class="tableEmptyState" style="padding: 28px 12px;">'
-                + '<div class="tableEmptyIconWrap"><ion-icon name="bar-chart-outline"></ion-icon></div>'
-                + '<div class="tableEmptyTitle">Belum Ada Data Presensi</div>'
-                + '<div class="tableEmptyDesc">Tidak ada aktivitas presensi pada rentang tanggal filter yang dipilih.</div>'
-                + '</div>';
+            const chartsPanel = document.getElementById('laporanChartsPanel');
+            const chartsBody = document.getElementById('laporanChartsBody');
+            const toggleBtn = document.getElementById('btnToggleLaporanCharts');
+            const toggleText = document.getElementById('laporanChartsToggleText');
+            const toggleIcon = document.getElementById('laporanChartsToggleIcon');
+            const STORAGE_KEY = 'pikat_laporan_charts_open';
+            let chartsInitialized = false;
+
+            function initLaporanChartsOnce() {
+                if (chartsInitialized) return;
+                chartsInitialized = true;
+
+                const chartEmptyHtml = '<div class="tableEmptyState" style="padding: 28px 12px;">'
+                    + '<div class="tableEmptyIconWrap"><ion-icon name="bar-chart-outline"></ion-icon></div>'
+                    + '<div class="tableEmptyTitle">Belum Ada Data Presensi</div>'
+                    + '<div class="tableEmptyDesc">Tidak ada aktivitas presensi pada rentang tanggal filter yang dipilih.</div>'
+                    + '</div>';
 
             // Helper: chart tren harian per entitas (auto-swap line -> stacked bar >30 hari)
             function initTrendChart(canvasId, datasets) {
@@ -2392,6 +2433,34 @@
                     verifCtx.closest('.chartWrapper').innerHTML = chartEmptyHtml;
                 }
             }
+            } // end initLaporanChartsOnce
+
+            function setChartsPanelOpen(isOpen, persist) {
+                if (!chartsBody || !toggleBtn) return;
+                chartsBody.hidden = !isOpen;
+                chartsPanel?.classList.toggle('is-open', isOpen);
+                toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                if (toggleText) toggleText.textContent = isOpen ? 'Sembunyikan Grafik' : 'Tampilkan Grafik';
+                if (toggleIcon) toggleIcon.setAttribute('name', isOpen ? 'chevron-up-outline' : 'chevron-down-outline');
+                if (isOpen) {
+                    requestAnimationFrame(() => initLaporanChartsOnce());
+                }
+                if (persist) {
+                    try { localStorage.setItem(STORAGE_KEY, isOpen ? '1' : '0'); } catch (_) {}
+                }
+            }
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function () {
+                    setChartsPanelOpen(chartsBody.hidden, true);
+                });
+            }
+
+            // Default tertutup agar halaman langsung fokus pada data presensi;
+            // buka otomatis hanya jika pengguna sebelumnya memilih membukanya.
+            let savedOpen = false;
+            try { savedOpen = localStorage.getItem(STORAGE_KEY) === '1'; } catch (_) {}
+            setChartsPanelOpen(savedOpen, false);
         });
 
         // Map Constants

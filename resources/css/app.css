@@ -20711,6 +20711,136 @@ body.dark-mode .laporanTabBtn.active .tabBadge.bg-danger {
     }
 }
 
+/* ── Laporan Terpadu: Panel Grafik Analisis Kontekstual (Collapsible & Data-First) ── */
+.laporanAnalyticsCollapse {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 14px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.laporanAnalyticsCollapse.is-open {
+    border-color: rgba(11, 94, 215, 0.28);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.laporanAnalyticsToggleBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    flex-wrap: wrap;
+}
+
+.laporanAnalyticsMeta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 220px;
+}
+
+.laporanAnalyticsIcon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(11, 94, 215, 0.1);
+    color: var(--blue2, #1a73e8);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.laporanAnalyticsTexts {
+    min-width: 0;
+}
+
+.laporanAnalyticsTitle {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text, #0f172a);
+    line-height: 1.25;
+}
+
+.laporanAnalyticsSub {
+    font-size: 11.5px;
+    color: var(--muted, #64748b);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.laporanAnalyticsToggleBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border, #e2e8f0);
+    background: var(--card-alt, #f8fbff);
+    color: var(--text, #0f172a);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+}
+
+.laporanAnalyticsToggleBtn:hover,
+.laporanAnalyticsCollapse.is-open .laporanAnalyticsToggleBtn {
+    border-color: rgba(11, 94, 215, 0.35);
+    background: rgba(11, 94, 215, 0.08);
+    color: var(--blue2, #1a73e8);
+}
+
+.laporanAnalyticsBody {
+    border-top: 1px dashed var(--border, #e2e8f0);
+    padding: 14px 16px 16px;
+    background: var(--card-alt2, #fbfdff);
+}
+
+.laporanChartsGridContextual {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.laporanChartsGridContextual .chartCard {
+    margin: 0;
+}
+
+@media (min-width: 768px) {
+    .laporanChartsGridContextual {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+@media (max-width: 639px) {
+    .laporanAnalyticsToggleBar {
+        padding: 10px 12px;
+    }
+
+    .laporanAnalyticsToggleBtn {
+        width: 100%;
+    }
+
+    .laporanAnalyticsBody {
+        padding: 12px;
+    }
+}
+
 /* ==========================================================================
    PRESENSI KARYAWAN, ADMIN & KEPSEK STANDARDIZED COMPONENTS
    ========================================================================== */
