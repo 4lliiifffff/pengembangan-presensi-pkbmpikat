@@ -328,6 +328,25 @@
    MOBILE RESPONSIVE BOTTOM SHEET MODAL (Touch Optimized <= 640px)
    ══════════════════════════════════════════════════════════════ */
 @media (max-width: 640px) {
+    /* Touch-friendly trigger & full-text wrapping inside mobile bottom sheet */
+    .ss-trigger {
+        min-height: 44px;
+        padding: 10px 14px;
+        font-size: 13.5px;
+    }
+
+    .ss-mobile-sheet .ss-option {
+        min-height: 44px;
+        padding: 10px 14px;
+        align-items: center;
+    }
+
+    .ss-mobile-sheet .ss-option-text {
+        white-space: normal;
+        line-height: 1.35;
+        word-break: break-word;
+    }
+
     /* Hide desktop floating dropdown on mobile devices */
     .ss-dropdown {
         display: none !important;

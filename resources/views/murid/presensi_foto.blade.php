@@ -450,7 +450,7 @@
                             Pilih Titik Lokasi Presensi <span class="text-danger">*</span>
                         </label>
                         <select name="lokasi_presensi_id" id="selectLokasiPresensi" onchange="handleLokasiPresensiChange()"
-                            class="select w-full">
+                            data-searchable="true" class="searchable-select select w-full">
                             @forelse($lokasiPresensis as $lok)
                                 <option value="{{ $lok->id }}" data-lat="{{ $lok->latitude }}" data-lng="{{ $lok->longitude }}"
                                     data-radius="{{ $lok->radius_meter }}" data-nama="{{ $lok->nama_lokasi }}"

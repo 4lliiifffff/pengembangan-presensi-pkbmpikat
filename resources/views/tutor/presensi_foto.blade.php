@@ -504,7 +504,7 @@
                             Tempat Belajar <span class="text-danger">*</span>
                         </label>
                         <select name="moda_pembelajaran" id="selectModa" onchange="handleModaChange(this.value)"
-                            class="input w-full rounded-xl p-3 text-md font-semibold text-dark border-base bg-card-alt">
+                            data-searchable="true" class="searchable-select select w-full">
                             <option value="sekolah" {{ old('moda_pembelajaran') == 'sekolah' ? 'selected' : '' }}>Di Sekolah
                                 (Tatap Muka di PKBM)</option>
                             <option value="kunjungan_rumah" {{ old('moda_pembelajaran') == 'kunjungan_rumah' ? 'selected' : '' }}>
@@ -533,7 +533,7 @@
                             $preselectedKategoriId = old('kategori_tutorial_id', $selectedJadwalSesi?->kategori_tutorial_id ?? '');
                         @endphp
                         <select name="kategori_tutorial_id" id="selectKategoriTutorial" onchange="handleKategoriTutorialChange()"
-                            class="input w-full rounded-xl p-3 text-md font-semibold text-dark border-base bg-card-alt">
+                            data-searchable="true" class="searchable-select select w-full">
                             <option value="" data-flat="0">Otomatis Sesuai Tempat, Durasi &amp; Rombel</option>
                             @foreach($kategoriTutorials ?? [] as $kat)
                                 <option value="{{ $kat->id }}"
@@ -561,7 +561,7 @@
                                 class="text-xs font-bold text-primary rounded-sm badge-tutorial-pill">Tutorial Komunitas</span>
                         </div>
                         <select name="durasi_pilihan" id="selectDurasi"
-                            class="input w-full rounded-xl p-3 text-md font-semibold text-dark border-base bg-card-alt">
+                            data-searchable="true" class="searchable-select select w-full">
                             <option value="2.0">2 Jam Pertemuan (Standar)</option>
                             <option value="3.0">3 Jam Pertemuan (Panjang)</option>
                         </select>
@@ -720,7 +720,7 @@
                             $preselectedLokasiId = old('lokasi_presensi_id', $targetLokasi?->id ?? ($activeLokasi?->id ?? null));
                         @endphp
                         <select name="lokasi_presensi_id" id="selectLokasiPresensi" onchange="handleLokasiPresensiChange()"
-                            class="select w-full">
+                            data-searchable="true" class="searchable-select select w-full">
                             @forelse($lokasiPresensis as $lok)
                                 <option value="{{ $lok->id }}" data-lat="{{ $lok->latitude }}" data-lng="{{ $lok->longitude }}"
                                     data-radius="{{ $lok->radius_meter }}" data-nama="{{ $lok->nama_lokasi }}"
@@ -1665,6 +1665,7 @@
                 }
                 if (selectDurasi) {
                     selectDurasi.innerHTML = '<option value="1.5" selected>Durasi 1,5 Jam (Standar Distance Learning / DL)</option>';
+                    if (window.refreshSearchableSelect) window.refreshSearchableSelect(selectDurasi);
                 }
             } else {
                 // Tatap Muka (Sekolah / Kunjungan Rumah) -> Tutorial Komunitas
@@ -1679,6 +1680,7 @@
                     var cur = selectDurasi.value;
                     selectDurasi.innerHTML = '<option value="2.0"' + (cur === '3.0' ? '' : ' selected') + '>Durasi 2 Jam (Standar Tutorial Komunitas)</option>' +
                         '<option value="3.0"' + (cur === '3.0' ? ' selected' : '') + '>Durasi 3 Jam (Tutorial Komunitas Panjang)</option>';
+                    if (window.refreshSearchableSelect) window.refreshSearchableSelect(selectDurasi);
                 }
             }
         }
@@ -1909,6 +1911,7 @@
                 var selectKat = document.getElementById('selectKategoriTutorial');
                 if (selectKat) {
                     selectKat.value = String(kategoriId);
+                    if (window.refreshSearchableSelect) window.refreshSearchableSelect(selectKat);
                     handleKategoriTutorialChange();
                 }
             }
@@ -1923,6 +1926,7 @@
                             break;
                         }
                     }
+                    if (window.refreshSearchableSelect) window.refreshSearchableSelect(selectDurasi);
                 }
             }
 
@@ -1966,6 +1970,7 @@
                 var selectLokasi = document.getElementById('selectLokasiPresensi');
                 if (selectLokasi) {
                     selectLokasi.value = String(lokasiId);
+                    if (window.refreshSearchableSelect) window.refreshSearchableSelect(selectLokasi);
                     handleLokasiPresensiChange();
                 }
             }

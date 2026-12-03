@@ -486,7 +486,7 @@
                                 </span>
                             @endif
                         </label>
-                        <select name="lokasi_presensi_id" id="selectLokasiPresensi" onchange="handleLokasiPresensiChange()" class="select w-full">
+                        <select name="lokasi_presensi_id" id="selectLokasiPresensi" onchange="handleLokasiPresensiChange()" data-searchable="true" class="searchable-select select w-full">
                             @forelse($lokasiPresensis as $lok)
                                 <option value="{{ $lok->id }}"
                                     data-lat="{{ $lok->latitude }}"
