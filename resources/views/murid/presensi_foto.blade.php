@@ -425,81 +425,92 @@
                 <input type="hidden" name="is_mock_location" id="is_mock_location" value="0">
                 <input type="hidden" name="jadwal_sesi_id" id="inputJadwalSesiId" value="{{ $todaySesi?->id ?? '' }}">
 
-                <div class="card mb-4">
-                    <div class="cardTitle">
-                        <div class="cardTitleStart">
-                            <ion-icon name="location-outline"></ion-icon>
-                            <span>Lokasi Presensi Masuk</span>
+                <div class="presensiCollapse mb-4" data-presensi-collapse="location">
+                    <button type="button" class="presensiCollapseToggle" aria-expanded="false" data-label-open="Peta & Lokasi" data-label-close="Tutup Peta">
+                        <div class="presensiCollapseLeft">
+                            <span class="presensiCollapseIcon">
+                                <ion-icon name="location-outline"></ion-icon>
+                            </span>
+                            <div class="presensiCollapseTexts">
+                                <div class="presensiCollapseTitle">Lokasi Presensi Masuk</div>
+                                <div class="presensiCollapseSub" data-loc-summary>Mendeteksi titik GPS Anda...</div>
+                            </div>
                         </div>
-                    </div>
+                        <span class="presensiCollapseRight">
+                            <span class="presensiCollapseActionLabel">Peta &amp; Lokasi</span>
+                            <ion-icon name="chevron-down-outline" class="presensiCollapseChevron"></ion-icon>
+                        </span>
+                    </button>
 
-                    {{-- Dropdown Pemilihan Titik Lokasi Absen --}}
-                    <div class="mb-3" id="boxPilihLokasi">
-                        @if(isset($targetLokasi) && $targetLokasi)
-                            <div class="p-2.5 rounded-xl border border-blue bg-blue-subtle text-xs mb-3 d-flex items-center gap-2"
-                                style="background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); color: #1d4ed8;">
-                                <ion-icon name="pin-outline" style="font-size: 18px; flex-shrink: 0;"></ion-icon>
-                                <div>
-                                    <strong>Lokasi KBM Terjadwal:</strong> Titik presensi otomatis disesuaikan ke
-                                    <strong>{{ $targetLokasi->nama_lokasi }}</strong> sesuai sesi belajar Anda.
+                    <div class="presensiCollapseBody" hidden>
+                        {{-- Dropdown Pemilihan Titik Lokasi Absen --}}
+                        <div class="mb-3" id="boxPilihLokasi">
+                            @if(isset($targetLokasi) && $targetLokasi)
+                                <div class="p-2.5 rounded-xl border border-blue bg-blue-subtle text-xs mb-3 d-flex items-center gap-2"
+                                    style="background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.25); color: #1d4ed8;">
+                                    <ion-icon name="pin-outline" style="font-size: 18px; flex-shrink: 0;"></ion-icon>
+                                    <div>
+                                        <strong>Lokasi KBM Terjadwal:</strong> Titik presensi otomatis disesuaikan ke
+                                        <strong>{{ $targetLokasi->nama_lokasi }}</strong> sesuai sesi belajar Anda.
+                                    </div>
+                                </div>
+                            @endif
+
+                            <label class="d-block text-sm font-semibold text-muted mb-2">
+                                Pilih Titik Lokasi Presensi <span class="text-danger">*</span>
+                            </label>
+                            <select name="lokasi_presensi_id" id="selectLokasiPresensi" onchange="handleLokasiPresensiChange()"
+                                data-searchable="true" class="searchable-select select w-full">
+                                @forelse($lokasiPresensis as $lok)
+                                    <option value="{{ $lok->id }}" data-lat="{{ $lok->latitude }}" data-lng="{{ $lok->longitude }}"
+                                        data-radius="{{ $lok->radius_meter }}" data-nama="{{ $lok->nama_lokasi }}"
+                                        data-alamat="{{ $lok->alamat ?? '' }}" {{ (old('lokasi_presensi_id', $targetLokasi?->id) == $lok->id || (!old('lokasi_presensi_id') && !$targetLokasi && $loop->first)) ? 'selected' : '' }}>
+                                        {{ $lok->nama_lokasi }}
+                                    </option>
+                                @empty
+                                    <option value="" data-lat="{{ (float) ($kantorLat ?? config('lokasi.sekolah_lat', -7.8011945)) }}"
+                                        data-lng="{{ (float) ($kantorLng ?? config('lokasi.sekolah_lng', 110.364917)) }}"
+                                        data-radius="{{ (int) ($radius ?? config('lokasi.radius_meter', 100)) }}"
+                                        data-nama="{{ config('lokasi.sekolah_nama', 'PKBM Pikat') }}"
+                                        data-alamat="Gedung Utama PKBM Pikat">
+                                        Gedung Pusat PKBM Pikat
+                                    </option>
+                                @endforelse
+                            </select>
+                            <div id="lokasiPresensiAlamat" class="text-xs text-muted mt-2 font-medium"></div>
+                        </div>
+
+                        <div id="mapBox" class="mapBox pos-relative">
+                            <div class="mapPlaceholder" id="mapPlaceholder">Memuat peta lokasi…</div>
+                            <div id="leafletMap" class="map-camera-box d-none"></div>
+                        </div>
+                        <div id="geofenceBadge" class="geofence-feedback-badge d-none"></div>
+
+                        {{-- Proximity Radar & Live Track Card --}}
+                        <div id="proximityRadarCard" class="proximityRadarCard d-none">
+                            <div class="radarHeader">
+                                <div class="radarStatusDot" id="radarStatusDot"></div>
+                                <div class="radarInfo">
+                                    <div class="radarTitle" id="radarTitle">Mencari lokasi Anda...</div>
+                                    <div class="radarSub" id="radarSub">Menghubungkan ke penunjuk lokasi...</div>
                                 </div>
                             </div>
-                        @endif
-
-                        <label class="d-block text-sm font-semibold text-muted mb-2">
-                            Pilih Titik Lokasi Presensi <span class="text-danger">*</span>
-                        </label>
-                        <select name="lokasi_presensi_id" id="selectLokasiPresensi" onchange="handleLokasiPresensiChange()"
-                            data-searchable="true" class="searchable-select select w-full">
-                            @forelse($lokasiPresensis as $lok)
-                                <option value="{{ $lok->id }}" data-lat="{{ $lok->latitude }}" data-lng="{{ $lok->longitude }}"
-                                    data-radius="{{ $lok->radius_meter }}" data-nama="{{ $lok->nama_lokasi }}"
-                                    data-alamat="{{ $lok->alamat ?? '' }}" {{ (old('lokasi_presensi_id', $targetLokasi?->id) == $lok->id || (!old('lokasi_presensi_id') && !$targetLokasi && $loop->first)) ? 'selected' : '' }}>
-                                    {{ $lok->nama_lokasi }}
-                                </option>
-                            @empty
-                                <option value="" data-lat="{{ (float) ($kantorLat ?? config('lokasi.sekolah_lat', -7.8011945)) }}"
-                                    data-lng="{{ (float) ($kantorLng ?? config('lokasi.sekolah_lng', 110.364917)) }}"
-                                    data-radius="{{ (int) ($radius ?? config('lokasi.radius_meter', 100)) }}"
-                                    data-nama="{{ config('lokasi.sekolah_nama', 'PKBM Pikat') }}"
-                                    data-alamat="Gedung Utama PKBM Pikat">
-                                    Gedung Pusat PKBM Pikat
-                                </option>
-                            @endforelse
-                        </select>
-                        <div id="lokasiPresensiAlamat" class="text-xs text-muted mt-2 font-medium"></div>
-                    </div>
-
-                    <div id="mapBox" class="mapBox pos-relative">
-                        <div class="mapPlaceholder" id="mapPlaceholder">Memuat peta lokasi…</div>
-                        <div id="leafletMap" class="map-camera-box d-none"></div>
-                    </div>
-                    <div id="geofenceBadge" class="geofence-feedback-badge d-none"></div>
-
-                    {{-- Proximity Radar & Live Track Card --}}
-                    <div id="proximityRadarCard" class="proximityRadarCard d-none">
-                        <div class="radarHeader">
-                            <div class="radarStatusDot" id="radarStatusDot"></div>
-                            <div class="radarInfo">
-                                <div class="radarTitle" id="radarTitle">Mencari lokasi Anda...</div>
-                                <div class="radarSub" id="radarSub">Menghubungkan ke penunjuk lokasi...</div>
+                            <div class="radarActions">
+                                <a id="btnPetunjukArah" href="#" target="_blank" class="btnNavMaps d-none">
+                                    <ion-icon name="navigate-outline"></ion-icon> <span>Petunjuk Arah</span>
+                                </a>
+                                <button type="button" id="btnToggleLiveGps" class="btnLiveGpsActive" onclick="toggleLiveTracking()">
+                                    <!-- <span class="liveDot" id="liveGpsDot"></span>  -->
+                                    <span id="liveGpsLabel">Pantau Lokasi: Aktif</span>
+                                </button>
                             </div>
                         </div>
-                        <div class="radarActions">
-                            <a id="btnPetunjukArah" href="#" target="_blank" class="btnNavMaps d-none">
-                                <ion-icon name="navigate-outline"></ion-icon> <span>Petunjuk Arah</span>
-                            </a>
-                            <button type="button" id="btnToggleLiveGps" class="btnLiveGpsActive" onclick="toggleLiveTracking()">
-                                <!-- <span class="liveDot" id="liveGpsDot"></span>  -->
-                                <span id="liveGpsLabel">Pantau Lokasi: Aktif</span>
+
+                        <div class="mapToolbar">
+                            <button type="button" class="btnRefreshLocation" onclick="refreshLocation(true)">
+                                <ion-icon name="locate-outline"></ion-icon> <span>Perbarui Lokasi</span>
                             </button>
                         </div>
-                    </div>
-
-                    <div class="mapToolbar">
-                        <button type="button" class="btnRefreshLocation" onclick="refreshLocation(true)">
-                            <ion-icon name="locate-outline"></ion-icon> <span>Perbarui Lokasi</span>
-                        </button>
                     </div>
                 </div>
 

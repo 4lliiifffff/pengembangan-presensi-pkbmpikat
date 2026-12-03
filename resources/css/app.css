@@ -20841,6 +20841,139 @@ body.dark-mode .laporanTabBtn.active .tabBadge.bg-danger {
     }
 }
 
+/* ── Smart Collapse Presensi (Ringkas, Konsisten, Responsif & Dark-Mode Aware) ── */
+.presensiCollapse {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius-lg, 14px);
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.presensiCollapse.is-nested {
+    background: var(--card-alt, #f8fbff);
+    border-radius: 12px;
+}
+
+.presensiCollapse.is-open {
+    border-color: rgba(11, 94, 215, 0.3);
+}
+
+.presensiCollapseToggle {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text, #0f172a);
+    transition: background-color 0.15s ease;
+}
+
+.presensiCollapseToggle:hover {
+    background: rgba(11, 94, 215, 0.04);
+}
+
+.presensiCollapseLeft {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.presensiCollapseIcon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(11, 94, 215, 0.1);
+    color: var(--blue2, #1a73e8);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.presensiCollapseIcon.success {
+    background: rgba(22, 163, 74, 0.12);
+    color: #16a34a;
+}
+
+.presensiCollapseIcon.amber {
+    background: rgba(245, 158, 11, 0.14);
+    color: #d97706;
+}
+
+.presensiCollapseTexts {
+    min-width: 0;
+    flex: 1;
+}
+
+.presensiCollapseTitle {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text, #0f172a);
+    line-height: 1.25;
+}
+
+.presensiCollapseSub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted, #64748b);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.presensiCollapseRight {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue2, #1a73e8);
+}
+
+.presensiCollapseChevron {
+    font-size: 16px;
+    transition: transform 0.2s ease;
+}
+
+.presensiCollapse.is-open .presensiCollapseChevron {
+    transform: rotate(180deg);
+}
+
+.presensiCollapseBody {
+    border-top: 1px dashed var(--border, #e2e8f0);
+    padding: 14px 16px 16px;
+}
+
+.presensiCollapse.is-nested .presensiCollapseBody {
+    padding: 12px 14px 14px;
+}
+
+@media (max-width: 480px) {
+    .presensiCollapseToggle {
+        padding: 11px 12px;
+    }
+
+    .presensiCollapseBody {
+        padding: 12px;
+    }
+
+    .presensiCollapseActionLabel {
+        display: none;
+    }
+}
+
 /* ==========================================================================
    PRESENSI KARYAWAN, ADMIN & KEPSEK STANDARDIZED COMPONENTS
    ========================================================================== */

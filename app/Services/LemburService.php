@@ -20,7 +20,7 @@ class LemburService
      */
     protected function assertPayrollPeriodMutable(string $dateStr): void
     {
-        if (! Schema::hasTable('payroll_periods')) {
+        if (!Schema::hasTable('payroll_periods')) {
             return;
         }
 
@@ -63,7 +63,7 @@ class LemburService
             ]);
 
             // Daftarkan peserta undangan (deduplikasi + filter hanya role yang berhak: admin, kepala_sekolah, tutor)
-            if (! empty($data['peserta_ids']) && is_array($data['peserta_ids'])) {
+            if (!empty($data['peserta_ids']) && is_array($data['peserta_ids'])) {
                 $uniqueIds = array_values(array_unique(array_map('intval', $data['peserta_ids'])));
                 $eligibleIds = User::whereIn('id', $uniqueIds)
                     ->whereIn('role', ['admin', 'kepala_sekolah', 'tutor'])
@@ -79,7 +79,7 @@ class LemburService
                         'jam_keluar' => null,
                         'nominal_honor_sesi' => $nominal,
                         'status_verifikasi' => 'menunggu',
-                        'catatan_kegiatan' => 'Undangan resmi kegiatan: '.$kegiatan->judul_kegiatan,
+                        'catatan_kegiatan' => 'Undangan resmi kegiatan: ' . $kegiatan->judul_kegiatan,
                     ]);
                 }
             }
@@ -97,7 +97,7 @@ class LemburService
         ?string $fotoBukti = null,
         ?string $catatan = null
     ): PresensiLembur {
-        if (! in_array($user->role, ['admin', 'kepala_sekolah', 'tutor'], true)) {
+        if (!in_array($user->role, ['admin', 'kepala_sekolah', 'tutor'], true)) {
             throw new DomainException('Peran akun Anda tidak diizinkan mengikuti presensi lembur/rapat.');
         }
 
@@ -122,7 +122,7 @@ class LemburService
             }
 
             // Jika agenda memiliki daftar undangan spesifik (sudah ada peserta terdaftar), pastikan user termasuk undangan
-            if (! $existing) {
+            if (!$existing) {
                 $hasSpecificInvitees = PresensiLembur::where('kegiatan_lembur_id', $kegiatan->id)
                     ->where('status_verifikasi', 'menunggu')
                     ->exists();
@@ -156,7 +156,7 @@ class LemburService
                 'jam_keluar' => $kegiatan->jam_selesai,
                 'nominal_honor_sesi' => $kegiatan->nominal_per_sesi,
                 'foto_bukti' => $fotoBukti,
-                'catatan_kegiatan' => $catatan ?: 'Hadir sesi rapat: '.$kegiatan->judul_kegiatan,
+                'catatan_kegiatan' => $catatan ?: 'Hadir sesi rapat: ' . $kegiatan->judul_kegiatan,
                 'status_verifikasi' => 'disetujui',
                 'verifikator_id' => $kegiatan->penyelenggara_id,
                 'diverifikasi_pada' => $nowWib,
@@ -201,7 +201,7 @@ class LemburService
         int $verifikatorId,
         ?string $catatan = null
     ): PresensiLembur {
-        if (! in_array($status, ['disetujui', 'ditolak'], true)) {
+        if (!in_array($status, ['disetujui', 'ditolak'], true)) {
             throw new DomainException('Status verifikasi tidak valid.');
         }
 

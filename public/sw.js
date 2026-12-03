@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pikat-presensi-v2.7';
+const CACHE_NAME = 'pikat-presensi-v2.9';
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/build/manifest.json'

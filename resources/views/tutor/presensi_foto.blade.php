@@ -126,41 +126,49 @@
             </div>
         @endif
 
-        {{-- ── RIWAYAT SESI SELESAI HARI INI ── --}}
+        {{-- ── RIWAYAT SESI SELESAI HARI INI (Smart Collapse) ── --}}
         @if ($completedSessions->count() > 0)
-            <div class="card mb-4">
-                <div class="cardTitle">
-                    <div class="cardTitleStart">
-                        <ion-icon name="time-outline"></ion-icon>
-                        <span>Riwayat Sesi Hari Ini</span>
+            <div class="presensiCollapse mb-4" data-presensi-collapse="history">
+                <button type="button" class="presensiCollapseToggle" aria-expanded="false" data-label-open="Lihat" data-label-close="Tutup">
+                    <div class="presensiCollapseLeft">
+                        <span class="presensiCollapseIcon success">
+                            <ion-icon name="checkmark-done-outline"></ion-icon>
+                        </span>
+                        <div class="presensiCollapseTexts">
+                            <div class="presensiCollapseTitle">Riwayat Sesi Selesai Hari Ini</div>
+                            <div class="presensiCollapseSub">{{ $completedSessions->count() }} sesi selesai tercatat hari ini</div>
+                        </div>
                     </div>
-                    <span
-                        class="badge bg-success-light text-success text-xs px-2.5 py-1 rounded-full font-bold">{{ $completedSessions->count() }}
-                        Sesi</span>
+                    <span class="presensiCollapseRight">
+                        <span class="presensiCollapseActionLabel">Lihat</span>
+                        <ion-icon name="chevron-down-outline" class="presensiCollapseChevron"></ion-icon>
+                    </span>
+                </button>
+                <div class="presensiCollapseBody" hidden>
+                    @foreach ($completedSessions as $sesi)
+                        @php
+                            $jm = substr((string) $sesi->jam_mulai, 0, 5);
+                            $js = substr((string) $sesi->jam_selesai, 0, 5);
+                            $completedMurid = $sesi->murid ?? $sesi->siswa;
+                            try {
+                                $mMulai = \Carbon\Carbon::parse($today . ' ' . $sesi->jam_mulai, 'Asia/Jakarta');
+                                $mSelesai = \Carbon\Carbon::parse($today . ' ' . $sesi->jam_selesai, 'Asia/Jakarta');
+                                $durMin = $mMulai->diffInMinutes($mSelesai);
+                                $durLabel = floor($durMin / 60) . ' jam ' . ($durMin % 60 > 0 ? ($durMin % 60) . ' menit' : '');
+                            } catch (\Throwable) {
+                                $durLabel = '-';
+                            }
+                        @endphp
+                        <div class="border-b-base py-2.5">
+                            <div class="text-sm font-bold text-dark">
+                                {{ $completedMurid->nama_murid ?? ($completedMurid->nama_siswa ?? 'Murid') }}
+                            </div>
+                            <div class="text-xs text-muted mt-1">
+                                Pukul {{ $jm }} - {{ $js }} ({{ $durLabel }})
+                            </div>
+                        </div>
+                    @endforeach
                 </div>
-                @foreach ($completedSessions as $sesi)
-                    @php
-                        $jm = substr((string) $sesi->jam_mulai, 0, 5);
-                        $js = substr((string) $sesi->jam_selesai, 0, 5);
-                        $completedMurid = $sesi->murid ?? $sesi->siswa;
-                        try {
-                            $mMulai = \Carbon\Carbon::parse($today . ' ' . $sesi->jam_mulai, 'Asia/Jakarta');
-                            $mSelesai = \Carbon\Carbon::parse($today . ' ' . $sesi->jam_selesai, 'Asia/Jakarta');
-                            $durMin = $mMulai->diffInMinutes($mSelesai);
-                            $durLabel = floor($durMin / 60) . ' jam ' . ($durMin % 60 > 0 ? ($durMin % 60) . ' menit' : '');
-                        } catch (\Throwable) {
-                            $durLabel = '-';
-                        }
-                    @endphp
-                    <div class="border-b-base py-3">
-                        <div class="text-sm font-bold text-dark">
-                            {{ $completedMurid->nama_murid ?? ($completedMurid->nama_siswa ?? 'Murid') }}
-                        </div>
-                        <div class="text-xs text-muted mt-1">
-                            Pukul {{ $jm }} - {{ $js }} ({{ $durLabel }})
-                        </div>
-                    </div>
-                @endforeach
             </div>
         @endif
 
@@ -254,43 +262,53 @@
                     <input type="hidden" name="lokasi_akurasi" id="lokasi_akurasi" value="">
                     <input type="hidden" name="is_mock_location" id="is_mock_location" value="0">
 
-                    <div class="card mb-4">
-                        <div class="cardTitle">
-                            <div class="cardTitleStart">
-                                <ion-icon name="location-outline"></ion-icon>
-                                <span>Lokasi Presensi Pulang</span>
-                            </div>
-                        </div>
-                        <div id="mapBox" class="mapBox pos-relative">
-                            <div class="mapPlaceholder" id="mapPlaceholder">Menyiapkan peta lokasi...</div>
-                            <div id="leafletMap" class="map-camera-box d-none"></div>
-                        </div>
-                        <div id="geofenceBadge" class="geofence-feedback-badge d-none"></div>
-
-                        {{-- Proximity Radar Card --}}
-                        <div id="proximityRadarCard" class="proximityRadarCard d-none">
-                            <div class="radarHeader">
-                                <div class="radarStatusDot" id="radarStatusDot"></div>
-                                <div class="radarInfo">
-                                    <div class="radarTitle" id="radarTitle">Mencari lokasi Anda...</div>
-                                    <div class="radarSub" id="radarSub">Menghubungkan ke penunjuk lokasi...</div>
+                    <div class="presensiCollapse mb-4" data-presensi-collapse="location">
+                        <button type="button" class="presensiCollapseToggle" aria-expanded="false" data-label-open="Lihat Peta" data-label-close="Tutup Peta">
+                            <div class="presensiCollapseLeft">
+                                <span class="presensiCollapseIcon">
+                                    <ion-icon name="location-outline"></ion-icon>
+                                </span>
+                                <div class="presensiCollapseTexts">
+                                    <div class="presensiCollapseTitle">Lokasi Presensi Pulang</div>
+                                    <div class="presensiCollapseSub" data-loc-summary>Mendeteksi titik GPS Anda...</div>
                                 </div>
                             </div>
-                            <div class="radarActions">
-                                <a id="btnPetunjukArah" href="#" target="_blank" class="btnNavMaps d-none">
-                                    <ion-icon name="navigate-outline"></ion-icon> <span>Petunjuk Arah</span>
-                                </a>
-                                <button type="button" id="btnToggleLiveGps" class="btnLiveGpsActive" onclick="toggleLiveTracking()">
-                                    <!-- <span class="liveDot" id="liveGpsDot"></span>  -->
-                                    <span id="liveGpsLabel">Pantau Lokasi: Aktif</span>
+                            <span class="presensiCollapseRight">
+                                <span class="presensiCollapseActionLabel">Lihat Peta</span>
+                                <ion-icon name="chevron-down-outline" class="presensiCollapseChevron"></ion-icon>
+                            </span>
+                        </button>
+                        <div class="presensiCollapseBody" hidden>
+                            <div id="mapBox" class="mapBox pos-relative">
+                                <div class="mapPlaceholder" id="mapPlaceholder">Menyiapkan peta lokasi...</div>
+                                <div id="leafletMap" class="map-camera-box d-none"></div>
+                            </div>
+                            <div id="geofenceBadge" class="geofence-feedback-badge d-none"></div>
+
+                            {{-- Proximity Radar Card --}}
+                            <div id="proximityRadarCard" class="proximityRadarCard d-none">
+                                <div class="radarHeader">
+                                    <div class="radarStatusDot" id="radarStatusDot"></div>
+                                    <div class="radarInfo">
+                                        <div class="radarTitle" id="radarTitle">Mencari lokasi Anda...</div>
+                                        <div class="radarSub" id="radarSub">Menghubungkan ke penunjuk lokasi...</div>
+                                    </div>
+                                </div>
+                                <div class="radarActions">
+                                    <a id="btnPetunjukArah" href="#" target="_blank" class="btnNavMaps d-none">
+                                        <ion-icon name="navigate-outline"></ion-icon> <span>Petunjuk Arah</span>
+                                    </a>
+                                    <button type="button" id="btnToggleLiveGps" class="btnLiveGpsActive" onclick="toggleLiveTracking()">
+                                        <span id="liveGpsLabel">Pantau Lokasi: Aktif</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mapToolbar">
+                                <button type="button" class="btnRefreshLocation" onclick="refreshLocation(true)">
+                                    <ion-icon name="locate-outline"></ion-icon> <span>Perbarui Lokasi</span>
                                 </button>
                             </div>
-                        </div>
-
-                        <div class="mapToolbar">
-                            <button type="button" class="btnRefreshLocation" onclick="refreshLocation(true)">
-                                <ion-icon name="locate-outline"></ion-icon> <span>Perbarui Lokasi</span>
-                            </button>
                         </div>
                     </div>
 
@@ -524,74 +542,106 @@
                             class="input w-full rounded-xl p-3 text-md text-dark bg-card-alt border-primary">
                     </div>
 
-                    {{-- 3. Pilihan Kategori / Jenis Layanan SK (Dinamis) --}}
-                    <div class="mb-4">
-                        <label class="d-block text-sm font-bold text-dark mb-2">
-                            Kategori / Jenis Layanan SK
-                        </label>
-                        @php
-                            $preselectedKategoriId = old('kategori_tutorial_id', $selectedJadwalSesi?->kategori_tutorial_id ?? '');
-                        @endphp
-                        <select name="kategori_tutorial_id" id="selectKategoriTutorial" onchange="handleKategoriTutorialChange()"
-                            data-searchable="true" class="searchable-select select w-full">
-                            <option value="" data-flat="0">Otomatis Sesuai Tempat, Durasi &amp; Rombel</option>
-                            @foreach($kategoriTutorials ?? [] as $kat)
-                                <option value="{{ $kat->id }}"
-                                    data-durasi="{{ $kat->durasi_jam }}"
-                                    data-flat="{{ $kat->is_flat_pertemuan ? '1' : '0' }}"
-                                    data-nominal="{{ $kat->formatted_nominal_honor }}"
-                                    data-layanan="{{ $kat->jenis_layanan_label }}"
-                                    {{ (string) $preselectedKategoriId === (string) $kat->id ? 'selected' : '' }}>
-                                    {{ $kat->label_lengkap }}
-                                </option>
-                            @endforeach
-                        </select>
-                        <div class="text-xs text-muted mt-1.5">
-                            Pilih kategori khusus jika sesi ini menggunakan layanan dengan ketentuan tarif tertentu (misal Flat per Pertemuan).
+                    {{-- 3. Pengaturan Sesi Lanjutan (Smart Collapse: Kategori SK, Durasi, Gabungan) --}}
+                    <div class="presensiCollapse is-nested mb-4" data-presensi-collapse="advanced">
+                        <button type="button" class="presensiCollapseToggle" aria-expanded="false" data-label-open="Ubah" data-label-close="Tutup">
+                            <div class="presensiCollapseLeft">
+                                <span class="presensiCollapseIcon amber">
+                                    <ion-icon name="sliders-outline"></ion-icon>
+                                </span>
+                                <div class="presensiCollapseTexts">
+                                    <div class="presensiCollapseTitle">Pengaturan Sesi Lanjutan</div>
+                                    <div class="presensiCollapseSub" id="advancedSesiSummary">Otomatis • 2 Jam</div>
+                                </div>
+                            </div>
+                            <span class="presensiCollapseRight">
+                                <span class="presensiCollapseActionLabel">Ubah</span>
+                                <ion-icon name="chevron-down-outline" class="presensiCollapseChevron"></ion-icon>
+                            </span>
+                        </button>
+                        <div class="presensiCollapseBody" hidden>
+                            {{-- Pilihan Kategori / Jenis Layanan SK (Dinamis) --}}
+                            <div class="mb-4">
+                                <label class="d-block text-sm font-bold text-dark mb-2">
+                                    Kategori / Jenis Layanan SK
+                                </label>
+                                @php
+                                    $preselectedKategoriId = old('kategori_tutorial_id', $selectedJadwalSesi?->kategori_tutorial_id ?? '');
+                                @endphp
+                                <select name="kategori_tutorial_id" id="selectKategoriTutorial" onchange="handleKategoriTutorialChange()"
+                                    data-searchable="true" class="searchable-select select w-full">
+                                    <option value="" data-flat="0">Otomatis Sesuai Tempat, Durasi &amp; Rombel</option>
+                                    @foreach($kategoriTutorials ?? [] as $kat)
+                                        <option value="{{ $kat->id }}"
+                                            data-durasi="{{ $kat->durasi_jam }}"
+                                            data-flat="{{ $kat->is_flat_pertemuan ? '1' : '0' }}"
+                                            data-nominal="{{ $kat->formatted_nominal_honor }}"
+                                            data-layanan="{{ $kat->jenis_layanan_label }}"
+                                            {{ (string) $preselectedKategoriId === (string) $kat->id ? 'selected' : '' }}>
+                                            {{ $kat->label_lengkap }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <div class="text-xs text-muted mt-1.5">
+                                    Pilih kategori khusus jika sesi ini menggunakan layanan dengan ketentuan tarif tertentu (misal Flat per Pertemuan).
+                                </div>
+                            </div>
+
+                            {{-- Durasi Sesi Pertemuan --}}
+                            <div class="mb-4">
+                                <div class="flex-between flex-wrap gap-2 mb-2">
+                                    <label class="text-sm font-bold text-dark">
+                                        Lama Pertemuan <span class="text-danger">*</span>
+                                    </label>
+                                    <span id="labelKategoriLayanan"
+                                        class="text-xs font-bold text-primary rounded-sm badge-tutorial-pill">Tutorial Komunitas</span>
+                                </div>
+                                <select name="durasi_pilihan" id="selectDurasi"
+                                    data-searchable="true" class="searchable-select select w-full">
+                                    <option value="2.0">2 Jam Pertemuan (Standar)</option>
+                                    <option value="3.0">3 Jam Pertemuan (Panjang)</option>
+                                </select>
+                            </div>
+
+                            {{-- Checkbox Gabungan Komunitas --}}
+                            <div id="boxGabungan" class="border-base rounded-xl p-3.5 bg-card">
+                                <div class="flex-between flex-wrap gap-2">
+                                    <label class="d-flex items-center gap-2 text-sm font-bold cursor-pointer text-dark m-0 min-w-0 flex-1">
+                                        <input type="checkbox" name="is_gabungan" id="inputIsGabungan" value="1" {{ old('is_gabungan') ? 'checked' : '' }} onchange="updateSelectedSiswaCount()" class="checkbox-custom flex-shrink-0">
+                                        <span>Sesi Gabungan Beberapa Kelas</span>
+                                    </label>
+                                    <span id="badgeAutoGabungan"
+                                        class="d-none text-xs font-bold rounded-sm badge-auto-gabungan flex-shrink-0">Otomatis</span>
+                                </div>
+                                <div class="text-xs text-muted mt-2 line-height-base">
+                                    Centang pilihan ini jika sesi Anda menggabungkan murid dari kelas yang berbeda dalam satu jenjang
+                                    paket yang sama.
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    {{-- 4. Durasi Sesi Pertemuan --}}
-                    <div class="mb-4">
-                        <div class="flex-between flex-wrap gap-2 mb-2">
-                            <label class="text-sm font-bold text-dark">
-                                Lama Pertemuan <span class="text-danger">*</span>
-                            </label>
-                            <span id="labelKategoriLayanan"
-                                class="text-xs font-bold text-primary rounded-sm badge-tutorial-pill">Tutorial Komunitas</span>
-                        </div>
-                        <select name="durasi_pilihan" id="selectDurasi"
-                            data-searchable="true" class="searchable-select select w-full">
-                            <option value="2.0">2 Jam Pertemuan (Standar)</option>
-                            <option value="3.0">3 Jam Pertemuan (Panjang)</option>
-                        </select>
-                    </div>
+                    {{-- 5. Searchable Pemilihan Siswa (Smart Collapse) --}}
+                    <div class="presensiCollapse is-nested" data-presensi-collapse="students" id="wrapperSiswaDropdown">
+                        <button type="button" class="presensiCollapseToggle" aria-expanded="false" data-label-open="Pilih Murid" data-label-close="Sembunyikan">
+                            <div class="presensiCollapseLeft">
+                                <span class="presensiCollapseIcon">
+                                    <ion-icon name="people-outline"></ion-icon>
+                                </span>
+                                <div class="presensiCollapseTexts">
+                                    <div class="presensiCollapseTitle">
+                                        Pilih Murid yang Diajar <span class="text-danger">*</span>
+                                    </div>
+                                    <div class="presensiCollapseSub" id="selectedSiswaSummary">Belum ada murid dipilih</div>
+                                </div>
+                            </div>
+                            <span class="presensiCollapseRight">
+                                <span class="presensiCollapseActionLabel">Pilih Murid</span>
+                                <ion-icon name="chevron-down-outline" class="presensiCollapseChevron"></ion-icon>
+                            </span>
+                        </button>
 
-                    {{-- 4. Checkbox Gabungan Komunitas --}}
-                    <div id="boxGabungan" class="mb-4 border-base rounded-xl p-3.5 bg-card-alt">
-                        <div class="flex-between flex-wrap gap-2">
-                            <label class="d-flex items-center gap-2 text-sm font-bold cursor-pointer text-dark m-0 min-w-0 flex-1">
-                                <input type="checkbox" name="is_gabungan" id="inputIsGabungan" value="1" {{ old('is_gabungan') ? 'checked' : '' }} onchange="updateSelectedSiswaCount()" class="checkbox-custom flex-shrink-0">
-                                <span>Sesi Gabungan Beberapa Kelas</span>
-                            </label>
-                            <span id="badgeAutoGabungan"
-                                class="d-none text-xs font-bold rounded-sm badge-auto-gabungan flex-shrink-0">Otomatis</span>
-                        </div>
-                        <div class="text-xs text-muted mt-2 line-height-base">
-                            Centang pilihan ini jika sesi Anda menggabungkan murid dari kelas yang berbeda dalam satu jenjang
-                            paket yang sama.
-                        </div>
-                    </div>
-
-                    {{-- 5. Searchable Dropdown Pemilihan Siswa --}}
-                    <div class="pos-relative" id="wrapperSiswaDropdown">
-                        <div class="flex-between mb-2">
-                            <label class="text-sm font-bold text-dark">
-                                Pilih Murid yang Diajar <span class="text-danger">*</span>
-                            </label>
-                        </div>
-
-                        <div class="border-base rounded-xl p-3.5 bg-card-alt">
+                        <div class="presensiCollapseBody" hidden>
                             {{-- Search Input Bar --}}
                             <div class="pos-relative d-flex items-center mb-3">
                                 <input type="text" id="inputSearchSiswa" placeholder="Ketik nama murid..."
@@ -702,74 +752,84 @@
                     </div>
                 </div>
 
-                {{-- ── CARD 2: LOKASI PRESENSI ── --}}
-                <div class="card mb-4">
-                    <div class="cardTitle">
-                        <div class="cardTitleStart">
-                            <ion-icon name="location-outline"></ion-icon>
-                            <span>Lokasi Presensi Masuk</span>
-                        </div>
-                    </div>
-
-                    {{-- Dropdown Pemilihan Titik Lokasi Absen --}}
-                    <div class="mb-3" id="boxPilihLokasi">
-                        <label class="d-block text-sm font-semibold text-muted mb-2">
-                            Pilih Titik Lokasi Presensi <span class="text-danger">*</span>
-                        </label>
-                        @php
-                            $preselectedLokasiId = old('lokasi_presensi_id', $targetLokasi?->id ?? ($activeLokasi?->id ?? null));
-                        @endphp
-                        <select name="lokasi_presensi_id" id="selectLokasiPresensi" onchange="handleLokasiPresensiChange()"
-                            data-searchable="true" class="searchable-select select w-full">
-                            @forelse($lokasiPresensis as $lok)
-                                <option value="{{ $lok->id }}" data-lat="{{ $lok->latitude }}" data-lng="{{ $lok->longitude }}"
-                                    data-radius="{{ $lok->radius_meter }}" data-nama="{{ $lok->nama_lokasi }}"
-                                    data-alamat="{{ $lok->alamat ?? '' }}" {{ ($preselectedLokasiId ? $preselectedLokasiId == $lok->id : $loop->first) ? 'selected' : '' }}>
-                                    {{ $lok->nama_lokasi }} (Area: {{ $lok->radius_meter }} meter)
-                                </option>
-                            @empty
-                                <option value="" data-lat="{{ config('lokasi.sekolah_lat', -7.8011945) }}"
-                                    data-lng="{{ config('lokasi.sekolah_lng', 110.364917) }}"
-                                    data-radius="{{ config('lokasi.radius_meter', 100) }}"
-                                    data-nama="{{ config('lokasi.sekolah_nama', 'PKBM Pikat') }}"
-                                    data-alamat="Gedung Pusat PKBM Pikat">
-                                    Gedung Pusat PKBM Pikat
-                                </option>
-                            @endforelse
-                        </select>
-                        <div id="lokasiPresensiAlamat" class="text-xs text-muted mt-2 font-medium"></div>
-                    </div>
-
-                    <div id="mapBox" class="mapBox pos-relative">
-                        <div class="mapPlaceholder" id="mapPlaceholder">Menyiapkan peta lokasi...</div>
-                        <div id="leafletMap" class="map-camera-box d-none"></div>
-                    </div>
-                    <div id="geofenceBadge" class="geofence-feedback-badge d-none"></div>
-
-                    {{-- Proximity Radar Card --}}
-                    <div id="proximityRadarCard" class="proximityRadarCard d-none">
-                        <div class="radarHeader">
-                            <div class="radarStatusDot" id="radarStatusDot"></div>
-                            <div class="radarInfo">
-                                <div class="radarTitle" id="radarTitle">Mencari lokasi Anda...</div>
-                                <div class="radarSub" id="radarSub">Menghubungkan ke penunjuk lokasi...</div>
+                {{-- ── CARD 2: LOKASI PRESENSI (Smart Collapse) ── --}}
+                <div class="presensiCollapse mb-4" data-presensi-collapse="location">
+                    <button type="button" class="presensiCollapseToggle" aria-expanded="false" data-label-open="Peta & Lokasi" data-label-close="Tutup Peta">
+                        <div class="presensiCollapseLeft">
+                            <span class="presensiCollapseIcon">
+                                <ion-icon name="location-outline"></ion-icon>
+                            </span>
+                            <div class="presensiCollapseTexts">
+                                <div class="presensiCollapseTitle">Lokasi Presensi Masuk</div>
+                                <div class="presensiCollapseSub" data-loc-summary>Mendeteksi titik GPS Anda...</div>
                             </div>
                         </div>
-                        <div class="radarActions">
-                            <a id="btnPetunjukArah" href="#" target="_blank" class="btnNavMaps d-none">
-                                <ion-icon name="navigate-outline"></ion-icon> <span>Petunjuk Arah</span>
-                            </a>
-                            <button type="button" id="btnToggleLiveGps" class="btnLiveGpsActive" onclick="toggleLiveTracking()">
-                                <!-- <span class="liveDot" id="liveGpsDot"></span>  -->
-                                <span id="liveGpsLabel">Pantau Lokasi: Aktif</span>
+                        <span class="presensiCollapseRight">
+                            <span class="presensiCollapseActionLabel">Peta &amp; Lokasi</span>
+                            <ion-icon name="chevron-down-outline" class="presensiCollapseChevron"></ion-icon>
+                        </span>
+                    </button>
+
+                    <div class="presensiCollapseBody" hidden>
+                        {{-- Dropdown Pemilihan Titik Lokasi Absen --}}
+                        <div class="mb-3" id="boxPilihLokasi">
+                            <label class="d-block text-sm font-semibold text-muted mb-2">
+                                Pilih Titik Lokasi Presensi <span class="text-danger">*</span>
+                            </label>
+                            @php
+                                $preselectedLokasiId = old('lokasi_presensi_id', $targetLokasi?->id ?? ($activeLokasi?->id ?? null));
+                            @endphp
+                            <select name="lokasi_presensi_id" id="selectLokasiPresensi" onchange="handleLokasiPresensiChange()"
+                                data-searchable="true" class="searchable-select select w-full">
+                                @forelse($lokasiPresensis as $lok)
+                                    <option value="{{ $lok->id }}" data-lat="{{ $lok->latitude }}" data-lng="{{ $lok->longitude }}"
+                                        data-radius="{{ $lok->radius_meter }}" data-nama="{{ $lok->nama_lokasi }}"
+                                        data-alamat="{{ $lok->alamat ?? '' }}" {{ ($preselectedLokasiId ? $preselectedLokasiId == $lok->id : $loop->first) ? 'selected' : '' }}>
+                                        {{ $lok->nama_lokasi }} (Area: {{ $lok->radius_meter }} meter)
+                                    </option>
+                                @empty
+                                    <option value="" data-lat="{{ config('lokasi.sekolah_lat', -7.8011945) }}"
+                                        data-lng="{{ config('lokasi.sekolah_lng', 110.364917) }}"
+                                        data-radius="{{ config('lokasi.radius_meter', 100) }}"
+                                        data-nama="{{ config('lokasi.sekolah_nama', 'PKBM Pikat') }}"
+                                        data-alamat="Gedung Pusat PKBM Pikat">
+                                        Gedung Pusat PKBM Pikat
+                                    </option>
+                                @endforelse
+                            </select>
+                            <div id="lokasiPresensiAlamat" class="text-xs text-muted mt-2 font-medium"></div>
+                        </div>
+
+                        <div id="mapBox" class="mapBox pos-relative">
+                            <div class="mapPlaceholder" id="mapPlaceholder">Menyiapkan peta lokasi...</div>
+                            <div id="leafletMap" class="map-camera-box d-none"></div>
+                        </div>
+                        <div id="geofenceBadge" class="geofence-feedback-badge d-none"></div>
+
+                        {{-- Proximity Radar Card --}}
+                        <div id="proximityRadarCard" class="proximityRadarCard d-none">
+                            <div class="radarHeader">
+                                <div class="radarStatusDot" id="radarStatusDot"></div>
+                                <div class="radarInfo">
+                                    <div class="radarTitle" id="radarTitle">Mencari lokasi Anda...</div>
+                                    <div class="radarSub" id="radarSub">Menghubungkan ke penunjuk lokasi...</div>
+                                </div>
+                            </div>
+                            <div class="radarActions">
+                                <a id="btnPetunjukArah" href="#" target="_blank" class="btnNavMaps d-none">
+                                    <ion-icon name="navigate-outline"></ion-icon> <span>Petunjuk Arah</span>
+                                </a>
+                                <button type="button" id="btnToggleLiveGps" class="btnLiveGpsActive" onclick="toggleLiveTracking()">
+                                    <span id="liveGpsLabel">Pantau Lokasi: Aktif</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mapToolbar">
+                            <button type="button" class="btnRefreshLocation" onclick="refreshLocation(true)">
+                                <ion-icon name="locate-outline"></ion-icon> <span>Perbarui Lokasi</span>
                             </button>
                         </div>
-                    </div>
-
-                    <div class="mapToolbar">
-                        <button type="button" class="btnRefreshLocation" onclick="refreshLocation(true)">
-                            <ion-icon name="locate-outline"></ion-icon> <span>Perbarui Lokasi</span>
-                        </button>
                     </div>
                 </div>
 
