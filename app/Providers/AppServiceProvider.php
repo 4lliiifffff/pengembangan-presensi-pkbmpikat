@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Models\Kelas;
+use App\Support\Branding;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -49,6 +51,18 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultSimpleView('vendor.pagination.custom');
         Carbon::setLocale(config('app.locale', 'id'));
         date_default_timezone_set(config('app.timezone', 'Asia/Jakarta'));
+
+        View::composer('*', function ($view) {
+            $view->with([
+                'brandName' => Branding::name(),
+                'brandShortName' => Branding::shortName(),
+                'brandCity' => Branding::city(),
+                'brandAddress' => Branding::address(),
+                'brandFaviconUrl' => Branding::faviconUrl(),
+                'brandFaviconType' => Branding::faviconMimeType(),
+                'brandLogoUrl' => Branding::logoUrl(),
+            ]);
+        });
 
         RateLimiter::for('push-test', function (Request $request) {
             $key = 'push-test|'.($request->user()?->id ?: $request->ip());

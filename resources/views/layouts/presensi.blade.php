@@ -10,8 +10,8 @@
     <meta name="theme-color" content="#0B5ED7">
     <title >@yield('title', 'Smart Presensi')</title>
     <link rel="manifest" href="/manifest.json" />
-    <link rel="icon" type="image/jpeg" href="{{ asset('assets/img/Logo.jpeg') }}" />
-    <link rel="apple-touch-icon" href="{{ asset('assets/img/Logo.jpeg') }}" />
+    <link rel="icon" type="{{ $brandFaviconType ?? 'image/jpeg' }}" href="{{ $brandFaviconUrl ?? asset('assets/img/Logo.jpeg') }}" />
+    <link rel="apple-touch-icon" href="{{ $brandFaviconUrl ?? asset('assets/img/Logo.jpeg') }}" />
 
     <script >
         const savedTheme = localStorage.getItem('theme') || 'light';

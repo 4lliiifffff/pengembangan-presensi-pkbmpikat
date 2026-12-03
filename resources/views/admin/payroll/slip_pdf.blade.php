@@ -118,7 +118,7 @@
     <div class="header">
         <h2>PKBM PIKAT</h2>
         <p>Pusat Kegiatan Belajar Masyarakat Pikat • Sistem Presensi &amp; Payroll Digital</p>
-        <p>Alamat: Bandung, Jawa Barat • Sistem Informasi Manajemen Presensi Terpadu</p>
+        <p>Alamat: {{ $brandAddress ?? 'Bandung, Jawa Barat' }} • Sistem Informasi Manajemen Presensi Terpadu</p>
     </div>
 
     <div class="title">SLIP GAJI & HONORARIUM TUTOR</div>
@@ -244,7 +244,7 @@
                 <strong>({{ $tutor->nama_lengkap }})</strong>
             </td>
             <td>
-                Bandung, {{ $tanggalCetak->translatedFormat('d F Y') }}<br>
+                {{ $brandCity ?? 'Bandung' }}, {{ $tanggalCetak->translatedFormat('d F Y') }}<br>
                 Kepala Sekolah PKBM Pikat,
                 <div class="signature-space"></div>
                 <strong>( Kepala Sekolah )</strong>

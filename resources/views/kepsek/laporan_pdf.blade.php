@@ -233,7 +233,7 @@
 <body>
     {{-- Header --}}
     <div class="header">
-        <div class="header-badge">PKBM Pintar Berbakat Bandung</div>
+        <div class="header-badge">{{ ($brandName ?? 'PKBM Pintar Berbakat') . ' ' . ($brandCity ?? 'Bandung') }}</div>
         @if(($tab ?? 'rekap') === 'harian')
             <h1>Laporan Presensi Hari Operasional</h1>
             <p>Hari Operasional: {{ $harianData['tanggalLabel'] ?? '' }}</p>

@@ -593,7 +593,7 @@
                 <div class="text-muted">{{ auth()->user()->nik ? 'NIK/NIP: ' . auth()->user()->nik : 'Petugas Administrator' }}</div>
             </td>
             <td class="text-right" style="padding-right: 20px;">
-                <div>Bandung, {{ $tanggalCetak->translatedFormat('d F Y') }}</div>
+                <div>{{ $brandCity ?? 'Bandung' }}, {{ $tanggalCetak->translatedFormat('d F Y') }}</div>
                 <div class="font-bold">Kepala Sekolah PKBM Pikat</div>
                 <div class="sign-space"></div>
                 <div class="font-bold">{{ \App\Models\KepalaSekolah::first()?->nama_lengkap ?? (\App\Models\User::where('role', 'kepala_sekolah')->first()?->nama_lengkap ?? 'Kepala Sekolah PKBM Pikat') }}</div>

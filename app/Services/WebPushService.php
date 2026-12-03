@@ -7,6 +7,7 @@ use App\Models\PushSubscription;
 use App\Models\Siswa;
 use App\Models\Tutor;
 use App\Models\User;
+use App\Support\Branding;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ClientException;
 use Illuminate\Support\Collection;
@@ -333,8 +334,8 @@ class WebPushService
         $data = [
             'title' => $payload['title'] ?? 'Presensi PKBM Pikat',
             'body' => $payload['body'] ?? 'Anda memiliki notifikasi baru.',
-            'icon' => $payload['icon'] ?? '/assets/img/Logo.jpeg',
-            'badge' => $payload['badge'] ?? '/assets/img/Logo.jpeg',
+            'icon' => $payload['icon'] ?? Branding::logoUrl(),
+            'badge' => $payload['badge'] ?? Branding::logoUrl(),
             'url' => $payload['url'] ?? route('tutor.dashboard'),
             'data' => $payload['data'] ?? [],
         ];

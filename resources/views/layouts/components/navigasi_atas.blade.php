@@ -44,32 +44,40 @@
                             <ion-icon name="flash-outline"></ion-icon>
                             <span>Ganti Role Pengujian</span>
                         </div>
+                        @php
+                            $qsdNames = [
+                                'admin' => \App\Models\User::where('role', 'admin')->orderBy('id')->value('nama_lengkap') ?? 'Administrator',
+                                'kepala_sekolah' => \App\Models\User::where('role', 'kepala_sekolah')->orderBy('id')->value('nama_lengkap') ?? 'Kepala Sekolah',
+                                'tutor' => \App\Models\User::where('role', 'tutor')->orderBy('id')->value('nama_lengkap') ?? 'Tutor',
+                                'magang' => \App\Models\User::where('role', 'magang')->orderBy('id')->value('nama_lengkap') ?? 'Peserta Magang',
+                            ];
+                        @endphp
                         <a href="{{ route('login.quick.get', ['role' => 'admin']) }}" class="qsd-item {{ auth()->check() && auth()->user()->role === 'admin' ? 'active' : '' }}">
                             <span class="qsd-badge admin"><ion-icon name="shield-checkmark-outline"></ion-icon></span>
                             <span class="qsd-meta">
                                 <span class="qsd-role">Admin</span>
-                                <span class="qsd-name">Natasya Dwi Putri</span>
+                                <span class="qsd-name">{{ $qsdNames['admin'] }}</span>
                             </span>
                         </a>
                         <a href="{{ route('login.quick.get', ['role' => 'kepala_sekolah']) }}" class="qsd-item {{ auth()->check() && auth()->user()->role === 'kepala_sekolah' ? 'active' : '' }}">
                             <span class="qsd-badge kepsek"><ion-icon name="ribbon-outline"></ion-icon></span>
                             <span class="qsd-meta">
                                 <span class="qsd-role">Kepsek</span>
-                                <span class="qsd-name">Dara Agstiana, M.Pd.</span>
+                                <span class="qsd-name">{{ $qsdNames['kepala_sekolah'] }}</span>
                             </span>
                         </a>
                         <a href="{{ route('login.quick.get', ['role' => 'tutor']) }}" class="qsd-item {{ auth()->check() && auth()->user()->role === 'tutor' ? 'active' : '' }}">
                             <span class="qsd-badge tutor"><ion-icon name="school-outline"></ion-icon></span>
                             <span class="qsd-meta">
                                 <span class="qsd-role">Tutor</span>
-                                <span class="qsd-name">Sendi Lestari, S.Pd.</span>
+                                <span class="qsd-name">{{ $qsdNames['tutor'] }}</span>
                             </span>
                         </a>
                         <a href="{{ route('login.quick.get', ['role' => 'magang']) }}" class="qsd-item {{ auth()->check() && auth()->user()->role === 'magang' ? 'active' : '' }}">
                             <span class="qsd-badge magang"><ion-icon name="id-card-outline"></ion-icon></span>
                             <span class="qsd-meta">
                                 <span class="qsd-role">Magang</span>
-                                <span class="qsd-name">Muhamad Alif Nur Rohman</span>
+                                <span class="qsd-name">{{ $qsdNames['magang'] }}</span>
                             </span>
                         </a>
                         <a href="{{ route('login.quick.get', ['role' => 'murid']) }}" class="qsd-item {{ auth()->check() && in_array(auth()->user()->role, ['murid', 'siswa']) ? 'active' : '' }}">

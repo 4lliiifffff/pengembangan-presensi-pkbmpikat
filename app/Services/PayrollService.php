@@ -419,7 +419,7 @@ class PayrollService
             ->get();
 
         $totalHariHadir = $kehadiranRows->count();
-        $tarifHarian = (float) ($user->honor_harian ?: 25000.0);
+        $tarifHarian = $user->honor_harian !== null ? (float) $user->honor_harian : 25000.0;
         $subtotalKehadiran = $totalHariHadir * $tarifHarian;
 
         // 2. Ambil sesi lembur & rapat yang disetujui
@@ -496,7 +496,7 @@ class PayrollService
 
         $itemHarian = $items->firstWhere('jenis_item', 'kehadiran_harian');
         $totalHariHadir = $itemHarian ? (int) $itemHarian->jumlah_sesi : 0;
-        $tarifHarian = $itemHarian ? (float) $itemHarian->tarif : (float) ($user->honor_harian ?: 25000.0);
+        $tarifHarian = $itemHarian ? (float) $itemHarian->tarif : ($user->honor_harian !== null ? (float) $user->honor_harian : 25000.0);
         $subtotalKehadiran = $itemHarian ? (float) $itemHarian->nominal : 0.0;
 
         $lemburItems = [];

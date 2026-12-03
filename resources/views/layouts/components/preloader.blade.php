@@ -3,7 +3,7 @@
     <div class="preloader-content">
         {{-- Brand Logo & Title --}}
         <div class="preloader-brand">
-            <img src="{{ $logo ?? asset('assets/img/Logo.jpeg') }}" alt="{{ $title ?? 'PKBM Pikat' }}" class="preloader-logo" />
+            <img src="{{ $logo ?? ($brandLogoUrl ?? asset('assets/img/Logo.jpeg')) }}" alt="{{ $title ?? ($brandShortName ?? 'PKBM Pikat') }}" class="preloader-logo" />
             <div class="preloader-text-group">
                 <span class="preloader-title">{{ $title ?? 'PKBM PIKAT' }}</span>
                 <span class="preloader-subtitle">{{ $subtitle ?? 'Presensi & Akademik' }}</span>

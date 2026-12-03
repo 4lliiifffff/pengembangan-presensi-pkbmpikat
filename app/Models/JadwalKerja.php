@@ -105,7 +105,7 @@ class JadwalKerja extends Model
             return '-';
         }
 
-        $earliest = PengaturanPresensi::current()?->earliest_minutes ?? $this->earliest_minutes ?? 30;
+        $earliest = $this->earliest_minutes ?? PengaturanPresensi::current()?->earliest_minutes ?? 30;
 
         return Carbon::parse('2000-01-01 '.$this->jam_masuk)
             ->subMinutes((int) $earliest)
@@ -121,7 +121,7 @@ class JadwalKerja extends Model
             return '-';
         }
 
-        $tolerance = PengaturanPresensi::current()?->tolerance_minutes ?? $this->tolerance_minutes ?? 30;
+        $tolerance = $this->tolerance_minutes ?? PengaturanPresensi::current()?->tolerance_minutes ?? 30;
 
         return Carbon::parse('2000-01-01 '.$this->jam_masuk)
             ->addMinutes((int) $tolerance)

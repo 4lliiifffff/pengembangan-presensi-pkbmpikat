@@ -1836,15 +1836,17 @@
                     if (inputGabungan) inputGabungan.checked = true;
                     if (badgeAuto) badgeAuto.style.display = 'inline-block';
 
+                    var tarifGabunganPerRombel = {{ (int) (\App\Models\KategoriTutorial::where('is_gabungan', true)->where('is_aktif', true)->value('nominal_honor') ?? 50000) }};
+                    var tarifGabunganStr = 'Rp ' + tarifGabunganPerRombel.toLocaleString('id-ID');
                     var kelasListStr = Object.values(kelasMap).join(' & ');
-                    var totalGabunganNum = uniqueKelas.length * 50000;
+                    var totalGabunganNum = uniqueKelas.length * tarifGabunganPerRombel;
                     var totalGabunganStr = 'Rp ' + totalGabunganNum.toLocaleString('id-ID');
                     if (rombelBadge) {
                         rombelBadge.style.display = 'block';
                         rombelBadge.style.background = '#eef2ff';
                         rombelBadge.style.borderColor = '#c7d2fe';
                         rombelBadge.style.color = '#3730a3';
-                        rombelBadge.innerHTML = '<span class="font-extrabold">Terdeteksi Sesi Gabungan (' + uniqueKelas.length + ' Rombel):</span> ' + kelasListStr + '<div class="text-xs font-semibold text-indigo mt-1">Honor otomatis dihitung Rp 50.000,- / rombel (' + uniqueKelas.length + ' rombel = ' + totalGabunganStr + ',-) sesuai SK PKBM.</div>';
+                        rombelBadge.innerHTML = '<span class="font-extrabold">Terdeteksi Sesi Gabungan (' + uniqueKelas.length + ' Rombel):</span> ' + kelasListStr + '<div class="text-xs font-semibold text-indigo mt-1">Honor otomatis dihitung ' + tarifGabunganStr + ',- / rombel (' + uniqueKelas.length + ' rombel = ' + totalGabunganStr + ',-) sesuai SK PKBM.</div>';
                     }
                 } else {
                     // Single-Rombel (Sama Kelas, Paket Sama) -> Tutorial Komunitas Reguler

@@ -2,17 +2,22 @@
 
 namespace Tests\Feature;
 
+use App\Models\JadwalKerja;
 use App\Models\JadwalSesi;
 use App\Models\JenjangPaket;
 use App\Models\Kelas;
 use App\Models\Magang;
 use App\Models\PengajuanIzinSakit;
 use App\Models\PengajuanLupaLapor;
+use App\Models\PengaturanPresensi;
 use App\Models\Presensi;
+use App\Models\PresensiKaryawan;
 use App\Models\Siswa;
 use App\Models\Tutor;
 use App\Models\User;
+use App\Services\PayrollService;
 use App\Services\WebPushService;
+use App\Support\Branding;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Tests\TestCase;
@@ -354,5 +359,56 @@ class ConsistencyBugFixesRegressionTest extends TestCase
             'status' => 'rate_limited',
         ]);
         $this->assertStringContainsString('Terlalu banyak percobaan', (string) $throttled->json('message'));
+    }
+
+    public function test_dynamic_branding_shift_tolerance_and_zero_honor_harian_are_not_overridden(): void
+    {
+        // 1. Dynamic Branding favicon & MIME type
+        config()->set('branding.favicon_path', 'favicon.ico');
+        $this->assertSame('image/x-icon', Branding::faviconMimeType());
+        $this->assertStringContainsString('favicon.ico', Branding::faviconUrl());
+
+        // 2. Per-shift tolerance takes priority over global PengaturanPresensi
+        PengaturanPresensi::updateOrCreate(['id' => 1], [
+            'earliest_minutes' => 30,
+            'tolerance_minutes' => 30,
+        ]);
+
+        $shift = JadwalKerja::create([
+            'nama_shift' => 'Shift Khusus Uji',
+            'kode_shift' => 'UJI-SHIFT-1',
+            'jenis_shift' => 'karyawan',
+            'jam_masuk' => '08:00:00',
+            'jam_pulang' => '16:00:00',
+            'durasi_jam' => 8,
+            'earliest_minutes' => 15,
+            'tolerance_minutes' => 10,
+            'is_aktif' => true,
+        ]);
+
+        $this->assertSame('07:45', $shift->batas_awal_masuk);
+        $this->assertSame('08:10', $shift->batas_toleransi_masuk);
+
+        // 3. honor_harian = 0 is respected (not overridden to 25000)
+        $pegawaiZero = User::factory()->create([
+            'role' => 'admin',
+            'honor_harian' => 0,
+        ]);
+
+        $now = now('Asia/Jakarta');
+        PresensiKaryawan::create([
+            'user_id' => $pegawaiZero->id,
+            'tgl_presensi' => $now->toDateString(),
+            'jam_mulai' => '08:00:00',
+            'jam_selesai' => '16:00:00',
+            'status' => 'hadir',
+        ]);
+
+        /** @var PayrollService $payrollService */
+        $payrollService = app(PayrollService::class);
+        $result = $payrollService->calculatePegawaiPayroll($pegawaiZero, $now->month, $now->year);
+
+        $this->assertSame(0.0, (float) $result['tarif_harian']);
+        $this->assertSame(0.0, (float) $result['subtotal_kehadiran']);
     }
 }

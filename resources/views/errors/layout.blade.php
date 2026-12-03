@@ -10,8 +10,8 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#0B5ED7">
     <title>@yield('title', 'Terjadi Kesalahan') - Presensi PKBM Pikat</title>
-    <link rel="icon" type="image/jpeg" href="{{ asset('assets/img/Logo.jpeg') }}" />
-    <link rel="apple-touch-icon" href="{{ asset('assets/img/Logo.jpeg') }}" />
+    <link rel="icon" type="{{ $brandFaviconType ?? 'image/jpeg' }}" href="{{ $brandFaviconUrl ?? asset('assets/img/Logo.jpeg') }}" />
+    <link rel="apple-touch-icon" href="{{ $brandFaviconUrl ?? asset('assets/img/Logo.jpeg') }}" />
 
     {{-- Script Inisialisasi Tema sebelum render --}}
     <script>

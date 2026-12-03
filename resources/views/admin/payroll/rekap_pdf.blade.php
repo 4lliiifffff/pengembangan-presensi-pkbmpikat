@@ -191,7 +191,7 @@
                 <strong>( Bendahara Sekolah )</strong>
             </td>
             <td>
-                Bandung, {{ $tanggalCetak->translatedFormat('d F Y') }}<br>
+                {{ $brandCity ?? 'Bandung' }}, {{ $tanggalCetak->translatedFormat('d F Y') }}<br>
                 Kepala Sekolah PKBM Pikat,
                 <div class="signature-space"></div>
                 <strong>( Kepala Sekolah )</strong>

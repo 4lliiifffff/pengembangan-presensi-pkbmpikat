@@ -10,8 +10,8 @@
     <meta name="theme-color" content="#0B5ED7" />
     <title>Masuk - Presensi PKBM Pikat</title>
     <meta name="description" content="Sistem Informasi dan Presensi Terpadu PKBM Pintar Berbakat Bandung" />
-    <link rel="icon" type="image/jpeg" href="{{ asset('assets/img/Logo.jpeg') }}" />
-    <link rel="apple-touch-icon" href="{{ asset('assets/img/Logo.jpeg') }}" />
+    <link rel="icon" type="{{ $brandFaviconType ?? 'image/jpeg' }}" href="{{ $brandFaviconUrl ?? asset('assets/img/Logo.jpeg') }}" />
+    <link rel="apple-touch-icon" href="{{ $brandFaviconUrl ?? asset('assets/img/Logo.jpeg') }}" />
 
     {{-- Meta Flash Session untuk Sistem Toast Global --}}
     @if(session('success'))
@@ -88,8 +88,8 @@
             {{-- ── Panel Kiri: Brand Showcase (Desktop / Tablet) ── --}}
             <div class="login-brand-panel">
                 <div class="login-brand-header">
-                    <img src="{{ asset('assets/img/Logo.jpeg') }}" alt="Logo PKBM Pikat" class="login-brand-logo" />
-                    <h1 class="login-brand-title">PKBM Pintar Berbakat</h1>
+                    <img src="{{ $brandLogoUrl ?? asset('assets/img/Logo.jpeg') }}" alt="Logo {{ $brandShortName ?? 'PKBM Pikat' }}" class="login-brand-logo" />
+                    <h1 class="login-brand-title">{{ $brandName ?? 'PKBM Pintar Berbakat' }}</h1>
                     <p class="login-brand-subtitle">Homeschooling &amp; Pusat Kegiatan Belajar Masyarakat Berbasis
                         Keberbakatan</p>
                 </div>
@@ -125,8 +125,8 @@
 
                 {{-- Mobile Header --}}
                 <div class="login-mobile-header">
-                    <img src="{{ asset('assets/img/Logo.jpeg') }}" alt="Logo PKBM Pikat" class="login-mobile-logo" />
-                    <h2 class="login-form-title">PKBM Pintar Berbakat</h2>
+                    <img src="{{ $brandLogoUrl ?? asset('assets/img/Logo.jpeg') }}" alt="Logo {{ $brandShortName ?? 'PKBM Pikat' }}" class="login-mobile-logo" />
+                    <h2 class="login-form-title">{{ $brandName ?? 'PKBM Pintar Berbakat' }}</h2>
                     <p class="login-form-desc mb-0">Sistem Informasi &amp; Presensi Terpadu</p>
                 </div>
 
