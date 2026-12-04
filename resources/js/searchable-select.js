@@ -426,12 +426,21 @@ class SearchableSelect {
     }
 
     updateTrigger() {
+        const isDisabled = !!this.select.disabled;
+        this.wrapper.classList.toggle('ss-disabled', isDisabled);
+        this.trigger.disabled = isDisabled;
+        if (isDisabled && this.isOpen) {
+            this.close();
+        }
+
         const selectedOpt = this.select.options[this.select.selectedIndex];
         if (selectedOpt && selectedOpt.value !== '') {
             this.labelSpan.textContent = selectedOpt.textContent.trim();
             this.labelSpan.classList.remove('ss-placeholder');
-            if (this.config.allowClear && !this.select.required) {
+            if (this.config.allowClear && !this.select.required && !isDisabled) {
                 this.clearBtn.style.display = 'inline-flex';
+            } else {
+                this.clearBtn.style.display = 'none';
             }
         } else {
             const placeholder = selectedOpt ? selectedOpt.textContent.trim() : (this.select.getAttribute('data-placeholder') || 'Pilih salah satu...');

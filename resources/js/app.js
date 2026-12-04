@@ -137,12 +137,16 @@ function initPresensiSmartCollapse() {
         const selectDur = document.getElementById('selectDurasi');
         const cbGab = document.getElementById('inputIsGabungan');
         const updateAdvSummary = () => {
-            const katText = selectKat && selectKat.value && selectKat.selectedOptions[0]
+            if (!selectKat || !selectKat.value) {
+                advSummary.textContent = 'Belum dipilih (Wajib)';
+                return;
+            }
+            const katText = selectKat.selectedOptions[0]
                 ? selectKat.selectedOptions[0].textContent.trim().split('—')[0].trim()
-                : 'Otomatis';
-            const durText = selectDur && selectDur.value ? `${parseFloat(selectDur.value)} Jam` : '2 Jam';
+                : 'Kategori SK';
+            const durText = selectDur && selectDur.value ? `${parseFloat(selectDur.value)} Jam` : '';
             const gabText = cbGab && cbGab.checked ? ' • Gabungan' : '';
-            advSummary.textContent = `${katText} • ${durText}${gabText}`;
+            advSummary.textContent = durText ? `${katText} • ${durText}${gabText}` : `${katText}${gabText}`;
         };
         [selectKat, selectDur, cbGab].forEach((el) => {
             if (el) el.addEventListener('change', updateAdvSummary);

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\KategoriTutorial;
 use App\Models\Kelas;
 use App\Models\LokasiPresensi;
 use App\Models\Magang;
@@ -193,11 +194,18 @@ class LokasiPresensiTest extends TestCase
 
         $file = UploadedFile::fake()->image('selfie.jpg', 600, 600);
 
+        $kat = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'Komunitas Uji Lokasi', 'jenis_layanan' => 'komunitas'],
+            ['durasi_jam' => 2.0, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 75000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         // Kasus 1: User memilih Cabang Kulon Progo, tapi posisi GPS berada di Gedung Pusat (jarak ~20km) -> Gagal
         $responseFail = $this->actingAs($tutorUser)->post(route('tutor.presensi.store'), [
             'mode' => 'mulai',
             'lokasi_presensi_id' => $lokasiCabang->id,
             'moda_pembelajaran' => 'sekolah',
+            'kategori_tutorial_id' => $kat->id,
+            'durasi_pilihan' => 2.0,
             'siswa_id' => [$siswa->id],
             'foto' => $file,
             'lokasi' => '-7.8011945,110.364917', // Di Gedung Pusat
@@ -215,6 +223,8 @@ class LokasiPresensiTest extends TestCase
             'mode' => 'mulai',
             'lokasi_presensi_id' => $lokasiCabang->id,
             'moda_pembelajaran' => 'sekolah',
+            'kategori_tutorial_id' => $kat->id,
+            'durasi_pilihan' => 2.0,
             'siswa_id' => [$siswa->id],
             'foto' => $file,
             'lokasi' => '-7.850050,110.150050', // Di Cabang Kulon Progo

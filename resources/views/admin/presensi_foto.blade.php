@@ -280,7 +280,7 @@
 
             {{-- Form absen PULANG: hanya tampil jika sudah bisa pulang --}}
             @if ($bisaPulang)
-            <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="presensiForm">
+            <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="presensiForm" novalidate>
                 @csrf
                 <input type="hidden" name="mode" value="selesai">
                 <input type="hidden" name="lokasi_presensi_id" value="{{ $activeSesi->lokasi_presensi_id ?? '' }}">
@@ -473,7 +473,7 @@
             </div>
 
             {{-- Form absen MASUK (tombol "Mulai") --}}
-            <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="presensiForm">
+            <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="presensiForm" novalidate>
                 @csrf
                 <input type="hidden" name="mode" value="mulai">
                 <input type="hidden" name="lokasi" id="lokasi" value="">
@@ -1416,13 +1416,33 @@
             document.getElementById('placeholder').classList.remove('hidden');
         }
 
+        function showPresensiAlert(title, message) {
+            if (window.AppNotify && typeof window.AppNotify.alert === 'function') {
+                window.AppNotify.alert({
+                    type: 'warning',
+                    title: title,
+                    message: message,
+                    confirmText: 'Mengerti'
+                });
+            } else {
+                alert(title + '\n\n' + message);
+            }
+        }
+
         var presensiForm = document.getElementById('presensiForm');
         if (presensiForm) {
             presensiForm.addEventListener('submit', function(e) {
+                var mockInput = document.getElementById('is_mock_location');
+                if (mockInput && mockInput.value === '1') {
+                    e.preventDefault();
+                    showPresensiAlert('Lokasi Tidak Valid', 'Terdeteksi penggunaan lokasi palsu (Fake GPS). Harap nonaktifkan aplikasi pengubah lokasi dan perbarui GPS Anda.');
+                    return;
+                }
+
                 var input = document.getElementById('fotoInput');
                 if (!input || !input.files || !input.files.length) {
                     e.preventDefault();
-                    alert('Ambil foto dengan kamera terlebih dahulu (Buka kamera → Absen).');
+                    showPresensiAlert('Foto Presensi Wajib Diambil', 'Ambil foto dengan kamera terlebih dahulu (Buka kamera → Ambil Foto).');
                 }
             });
         }

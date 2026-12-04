@@ -319,7 +319,7 @@ class AppNotificationManager {
         }
 
         const backdrop = document.createElement('div');
-        backdrop.className = 'app-modal-backdrop active';
+        backdrop.className = 'app-modal-backdrop app-modal-backdrop-dialog active';
         backdrop.style.display = 'flex';
         backdrop.innerHTML = htmlContent;
         backdrop.setAttribute('role', 'dialog');

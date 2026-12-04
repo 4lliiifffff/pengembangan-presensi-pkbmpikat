@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\KategoriTutorial;
 use App\Models\Kelas;
 use App\Models\Siswa;
 use App\Models\Tutor;
@@ -71,10 +72,17 @@ class AntiFakeGpsTest extends TestCase
         $lat = config('lokasi.sekolah_lat', -7.8011945);
         $lng = config('lokasi.sekolah_lng', 110.364917);
 
+        $kat = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'Komunitas Uji GPS', 'jenis_layanan' => 'komunitas'],
+            ['durasi_jam' => 2.0, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 75000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         $response = $this->actingAs($user)->post(route('tutor.presensi.store'), [
             'siswa_id' => [$siswa->id],
             'mode' => 'mulai',
             'moda_pembelajaran' => 'sekolah',
+            'kategori_tutorial_id' => $kat->id,
+            'durasi_pilihan' => 2.0,
             'lokasi' => "{$lat},{$lng}",
             'lokasi_akurasi' => 12.5,
             'is_mock_location' => 0,
@@ -116,10 +124,17 @@ class AntiFakeGpsTest extends TestCase
         $lat = config('lokasi.sekolah_lat', -7.8011945);
         $lng = config('lokasi.sekolah_lng', 110.364917);
 
+        $kat = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'Komunitas Uji GPS', 'jenis_layanan' => 'komunitas'],
+            ['durasi_jam' => 2.0, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 75000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         $response = $this->actingAs($user)->post(route('tutor.presensi.store'), [
             'siswa_id' => [$siswa->id],
             'mode' => 'mulai',
             'moda_pembelajaran' => 'sekolah',
+            'kategori_tutorial_id' => $kat->id,
+            'durasi_pilihan' => 2.0,
             'lokasi' => "{$lat},{$lng}",
             'lokasi_akurasi' => 10.0,
             'is_mock_location' => 1, // Simulated Fake GPS detected
@@ -162,10 +177,17 @@ class AntiFakeGpsTest extends TestCase
         $lat = config('lokasi.sekolah_lat', -7.8011945);
         $lng = config('lokasi.sekolah_lng', 110.364917);
 
+        $kat = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'Komunitas Uji GPS', 'jenis_layanan' => 'komunitas'],
+            ['durasi_jam' => 2.0, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 75000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         $response = $this->actingAs($user)->post(route('tutor.presensi.store'), [
             'siswa_id' => [$siswa->id],
             'mode' => 'mulai',
             'moda_pembelajaran' => 'sekolah',
+            'kategori_tutorial_id' => $kat->id,
+            'durasi_pilihan' => 2.0,
             'lokasi' => "{$lat},{$lng}",
             'lokasi_akurasi' => 850.0, // 850m > 200m limit
             'is_mock_location' => 0,

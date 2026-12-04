@@ -126,6 +126,11 @@ class UnclosedPresensiHandlingTest extends TestCase
             return $session && (string) $session->tgl_presensi === $yesterday;
         });
 
+        $kat = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'Komunitas Uji Unclosed', 'jenis_layanan' => 'komunitas'],
+            ['durasi_jam' => 2.0, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 75000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         // Absen masuk hari ini tetap berhasil tanpa diblokir
         $postResponse = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
             'siswa_id' => [$this->siswa->id],
@@ -134,6 +139,8 @@ class UnclosedPresensiHandlingTest extends TestCase
             'lokasi' => '-7.8011945,110.364917',
             'lokasi_presensi_id' => $this->lokasi->id,
             'moda_pembelajaran' => 'sekolah',
+            'kategori_tutorial_id' => $kat->id,
+            'durasi_pilihan' => 2.0,
         ]);
 
         $postResponse->assertRedirect(route('tutor.dashboard'));

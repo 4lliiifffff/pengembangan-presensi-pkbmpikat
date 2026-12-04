@@ -160,12 +160,19 @@ class JadwalSesiPenggantiTest extends TestCase
             'status' => 'terjadwal',
         ]);
 
+        $kat = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'Komunitas Uji Pengganti', 'jenis_layanan' => 'komunitas'],
+            ['durasi_jam' => 2.0, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 75000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         $photo = UploadedFile::fake()->image('selfie.jpg');
 
         $payload = [
             'mode' => 'mulai',
             'siswa_id' => [$this->siswa->id],
             'moda_pembelajaran' => 'kunjungan_rumah',
+            'kategori_tutorial_id' => $kat->id,
+            'durasi_pilihan' => 2.0,
             'foto' => $photo,
             'lokasi' => '-7.8011945,110.364917',
         ];

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\KategoriTutorial;
 use App\Models\Kelas;
 use App\Models\Siswa;
 use App\Models\Tutor;
@@ -70,10 +71,17 @@ class GeofencingTest extends TestCase
         $lng = config('lokasi.sekolah_lng', 110.364917);
         $lokasiValid = $lat.','.$lng;
 
+        $kat = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'Komunitas Uji Geofence', 'jenis_layanan' => 'komunitas'],
+            ['durasi_jam' => 2.0, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 75000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         $response = $this->actingAs($user)->post(route('tutor.presensi.store'), [
             'siswa_id' => [$siswa->id],
             'mode' => 'mulai',
             'moda_pembelajaran' => 'sekolah',
+            'kategori_tutorial_id' => $kat->id,
+            'durasi_pilihan' => 2.0,
             'lokasi' => $lokasiValid,
             'foto' => UploadedFile::fake()->image('masuk.jpg'),
         ]);
@@ -113,10 +121,17 @@ class GeofencingTest extends TestCase
         // Koordinat tutor ~500m dari sekolah (misal: Malioboro / lokasi lain)
         $lokasiJauh = '-7.792592,110.365844';
 
+        $kat = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'Komunitas Uji Geofence', 'jenis_layanan' => 'komunitas'],
+            ['durasi_jam' => 2.0, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 75000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         $response = $this->actingAs($user)->post(route('tutor.presensi.store'), [
             'siswa_id' => [$siswa->id],
             'mode' => 'mulai',
             'moda_pembelajaran' => 'sekolah',
+            'kategori_tutorial_id' => $kat->id,
+            'durasi_pilihan' => 2.0,
             'lokasi' => $lokasiJauh,
             'foto' => UploadedFile::fake()->image('masuk.jpg'),
         ]);
@@ -157,10 +172,17 @@ class GeofencingTest extends TestCase
         // Koordinat tutor di luar radius (misal: di rumah / kota lain)
         $lokasiJauh = '-6.2088,106.8456'; // Jakarta
 
+        $katDl = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'DL Uji Geofence', 'jenis_layanan' => 'dl'],
+            ['durasi_jam' => 1.5, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 100000, 'is_aktif' => true, 'urutan' => 2]
+        );
+
         $response = $this->actingAs($user)->post(route('tutor.presensi.store'), [
             'siswa_id' => [$siswa->id],
             'mode' => 'mulai',
             'moda_pembelajaran' => 'online',
+            'kategori_tutorial_id' => $katDl->id,
+            'durasi_pilihan' => 1.5,
             'link_daring' => 'https://meet.google.com/abc-defg-hij',
             'lokasi' => $lokasiJauh,
             'foto' => UploadedFile::fake()->image('masuk.jpg'),

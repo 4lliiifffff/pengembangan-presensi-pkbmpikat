@@ -291,8 +291,8 @@ class PresensiFotoController extends Controller
             'mode' => ['required', Rule::in(['mulai', 'selesai'])], // Mode: clock-in atau clock-out
             'jadwal_sesi_id' => ['nullable', 'exists:jadwal_sesi,id'],
             'lokasi_presensi_id' => ['nullable', 'exists:lokasi_presensi,id'],
-            'kategori_tutorial_id' => ['nullable', 'exists:kategori_tutorial,id'],
-            'moda_pembelajaran' => ['nullable', Rule::in(['sekolah', 'kunjungan_rumah', 'online'])],
+            'kategori_tutorial_id' => ['required_if:mode,mulai', 'nullable', 'exists:kategori_tutorial,id'],
+            'moda_pembelajaran' => ['required_if:mode,mulai', 'nullable', Rule::in(['sekolah', 'kunjungan_rumah', 'online'])],
             'durasi_pilihan' => ['nullable', 'numeric', 'min:0.5', 'max:12'],
             'is_gabungan' => ['nullable', 'boolean'],
             'link_daring' => ['nullable', 'string', 'max:255'],
@@ -300,6 +300,9 @@ class PresensiFotoController extends Controller
             'lokasi' => ['nullable', 'string', 'max:255'],        // Lokasi GPS opsional
             'lokasi_akurasi' => ['nullable', 'numeric', 'min:0'],
             'is_mock_location' => ['nullable', 'boolean'],
+        ], [
+            'kategori_tutorial_id.required_if' => 'Kategori / Jenis Layanan SK wajib dipilih sebelum presensi masuk.',
+            'moda_pembelajaran.required_if' => 'Tempat Belajar wajib dipilih sebelum presensi masuk.',
         ]);
 
         // Deduplikasi array siswa_id guna mencegah duplikasi baris presensi (dan penggandaan honor payroll)
@@ -377,6 +380,69 @@ class PresensiFotoController extends Controller
                 }
             }
 
+            $explicitKategoriId = ! empty($validated['kategori_tutorial_id'])
+                ? (int) $validated['kategori_tutorial_id']
+                : ($jadwalSesi?->kategori_tutorial_id ?? null);
+            $explicitKategori = $explicitKategoriId ? KategoriTutorial::find($explicitKategoriId) : null;
+            $isExplicitFlatPertemuan = (bool) ($explicitKategori?->is_flat_pertemuan ?? false);
+
+            // Validasi ketat sinkronisasi Tempat Belajar, Kategori / Jenis Layanan SK, Lama Pertemuan, dan Sesi Gabungan
+            $rawDurasiSubmitted = isset($validated['durasi_pilihan']) ? (float) $validated['durasi_pilihan'] : null;
+            $hasExplicitGabungan = $request->has('is_gabungan');
+            $submittedGabungan = $request->boolean('is_gabungan');
+
+            if ($explicitKategori) {
+                $jenisLayanan = strtolower((string) $explicitKategori->jenis_layanan);
+
+                if ($jenisLayanan === 'dl' && $moda !== 'online') {
+                    $msg = "Kategori layanan \"{$explicitKategori->nama_kategori}\" adalah Distance Learning (DL) yang wajib menggunakan Tempat Belajar Online (Daring).";
+
+                    return back()->withInput()->with('warning', $msg)->withErrors(['moda_pembelajaran' => $msg]);
+                }
+
+                if ($jenisLayanan === 'komunitas' && $moda === 'online') {
+                    $msg = "Kategori layanan \"{$explicitKategori->nama_kategori}\" adalah Tutorial Komunitas (Tatap Muka) dan tidak dapat digabungkan dengan Tempat Belajar Online (Daring).";
+
+                    return back()->withInput()->with('warning', $msg)->withErrors(['moda_pembelajaran' => $msg]);
+                }
+
+                if ($rawDurasiSubmitted !== null && (float) $explicitKategori->durasi_jam > 0 && abs($rawDurasiSubmitted - (float) $explicitKategori->durasi_jam) > 0.05) {
+                    $msg = "Lama Pertemuan ({$rawDurasiSubmitted} Jam) tidak sinkron dengan durasi Kategori SK terpilih ({$explicitKategori->durasi_jam} Jam).";
+
+                    return back()->withInput()->with('warning', $msg)->withErrors(['durasi_pilihan' => $msg]);
+                }
+
+                if (($isExplicitFlatPertemuan || $jenisLayanan === 'dl') && $submittedGabungan) {
+                    $msg = "Kategori layanan \"{$explicitKategori->nama_kategori}\" tidak mendukung opsi Sesi Gabungan Beberapa Kelas.";
+
+                    return back()->withInput()->with('warning', $msg)->withErrors(['is_gabungan' => $msg]);
+                }
+
+                if ($jenisLayanan === 'komunitas' && ! $isExplicitFlatPertemuan && $hasExplicitGabungan && $submittedGabungan !== (bool) $explicitKategori->is_gabungan) {
+                    $msg = "Status Sesi Gabungan Beberapa Kelas tidak sesuai dengan ketentuan rombel pada Kategori SK \"{$explicitKategori->nama_kategori}\".";
+
+                    return back()->withInput()->with('warning', $msg)->withErrors(['is_gabungan' => $msg]);
+                }
+            } else {
+                if ($moda === 'online') {
+                    if ($rawDurasiSubmitted !== null && abs($rawDurasiSubmitted - 1.5) > 0.05) {
+                        $msg = 'Pembelajaran Online / Distance Learning (DL) pada mode Otomatis wajib menggunakan Lama Pertemuan 1,5 Jam.';
+
+                        return back()->withInput()->with('warning', $msg)->withErrors(['durasi_pilihan' => $msg]);
+                    }
+
+                    if ($submittedGabungan) {
+                        $msg = 'Pembelajaran Online / Distance Learning (DL) tidak mendukung opsi Sesi Gabungan Beberapa Kelas.';
+
+                        return back()->withInput()->with('warning', $msg)->withErrors(['is_gabungan' => $msg]);
+                    }
+                } elseif ($rawDurasiSubmitted !== null && abs($rawDurasiSubmitted - 2.0) > 0.05 && abs($rawDurasiSubmitted - 3.0) > 0.05) {
+                    $msg = 'Pembelajaran tatap muka (Tutorial Komunitas) pada mode Otomatis hanya mendukung Lama Pertemuan 2 Jam atau 3 Jam.';
+
+                    return back()->withInput()->with('warning', $msg)->withErrors(['durasi_pilihan' => $msg]);
+                }
+            }
+
             $shiftEval = $shiftService->evaluateCheckIn($now, null, null, $jadwalSesi, auth()->user());
 
             // Upload foto masuk ke storage disk 'public' dengan nama file aman tanpa karakter user
@@ -386,14 +452,10 @@ class PresensiFotoController extends Controller
             $path = Storage::disk('public')->putFileAs($dir, $file, $filename);
             $waktuServer = $now->format('H:i:s');
 
-            $explicitKategoriId = ! empty($validated['kategori_tutorial_id'])
-                ? (int) $validated['kategori_tutorial_id']
-                : ($jadwalSesi?->kategori_tutorial_id ?? null);
-            $explicitKategori = $explicitKategoriId ? KategoriTutorial::find($explicitKategoriId) : null;
-            $isExplicitFlatPertemuan = (bool) ($explicitKategori?->is_flat_pertemuan ?? false);
-
-            $durasiPilihan = (float) ($validated['durasi_pilihan'] ?? ($explicitKategori?->durasi_jam ?? ($moda === 'online' ? 1.5 : 2.0)));
-            $isGabungan = ($moda === 'online' || $isExplicitFlatPertemuan) ? false : (bool) ($validated['is_gabungan'] ?? false);
+            $durasiPilihan = ($explicitKategori && (float) $explicitKategori->durasi_jam > 0)
+                ? (float) $explicitKategori->durasi_jam
+                : (float) ($rawDurasiSubmitted ?? ($moda === 'online' ? 1.5 : 2.0));
+            $isGabungan = ($moda === 'online' || $isExplicitFlatPertemuan) ? false : ($explicitKategori && $explicitKategori->jenis_layanan === 'komunitas' ? (bool) $explicitKategori->is_gabungan : $submittedGabungan);
 
             // Validasi Keseragaman Jenjang Paket (1 jenjang yang sama untuk multi-murid, termasuk Flat Pertemuan) & Deteksi Otomatis Sesi Gabungan Komunitas (Multi-Rombel)
             if (count($validated['siswa_id']) > 1) {

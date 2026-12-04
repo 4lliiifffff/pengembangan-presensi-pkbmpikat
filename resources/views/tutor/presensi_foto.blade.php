@@ -251,7 +251,7 @@
 
             {{-- Form absen PULANG: hanya tampil jika sudah bisa pulang --}}
             @if ($bisaPulang)
-                <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="presensiForm">
+                <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="presensiForm" novalidate>
                     @csrf
                     <input type="hidden" name="mode" value="selesai">
                     <input type="hidden" name="lokasi_presensi_id" value="{{ $activeSesi->lokasi_presensi_id ?? '' }}">
@@ -499,7 +499,7 @@
             </div>
 
             {{-- Form absen MASUK (tombol "Mulai") --}}
-            <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="presensiForm">
+            <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="presensiForm" novalidate>
                 @csrf
                 <input type="hidden" name="mode" value="mulai">
                 <input type="hidden" name="jadwal_sesi_id" id="inputJadwalSesiId" value="{{ $selectedJadwalSesi?->id ?? '' }}">
@@ -522,7 +522,8 @@
                             Tempat Belajar <span class="text-danger">*</span>
                         </label>
                         <select name="moda_pembelajaran" id="selectModa" onchange="handleModaChange(this.value)"
-                            data-searchable="true" class="searchable-select select w-full">
+                            data-searchable="true" data-placeholder="-- Pilih Tempat Belajar --" class="searchable-select select w-full" required>
+                            <option value="" {{ old('moda_pembelajaran') ? '' : 'selected' }}>-- Pilih Tempat Belajar --</option>
                             <option value="sekolah" {{ old('moda_pembelajaran') == 'sekolah' ? 'selected' : '' }}>Di Sekolah
                                 (Tatap Muka di PKBM)</option>
                             <option value="kunjungan_rumah" {{ old('moda_pembelajaran') == 'kunjungan_rumah' ? 'selected' : '' }}>
@@ -547,11 +548,11 @@
                         <button type="button" class="presensiCollapseToggle" aria-expanded="false" data-label-open="Ubah" data-label-close="Tutup">
                             <div class="presensiCollapseLeft">
                                 <span class="presensiCollapseIcon amber">
-                                    <ion-icon name="sliders-outline"></ion-icon>
+                                    <ion-icon name="options-outline"></ion-icon>
                                 </span>
                                 <div class="presensiCollapseTexts">
-                                    <div class="presensiCollapseTitle">Pengaturan Sesi Lanjutan</div>
-                                    <div class="presensiCollapseSub" id="advancedSesiSummary">Otomatis • 2 Jam</div>
+                                    <div class="presensiCollapseTitle">Pengaturan Sesi Lanjutan <span class="text-danger">*</span></div>
+                                    <div class="presensiCollapseSub" id="advancedSesiSummary">Belum dipilih (Wajib)</div>
                                 </div>
                             </div>
                             <span class="presensiCollapseRight">
@@ -563,17 +564,19 @@
                             {{-- Pilihan Kategori / Jenis Layanan SK (Dinamis) --}}
                             <div class="mb-4">
                                 <label class="d-block text-sm font-bold text-dark mb-2">
-                                    Kategori / Jenis Layanan SK
+                                    Kategori / Jenis Layanan SK <span class="text-danger">*</span>
                                 </label>
                                 @php
                                     $preselectedKategoriId = old('kategori_tutorial_id', $selectedJadwalSesi?->kategori_tutorial_id ?? '');
                                 @endphp
                                 <select name="kategori_tutorial_id" id="selectKategoriTutorial" onchange="handleKategoriTutorialChange()"
-                                    data-searchable="true" class="searchable-select select w-full">
-                                    <option value="" data-flat="0">Otomatis Sesuai Tempat, Durasi &amp; Rombel</option>
+                                    data-searchable="true" data-placeholder="-- Pilih Kategori / Jenis Layanan SK --" class="searchable-select select w-full" required>
+                                    <option value="" data-flat="0">-- Pilih Kategori / Jenis Layanan SK --</option>
                                     @foreach($kategoriTutorials ?? [] as $kat)
                                         <option value="{{ $kat->id }}"
                                             data-durasi="{{ $kat->durasi_jam }}"
+                                            data-jenis-layanan="{{ $kat->jenis_layanan }}"
+                                            data-gabungan="{{ $kat->is_gabungan ? '1' : '0' }}"
                                             data-flat="{{ $kat->is_flat_pertemuan ? '1' : '0' }}"
                                             data-nominal="{{ $kat->formatted_nominal_honor }}"
                                             data-layanan="{{ $kat->jenis_layanan_label }}"
@@ -597,10 +600,14 @@
                                         class="text-xs font-bold text-primary rounded-sm badge-tutorial-pill">Tutorial Komunitas</span>
                                 </div>
                                 <select name="durasi_pilihan" id="selectDurasi"
-                                    data-searchable="true" class="searchable-select select w-full">
-                                    <option value="2.0">2 Jam Pertemuan (Standar)</option>
-                                    <option value="3.0">3 Jam Pertemuan (Panjang)</option>
+                                    data-searchable="true" class="searchable-select select w-full" required>
+                                    <option value="">-- Pilih Kategori SK Terlebih Dahulu --</option>
                                 </select>
+                                <input type="hidden" name="durasi_pilihan" id="hiddenDurasiPilihan" value="" disabled>
+                                <div id="durasiLockHint" class="d-none text-xs text-primary font-semibold mt-1.5">
+                                    <ion-icon name="lock-closed-outline" style="vertical-align: -2px;"></ion-icon>
+                                    Durasi dikunci otomatis mengikuti Kategori / Jenis Layanan SK terpilih.
+                                </div>
                             </div>
 
                             {{-- Checkbox Gabungan Komunitas --}}
@@ -608,10 +615,15 @@
                                 <div class="flex-between flex-wrap gap-2">
                                     <label class="d-flex items-center gap-2 text-sm font-bold cursor-pointer text-dark m-0 min-w-0 flex-1">
                                         <input type="checkbox" name="is_gabungan" id="inputIsGabungan" value="1" {{ old('is_gabungan') ? 'checked' : '' }} onchange="updateSelectedSiswaCount()" class="checkbox-custom flex-shrink-0">
+                                        <input type="hidden" name="is_gabungan" id="hiddenIsGabungan" value="0" disabled>
                                         <span>Sesi Gabungan Beberapa Kelas</span>
                                     </label>
                                     <span id="badgeAutoGabungan"
                                         class="d-none text-xs font-bold rounded-sm badge-auto-gabungan flex-shrink-0">Otomatis</span>
+                                </div>
+                                <div id="gabunganLockHint" class="d-none text-xs text-primary font-semibold mt-1.5">
+                                    <ion-icon name="lock-closed-outline" style="vertical-align: -2px;"></ion-icon>
+                                    Aturan rombel dikunci otomatis oleh Kategori / Jenis Layanan SK terpilih.
                                 </div>
                                 <div class="text-xs text-muted mt-2 line-height-base">
                                     Centang pilihan ini jika sesi Anda menggabungkan murid dari kelas yang berbeda dalam satu jenjang
@@ -1703,6 +1715,60 @@
             }
         }
 
+        function formatDurasiJamId(val) {
+            var num = parseFloat(val);
+            if (isNaN(num)) return String(val);
+            return Number.isInteger(num) ? String(num) : String(num).replace('.', ',');
+        }
+
+        function setSelectDurasiOptions(html, dispatchChange) {
+            var selectDurasi = document.getElementById('selectDurasi');
+            if (!selectDurasi) return;
+            selectDurasi.innerHTML = html;
+            if (window.refreshSearchableSelect) window.refreshSearchableSelect(selectDurasi);
+            if (dispatchChange !== false) {
+                selectDurasi.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        }
+
+        function setDurasiLocked(isLocked, lockedVal) {
+            var selectDurasi = document.getElementById('selectDurasi');
+            var hiddenDurasi = document.getElementById('hiddenDurasiPilihan');
+            var lockHint = document.getElementById('durasiLockHint');
+
+            if (selectDurasi) {
+                selectDurasi.disabled = !!isLocked;
+                if (window.refreshSearchableSelect) window.refreshSearchableSelect(selectDurasi);
+            }
+            if (hiddenDurasi) {
+                hiddenDurasi.disabled = !isLocked;
+                hiddenDurasi.value = isLocked ? String(lockedVal || '') : '';
+            }
+            if (lockHint) {
+                lockHint.classList.toggle('d-none', !isLocked);
+            }
+        }
+
+        function setGabunganLocked(isLocked, lockedBool) {
+            var inputGabungan = document.getElementById('inputIsGabungan');
+            var hiddenGabungan = document.getElementById('hiddenIsGabungan');
+            var lockHint = document.getElementById('gabunganLockHint');
+
+            if (inputGabungan) {
+                if (isLocked) {
+                    inputGabungan.checked = !!lockedBool;
+                }
+                inputGabungan.disabled = !!isLocked;
+            }
+            if (hiddenGabungan) {
+                hiddenGabungan.disabled = !isLocked;
+                hiddenGabungan.value = lockedBool ? '1' : '0';
+            }
+            if (lockHint) {
+                lockHint.classList.toggle('d-none', !isLocked);
+            }
+        }
+
         // ── Integrasi Metode (Moda) dengan Pilihan Durasi Sesi SK ──
         function handleModaChange(val) {
             var boxLink = document.getElementById('boxLinkDaring');
@@ -1710,38 +1776,58 @@
             var selectDurasi = document.getElementById('selectDurasi');
             var labelLayanan = document.getElementById('labelKategoriLayanan');
             var inputGabungan = document.getElementById('inputIsGabungan');
+            var selectKat = document.getElementById('selectKategoriTutorial');
+            var hasExplicitKategori = !!(selectKat && selectKat.value);
+
+            if (boxLink) {
+                boxLink.style.display = (val === 'online') ? 'block' : 'none';
+            }
+
+            if (hasExplicitKategori) {
+                handleKategoriTutorialChange();
+                return;
+            }
+
+            setDurasiLocked(false, '');
+
+            if (!val) {
+                if (boxGabungan) boxGabungan.style.display = 'none';
+                setGabunganLocked(false, false);
+                if (labelLayanan) {
+                    labelLayanan.innerText = 'Belum Dipilih';
+                    labelLayanan.style.background = '#f1f5f9';
+                    labelLayanan.style.color = '#64748b';
+                }
+                setSelectDurasiOptions('<option value="" selected>-- Pilih Kategori SK Terlebih Dahulu --</option>');
+                return;
+            }
 
             if (val === 'online') {
                 // Pembelajaran Online -> Distance Learning (DL)
-                if (boxLink) boxLink.style.display = 'block';
                 if (boxGabungan) {
                     boxGabungan.style.display = 'none';
-                    if (inputGabungan) inputGabungan.checked = false;
                 }
+                setGabunganLocked(true, false);
                 if (labelLayanan) {
                     labelLayanan.innerText = 'Distance Learning (DL)';
                     labelLayanan.style.background = '#e0f2fe';
                     labelLayanan.style.color = '#0369a1';
                 }
-                if (selectDurasi) {
-                    selectDurasi.innerHTML = '<option value="1.5" selected>Durasi 1,5 Jam (Standar Distance Learning / DL)</option>';
-                    if (window.refreshSearchableSelect) window.refreshSearchableSelect(selectDurasi);
-                }
+                setSelectDurasiOptions('<option value="1.5" selected>Durasi 1,5 Jam (Standar Distance Learning / DL)</option>');
             } else {
                 // Tatap Muka (Sekolah / Kunjungan Rumah) -> Tutorial Komunitas
-                if (boxLink) boxLink.style.display = 'none';
                 if (boxGabungan) boxGabungan.style.display = 'block';
+                setGabunganLocked(false, false);
                 if (labelLayanan) {
                     labelLayanan.innerText = 'Tutorial Komunitas';
                     labelLayanan.style.background = '#e0e7ff';
                     labelLayanan.style.color = '#3730a3';
                 }
-                if (selectDurasi) {
-                    var cur = selectDurasi.value;
-                    selectDurasi.innerHTML = '<option value="2.0"' + (cur === '3.0' ? '' : ' selected') + '>Durasi 2 Jam (Standar Tutorial Komunitas)</option>' +
-                        '<option value="3.0"' + (cur === '3.0' ? ' selected' : '') + '>Durasi 3 Jam (Tutorial Komunitas Panjang)</option>';
-                    if (window.refreshSearchableSelect) window.refreshSearchableSelect(selectDurasi);
-                }
+                var cur = selectDurasi ? selectDurasi.value : '2.0';
+                setSelectDurasiOptions(
+                    '<option value="2.0"' + (cur === '3.0' ? '' : ' selected') + '>Durasi 2 Jam (Standar Tutorial Komunitas)</option>' +
+                    '<option value="3.0"' + (cur === '3.0' ? ' selected' : '') + '>Durasi 3 Jam (Tutorial Komunitas Panjang)</option>'
+                );
             }
         }
 
@@ -1799,22 +1885,57 @@
 
         function handleKategoriTutorialChange() {
             var selectKat = document.getElementById('selectKategoriTutorial');
+            var selectModa = document.getElementById('selectModa');
             var labelLayanan = document.getElementById('labelKategoriLayanan');
             var boxGabungan = document.getElementById('boxGabungan');
-            var inputGabungan = document.getElementById('inputIsGabungan');
+            var currentModa = selectModa ? selectModa.value : '';
 
             if (selectKat && selectKat.value) {
                 var opt = selectKat.options[selectKat.selectedIndex];
                 var isFlat = opt.getAttribute('data-flat') === '1';
+                var jenisLayanan = (opt.getAttribute('data-jenis-layanan') || '').toLowerCase();
+                var isKatGabungan = opt.getAttribute('data-gabungan') === '1';
                 var layanan = opt.getAttribute('data-layanan') || 'Kategori SK';
+                var rawDurasi = opt.getAttribute('data-durasi');
+                var durNum = parseFloat(rawDurasi);
 
                 if (labelLayanan) {
                     labelLayanan.innerText = isFlat ? (layanan + ' • Flat Pertemuan') : layanan;
+                    if (jenisLayanan === 'dl' || layanan.toLowerCase().indexOf('distance') !== -1 || Math.abs(durNum - 1.5) < 0.05) {
+                        labelLayanan.style.background = '#e0f2fe';
+                        labelLayanan.style.color = '#0369a1';
+                    } else {
+                        labelLayanan.style.background = '#e0e7ff';
+                        labelLayanan.style.color = '#3730a3';
+                    }
                 }
-                if (isFlat && boxGabungan) {
-                    boxGabungan.style.display = 'none';
-                    if (inputGabungan) inputGabungan.checked = false;
+
+                if (boxGabungan) {
+                    if (isFlat || jenisLayanan === 'dl' || currentModa === 'online') {
+                        boxGabungan.style.display = 'none';
+                        setGabunganLocked(true, false);
+                    } else if (jenisLayanan === 'komunitas') {
+                        boxGabungan.style.display = 'block';
+                        setGabunganLocked(true, isKatGabungan);
+                    } else {
+                        boxGabungan.style.display = 'block';
+                        setGabunganLocked(false, false);
+                    }
                 }
+
+                if (!isNaN(durNum) && durNum > 0) {
+                    var durVal = durNum.toFixed(1);
+                    setSelectDurasiOptions(
+                        '<option value="' + durVal + '" selected>Durasi ' + formatDurasiJamId(durNum) + ' Jam (' + layanan + ')</option>'
+                    );
+                    setDurasiLocked(true, durVal);
+                } else {
+                    setDurasiLocked(false, '');
+                }
+            } else {
+                setDurasiLocked(false, '');
+                setGabunganLocked(false, false);
+                handleModaChange(currentModa);
             }
             updateSelectedSiswaCount();
         }
@@ -1895,8 +2016,8 @@
             if (!isOnline && checked.length > 1) {
                 if (uniqueKelas.length > 1) {
                     // Multi-Rombel (Beda Kelas, Paket Sama) -> Otomatis Gabungan Komunitas
-                    if (inputGabungan) inputGabungan.checked = true;
-                    if (badgeAuto) badgeAuto.style.display = 'inline-block';
+                    if (inputGabungan && !inputGabungan.disabled) inputGabungan.checked = true;
+                    if (badgeAuto && (!inputGabungan || !inputGabungan.disabled)) badgeAuto.style.display = 'inline-block';
 
                     var tarifGabunganPerRombel = {{ (int) (\App\Models\KategoriTutorial::where('is_gabungan', true)->where('is_aktif', true)->value('nominal_honor') ?? 50000) }};
                     var tarifGabunganStr = 'Rp. ' + tarifGabunganPerRombel.toLocaleString('id-ID');
@@ -1912,7 +2033,7 @@
                     }
                 } else {
                     // Single-Rombel (Sama Kelas, Paket Sama) -> Tutorial Komunitas Reguler
-                    if (inputGabungan) inputGabungan.checked = false;
+                    if (inputGabungan && !inputGabungan.disabled) inputGabungan.checked = false;
                     if (badgeAuto) badgeAuto.style.display = 'none';
 
                     var singleKelas = Object.values(kelasMap)[0] || '1 Rombel';
@@ -1979,14 +2100,26 @@
             if (durasiJam) {
                 var selectDurasi = document.getElementById('selectDurasi');
                 if (selectDurasi) {
-                    var durVal = parseFloat(durasiJam).toFixed(1);
+                    var targetNum = parseFloat(durasiJam);
+                    var matched = false;
                     for (var i = 0; i < selectDurasi.options.length; i++) {
-                        if (Math.abs(parseFloat(selectDurasi.options[i].value) - parseFloat(durasiJam)) < 0.05) {
+                        if (Math.abs(parseFloat(selectDurasi.options[i].value) - targetNum) < 0.05) {
                             selectDurasi.value = selectDurasi.options[i].value;
+                            matched = true;
                             break;
                         }
                     }
+                    if (!matched && !isNaN(targetNum) && targetNum > 0) {
+                        var durVal = targetNum.toFixed(1);
+                        var optEl = document.createElement('option');
+                        optEl.value = durVal;
+                        optEl.textContent = 'Durasi ' + formatDurasiJamId(targetNum) + ' Jam (Sesuai Jadwal Sesi)';
+                        optEl.selected = true;
+                        selectDurasi.appendChild(optEl);
+                        selectDurasi.value = durVal;
+                    }
                     if (window.refreshSearchableSelect) window.refreshSearchableSelect(selectDurasi);
+                    selectDurasi.dispatchEvent(new Event('change', { bubbles: true }));
                 }
             }
 
@@ -2083,30 +2216,188 @@
             document.getElementById('placeholder').classList.remove('hidden');
         }
 
+        function showPresensiAlert(title, message) {
+            if (window.AppNotify && typeof window.AppNotify.alert === 'function') {
+                window.AppNotify.alert({
+                    type: 'warning',
+                    title: title,
+                    message: message,
+                    confirmText: 'Mengerti'
+                });
+            } else {
+                alert(title + '\n\n' + message);
+            }
+        }
+
+        function openPresensiCollapsePanel(type) {
+            var panel = document.querySelector('[data-presensi-collapse="' + type + '"]');
+            if (panel && typeof panel._setCollapseOpen === 'function') {
+                panel._setCollapseOpen(true);
+            }
+        }
+
+        function validatePengaturanSesiLanjutan() {
+            var modeInput = document.querySelector('#presensiForm input[name="mode"]');
+            if (!modeInput || modeInput.value !== 'mulai') {
+                return null;
+            }
+
+            var selectModa = document.getElementById('selectModa');
+            var selectKat = document.getElementById('selectKategoriTutorial');
+            var selectDurasi = document.getElementById('selectDurasi');
+            var hiddenDurasi = document.getElementById('hiddenDurasiPilihan');
+            var inputGabungan = document.getElementById('inputIsGabungan');
+            var hiddenGabungan = document.getElementById('hiddenIsGabungan');
+
+            var moda = selectModa ? selectModa.value : '';
+            if (!moda) {
+                return {
+                    title: 'Tempat Belajar Wajib Dipilih',
+                    message: 'Silakan pilih Tempat Belajar (Di Sekolah, Kunjungan ke Rumah Murid, atau Belajar Daring) terlebih dahulu.'
+                };
+            }
+
+            if (!selectKat || !selectKat.value) {
+                return {
+                    title: 'Kategori / Jenis Layanan SK Wajib Dipilih',
+                    message: 'Silakan pilih Kategori / Jenis Layanan SK pada bagian Pengaturan Sesi Lanjutan sebelum mengirim presensi masuk.'
+                };
+            }
+
+            var durasiVal = (hiddenDurasi && !hiddenDurasi.disabled && hiddenDurasi.value)
+                ? parseFloat(hiddenDurasi.value)
+                : (selectDurasi ? parseFloat(selectDurasi.value) : NaN);
+            var isGabungan = (hiddenGabungan && !hiddenGabungan.disabled)
+                ? hiddenGabungan.value === '1'
+                : !!(inputGabungan && inputGabungan.checked);
+
+            if (isNaN(durasiVal) || durasiVal <= 0) {
+                return {
+                    title: 'Lama Pertemuan Tidak Valid',
+                    message: 'Silakan pilih Lama Pertemuan yang valid sebelum mengirim presensi masuk.'
+                };
+            }
+
+            if (selectKat && selectKat.value) {
+                var opt = selectKat.options[selectKat.selectedIndex];
+                var jenisLayanan = (opt.getAttribute('data-jenis-layanan') || '').toLowerCase();
+                var isFlat = opt.getAttribute('data-flat') === '1';
+                var isKatGabungan = opt.getAttribute('data-gabungan') === '1';
+                var katDurasi = parseFloat(opt.getAttribute('data-durasi'));
+                var katLabel = opt.textContent.trim();
+
+                if (jenisLayanan === 'dl' && moda !== 'online') {
+                    return {
+                        title: 'Kombinasi Layanan & Tempat Belajar Tidak Sinkron',
+                        message: 'Kategori "' + katLabel + '" adalah layanan Distance Learning (DL) yang wajib menggunakan Tempat Belajar "Online / Daring". Silakan ubah Tempat Belajar ke Online atau pilih kategori Tutorial Komunitas.'
+                    };
+                }
+
+                if (jenisLayanan === 'komunitas' && moda === 'online') {
+                    return {
+                        title: 'Kombinasi Layanan & Tempat Belajar Tidak Sinkron',
+                        message: 'Kategori "' + katLabel + '" adalah layanan Tutorial Komunitas (Tatap Muka) dan tidak dapat digabungkan dengan Tempat Belajar "Online / Daring".'
+                    };
+                }
+
+                if (!isNaN(katDurasi) && katDurasi > 0 && Math.abs(durasiVal - katDurasi) > 0.05) {
+                    return {
+                        title: 'Lama Pertemuan Tidak Sinkron',
+                        message: 'Lama Pertemuan (' + formatDurasiJamId(durasiVal) + ' Jam) tidak sesuai dengan ketentuan durasi Kategori SK terpilih (' + formatDurasiJamId(katDurasi) + ' Jam).'
+                    };
+                }
+
+                if ((isFlat || jenisLayanan === 'dl') && isGabungan) {
+                    return {
+                        title: 'Sesi Gabungan Tidak Diizinkan',
+                        message: 'Kategori layanan yang dipilih tidak mendukung opsi Sesi Gabungan Beberapa Kelas.'
+                    };
+                }
+
+                if (jenisLayanan === 'komunitas' && !isFlat && isGabungan !== isKatGabungan) {
+                    return {
+                        title: 'Aturan Rombel Tidak Sinkron',
+                        message: 'Status Sesi Gabungan Beberapa Kelas tidak sesuai dengan ketentuan Kategori SK terpilih.'
+                    };
+                }
+            } else {
+                // Mode Otomatis
+                if (moda === 'online') {
+                    if (Math.abs(durasiVal - 1.5) > 0.05) {
+                        return {
+                            title: 'Lama Pertemuan Online Tidak Sesuai',
+                            message: 'Pembelajaran Online / Distance Learning (DL) pada mode Otomatis wajib menggunakan Lama Pertemuan 1,5 Jam.'
+                        };
+                    }
+                    if (isGabungan) {
+                        return {
+                            title: 'Sesi Gabungan Tidak Diizinkan',
+                            message: 'Pembelajaran Online / Distance Learning (DL) tidak mendukung opsi Sesi Gabungan Beberapa Kelas.'
+                        };
+                    }
+                } else {
+                    var isValidTatapMuka = Math.abs(durasiVal - 2.0) < 0.05 || Math.abs(durasiVal - 3.0) < 0.05;
+                    if (!isValidTatapMuka) {
+                        return {
+                            title: 'Lama Pertemuan Tatap Muka Tidak Sesuai',
+                            message: 'Pembelajaran tatap muka (Tutorial Komunitas) pada mode Otomatis hanya mendukung Lama Pertemuan 2 Jam atau 3 Jam.'
+                        };
+                    }
+                }
+            }
+
+            return null;
+        }
+
         var presensiForm = document.getElementById('presensiForm');
         if (presensiForm) {
             presensiForm.addEventListener('submit', function (e) {
+                var modeInput = presensiForm.querySelector('input[name="mode"]');
+                var isModeMulai = modeInput && modeInput.value === 'mulai';
+
+                if (isModeMulai) {
+                    var checked = document.querySelectorAll('.siswa-checkbox:checked');
+                    if (checked.length === 0) {
+                        e.preventDefault();
+                        openPresensiCollapsePanel('students');
+                        showPresensiAlert('Murid Belum Dipilih', 'Silakan pilih minimal 1 murid yang diajar sebelum mengirim presensi masuk.');
+                        return;
+                    }
+
+                    // Check Mismatch Paket on Submit (Universal Multi-Siswa, wajib 1 jenjang paket yang sama)
+                    if (checked.length > 1) {
+                        var paketMap = {};
+                        checked.forEach(function (cb) {
+                            var p = cb.getAttribute('data-paket') || 'umum';
+                            var pLbl = cb.getAttribute('data-paket-label') || p;
+                            paketMap[p] = pLbl;
+                        });
+                        if (Object.keys(paketMap).length > 1) {
+                            e.preventDefault();
+                            openPresensiCollapsePanel('students');
+                            showPresensiAlert(
+                                'Jenjang Paket Murid Berbeda',
+                                'Presensi bersamaan tidak dapat menggabungkan murid dari paket yang berbeda (' + Object.values(paketMap).join(' dan ') + '). Silakan pilih murid dalam jenjang paket yang sama.'
+                            );
+                            return;
+                        }
+                    }
+
+                    // Validasi Sinkronisasi Pengaturan Sesi Lanjutan
+                    var syncError = validatePengaturanSesiLanjutan();
+                    if (syncError) {
+                        e.preventDefault();
+                        openPresensiCollapsePanel('advanced');
+                        showPresensiAlert(syncError.title, syncError.message);
+                        return;
+                    }
+                }
+
                 var input = document.getElementById('fotoInput');
                 if (!input || !input.files || !input.files.length) {
                     e.preventDefault();
-                    alert('Ambil foto dengan kamera terlebih dahulu (Buka kamera → Absen).');
+                    showPresensiAlert('Foto Presensi Wajib Diambil', 'Ambil foto dengan kamera terlebih dahulu (Buka kamera → Ambil Foto).');
                     return;
-                }
-
-                // Check Mismatch Paket on Submit (Universal Multi-Siswa, wajib 1 jenjang paket yang sama)
-                var checked = document.querySelectorAll('.siswa-checkbox:checked');
-                if (checked.length > 1) {
-                    var paketMap = {};
-                    checked.forEach(function (cb) {
-                        var p = cb.getAttribute('data-paket') || 'umum';
-                        var pLbl = cb.getAttribute('data-paket-label') || p;
-                        paketMap[p] = pLbl;
-                    });
-                    if (Object.keys(paketMap).length > 1) {
-                        e.preventDefault();
-                        alert('Presensi bersamaan tidak dapat menggabungkan murid dari paket yang berbeda (' + Object.values(paketMap).join(' dan ') + '). Silakan pilih murid dalam jenjang paket yang sama.');
-                        return;
-                    }
                 }
             });
         }

@@ -133,10 +133,13 @@ class DynamicKategoriTutorialPayrollTest extends TestCase
             'tutor_id' => $this->tutor->id,
         ]);
 
+        $katAbk = KategoriTutorial::where('jenis_layanan', 'komunitas')->where('durasi_jam', 2.0)->where('is_abk', true)->firstOrFail();
+
         $response = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
             'mode' => 'mulai',
             'siswa_id' => [$siswaAbk->id],
             'moda_pembelajaran' => 'kunjungan_rumah',
+            'kategori_tutorial_id' => $katAbk->id,
             'durasi_pilihan' => 2.0,
             'foto' => UploadedFile::fake()->image('bukti_masuk.jpg'),
             'lokasi' => '-7.7828,110.3670',
@@ -167,10 +170,13 @@ class DynamicKategoriTutorialPayrollTest extends TestCase
             'tutor_id' => $this->tutor->id,
         ]);
 
+        $katReguler = KategoriTutorial::where('jenis_layanan', 'komunitas')->where('durasi_jam', 2.0)->where('is_abk', false)->where('is_gabungan', false)->firstOrFail();
+
         $response = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
             'mode' => 'mulai',
             'siswa_id' => [$siswaReguler->id],
             'moda_pembelajaran' => 'kunjungan_rumah',
+            'kategori_tutorial_id' => $katReguler->id,
             'durasi_pilihan' => 2.0,
             'foto' => UploadedFile::fake()->image('bukti_masuk.jpg'),
             'lokasi' => '-7.7828,110.3670',
@@ -342,10 +348,13 @@ class DynamicKategoriTutorialPayrollTest extends TestCase
             'tutor_id' => $this->tutor->id,
         ]);
 
+        $katDlAbk = KategoriTutorial::where('jenis_layanan', 'dl')->where('durasi_jam', 1.5)->where('is_abk', true)->firstOrFail();
+
         $response = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
             'mode' => 'mulai',
             'siswa_id' => [$siswa->id],
             'moda_pembelajaran' => 'online',
+            'kategori_tutorial_id' => $katDlAbk->id,
             'durasi_pilihan' => 1.5,
             'foto' => UploadedFile::fake()->image('bukti_masuk_dl.jpg'),
             'lokasi' => '-7.7828,110.3670',
@@ -596,12 +605,15 @@ class DynamicKategoriTutorialPayrollTest extends TestCase
         $this->assertEquals([$scheduledMurid1->id, $scheduledMurid2->id], $selectedScheduledSiswaIds);
         $this->assertNotContains($unscheduledMurid->id, $selectedScheduledSiswaIds);
 
+        $katRegulerSesi = KategoriTutorial::where('jenis_layanan', 'komunitas')->where('durasi_jam', 2.0)->where('is_abk', false)->where('is_gabungan', false)->firstOrFail();
+
         // Saat Clock-In untuk kedua murid terjadwal, kedua record JadwalSesi harus berubah menjadi 'berlangsung'
         $clockInResp = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
             'mode' => 'mulai',
             'jadwal_sesi_id' => $groups->first()->id,
             'siswa_id' => [$scheduledMurid1->id, $scheduledMurid2->id],
             'moda_pembelajaran' => 'kunjungan_rumah',
+            'kategori_tutorial_id' => $katRegulerSesi->id,
             'durasi_pilihan' => 2.0,
             'foto' => UploadedFile::fake()->image('masuk_sesi.jpg'),
             'lokasi' => '-6.9308,107.6074',
@@ -677,12 +689,16 @@ class DynamicKategoriTutorialPayrollTest extends TestCase
             'tutor_id' => $this->tutor->id,
         ]);
 
+        $katKomunitasGabungan = KategoriTutorial::where('jenis_layanan', 'komunitas')->where('is_gabungan', true)->firstOrFail();
+
         // Tutor presensi memilih 3 murid dari 2 rombel berbeda (Kelas 7 & Kelas 8)
         $respGabungan = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
             'mode' => 'mulai',
             'siswa_id' => [$muridK1A->id, $muridK1B->id, $muridK2A->id],
             'moda_pembelajaran' => 'kunjungan_rumah',
-            'durasi_pilihan' => 2.0,
+            'kategori_tutorial_id' => $katKomunitasGabungan->id,
+            'durasi_pilihan' => (float) $katKomunitasGabungan->durasi_jam,
+            'is_gabungan' => 1,
             'foto' => UploadedFile::fake()->image('masuk_gabungan.jpg'),
             'lokasi' => '-6.9308,107.6074',
             'lokasi_akurasi' => 12,
@@ -727,10 +743,13 @@ class DynamicKategoriTutorialPayrollTest extends TestCase
             'tutor_id' => $this->tutor->id,
         ]);
 
+        $katKomunitasReguler = KategoriTutorial::where('jenis_layanan', 'komunitas')->where('durasi_jam', 2.0)->where('is_abk', false)->where('is_gabungan', false)->firstOrFail();
+
         $respSameClass = $this->actingAs($this->tutorUser)->post(route('tutor.presensi.store'), [
             'mode' => 'mulai',
             'siswa_id' => [$muridRegKelas2->id, $muridAbkKelas2->id],
             'moda_pembelajaran' => 'kunjungan_rumah',
+            'kategori_tutorial_id' => $katKomunitasReguler->id,
             'durasi_pilihan' => 2.0,
             'foto' => UploadedFile::fake()->image('masuk_1kelas.jpg'),
             'lokasi' => '-6.9308,107.6074',

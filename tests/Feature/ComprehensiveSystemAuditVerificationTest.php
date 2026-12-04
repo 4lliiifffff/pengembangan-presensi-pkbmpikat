@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\KategoriTutorial;
 use App\Models\Kelas;
 use App\Models\LokasiPresensi;
 use App\Models\Magang;
@@ -122,12 +123,19 @@ class ComprehensiveSystemAuditVerificationTest extends TestCase
             'is_active' => true,
         ]);
 
+        $katDl = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'DL Audit', 'jenis_layanan' => 'dl'],
+            ['durasi_jam' => 1.5, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 100000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         $maliciousFile = UploadedFile::fake()->image('../../evil<script>.jpg');
 
         $response = $this->actingAs($tutorUser)->post(route('tutor.presensi.store'), [
             'mode' => 'mulai',
             'siswa_id' => [$siswa->id],
             'moda_pembelajaran' => 'online',
+            'kategori_tutorial_id' => $katDl->id,
+            'durasi_pilihan' => 1.5,
             'lokasi' => '-7.8011945,110.364917',
             'lokasi_presensi_id' => $lokasi->id,
             'foto' => $maliciousFile,
@@ -376,11 +384,18 @@ class ComprehensiveSystemAuditVerificationTest extends TestCase
             'tutor_id' => $tutorB->id,
         ]);
 
+        $katDl = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'DL Audit', 'jenis_layanan' => 'dl'],
+            ['durasi_jam' => 1.5, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 100000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         // 1. Tutor A mencoba clock-in menggunakan siswa milik Tutor B
         $presensiResp = $this->actingAs($tutorAUser)->post(route('tutor.presensi.store'), [
             'mode' => 'mulai',
             'siswa_id' => [$siswaB->id],
             'moda_pembelajaran' => 'online',
+            'kategori_tutorial_id' => $katDl->id,
+            'durasi_pilihan' => 1.5,
             'lokasi' => '-7.8011945,110.364917',
             'foto' => UploadedFile::fake()->image('attempt.jpg'),
         ]);

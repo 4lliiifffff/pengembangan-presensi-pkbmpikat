@@ -38,7 +38,20 @@ class PayrollService
         $kategori = null;
 
         if ($kategoriTutorialId) {
-            $kategori = KategoriTutorial::find($kategoriTutorialId);
+            $explicit = KategoriTutorial::find($kategoriTutorialId);
+            if ($explicit) {
+                $isStandardLayanan = in_array($explicit->jenis_layanan, ['komunitas', 'dl'], true) && ! $explicit->is_flat_pertemuan;
+                if ($isStandardLayanan && ($isAbk !== (bool) $explicit->is_abk || $isGabungan !== (bool) $explicit->is_gabungan)) {
+                    $kategori = KategoriTutorial::resolveKategori(
+                        $explicit->jenis_layanan,
+                        (float) ($explicit->durasi_jam ?: $durasiJam),
+                        $isAbk,
+                        $isGabungan
+                    ) ?? $explicit;
+                } else {
+                    $kategori = $explicit;
+                }
+            }
         }
 
         if (! $kategori) {

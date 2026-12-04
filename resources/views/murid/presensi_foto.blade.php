@@ -417,7 +417,7 @@
             </div>
 
             {{-- Form absen MASUK --}}
-            <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="presensiForm">
+            <form method="POST" action="{{ $storeRoute }}" enctype="multipart/form-data" id="presensiForm" novalidate>
                 @csrf
                 <input type="hidden" name="mode" value="mulai">
                 <input type="hidden" name="lokasi" id="lokasi" value="">
@@ -1228,6 +1228,37 @@
         function closeBuktiPhotoModal() {
             const modal = document.getElementById('buktiPhotoModal');
             if (modal) modal.classList.remove('active');
+        }
+
+        function showPresensiAlert(title, message) {
+            if (window.AppNotify && typeof window.AppNotify.alert === 'function') {
+                window.AppNotify.alert({
+                    type: 'warning',
+                    title: title,
+                    message: message,
+                    confirmText: 'Mengerti'
+                });
+            } else {
+                alert(title + '\n\n' + message);
+            }
+        }
+
+        var presensiForm = document.getElementById('presensiForm');
+        if (presensiForm) {
+            presensiForm.addEventListener('submit', function(e) {
+                var mockInput = document.getElementById('is_mock_location');
+                if (mockInput && mockInput.value === '1') {
+                    e.preventDefault();
+                    showPresensiAlert('Lokasi Tidak Valid', 'Terdeteksi penggunaan lokasi palsu (Fake GPS). Harap nonaktifkan aplikasi pengubah lokasi dan perbarui GPS Anda.');
+                    return;
+                }
+
+                var input = document.getElementById('fotoInput');
+                if (!input || !input.files || !input.files.length) {
+                    e.preventDefault();
+                    showPresensiAlert('Foto Presensi Wajib Diambil', 'Ambil foto kehadiran dengan kamera terlebih dahulu sebelum mengirim presensi.');
+                }
+            });
         }
     </script>
 @endsection

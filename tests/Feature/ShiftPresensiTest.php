@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Admin;
+use App\Models\KategoriTutorial;
 use App\Models\Kelas;
 use App\Models\Magang;
 use App\Models\Presensi;
@@ -164,12 +165,19 @@ class ShiftPresensiTest extends TestCase
 
         $this->actingAs($user);
 
+        $katDl = KategoriTutorial::firstOrCreate(
+            ['nama_kategori' => 'DL Uji Shift', 'jenis_layanan' => 'dl'],
+            ['durasi_jam' => 1.5, 'is_abk' => false, 'is_gabungan' => false, 'is_flat_pertemuan' => false, 'nominal_honor' => 100000, 'is_aktif' => true, 'urutan' => 1]
+        );
+
         $file = UploadedFile::fake()->image('selfie_tutor.jpg');
 
         $response = $this->post(route('tutor.presensi.store'), [
             'siswa_id' => [$siswa->id],
             'mode' => 'mulai',
             'moda_pembelajaran' => 'online',
+            'kategori_tutorial_id' => $katDl->id,
+            'durasi_pilihan' => 1.5,
             'foto' => $file,
         ]);
 

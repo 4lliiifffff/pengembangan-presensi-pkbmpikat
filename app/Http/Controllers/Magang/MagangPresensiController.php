@@ -132,6 +132,7 @@ class MagangPresensiController extends Controller
             'lokasi' => ['nullable', 'string', 'max:255'],
             'lokasi_akurasi' => ['nullable', 'numeric'],
             'is_mocked' => ['nullable', 'boolean'],
+            'is_mock_location' => ['nullable', 'boolean'],
         ], [
             'foto.required' => 'Silahkan ambil foto kehadiran terlebih dahulu.',
             'foto.image' => 'Berkas foto tidak valid.',
@@ -140,7 +141,7 @@ class MagangPresensiController extends Controller
         ]);
 
         $accuracy = isset($validated['lokasi_akurasi']) ? (float) $validated['lokasi_akurasi'] : null;
-        $isMocked = $request->boolean('is_mocked');
+        $isMocked = $request->boolean('is_mock_location') || $request->boolean('is_mocked');
 
         // Validasi Anti-Fake GPS & Integritas Sinyal Lokasi
         $antiMockCheck = $geofencingService->validateGpsIntegrity($validated['lokasi'] ?? null, $accuracy, $isMocked);
